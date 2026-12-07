@@ -59,12 +59,12 @@ En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la 
 
 ## Instalar y abrir un documento
 
-Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso. La beta de vídeo está pendiente de publicarse en GitHub.
+Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso. Elige el instalador de la beta de vídeo para tu dispositivo.
 
 | Plataforma | Instalación y primer uso |
 |---|---|
-| Windows x64 | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| Android | Abre el APK de prueba en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. |
+| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
+| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-YouTube-Preview.apk) | Abre el APK de prueba en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. |
 
 **Linux, macOS, iOS y iPadOS** quedan pendientes de comprobar en dispositivo para esta beta.
 

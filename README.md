@@ -52,12 +52,12 @@ On **Cover**, choose **Play audio** for a short offline description of the illus
 
 ## Install and open a document
 
-The viewers are free for individuals and organisations, regardless of size or volume. The video beta is awaiting publication on GitHub.
+The viewers are free for individuals and organisations, regardless of size or volume. Choose an installer from the video beta below.
 
 | Platform | Installation and first launch |
 |---|---|
-| Windows x64 | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
-| Android | Open the test APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. Choose **Open document** in Dinter. |
+| [Windows x64 installer (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
+| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-YouTube-Preview.apk) | Open the test APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. Choose **Open document** in Dinter. |
 
 **Linux, macOS, iOS and iPadOS** are pending device verification for this beta.
 

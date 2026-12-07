@@ -80,8 +80,8 @@ public partial class MainWindow : Window
         CheckFileExists = true,
         Filter = htmlOnly
             ? UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
-            : UiText.Get("SupportedFiles") + " (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm"
-              + "|" + UiText.Get("DinterFile") + " (*.dinter)|*.dinter|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
+            : UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.html;*.htm)|*.dint;*.dinter;*.html;*.htm"
+              + "|" + UiText.Get("DinterFile") + " (*.dint;*.dinter)|*.dint;*.dinter|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
     };
 
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
@@ -99,7 +99,7 @@ public partial class MainWindow : Window
 
     private static FileKind KindOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
-        Contract.Extension => FileKind.Dinter,
+        Contract.Extension or Contract.LegacyExtension => FileKind.Dinter,
         ".html" or ".htm" => FileKind.Html,
         _ => FileKind.Unsupported
     };
@@ -212,7 +212,7 @@ public partial class MainWindow : Window
     {
         var picker = new SaveFileDialog
         {
-            Title = UiText.Get("PublishDocument"), Filter = UiText.Get("DinterFile") + " (*.dinter)|*.dinter",
+            Title = UiText.Get("PublishDocument"), Filter = UiText.Get("DinterFile") + " (*.dint)|*.dint",
             FileName = Path.GetFileNameWithoutExtension(source), DefaultExt = Contract.Extension, AddExtension = true
         };
         return picker.ShowDialog(this) == true ? picker.FileName : null;

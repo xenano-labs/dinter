@@ -30,7 +30,7 @@ def bundle_metadata():
         "UTExportedTypeDeclarations": [{
             "UTTypeIdentifier": "app.dinter.document", "UTTypeDescription": "Documento Dinter",
             "UTTypeConformsTo": ["public.data"],
-            "UTTypeTagSpecification": {"public.filename-extension": ["dinter"], "public.mime-type": [MIME]},
+            "UTTypeTagSpecification": {"public.filename-extension": ["dint", "dinter"], "public.mime-type": [MIME]},
         }],
     }
 
@@ -95,7 +95,7 @@ Priority: optional
 Maintainer: Dinter
 Depends: libc6, libgcc-s1, libstdc++6, libx11-6, libice6, libsm6, libfontconfig1, libx11-xcb1, libxcb1, libxext6, libxi6, libxrandr2, libxcursor1, libxkbcommon0, zlib1g, libicu72 | libicu74 | libicu76 | libicu77 | libicu78 | libicu79
 Description: Visor de documentos interactivos Dinter
- Abre documentos .dinter y sus recursos locales sin conexión.
+ Abre documentos .dint y sus recursos locales sin conexión.
 """
     desktop = f"""[Desktop Entry]
 Type=Application
@@ -110,7 +110,7 @@ MimeType={MIME};
     mime = f"""<?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="{MIME}">
-    <comment>Documento Dinter</comment><glob pattern="*.dinter"/>
+    <comment>Documento Dinter</comment><glob pattern="*.dint"/><glob pattern="*.dinter"/>
   </mime-type>
 </mime-info>
 """

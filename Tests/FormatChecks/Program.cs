@@ -4,7 +4,7 @@ using System.Text;
 using Documentos;
 using Dinter.Faithful;
 
-string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dinter" : args[0];
+string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dint" : args[0];
 byte[] original = SHA256.HashData(File.ReadAllBytes(sample));
 var document = Package.Open(sample);
 var session = new ReaderSession(document.Definition);
@@ -18,6 +18,18 @@ Need(session.Visible(ById("sectores"))[0].Value("sector").GetString() == "Sur 1"
 session.SearchTable(ById("sectores"), "norte");
 Need(session.Measure(ById("energia")) == "118 MWh", "Search updates indicators");
 Need(SHA256.HashData(File.ReadAllBytes(sample)).SequenceEqual(original), "Read-only source document");
+
+string extensionChecks = Directory.CreateTempSubdirectory("dinter-extension-").FullName;
+try
+{
+    var legacy = Path.Combine(extensionChecks, "legacy.DINTER");
+    File.Copy(sample, legacy);
+    Need(Package.Open(legacy).Definition.Title == document.Definition.Title, "Legacy extension reads the same document");
+    string invalid = Path.Combine(extensionChecks, "unrelated.zip");
+    File.Copy(sample, invalid);
+    Need(!Contract.IsDocumentPath(invalid) && Contract.IsDocumentPath("report.DINT"), "Document extension matching");
+}
+finally { Directory.Delete(extensionChecks, recursive: true); }
 
 using var buffer = new MemoryStream();
 using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))

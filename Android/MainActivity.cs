@@ -126,7 +126,7 @@ public sealed partial class MainActivity : Activity
     private async Task OpenAsync(Uri uri, string? page = null)
     {
         int generation = ++_generation;
-        string file = Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.dinter");
+        string file = Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}{Contract.Extension}");
         try
         {
             var document = await Task.Run(async () =>

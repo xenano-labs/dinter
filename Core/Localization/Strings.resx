@@ -31,16 +31,16 @@
     <value>Cancel video loading</value>
   </data>
   <data name="ChooseCompatible" xml:space="preserve">
-    <value>Choose a .dinter, .html or .htm file.</value>
+    <value>Choose a .dint, .html or .htm file.</value>
   </data>
   <data name="ChooseDevice" xml:space="preserve">
-    <value>Choose a .dinter file from your device.</value>
+    <value>Choose a .dint file from your device.</value>
   </data>
   <data name="ChooseDeviceRead" xml:space="preserve">
-    <value>Choose the .dinter file you want to read.</value>
+    <value>Choose the .dint file you want to read.</value>
   </data>
   <data name="ChooseDinter" xml:space="preserve">
-    <value>Choose a file with the .dinter extension.</value>
+    <value>Choose a file with the .dint extension.</value>
   </data>
   <data name="ChooseDocument" xml:space="preserve">
     <value>Choose document</value>
@@ -82,7 +82,7 @@
     <value>Downloading MP4…</value>
   </data>
   <data name="DropCompatible" xml:space="preserve">
-    <value>Drop a .dinter, .html or .htm file here or choose it on your device.</value>
+    <value>Drop a .dint, .html or .htm file here or choose it on your device.</value>
   </data>
   <data name="EmptyContent" xml:space="preserve">
     <value>No content.</value>
@@ -148,10 +148,10 @@
     <value>Install the viewer to open interactive and fixed-layout documents from Windows.</value>
   </data>
   <data name="Installed" xml:space="preserve">
-    <value>Dinter 2.0 is installed. You can open .dinter files from File Explorer.</value>
+    <value>Dinter 2.0 is installed. You can open .dint files from File Explorer.</value>
   </data>
   <data name="InstalledSetDefault" xml:space="preserve">
-    <value>Dinter 2.0 is installed. Set it as the default application to open .dinter files by double-clicking.</value>
+    <value>Dinter 2.0 is installed. Set it as the default application to open .dint files by double-clicking.</value>
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Licences</value>
@@ -313,7 +313,7 @@
     <value>{0} rows</value>
   </data>
   <data name="SaveAs" xml:space="preserve">
-    <value>Save as .dinter</value>
+    <value>Save as .dint</value>
   </data>
   <data name="SavedAs" xml:space="preserve">
     <value>Saved as {0}</value>

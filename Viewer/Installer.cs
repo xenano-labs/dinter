@@ -37,7 +37,7 @@ internal static class Installer
         body.Children.Add(new TextBlock { Text = Product, Style = (Style)Application.Current.FindResource("Heading") });
         var status = new TextBlock
         {
-            Text = "Instala el visor para tu cuenta de Windows y abre documentos .dinter desde el Explorador de archivos.",
+            Text = "Instala el visor para tu cuenta de Windows y abre documentos .dint desde el Explorador de archivos.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 20)
         };
         body.Children.Add(status);
@@ -53,8 +53,8 @@ internal static class Installer
             {
                 bool associated = Install(source);
                 status.Text = associated
-                    ? "El visor está instalado. Puedes abrir archivos .dinter desde el Explorador."
-                    : "El visor está instalado. Selecciónalo en «Abrir con» para abrir un archivo .dinter.";
+                    ? "El visor está instalado. Puedes abrir archivos .dint desde el Explorador."
+                    : "El visor está instalado. Selecciónalo en «Abrir con» para abrir un archivo .dint.";
                 body.Children.Remove(button);
                 var open = new Button { Content = UiText.Get("OpenViewer"), Style = button.Style, IsDefault = true,
                     HorizontalAlignment = HorizontalAlignment.Left };
@@ -123,12 +123,8 @@ internal static class Installer
         prog.SetValue("", UiText.Get("DinterFile"));
         using (RegistryKey icon = prog.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{target}\",0");
         using (RegistryKey open = prog.CreateSubKey(@"shell\open\command")) open.SetValue("", OpenCommand(target));
-        using RegistryKey extension = classes.CreateSubKey(Contract.Extension);
-        using (RegistryKey openWith = extension.CreateSubKey("OpenWithProgids"))
-            openWith.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
-        using RegistryKey? merged = Registry.ClassesRoot.OpenSubKey(Contract.Extension);
-        string? existing = merged?.GetValue("") as string;
-        if (string.IsNullOrEmpty(existing)) extension.SetValue("", ProgId);
+        string? existing = RegisterExtension(classes, Contract.Extension);
+        RegisterExtension(classes, Contract.LegacyExtension);
         using RegistryKey remove = Registry.CurrentUser.CreateSubKey(UninstallKey)
             ?? throw new IOException("No se pudo registrar el desinstalador en la cuenta actual.");
         remove.SetValue("DisplayName", Product);
@@ -140,11 +136,22 @@ internal static class Installer
         remove.SetValue("NoRepair", 1);
         Notify();
         using RegistryKey? userChoice = Registry.CurrentUser.OpenSubKey(
-            @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.dinter\UserChoice");
+            $@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{Contract.Extension}\UserChoice");
         string? choice = userChoice?.GetValue("ProgId") as string;
         return string.IsNullOrEmpty(choice)
             ? string.IsNullOrEmpty(existing) || existing == ProgId
             : choice == ProgId;
+    }
+
+    private static string? RegisterExtension(RegistryKey classes, string suffix)
+    {
+        using RegistryKey extension = classes.CreateSubKey(suffix);
+        using (RegistryKey openWith = extension.CreateSubKey("OpenWithProgids"))
+            openWith.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
+        using RegistryKey? merged = Registry.ClassesRoot.OpenSubKey(suffix);
+        string? existing = merged?.GetValue("") as string;
+        if (string.IsNullOrEmpty(existing)) extension.SetValue("", ProgId);
+        return existing;
     }
 
     private static void Launch() => Process.Start(new ProcessStartInfo(InstalledFile) { UseShellExecute = true });
@@ -157,8 +164,9 @@ internal static class Installer
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
-            using (RegistryKey? extension = Registry.CurrentUser.OpenSubKey($@"{Classes}\{Contract.Extension}", true))
+            foreach (string suffix in new[] { Contract.Extension, Contract.LegacyExtension })
             {
+                using RegistryKey? extension = Registry.CurrentUser.OpenSubKey($@"{Classes}\{suffix}", true);
                 if (extension?.GetValue("") as string == ProgId) extension.DeleteValue("", false);
                 using RegistryKey? openWith = extension?.OpenSubKey("OpenWithProgids", true);
                 openWith?.DeleteValue(ProgId, false);

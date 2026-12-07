@@ -461,6 +461,12 @@
               0
             ]
           }
+        },
+        {
+          "type": "video",
+          "title": "Vista de la planta solar",
+          "text": "Animación de la ilustración de portada. Dura 6 segundos, sin audio. Requiere conexión.",
+          "url": "https://raw.githubusercontent.com/xenano-labs/dinter/eabb7f9119afc27cf194c8735af7d2c069512490/Examples/media/ladera-solar.mp4"
         }
       ]
     }

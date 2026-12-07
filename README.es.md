@@ -1,10 +1,22 @@
 # Dinter
 
-**Documentos abiertos e interactivos que puedes usar sin conexión. · Beta pública** &nbsp; [Read in English](README.md)
+**Documentos interactivos creados con LLMs y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [Read in English](README.md)
 
-Dinter es un formato de archivo y un visor nativo para informes, catálogos y guías que necesitan explorarse. Un solo archivo .dinter puede reunir una portada ilustrada, datos consultables, filtros, comparaciones y secciones plegables. Comparte el archivo y la otra persona podrá explorarlo en su dispositivo. La lectura del contenido local funciona sin cuenta, suscripción ni servicio en la nube.
+Dinter está pensado para que un asistente de IA o un programa **genere el documento directamente a partir de datos**. Por eso el proceso de creación usa un manifiesto JSON con un esquema público y un empaquetador, sin un editor dedicado. El resultado es un solo archivo .dinter con vistas, filtros, cálculos, imágenes y secciones plegables. El destinatario lo abre en un visor nativo. Puede explorarlo sin conexión y sin necesitar un LLM.
 
 [Descargar el visor](https://github.com/xenano-labs/dinter/releases) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dinter?raw=1) · [Especificación del formato](Spec/ESPECIFICACION.md)
+
+## Usar Dinter con un LLM
+
+1. **Dale el formato.** Comparte el [esquema JSON v1](Spec/manifest.schema.json), un [manifiesto de ejemplo](Examples/ladera/manifest.json) y tus datos.
+2. **Pídele que cree el documento.** Si puede usar la CLI, debe empaquetar y validar el .dinter antes de adjuntarlo. Si solo devuelve texto, pídele el manifiesto JSON y los recursos que haga falta preparar.
+3. **Para que lea un documento, dale el archivo o su JSON.** Si el asistente puede abrir archivos y ejecutar la CLI, puede inspeccionar un Dinter interactivo v1. Si la plataforma rechaza el adjunto, puedes darle el JSON exportado.
+
+**¿Hay que registrar la extensión?** No. Puedes crear, compartir y abrir .dinter sin registro. La asociación con el visor se hace en cada sistema. Registrar un tipo MIME ante IANA es un paso distinto y no hace que un asistente aprenda a leer el formato.
+
+**[Guía de creación y lectura con LLMs](docs/llm.es.md)** · [Índice de integración](llms.txt)
+
+**Imágenes y vídeo.** Pide al asistente que empaquete imágenes PNG o JPEG y añada un bloque de vídeo con una URL HTTPS directa a un MP4. Las imágenes viajan dentro del documento y se ven sin conexión. Windows y Android reproducen el vídeo dentro del documento con conexión. Los visores de Linux, macOS y iOS lo abren mediante un enlace externo. [Ejemplos de imágenes y vídeo para el asistente](docs/llm.es.md#añadir-imágenes-y-vídeo)
 
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
 
@@ -13,6 +25,8 @@ Dinter es un formato de archivo y un visor nativo para informes, catálogos y gu
 1. Instala el visor de tu dispositivo con la tabla de abajo y descarga [Ladera Solar.dinter](Examples/ladera/Ladera-Solar.dinter?raw=1), un informe ficticio con seis sectores de una planta.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
+
+Con conexión, prueba **Vista de la planta solar** en **Criterios**. Es una animación de seis segundos de la ilustración de portada, sin audio. [Archivo MP4](Examples/media/ladera-solar.mp4?raw=1)
 
 ![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
@@ -54,7 +68,7 @@ Los documentos interactivos combinan un modelo de datos y controles nativos. El 
 
 Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**, **Explorar los datos** y **Metodología**. El lector filtra una tabla común y despliega los detalles cuando los necesita. La reducción se refiere a lo que tiene que leer de corrido. El resultado depende del contenido y del diseño del informe.
 
-**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración en **10.799 bytes**. Esa cifra mide solo este archivo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
+**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración empaquetada en **10.975 bytes** en español. El MP4 se obtiene por separado al reproducirlo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
 
 ### Compara el mismo dossier sintético
 
@@ -69,27 +83,9 @@ Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/
 
 ![Las tres vistas de Dinter y dos coberturas filtradas por familia y estado](docs/screenshots/marea-filter-es.png)
 
-## Crea un documento con IA o con un programa
-
-El flujo de creación usa un **manifiesto y recursos locales**. El esquema define qué muestran los controles y cómo se conectan con los datos. Puedes generar esos materiales con un asistente de IA, un script o un sistema de reporting, sin necesidad de un editor dedicado. El visor abre el documento publicado en solo lectura y los cambios de filtro afectan a la sesión de lectura.
-
-Adjunta el [esquema](Spec/manifest.schema.json) y el [manifiesto de ejemplo](Examples/ladera/manifest.json) a tu asistente y prueba esta instrucción:
-
-> Crea un manifiesto Dinter v1 para un informe mensual de operaciones. Usa tres vistas para el resumen, la exploración de datos y la metodología. Incluye un desplegable de estado que filtre una tabla y un indicador que sume los valores numéricos de las filas visibles. Pon la ilustración de portada en la carpeta recursos. Devuelve el manifiesto y los recursos, o un .dinter validado si puedes ejecutar la CLI. Usa el esquema adjunto e indica qué comprobaciones has ejecutado.
-
-Con el SDK de .NET instalado, puedes empaquetar y validar el ejemplo desde el código del repositorio:
-
-~~~sh
-dotnet run --project Tool -- empaquetar Examples/ladera/manifest.json ./Ladera-Solar.dinter
-dotnet run --project Tool -- validar ./Ladera-Solar.dinter
-dotnet run --project Tool -- inspeccionar ./Ladera-Solar.dinter --json
-~~~
+## Importar desde HTML
 
 En Windows, **Abrir HTML** importa el HTML compatible a controles nativos y permite guardarlo como .dinter. El JavaScript propio y los comportamientos HTML sin equivalencia deben expresarse mediante controles de Dinter.
-
-## ¿Hace falta registrar .dinter?
-
-Para leer o crear documentos no hace falta una cuenta ni registrar la extensión. Cada sistema asocia .dinter con un visor al instalarlo o seleccionarlo. Esa asociación local es distinta de registrar un tipo de medio para Internet. Los proyectos pueden usar la extensión directamente y el registro público del MIME puede hacerse después si resulta útil para la interoperabilidad. Dinter usa **application/vnd.dinter.document** como identificador de tipo de medio. [Registro de tipos de medio de IANA](https://www.iana.org/form/media-types)
 
 ## Proyecto y licencias
 

@@ -461,6 +461,12 @@
               0
             ]
           }
+        },
+        {
+          "type": "video",
+          "title": "A view of the solar plant",
+          "text": "Animated cover illustration. Runs for 6 seconds with no audio. Requires an internet connection.",
+          "url": "https://raw.githubusercontent.com/xenano-labs/dinter/eabb7f9119afc27cf194c8735af7d2c069512490/Examples/media/ladera-solar.mp4"
         }
       ]
     }

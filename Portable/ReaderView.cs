@@ -34,7 +34,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     public ReaderView()
     {
         var header = new DockPanel { LastChildFill = true };
-        var open = Button("Abrir documento", async () => await PickAsync());
+        var open = Button(UiText.Get("OpenDocument"), async () => await PickAsync());
         open.Background = Brush("#F0F6F1");
         DockPanel.SetDock(open, Dock.Right);
         header.Children.Add(open);
@@ -53,14 +53,14 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
         root.Children.Add(_scroll);
         Content = root;
-        _body.Children.Add(Text("Abre un documento interactivo", 29, bold: true));
-        _body.Children.Add(Text("Selecciona un archivo .dinter de tu dispositivo.", 16));
+        _body.Children.Add(Text(UiText.Get("OpenInteractive"), 29, bold: true));
+        _body.Children.Add(Text(UiText.Get("ChooseDevice"), 16));
     }
 
     private async Task PickAsync()
     {
         if (_busy || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return;
-        var type = new FilePickerFileType("Documento Dinter")
+        var type = new FilePickerFileType(UiText.Get("DinterFile"))
         {
             Patterns = ["*.dinter"], MimeTypes = ["application/vnd.dinter.document", "application/zip"],
             AppleUniformTypeIdentifiers = ["app.dinter.document"]
@@ -69,7 +69,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         {
             var files = await picker.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Abrir documento", FileTypeFilter = [type, FilePickerFileTypes.All], AllowMultiple = false
+                Title = UiText.Get("OpenDocument"), FileTypeFilter = [type, FilePickerFileTypes.All], AllowMultiple = false
             });
             if (files.FirstOrDefault() is { } file) await OpenFileAsync(file);
         }
@@ -89,7 +89,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     {
         if (_busy || _disposed) return;
         if (!name.EndsWith(".dinter", StringComparison.OrdinalIgnoreCase))
-        { Notice("Elige un archivo con extensión .dinter."); return; }
+        { Notice(UiText.Get("ChooseDinter")); return; }
         _busy = true;
         _notice.IsVisible = false;
         var local = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.dinter");
@@ -102,7 +102,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                 while (await input.ReadAsync(buffer) is > 0 and var count)
                 {
                     if (output.Length + count > 256L * 1024 * 1024)
-                        throw new InvalidDataException("El archivo supera el límite de 256 MiB.");
+                        throw new InvalidDataException(UiText.Get("FileTooLarge"));
                     await output.WriteAsync(buffer.AsMemory(0, count));
                 }
             }
@@ -135,7 +135,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         using (var zip = ZipFile.OpenRead(path))
         {
             if (zip.GetEntry("manifest.json") is not { Length: > 0 and <= 12582912 } manifest)
-                throw new InvalidDataException("Falta la definición del documento o supera el tamaño admitido.");
+                throw new InvalidDataException(UiText.Get("MissingManifest"));
             using Stream manifestStream = manifest.Open();
             using var json = JsonDocument.Parse(manifestStream);
             fixedLayout = json.RootElement.ValueKind == JsonValueKind.Object &&
@@ -170,7 +170,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         ResetBody();
         _page = page;
         _navigation.Children.Clear();
-        if (_history.Count > 0) _navigation.Children.Add(Button("Volver", () => ShowPage(_history.Pop())));
+        if (_history.Count > 0) _navigation.Children.Add(Button(UiText.Get("Back"), () => ShowPage(_history.Pop())));
         Page[] pages = _interactive!.Definition.Pages;
         if (pages.Length > 1)
             _navigation.Children.Add(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page), selected =>
@@ -181,7 +181,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                     ShowPage(pages[selected]);
                 }
             }));
-        _navigation.Children.Add(Button("Buscar", () => ShowSearch(false)));
+        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(false)));
         var blocks = new StackPanel { Spacing = 10 };
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
@@ -197,7 +197,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private void ShowSearch(bool fixedLayout)
     {
         ResetBody();
-        var query = new TextBox { Watermark = "Texto que quieres encontrar" };
+        var query = new TextBox { Watermark = UiText.Get("SearchPrompt") };
         var results = new StackPanel { Spacing = 6 };
         void Find()
         {
@@ -208,12 +208,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
             else
                 foreach (Match hit in _session!.Search(query.Text ?? "").Take(200))
                     results.Children.Add(Button($"{hit.PageTitle} · {hit.Excerpt}", () => Navigate(hit.PageId)));
-            if (results.Children.Count == 0) results.Children.Add(Text("Sin coincidencias."));
+            if (results.Children.Count == 0) results.Children.Add(Text(UiText.Get("NoMatches")));
         }
         query.KeyDown += (_, args) => { if (args.Key == Key.Enter) Find(); };
-        _body.Children.Add(Text("Buscar en el documento", 24, bold: true));
+        _body.Children.Add(Text(UiText.Get("SearchDocument"), 24, bold: true));
         _body.Children.Add(query);
-        _body.Children.Add(Button("Buscar", Find));
+        _body.Children.Add(Button(UiText.Get("Search"), Find));
         _body.Children.Add(results);
         query.Focus();
     }

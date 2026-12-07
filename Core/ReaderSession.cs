@@ -12,7 +12,7 @@ public sealed record Match(string PageId, string PageTitle, string? Section, str
 
 public sealed class ReaderSession(Document document)
 {
-    private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("es-ES");
+    private static CultureInfo Culture => UiText.Culture;
     private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
     private readonly Dictionary<string, Block> _blocks = document.AllBlocks().Where(block => block.Id is not null)
         .ToDictionary(block => block.Id!, StringComparer.Ordinal);

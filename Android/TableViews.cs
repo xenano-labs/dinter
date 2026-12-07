@@ -10,8 +10,8 @@ public sealed partial class MainActivity
     private const int TablePageSize = 20;
     private sealed record Order(Field? Field, bool Descending)
     {
-        internal string Label => Field is null ? "Orden original" :
-            $"{Field.Label} ({(Descending ? "descendente" : "ascendente")})";
+        internal string Label => Field is null ? UiText.Get("OriginalOrder") :
+            UiText.Format(Descending ? "OrderDescending" : "OrderAscending", Field.Label);
     }
 
     private LinearLayout Table(Block block)
@@ -29,7 +29,7 @@ public sealed partial class MainActivity
         var paging = Row();
         int page = 0;
         var count = Label("");
-        var compare = Action("Comparar", () => ShowComparison(block));
+        var compare = Action(UiText.Get("Compare"), () => ShowComparison(block));
         if (block.Compare) table.AddView(compare);
         Button previous = null!;
         Button next = null!;
@@ -39,7 +39,7 @@ public sealed partial class MainActivity
             int last = Math.Max(0, (visible.Count - 1) / TablePageSize);
             page = Math.Clamp(page, 0, last);
             rows.RemoveAllViews();
-            if (visible.Count == 0) rows.AddView(Label("No hay resultados con esta selección."));
+            if (visible.Count == 0) rows.AddView(Label(UiText.Get("NoRows")));
             else
             {
                 var heading = TableLine(fields.Select(field => field.Label), cellWidth, heading: true);
@@ -51,7 +51,7 @@ public sealed partial class MainActivity
                     if (block.Compare)
                     {
                         var check = new CheckBox(this) { Checked = session.IsSelected(block, row.Index),
-                            ContentDescription = $"Seleccionar {RowName(block, row)} para comparar" };
+                            ContentDescription = UiText.Format("CompareRow", RowName(block, row)) };
                         check.CheckedChange += (_, args) =>
                         {
                             session.Select(block, row.Index, args.IsChecked);
@@ -59,11 +59,11 @@ public sealed partial class MainActivity
                         };
                         values.AddView(check, Dp(44), -2);
                     }
-                    values.AddView(Action("Ver", () => ShowDetail(block, row)), Dp(62), -2);
+                    values.AddView(Action(UiText.Get("View"), () => ShowDetail(block, row)), Dp(62), -2);
                     rows.AddView(values);
                 }
             }
-            count.Text = last == 0 ? "" : $"{page + 1} de {last + 1}";
+            count.Text = last == 0 ? "" : UiText.Format("PageRange", page + 1, last + 1);
             paging.Visibility = last > 0 ? ViewStates.Visible : ViewStates.Gone;
             previous.Enabled = page > 0;
             next.Enabled = page < last;
@@ -74,12 +74,12 @@ public sealed partial class MainActivity
         {
             int selected = session.Selected(block).Count;
             compare.Enabled = selected >= 2;
-            compare.Text = selected > 0 ? $"Comparar ({selected})" : "Comparar";
+            compare.Text = selected > 0 ? UiText.Format("ComparisonCount", selected) : UiText.Get("Compare");
         }
 
         if (block.Search)
         {
-            EditText search = SearchField("Buscar en la tabla");
+            EditText search = SearchField(UiText.Get("SearchTable"));
             search.Text = session.TableQuery(block);
             search.TextChanged += (_, _) =>
             {
@@ -101,11 +101,11 @@ public sealed partial class MainActivity
                 else session.Sort(block, order.Field, order.Descending);
                 page = 0;
                 DrawRows();
-            }, "Orden de la tabla"));
+            }, UiText.Get("TableOrder")));
         }
         table.AddView(horizontal);
-        previous = Action("Anterior", () => { page--; DrawRows(); });
-        next = Action("Siguiente", () => { page++; DrawRows(); });
+        previous = Action(UiText.Get("Previous"), () => { page--; DrawRows(); });
+        next = Action(UiText.Get("Next"), () => { page++; DrawRows(); });
         paging.AddView(previous);
         paging.AddView(count);
         paging.AddView(next);
@@ -156,7 +156,7 @@ public sealed partial class MainActivity
             foreach (VisibleRow row in _session.Selected(table))
                 body.AddView(Label($"{RowName(table, row)} · {ReaderSession.Display(row.Value(field.Id), field)}", 14));
         }
-        DialogContent("Comparación", body);
+        DialogContent(UiText.Get("Comparison"), body);
     }
 
     private void DialogContent(string title, View content)
@@ -165,6 +165,6 @@ public sealed partial class MainActivity
         scroll.SetPadding(Dp(18), Dp(6), Dp(18), Dp(10));
         scroll.AddView(content);
         new AlertDialog.Builder(this).SetTitle(title)!.SetView(scroll)!
-            .SetPositiveButton("Cerrar", (_, _) => { })!.Show();
+            .SetPositiveButton(UiText.Get("Close"), (_, _) => { })!.Show();
     }
 }

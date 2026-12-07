@@ -49,14 +49,14 @@ public partial class MainWindow : Window
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
-        var welcome = PageBody("Abre un documento interactivo");
-        welcome.Children.Add(Text("Arrastra aquí un archivo .dinter, .html o .htm, o elígelo en tu equipo.",
+        var welcome = PageBody(UiText.Get("OpenInteractive"));
+        welcome.Children.Add(Text(UiText.Get("DropCompatible"),
             15, "Muted", bottom: 14));
-        var open = Action("Elegir documento", () => Open_Click(this, new RoutedEventArgs()));
+        var open = Action(UiText.Get("ChooseDocument"), () => Open_Click(this, new RoutedEventArgs()));
         open.Style = (Style)FindResource("Primary");
         welcome.Children.Add(open);
         ContentHost.Content = welcome;
-        StatusText.Text = "Sin documento abierto";
+        StatusText.Text = UiText.Get("NoDocumentOpen");
     }
 
     internal bool TryOpen(string path)
@@ -76,12 +76,12 @@ public partial class MainWindow : Window
 
     internal static OpenFileDialog CreateOpenDialog(bool htmlOnly = false) => new()
     {
-        Title = htmlOnly ? "Importar HTML" : "Abrir documento",
+        Title = htmlOnly ? UiText.Get("ImportHtml") : UiText.Get("OpenDocument"),
         CheckFileExists = true,
         Filter = htmlOnly
-            ? "Documento HTML (*.html;*.htm)|*.html;*.htm"
-            : "Archivos compatibles (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm"
-              + "|Documento Dinter (*.dinter)|*.dinter|Documento HTML (*.html;*.htm)|*.html;*.htm"
+            ? UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
+            : UiText.Get("SupportedFiles") + " (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm"
+              + "|" + UiText.Get("DinterFile") + " (*.dinter)|*.dinter|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
     };
 
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
@@ -112,7 +112,7 @@ public partial class MainWindow : Window
             case FileKind.Dinter: return TryOpen(path);
             case FileKind.Html: return await ImportHtmlAsync(path);
             default:
-                ShowError("Elige un archivo .dinter, .html o .htm.");
+                ShowError(UiText.Get("ChooseCompatible"));
                 return false;
         }
     }
@@ -168,8 +168,8 @@ public partial class MainWindow : Window
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
         SidebarTitle.Text = document.Title;
-        string format = html is null ? $"Formato {document.Version}" : "HTML";
-        StatusText.Text = $"{Path.GetFileName(path)}   ·   {format}   ·   Solo lectura";
+        string format = html is null ? UiText.Format("FormatVersion", document.Version) : "HTML";
+        StatusText.Text = $"{Path.GetFileName(path)}   ·   {format}   ·   {UiText.Get("ReadOnly")}";
         PublishButton.Visibility = html is null ? Visibility.Collapsed : Visibility.Visible;
         ConversionNotes.IsExpanded = false;
         ConversionNotes.Visibility = html is { Notices.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
@@ -188,12 +188,12 @@ public partial class MainWindow : Window
             if (destination is null) return;
             if (File.Exists(destination))
             {
-                ShowError("Ya existe un documento con ese nombre. Elige un nombre distinto para publicar.");
+                ShowError(UiText.Get("SaveDuplicate"));
                 return;
             }
             await Task.Run(() => html.Publish(destination));
             Banner.Visibility = Visibility.Collapsed;
-            StatusText.Text = $"Guardado como {Path.GetFileName(destination)}";
+            StatusText.Text = UiText.Format("SavedAs", Path.GetFileName(destination));
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {
@@ -212,7 +212,7 @@ public partial class MainWindow : Window
     {
         var picker = new SaveFileDialog
         {
-            Title = "Publicar el documento en Dinter", Filter = "Documento Dinter (*.dinter)|*.dinter",
+            Title = UiText.Get("PublishDocument"), Filter = UiText.Get("DinterFile") + " (*.dinter)|*.dinter",
             FileName = Path.GetFileNameWithoutExtension(source), DefaultExt = Contract.Extension, AddExtension = true
         };
         return picker.ShowDialog(this) == true ? picker.FileName : null;
@@ -238,7 +238,7 @@ public partial class MainWindow : Window
             link.HorizontalAlignment = HorizontalAlignment.Stretch;
             Navigation.Children.Add(link);
         }
-        var search = Action("Buscar en el documento", () => ShowSearch(true));
+        var search = Action(UiText.Get("SearchDocument"), () => ShowSearch(true));
         search.Style = (Style)FindResource("Nav");
         search.Name = "nav_search";
         search.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -499,7 +499,7 @@ public partial class MainWindow : Window
         }
         catch (Exception error) when (error is IOException or NotSupportedException or FormatException)
         {
-            body.Children.Add(Text("No se pudo mostrar la imagen.", 14, "Muted"));
+            body.Children.Add(Text(UiText.Get("NoImage"), 14, "Muted"));
         }
         body.Children.Add(Text(block.Text!, 13, "Muted"));
         return Card(body, 11);
@@ -509,8 +509,8 @@ public partial class MainWindow : Window
     {
         var body = new StackPanel();
         var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 9) };
-        var compare = Action("Comparar", () => ShowComparison(block));
-        compare.ToolTip = "Selecciona al menos dos filas para comparar sus valores.";
+        var compare = Action(UiText.Get("Compare"), () => ShowComparison(block));
+        compare.ToolTip = UiText.Get("CompareHint");
         ToolTipService.SetShowOnDisabled(compare, true);
         compare.Visibility = block.Compare ? Visibility.Visible : Visibility.Collapsed;
         DockPanel.SetDock(compare, Dock.Right);
@@ -524,9 +524,9 @@ public partial class MainWindow : Window
         {
             var search = new TextBox { Text = _session.TableQuery(block), MinWidth = 160, MaxWidth = 300,
                 HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 9), Tag = "buscar-" + block.Id };
-            AutomationProperties.SetName(search, "Buscar en la tabla");
+            AutomationProperties.SetName(search, UiText.Get("SearchTable"));
             search.TextChanged += (_, _) => { _session.SearchTable(block, search.Text); RefreshData(); };
-            body.Children.Add(Text("Buscar en la tabla", 12, "Muted", true, 3));
+            body.Children.Add(Text(UiText.Get("SearchTable"), 12, "Muted", true, 3));
             body.Children.Add(search);
         }
         if (block.Sort)
@@ -564,8 +564,8 @@ public partial class MainWindow : Window
         var label = Text("", 12, "Muted");
         label.VerticalAlignment = VerticalAlignment.Center;
         label.Margin = new Thickness(0, 0, 8, 0);
-        var previous = new Button { Content = "Anterior", Margin = new Thickness(0, 0, 6, 0) };
-        var next = new Button { Content = "Siguiente" };
+        var previous = new Button { Content = UiText.Get("Previous"), Margin = new Thickness(0, 0, 6, 0) };
+        var next = new Button { Content = UiText.Get("Next") };
         var model = new TableView(block, rows, compare, label, previous, next);
         previous.Click += (_, _) => { model.PageIndex--; RenderRows(model); };
         next.Click += (_, _) => { model.PageIndex++; RenderRows(model); };
@@ -593,8 +593,8 @@ public partial class MainWindow : Window
         var headings = Header();
         for (int i = 0; i < columns.Count; i++)
             At(headings, Text(columns[i].Label, 12, "Muted", true), i);
-        if (table.Compare) At(headings, Text("Comparar", 12, "Muted", true), columns.Count);
-        At(headings, Text("Detalle", 12, "Muted", true), headings.ColumnDefinitions.Count - 1);
+        if (table.Compare) At(headings, Text(UiText.Get("Compare"), 12, "Muted", true), columns.Count);
+        At(headings, Text(UiText.Get("Details"), 12, "Muted", true), headings.ColumnDefinitions.Count - 1);
         view.Rows.Children.Add(new Border { Background = CssBrush(table.Style?.TableHeaderBackground) ?? BrushOf("Soft"), Child = headings });
         int lastPage = Math.Max(0, (rows.Count - 1) / PageSize);
         view.PageIndex = Math.Clamp(view.PageIndex, 0, lastPage);
@@ -614,7 +614,7 @@ public partial class MainWindow : Window
             {
                 var checkbox = new CheckBox { IsChecked = _session.IsSelected(table, row.Index), Tag = row.Index,
                     Cursor = Cursors.Hand };
-                AutomationProperties.SetName(checkbox, "Seleccionar para comparar " + RowTitle(table, row));
+                AutomationProperties.SetName(checkbox, UiText.Get("SelectToCompare") + RowTitle(table, row));
                 checkbox.Click += (_, _) =>
                 {
                     _session.Select(table, row.Index, checkbox.IsChecked == true);
@@ -622,13 +622,13 @@ public partial class MainWindow : Window
                 };
                 At(visual, checkbox, columns.Count);
             }
-            At(visual, Action("Ver", () => ShowDetail(table, row), row.Index), visual.ColumnDefinitions.Count - 1);
+            At(visual, Action(UiText.Get("View"), () => ShowDetail(table, row), row.Index), visual.ColumnDefinitions.Count - 1);
             view.Rows.Children.Add(new Border { Child = visual, BorderThickness = new Thickness(0, 1, 0, 0),
                 BorderBrush = BrushOf("Line") });
         }
         if (rows.Count == 0)
         {
-            var text = Text("No hay resultados con esta selección.", 14, "Muted");
+            var text = Text(UiText.Get("NoRows"), 14, "Muted");
             text.Margin = new Thickness(12);
             view.Rows.Children.Add(text);
         }
@@ -638,7 +638,7 @@ public partial class MainWindow : Window
     private void UpdateCompare(TableView table)
     {
         int count = _session!.Selected(table.Model).Count;
-        table.Compare.Content = count == 0 ? "Comparar" : $"Comparar ({count})";
+        table.Compare.Content = count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count);
         table.Compare.IsEnabled = count >= 2;
     }
 
@@ -666,7 +666,7 @@ public partial class MainWindow : Window
 
     private void ShowComparison(Block table)
     {
-        var body = PageBody("Comparación");
+        var body = PageBody(UiText.Get("Comparison"));
         body.Children.Insert(0, BackButton());
         body.Children.Add(Text(table.Title!, 14, "Muted", bottom: 12));
         IReadOnlyList<VisibleRow> rows = _session!.Selected(table);
@@ -679,7 +679,7 @@ public partial class MainWindow : Window
             VisibleRow row = rows[index];
             var heading = new StackPanel();
             heading.Children.Add(Text(RowTitle(table, row), 16, "Ink", true, 6));
-            heading.Children.Add(Action("Ver detalle", () => ShowDetail(table, row)));
+            heading.Children.Add(Action(UiText.Get("ViewDetails"), () => ShowDetail(table, row)));
             ComparisonCell(grid, 0, index + 1, heading);
         }
         Field[] fields = _session.Columns(table).Concat(_session.DetailFields(table)).Distinct().ToArray();
@@ -715,9 +715,9 @@ public partial class MainWindow : Window
     private void ShowSearch(bool focus)
     {
         _history.Clear();
-        var body = PageBody("Buscar en el documento");
+        var body = PageBody(UiText.Get("SearchDocument"));
         var input = new TextBox { Text = _query, Tag = "busqueda", Margin = new Thickness(0, 0, 0, 9) };
-        AutomationProperties.SetName(input, "Texto de búsqueda");
+        AutomationProperties.SetName(input, UiText.Get("SearchText"));
         body.Children.Add(input);
         var list = new StackPanel { Tag = "coincidencias" };
         body.Children.Add(list);
@@ -727,12 +727,16 @@ public partial class MainWindow : Window
             list.Children.Clear();
             if (string.IsNullOrWhiteSpace(_query))
             {
-                list.Children.Add(Text("Escribe un término para buscar en textos y datos.", 14, "Muted"));
+                list.Children.Add(Text(UiText.Get("SearchHint"), 14, "Muted"));
                 return;
             }
             IReadOnlyList<Match> matches = _session!.Search(_query);
-            list.Children.Add(Text(matches.Count == 0 ? "No se encontraron coincidencias."
-                : $"{matches.Count} {(matches.Count == 1 ? "coincidencia" : "coincidencias")}", 13, "Muted", bottom: 8));
+            list.Children.Add(Text(matches.Count switch
+            {
+                0 => UiText.Get("NoMatches"),
+                1 => UiText.Get("OneMatch"),
+                _ => UiText.Format("Matches", matches.Count)
+            }, 13, "Muted", bottom: 8));
             const int batchSize = 40;
             int displayed = 0;
             void ShowBatch()
@@ -743,7 +747,7 @@ public partial class MainWindow : Window
                     item.Children.Add(Text(string.Join(" / ", new[] { match.PageTitle, match.Section }.Where(x => x is not null)),
                         14, "Ink", true, 4));
                     item.Children.Add(Text(match.Excerpt, 14, bottom: 7));
-                    item.Children.Add(Action("Ir a la coincidencia", () => ShowMatch(match), match));
+                    item.Children.Add(Action(UiText.Get("GoToMatch"), () => ShowMatch(match), match));
                     var card = Card(item, 10);
                     card.Margin = new Thickness(0, 0, 0, 7);
                     list.Children.Add(card);
@@ -751,7 +755,7 @@ public partial class MainWindow : Window
                 displayed += batchSize;
                 if (displayed < matches.Count)
                 {
-                    var more = new Button { Content = "Mostrar más coincidencias", HorizontalAlignment = HorizontalAlignment.Left };
+                    var more = new Button { Content = UiText.Get("MoreMatches"), HorizontalAlignment = HorizontalAlignment.Left };
                     more.Click += (_, _) => { list.Children.Remove(more); ShowBatch(); };
                     list.Children.Add(more);
                 }
@@ -790,7 +794,7 @@ public partial class MainWindow : Window
         {
             try { _openExternalLink(link.Url!); }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
-            { ShowError("Windows no pudo abrir el enlace en su navegador habitual."); }
+            { ShowError(UiText.Get("BrowserOpenFailed")); }
         }
     }
 
@@ -805,7 +809,7 @@ public partial class MainWindow : Window
 
     private void Push() => _history.Push(new Screen((FrameworkElement)ContentHost.Content, Scroll.VerticalOffset,
         _tables.ToArray(), _metrics.ToArray(), _sections.ToArray()));
-    private Button BackButton() => Action("Volver", Back);
+    private Button BackButton() => Action(UiText.Get("Back"), Back);
     private void Back()
     {
         if (!_history.TryPop(out Screen? previous)) return;
@@ -834,7 +838,7 @@ public partial class MainWindow : Window
         using var reader = new StreamReader(stream);
         new Window
         {
-            Owner = this, Title = "Licencias de terceros", Width = 690, Height = 530,
+            Owner = this, Title = UiText.Get("ThirdPartyLicences"), Width = 690, Height = 530,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new TextBox { Text = reader.ReadToEnd(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(11) }
@@ -883,6 +887,6 @@ public partial class MainWindow : Window
 
     private sealed record Order(Field? Field, bool Descending)
     {
-        public string Label => Field is null ? "Orden original" : $"{Field.Label} ({(Descending ? "descendente" : "ascendente")})";
+        public string Label => Field is null ? UiText.Get("OriginalOrder") : UiText.Format(Descending ? "OrderDescending" : "OrderAscending", Field.Label);
     }
 }

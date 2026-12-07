@@ -9,6 +9,7 @@ public partial class App : Application
         base.OnStartup(args);
         if (args.Args is ["--verify", var interactive, var fixedLayout, var html, var folder])
         {
+            Environment.SetEnvironmentVariable("DINTER_LANGUAGE", "es");
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Shutdown(await Verification.RunAsync(interactive, fixedLayout, html, folder));
             return;

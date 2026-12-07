@@ -36,7 +36,18 @@ using var fixedDocument = new FixedPackage(buffer);
 var hit = fixedDocument.Find("linea de ejemplo").Single();
 Need(hit.Page == 1 && hit.Box.SequenceEqual(new[] { 0.1, 0.2, 0.8, 0.3 })
      && fixedDocument.ReadPageImage(1).Length > 8, "Fixed-page search and source coordinates");
-Console.WriteLine("OK: package resources, interactive calculations, sorting, search, read-only and fixed-page navigation.");
+string? priorLocale = Environment.GetEnvironmentVariable("DINTER_LANGUAGE");
+try
+{
+    Environment.SetEnvironmentVariable("DINTER_LANGUAGE", "en");
+    Need(UiText.Get("OpenDocument") == "Open document" && UiText.Get("ImportHtml") == "Import HTML", "English catalogue");
+    Environment.SetEnvironmentVariable("DINTER_LANGUAGE", "es");
+    Need(UiText.Get("OpenDocument") == "Abrir documento" && UiText.Get("ImportHtml") == "Importar HTML", "Spanish catalogue");
+    Environment.SetEnvironmentVariable("DINTER_LANGUAGE", "fr");
+    Need(UiText.Get("OpenDocument") == "Open document", "Neutral fallback");
+}
+finally { Environment.SetEnvironmentVariable("DINTER_LANGUAGE", priorLocale); }
+Console.WriteLine("OK: package, interactive calculations, search, fixed-page navigation and localised UI catalogues.");
 
 static void Add(ZipArchive zip, string name, string text)
 {

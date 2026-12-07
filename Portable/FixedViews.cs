@@ -1,3 +1,4 @@
+using Documentos;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -22,9 +23,9 @@ public sealed partial class ReaderView
         _navigation.Children.Add(Button("‹", () => ShowFixedPage(number - 1), number > 1));
         _navigation.Children.Add(Button($"{number} / {total}", ShowIndex));
         _navigation.Children.Add(Button("›", () => ShowFixedPage(number + 1), number < total));
-        _navigation.Children.Add(Button("Índice", ShowIndex));
-        _navigation.Children.Add(Button("Buscar", () => ShowSearch(true)));
-        _navigation.Children.Add(Button(_zoom == 1 ? "Ampliar" : "Ajustar", () =>
+        _navigation.Children.Add(Button(UiText.Get("Index"), ShowIndex));
+        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(true)));
+        _navigation.Children.Add(Button(_zoom == 1 ? UiText.Get("ZoomIn") : UiText.Get("Fit"), () =>
         {
             _zoom = _zoom == 1 ? 1.7 : 1;
             ShowFixedPage(number, focus);
@@ -36,7 +37,7 @@ public sealed partial class ReaderView
             var bitmap = new Bitmap(stream);
             _bitmaps.Add(bitmap);
             if (bitmap.PixelSize.Width != metadata.Width || bitmap.PixelSize.Height != metadata.Height)
-                throw new InvalidDataException("Las dimensiones de la página no coinciden.");
+                throw new InvalidDataException(UiText.Get("PageDimensions"));
             var canvas = new Canvas();
             var image = new Image { Source = bitmap, Stretch = Stretch.Fill };
             canvas.Children.Add(image);
@@ -92,8 +93,8 @@ public sealed partial class ReaderView
     private void ShowIndex()
     {
         ResetBody();
-        _body.Children.Add(Button("Volver a la página", () => ShowFixedPage(_fixedPage)));
-        _body.Children.Add(Text("Índice", 25, bold: true));
+        _body.Children.Add(Button(UiText.Get("BackToPage"), () => ShowFixedPage(_fixedPage)));
+        _body.Children.Add(Text(UiText.Get("Index"), 25, bold: true));
         foreach (var item in _fixed!.Document.Index)
             _body.Children.Add(Button(item.ToString(), () => ShowFixedPage(item.Page, item.TargetBox)));
     }

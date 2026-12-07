@@ -1,19 +1,28 @@
+[Leer en español](CONTRIBUTING.es.md)
+
 # Contributing to Dinter
 
-Dinter files can contain interactive data or preserve a fixed page layout. Test both a new document and an existing fixture when editing the format reader. Use synthetic data for examples, screenshots and tests.
+Dinter is a personal project maintained in spare time. Responses, reviews and releases can take a while. The aim is to grow a community of people building better ways to create, read and share interactive documents. You can help with code, design, languages, accessibility, examples or testing.
 
-1. Fork the repository and create a topic branch.
-2. Build the projects you changed and run the [format checks](Tests/FormatChecks/Program.cs).
-3. Open a pull request with the visible change and the platforms you exercised. For a format change, include a compatibility example and update both language versions of the specification.
+## Make your first contribution
+
+1. Check [open issues](https://github.com/xenano-labs/dinter/issues). For a large change, open an issue first with a concrete example so others can discuss the impact on the format and the readers.
+2. Fork the repository, create a branch, and make one focused change. Use synthetic data for examples, screenshots and tests.
+3. Build the projects you changed and run **dotnet run --project Tests/FormatChecks**. For a format change, include a compatibility example and update both language versions of the specification.
+4. Open a pull request describing what someone can do differently and which platforms you tested. Reviews and automated checks may suggest changes. Everyone is welcome to ask for clarification or help.
+
+## Translations
+
+User interface text lives in the .resx catalogues under **Core/Localization**. Add a catalogue named **Strings.<locale>.resx** and use the existing keys. The English catalogue provides the fallback for untranslated strings. When enabling the language on mobile, also update the platform's locale declaration. To preview a language on desktop, set the **DINTER_LANGUAGE** environment variable to its locale code before starting the viewer. Document text and example files are authored separately from the reader interface.
 
 ## Build locally
 
 | Component | Command or entry point |
 |---|---|
-| Core, CLI and format checks | **dotnet run --project Tests/FormatChecks** from the repository root |
-| Windows viewer | **dotnet build Unified/Unified.csproj -c Release** on Windows |
+| Core, CLI and format checks | **dotnet run --project Tests/FormatChecks** |
+| Windows viewer and HTML import | **dotnet build Unified/Unified.csproj -c Release** on Windows |
 | Linux and macOS viewer | **dotnet run --project Desktop** on a supported desktop |
-| Android | Change to **Android**, run **dotnet workload restore**, then **dotnet build -c Release**. The build needs the Android SDK and a compatible JDK. |
+| Android | Change to **Android**, run **dotnet workload restore**, then **dotnet build -c Release**, with the Android SDK and a compatible JDK installed. |
 | iOS | Follow the [iOS instructions](iOS/README.md) on a Mac with a matching Xcode installation. |
 
-The root and mobile SDK versions are in their **global.json** files. Run the mobile commands from their project folders. Never commit signing material or upload private reports as fixtures.
+The root and mobile SDK versions are in their **global.json** files. Run the mobile commands from their project folders. Never commit signing material or upload private reports as fixtures. See the [security policy](SECURITY.md) for private vulnerability reporting.

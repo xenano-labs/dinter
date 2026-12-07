@@ -1,0 +1,616 @@
+{
+  "format": "interactive-document",
+  "version": 1,
+  "title": "Dossier de coberturas · Proyecto Marea Norte · Obra civil",
+  "description": "Datos sintéticos para demostración. Sin validez contractual.",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Resumen",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#153B42",
+            "padding": [
+              12,
+              16,
+              12,
+              16
+            ],
+            "radius": 7
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "MAREA NORTE",
+              "style": {
+                "foreground": "#FFFFFF",
+                "fontSize": 15,
+                "fontWeight": 700
+              }
+            },
+            {
+              "type": "text",
+              "text": "Proyecto Marea Norte · Obra civil",
+              "style": {
+                "foreground": "#E4F3EF",
+                "fontSize": 13
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Dossier de coberturas",
+          "style": {
+            "foreground": "#142F36",
+            "fontSize": 39,
+            "fontWeight": 700
+          }
+        },
+        {
+          "type": "text",
+          "text": "El dossier reúne 27 coberturas simuladas en tres familias. Filtra por familia y estado, ordena los importes o selecciona dos coberturas para compararlas.",
+          "style": {
+            "fontSize": 16
+          }
+        },
+        {
+          "type": "image",
+          "resource": "recursos/cover.png",
+          "text": "Ejemplo de maquetación y consulta con datos inventados."
+        },
+        {
+          "type": "text",
+          "text": "Datos sintéticos para demostración. Sin validez contractual.",
+          "style": {
+            "fontSize": 13
+          }
+        },
+        {
+          "type": "link",
+          "title": "Explorar coberturas",
+          "page": "coverage",
+          "style": {
+            "background": "#153B42",
+            "foreground": "#FFFFFF",
+            "padding": [
+              4,
+              8,
+              4,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Coberturas",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#153B42",
+            "padding": [
+              12,
+              16,
+              12,
+              16
+            ],
+            "radius": 7
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "MAREA NORTE",
+              "style": {
+                "foreground": "#FFFFFF",
+                "fontSize": 15,
+                "fontWeight": 700
+              }
+            },
+            {
+              "type": "text",
+              "text": "Proyecto Marea Norte · Obra civil",
+              "style": {
+                "foreground": "#E4F3EF",
+                "fontSize": 13
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Coberturas",
+          "style": {
+            "foreground": "#142F36",
+            "fontSize": 28,
+            "fontWeight": 700
+          }
+        },
+        {
+          "type": "selector",
+          "id": "family-filter",
+          "title": "Familia",
+          "options": [
+            {
+              "label": "Todos",
+              "value": null
+            },
+            {
+              "label": "Daños materiales",
+              "value": "Daños materiales"
+            },
+            {
+              "label": "Riesgos específicos",
+              "value": "Riesgos específicos"
+            },
+            {
+              "label": "Gastos adicionales",
+              "value": "Gastos adicionales"
+            }
+          ]
+        },
+        {
+          "type": "selector",
+          "id": "status-filter",
+          "title": "Estado",
+          "options": [
+            {
+              "label": "Todos",
+              "value": null
+            },
+            {
+              "label": "Incluida",
+              "value": "Incluida"
+            },
+            {
+              "label": "Opcional",
+              "value": "Opcional"
+            },
+            {
+              "label": "Excluida",
+              "value": "Excluida"
+            }
+          ]
+        },
+        {
+          "type": "metric",
+          "title": "Coberturas visibles",
+          "id": "count",
+          "table": "coverages",
+          "operation": "count"
+        },
+        {
+          "type": "metric",
+          "title": "Límite máximo visible",
+          "id": "highest",
+          "table": "coverages",
+          "operation": "max",
+          "field": "limit"
+        },
+        {
+          "type": "table",
+          "id": "coverages",
+          "title": "Coberturas del dossier",
+          "dataset": "records",
+          "columns": [
+            "coverage",
+            "family",
+            "status",
+            "limit",
+            "excess"
+          ],
+          "details": [
+            "code",
+            "note"
+          ],
+          "sort": true,
+          "search": true,
+          "compare": true,
+          "style": {
+            "tableHeaderBackground": "#DFEDEA"
+          },
+          "filters": [
+            {
+              "field": "family",
+              "selector": "family-filter"
+            },
+            {
+              "field": "status",
+              "selector": "status-filter"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Consultar criterios",
+          "page": "method",
+          "style": {
+            "background": "#153B42",
+            "foreground": "#FFFFFF",
+            "padding": [
+              4,
+              8,
+              4,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "title": "Criterios",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#153B42",
+            "padding": [
+              12,
+              16,
+              12,
+              16
+            ],
+            "radius": 7
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "MAREA NORTE",
+              "style": {
+                "foreground": "#FFFFFF",
+                "fontSize": 15,
+                "fontWeight": 700
+              }
+            },
+            {
+              "type": "text",
+              "text": "Criterios",
+              "style": {
+                "foreground": "#E4F3EF",
+                "fontSize": 13
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Criterios",
+          "style": {
+            "foreground": "#142F36",
+            "fontSize": 28,
+            "fontWeight": 700
+          }
+        },
+        {
+          "type": "section",
+          "title": "Límite máximo visible",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Cada fila es una cobertura independiente. Los importes se expresan en euros. Un cero en las coberturas excluidas identifica la ausencia de importe. El máximo de las filas visibles es un indicador de lectura y no representa un capital asegurado total.",
+              "style": {
+                "fontSize": 15
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "Estado",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Incluida indica que la cobertura figura en la simulación. Opcional requiere una elección. Excluida indica que la simulación no la contempla.",
+              "style": {
+                "fontSize": 15
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Datos sintéticos para demostración. Sin validez contractual.",
+          "style": {
+            "fontSize": 13
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "records": {
+      "fields": [
+        {
+          "id": "code",
+          "label": "Referencia",
+          "type": "text"
+        },
+        {
+          "id": "family",
+          "label": "Familia",
+          "type": "text"
+        },
+        {
+          "id": "coverage",
+          "label": "Cobertura",
+          "type": "text"
+        },
+        {
+          "id": "status",
+          "label": "Estado",
+          "type": "text"
+        },
+        {
+          "id": "note",
+          "label": "Datos a revisar",
+          "type": "text"
+        },
+        {
+          "id": "limit",
+          "label": "Límite",
+          "type": "number",
+          "unit": "EUR"
+        },
+        {
+          "id": "excess",
+          "label": "Franquicia",
+          "type": "number",
+          "unit": "EUR"
+        }
+      ],
+      "rows": [
+        {
+          "code": "M-01",
+          "family": "Daños materiales",
+          "coverage": "Obra civil",
+          "status": "Incluida",
+          "limit": 57500,
+          "excess": 750,
+          "note": "Presupuestos y certificaciones de avance"
+        },
+        {
+          "code": "M-02",
+          "family": "Daños materiales",
+          "coverage": "Instalaciones",
+          "status": "Incluida",
+          "limit": 70000,
+          "excess": 1000,
+          "note": "Inventario y pruebas de puesta en marcha"
+        },
+        {
+          "code": "M-03",
+          "family": "Daños materiales",
+          "coverage": "Acopios en obra",
+          "status": "Incluida",
+          "limit": 82500,
+          "excess": 1250,
+          "note": "Registro de existencias y custodia"
+        },
+        {
+          "code": "M-04",
+          "family": "Daños materiales",
+          "coverage": "Equipos de obra",
+          "status": "Opcional",
+          "limit": 95000,
+          "excess": 1500,
+          "note": "Identificación y control de accesos"
+        },
+        {
+          "code": "M-05",
+          "family": "Daños materiales",
+          "coverage": "Bienes preexistentes",
+          "status": "Incluida",
+          "limit": 107500,
+          "excess": 1750,
+          "note": "Inventario previo y estado inicial"
+        },
+        {
+          "code": "M-06",
+          "family": "Daños materiales",
+          "coverage": "Materiales fuera de obra",
+          "status": "Incluida",
+          "limit": 120000,
+          "excess": 500,
+          "note": "Ubicación y trazabilidad de los materiales"
+        },
+        {
+          "code": "M-07",
+          "family": "Daños materiales",
+          "coverage": "Transporte interno",
+          "status": "Excluida",
+          "limit": 0,
+          "excess": 0,
+          "note": "Ruta y registro de movimientos"
+        },
+        {
+          "code": "M-08",
+          "family": "Daños materiales",
+          "coverage": "Trabajos temporales",
+          "status": "Opcional",
+          "limit": 145000,
+          "excess": 1000,
+          "note": "Plan de montaje y revisiones"
+        },
+        {
+          "code": "M-09",
+          "family": "Daños materiales",
+          "coverage": "Pruebas de funcionamiento",
+          "status": "Incluida",
+          "limit": 157500,
+          "excess": 1250,
+          "note": "Resultados y secuencia de pruebas"
+        },
+        {
+          "code": "M-10",
+          "family": "Riesgos específicos",
+          "coverage": "Incendio",
+          "status": "Incluida",
+          "limit": 170000,
+          "excess": 1500,
+          "note": "Plan de prevención y permisos de trabajo"
+        },
+        {
+          "code": "M-11",
+          "family": "Riesgos específicos",
+          "coverage": "Inundación",
+          "status": "Incluida",
+          "limit": 182500,
+          "excess": 1750,
+          "note": "Protecciones y registro meteorológico"
+        },
+        {
+          "code": "M-12",
+          "family": "Riesgos específicos",
+          "coverage": "Viento",
+          "status": "Opcional",
+          "limit": 195000,
+          "excess": 500,
+          "note": "Anclajes y revisión de elementos expuestos"
+        },
+        {
+          "code": "M-13",
+          "family": "Riesgos específicos",
+          "coverage": "Robo",
+          "status": "Incluida",
+          "limit": 207500,
+          "excess": 750,
+          "note": "Inventario y registro de cierre"
+        },
+        {
+          "code": "M-14",
+          "family": "Riesgos específicos",
+          "coverage": "Vandalismo",
+          "status": "Excluida",
+          "limit": 0,
+          "excess": 0,
+          "note": "Fecha, alcance y fotografías del incidente"
+        },
+        {
+          "code": "M-15",
+          "family": "Riesgos específicos",
+          "coverage": "Error de ejecución",
+          "status": "Incluida",
+          "limit": 232500,
+          "excess": 1250,
+          "note": "Informe técnico y alcance del daño"
+        },
+        {
+          "code": "M-16",
+          "family": "Riesgos específicos",
+          "coverage": "Daños por agua",
+          "status": "Opcional",
+          "limit": 245000,
+          "excess": 1500,
+          "note": "Localización de origen y registro de inspección"
+        },
+        {
+          "code": "M-17",
+          "family": "Riesgos específicos",
+          "coverage": "Desprendimiento",
+          "status": "Incluida",
+          "limit": 257500,
+          "excess": 1750,
+          "note": "Informe de estabilidad y secuencia de obra"
+        },
+        {
+          "code": "M-18",
+          "family": "Riesgos específicos",
+          "coverage": "Fenómenos eléctricos",
+          "status": "Incluida",
+          "limit": 270000,
+          "excess": 500,
+          "note": "Resultados de pruebas y protecciones"
+        },
+        {
+          "code": "M-19",
+          "family": "Gastos adicionales",
+          "coverage": "Retirada de escombros",
+          "status": "Incluida",
+          "limit": 282500,
+          "excess": 750,
+          "note": "Medición de residuos y justificantes"
+        },
+        {
+          "code": "M-20",
+          "family": "Gastos adicionales",
+          "coverage": "Honorarios técnicos",
+          "status": "Opcional",
+          "limit": 295000,
+          "excess": 1000,
+          "note": "Desglose de tareas y facturas"
+        },
+        {
+          "code": "M-21",
+          "family": "Gastos adicionales",
+          "coverage": "Reparación provisional",
+          "status": "Excluida",
+          "limit": 0,
+          "excess": 0,
+          "note": "Presupuesto y alcance provisional"
+        },
+        {
+          "code": "M-22",
+          "family": "Gastos adicionales",
+          "coverage": "Aceleración de trabajos",
+          "status": "Incluida",
+          "limit": 320000,
+          "excess": 1500,
+          "note": "Comparación de plazos y costes"
+        },
+        {
+          "code": "M-23",
+          "family": "Gastos adicionales",
+          "coverage": "Salvamento",
+          "status": "Incluida",
+          "limit": 332500,
+          "excess": 1750,
+          "note": "Registro de actuaciones y costes"
+        },
+        {
+          "code": "M-24",
+          "family": "Gastos adicionales",
+          "coverage": "Reposición documental",
+          "status": "Opcional",
+          "limit": 345000,
+          "excess": 500,
+          "note": "Inventario de documentos afectados"
+        },
+        {
+          "code": "M-25",
+          "family": "Gastos adicionales",
+          "coverage": "Daños a terceros",
+          "status": "Incluida",
+          "limit": 357500,
+          "excess": 750,
+          "note": "Descripción del incidente y partes afectadas"
+        },
+        {
+          "code": "M-26",
+          "family": "Gastos adicionales",
+          "coverage": "Mantenimiento",
+          "status": "Incluida",
+          "limit": 370000,
+          "excess": 1000,
+          "note": "Calendario y partes de mantenimiento"
+        },
+        {
+          "code": "M-27",
+          "family": "Gastos adicionales",
+          "coverage": "Interrupción de obra",
+          "status": "Incluida",
+          "limit": 382500,
+          "excess": 1250,
+          "note": "Cronograma de referencia e hitos"
+        }
+      ]
+    }
+  }
+}

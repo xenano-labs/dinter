@@ -43,14 +43,14 @@ public sealed partial class ReaderView
     {
         if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme is "https" or "http" &&
             TopLevel.GetTopLevel(this)?.Launcher is { } launcher && !await launcher.LaunchUriAsync(uri))
-            Notice("No se pudo abrir el enlace.");
+            Notice(UiText.Get("OpenLinkError"));
     }
 
     private StackPanel VideoLink(Block block)
     {
         var view = new StackPanel { Spacing = 6 };
         view.Children.Add(Text(block.Title!, 18, bold: true));
-        view.Children.Add(Button("Abrir vídeo", async () => await OpenLinkAsync(block.Url!)));
+        view.Children.Add(Button(UiText.Get("OpenVideo"), async () => await OpenLinkAsync(block.Url!)));
         return view;
     }
 
@@ -108,7 +108,7 @@ public sealed partial class ReaderView
             content.Children.Add(image);
         }
         catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException)
-        { content.Children.Add(Text("No se pudo mostrar la imagen.")); }
+        { content.Children.Add(Text(UiText.Get("NoImage"))); }
         content.Children.Add(Text(block.Text!, 13, "#49645B"));
         return content;
     }

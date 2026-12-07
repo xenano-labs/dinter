@@ -36,14 +36,16 @@ public sealed partial class MainActivity : Activity
     protected override void OnCreate(Bundle? state)
     {
         base.OnCreate(state);
+        if (Resources?.Configuration?.Locales?.Get(0)?.ToLanguageTag() is { Length: > 0 } language)
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
         BuildShell();
         if (OperatingSystem.IsAndroidVersionAtLeast(35))
         {
             int lightStatus = (int)WindowInsetsControllerAppearance.LightStatusBars;
             Window?.InsetsController?.SetSystemBarsAppearance(lightStatus, lightStatus);
         }
-        _content.AddView(Label("Abre un documento interactivo", 25, true));
-        _content.AddView(Label("Elige en tu dispositivo el archivo .dinter que quieres leer.", 16));
+        _content.AddView(Label(UiText.Get("OpenInteractive"), 25, true));
+        _content.AddView(Label(UiText.Get("ChooseDeviceRead"), 16));
         string? saved = state?.GetString("document");
         if (saved is not null && Uri.Parse(saved) is { } uri)
             _ = OpenAsync(uri, state?.GetString("page"));
@@ -85,7 +87,7 @@ public sealed partial class MainActivity : Activity
         var name = Label("Dinter", 22, true, "#FFFFFF");
         name.SetPadding(Dp(10), 0, 0, 0);
         header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
-        header.AddView(Action("Abrir documento", Pick));
+        header.AddView(Action(UiText.Get("OpenDocument"), Pick));
         root.AddView(header);
         _navigation = Column();
         _navigation.SetPadding(Dp(14), 0, Dp(14), 0);
@@ -130,14 +132,14 @@ public sealed partial class MainActivity : Activity
             var document = await Task.Run(async () =>
             {
                 using Stream source = ContentResolver!.OpenInputStream(uri) ??
-                    throw new IOException("El proveedor no entregó el archivo.");
+                    throw new IOException(UiText.Get("FileProviderError"));
                 await using (var output = File.Create(file))
                 {
                     var buffer = new byte[65536];
                     while (await source.ReadAsync(buffer) is > 0 and var count)
                     {
                         if (output.Length + count > 256L * 1024 * 1024)
-                            throw new InvalidDataException("El archivo supera el límite de 256 MiB.");
+                            throw new InvalidDataException(UiText.Get("FileTooLarge"));
                         await output.WriteAsync(buffer.AsMemory(0, count));
                     }
                 }
@@ -167,8 +169,8 @@ public sealed partial class MainActivity : Activity
             or Java.IO.IOException or Java.Lang.SecurityException or ArgumentException or JsonException)
         {
             if (generation == _generation && !IsFinishing)
-                new AlertDialog.Builder(this).SetTitle("No se pudo abrir el documento")!
-                    .SetMessage(error.Message)!.SetPositiveButton("Cerrar", (_, _) => { })!.Show();
+                new AlertDialog.Builder(this).SetTitle(UiText.Get("OpenError"))!
+                    .SetMessage(error.Message)!.SetPositiveButton(UiText.Get("Close"), (_, _) => { })!.Show();
         }
         finally { File.Delete(file); }
     }
@@ -179,7 +181,7 @@ public sealed partial class MainActivity : Activity
         using (var zip = ZipFile.OpenRead(file))
         {
             if (zip.GetEntry("manifest.json") is not { Length: > 0 and <= 12582912 } manifest)
-                throw new InvalidDataException("Falta la definición del documento o supera el tamaño admitido.");
+                throw new InvalidDataException(UiText.Get("MissingManifest"));
             using Stream data = manifest.Open();
             using var json = JsonDocument.Parse(data);
             fixedLayout = json.RootElement.ValueKind == JsonValueKind.Object &&
@@ -200,12 +202,12 @@ public sealed partial class MainActivity : Activity
         _content.RemoveAllViews();
         Page[] pages = _publication!.Definition.Pages;
         var bar = Row();
-        if (_history.Count > 0) bar.AddView(Action("Volver", Return));
+        if (_history.Count > 0) bar.AddView(Action(UiText.Get("Back"), Return));
         if (pages.Length > 1)
             bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),
-                index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, "Sección"),
+                index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, UiText.Get("Section")),
                 new LinearLayout.LayoutParams(0, -2, 1));
-        bar.AddView(Action("Buscar", SearchDocument));
+        bar.AddView(Action(UiText.Get("Search"), SearchDocument));
         _navigation.AddView(bar);
         LinearLayout body = Column();
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
@@ -228,16 +230,16 @@ public sealed partial class MainActivity : Activity
 
     private void SearchDocument()
     {
-        var query = SearchField("Texto que quieres encontrar");
-        new AlertDialog.Builder(this).SetTitle("Buscar en el documento")!.SetView(query)!
-            .SetNegativeButton("Cancelar", (_, _) => { })!.SetPositiveButton("Buscar", (_, _) =>
+        var query = SearchField(UiText.Get("SearchPrompt"));
+        new AlertDialog.Builder(this).SetTitle(UiText.Get("SearchDocument"))!.SetView(query)!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!.SetPositiveButton(UiText.Get("Search"), (_, _) =>
             {
                 var hits = _session!.Search(query.Text ?? "").Take(50).ToArray();
-                var dialog = new AlertDialog.Builder(this).SetTitle("Resultados")!;
-                if (hits.Length == 0) dialog.SetMessage("Sin coincidencias.");
+                var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("Results"))!;
+                if (hits.Length == 0) dialog.SetMessage(UiText.Get("NoMatches"));
                 else dialog.SetItems(hits.Select(hit => $"{hit.PageTitle} · {hit.Excerpt}").ToArray(),
                     (_, args) => Navigate(hits[args.Which].PageId));
-                dialog.SetNegativeButton("Cerrar", (_, _) => { })!.Show();
+                dialog.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Show();
             })!.Show();
     }
 

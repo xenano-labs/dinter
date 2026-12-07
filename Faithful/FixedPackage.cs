@@ -1,3 +1,4 @@
+using Documentos;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -9,13 +10,13 @@ internal sealed record IndexedRow(string Text, double[] Box);
 internal sealed record FixedPage(string Image, int Width, int Height, IndexedRow[] Rows);
 internal sealed record IndexItem(string Title, int Page, int? SourcePage = null, double[]? SourceBox = null, double[]? TargetBox = null)
 {
-    public override string ToString() => $"{Title}  ·  pág. {Page}";
+    public override string ToString() => Title + "  ·  " + UiText.Format("PageShort", Page);
 }
 internal sealed record FixedDocument(string Format, int Version, string Mode, string Title, string SourceSha256,
     FixedPage[] Pages, IndexItem[] Index);
 internal sealed record SearchHit(int Page, string Text, double[] Box)
 {
-    public override string ToString() => $"Pág. {Page} · {Text}";
+    public override string ToString() => UiText.Format("PageSearch", Page) + " · " + Text;
 }
 
 internal sealed partial class FixedPackage : IDisposable

@@ -11,6 +11,10 @@ Dinter es un proyecto personal que mantengo en mi tiempo libre. Puedo tardar en 
 3. Compila los proyectos que cambies y ejecuta **dotnet run --project Tests/FormatChecks**. Si modificas el formato, incluye un ejemplo de compatibilidad y actualiza la especificación en ambos idiomas.
 4. Abre un pull request explicando qué cambia para el usuario y en qué plataformas lo has probado. Si una revisión o prueba pide cambios, puedes solicitar ayuda o aclaraciones.
 
+## Mantener al día la skill de creación
+
+Revisa [`$dinter-documents`](.agents/skills/dinter-documents/SKILL.md) antes de publicar una versión mayor o cuando un cambio afecte de forma sustancial al formato, a los controles disponibles o al flujo de uso de la CLI. Contrasta sus instrucciones con la especificación, la CLI y los ejemplos, y corrige las que hayan quedado desactualizadas. Los arreglos rutinarios y los cambios visuales normalmente no requieren editar la skill.
+
 ## Traducciones
 
 El texto de la interfaz está en catálogos .resx en **Core/Localization**. Añade un catálogo **Strings.<idioma>.resx** y reutiliza las claves existentes. El catálogo inglés se usa cuando falta una traducción. Para ofrecer el idioma en móviles, actualiza también la declaración de idiomas de la plataforma. En escritorio puedes fijar **DINTER_LANGUAGE** antes de iniciar el visor para comprobar una traducción. Los textos de los documentos y los ejemplos se preparan aparte.

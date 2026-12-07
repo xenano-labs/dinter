@@ -7,6 +7,8 @@ description: Design, create, and read interactive Dinter documents. Use for .din
 
 Use the [v1 JSON Schema](../../../Spec/manifest.schema.json) and a working manifest in [English](../../../Examples/ladera-en/manifest.json) or [Spanish](../../../Examples/ladera/manifest.json). Resolve these references from the skill folder. If the skill is installed by itself, get the schema, example and tooling from the [Dinter repository](https://github.com/xenano-labs/dinter). Use the language requested for the document and preserve the source data, units and provenance.
 
+The examples describe the repository revision that ships this skill. If the user targets a different Dinter release, check its [format overview](../../../Spec/FORMAT.en.md) and use the schema and tools for that release.
+
 ## Create an interactive .dinter
 
 1. Use a UTF-8 manifest with `format: "interactive-document"` and `version: 1`. Build views around the reader's tasks. Reuse typed datasets, stable IDs and the controls declared in the schema. For a dashboard, start from the sample's shared selector, table and recalculating metric. Check at least one filter with a known result.

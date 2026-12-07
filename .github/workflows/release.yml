@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require a release commit from main
-        run: git merge-base --is-ancestor HEAD origin/main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
 
   build:
     needs: reviewed-source
@@ -39,5 +39,6 @@ jobs:
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag             --title "Dinter $GITHUB_REF_NAME" --generate-notes release/*

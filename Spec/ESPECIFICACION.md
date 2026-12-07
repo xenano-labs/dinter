@@ -1,7 +1,7 @@
 ---
 timestamp: 2026-12-04
 ---
-# Documentos interactivos .dinter, versión 1
+# Documentos interactivos .dint, versión 1
 
 ## Problema y por qué
 
@@ -25,7 +25,7 @@ Navegar por páginas, buscar en títulos y datos, abrir secciones, usar desplega
 
 ## Qué resultado obtiene
 
-El creador obtiene un archivo .dinter listo para copiar. El destinatario ve una publicación en cuyo interior puede consultar los datos y obtener resultados derivados de los filtros de su sesión.
+El creador obtiene un archivo .dint listo para copiar. El destinatario ve una publicación en cuyo interior puede consultar los datos y obtener resultados derivados de los filtros de su sesión.
 
 ## Qué debe respetar
 
@@ -45,7 +45,7 @@ Estos bloques requieren un visor que admita `input`. [Ejemplo en español](../Ex
 
 ### Contenedor
 
-Un .dinter es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes son PNG o JPEG.
+Un .dint es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes son PNG o JPEG.
 
 El manifiesto declara `format: "interactive-document"` y `version: 1`. Requiere un título y al menos una página. Cada página contiene un identificador, un título y bloques en orden de lectura. Los identificadores admiten letras ASCII, números, guion y guion bajo. Los identificadores de página son únicos. Los identificadores de bloque que se declaren son únicos en todo el documento. Se rechazan las versiones o tipos de bloque desconocidos, las propiedades sin definir y los nombres JSON duplicados.
 
@@ -86,14 +86,14 @@ El bloque `video` guarda la URL. Al pulsar Reproducir, el visor descarga un MP4 
 `manifest.schema.json` describe la estructura para herramientas de autoría. El comando de validación verifica además los identificadores únicos, las referencias entre elementos, los tipos de los datos y las entradas reales del paquete.
 
 ```powershell
-.\herramientas\dinter.exe empaquetar .\manifest.json .\mi-documento.dinter
-.\herramientas\dinter.exe validar .\mi-documento.dinter
-.\herramientas\dinter.exe inspeccionar .\mi-documento.dinter --json
+.\herramientas\dinter.exe empaquetar .\manifest.json .\mi-documento.dint
+.\herramientas\dinter.exe validar .\mi-documento.dint
+.\herramientas\dinter.exe inspeccionar .\mi-documento.dint --json
 ```
 
 La primera operación crea una publicación nueva. Si el destino existe, debe elegirse otra ruta. La inspección entrega el manifiesto original como JSON y un inventario de recursos. Los comandos devuelven 0 si terminan correctamente, 1 si falla la lectura o validación y 2 ante argumentos incorrectos.
 
-Una instrucción para un asistente con herramientas puede ser «Devuélveme un .dinter versión 1 conforme a la especificación y al esquema adjuntos. Crea el manifiesto y sus recursos, empaqueta el archivo con dinter, valídalo y entrégalo». Se incluyen dos ejemplos completos que se pueden volver a empaquetar.
+Una instrucción para un asistente con herramientas puede ser «Devuélveme un .dint versión 1 conforme a la especificación y al esquema adjuntos. Crea el manifiesto y sus recursos, empaqueta el archivo con dinter, valídalo y entrégalo». Se incluyen dos ejemplos completos que se pueden volver a empaquetar.
 
 ## Criterios de aceptación
 
@@ -101,7 +101,7 @@ Una instrucción para un asistente con herramientas puede ser «Devuélveme un .
 - Cambiar un filtro actualiza la tabla y los indicadores. Orden, búsqueda, comparación, detalle y enlaces internos funcionan en el visor.
 - Las imágenes incluidas se muestran desde los bytes del archivo. Un paquete inválido produce un error de lectura legible.
 - La suma SHA-256 de cada publicación es idéntica antes y después de las interacciones.
-- Una instalación por usuario ofrece apertura de .dinter y desinstalación mediante Aplicaciones instaladas.
+- Una instalación por usuario ofrece apertura de .dint y desinstalación mediante Aplicaciones instaladas.
 
 ## Cómo lo demuestra
 
@@ -117,5 +117,5 @@ Una hoja de cálculo ya permite filtrar y recalcular, y es útil cuando los dest
 
 ## Puntos a clarificar
 
-- **Suposición tomada**. La extensión provisional de la versión 1 es .dinter.
+- La extensión de publicación es .dint. El visor también lee los archivos publicados con la extensión anterior .dinter.
 - **Decisión diferida**. Las próximas versiones definirán sus nuevos componentes y reglas de compatibilidad cuando se especifiquen.

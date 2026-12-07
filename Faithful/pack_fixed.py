@@ -63,6 +63,8 @@ def build_index(pages, index_pages):
 
 
 def publish(source, destination, title, index_pages):
+    if destination.suffix.lower() != '.dint':
+        raise ValueError('El archivo de destino debe tener la extensión .dint.')
     destination.parent.mkdir(exist_ok=True, parents=True)
     with pymupdf.open(source) as pdf:
         pages = []

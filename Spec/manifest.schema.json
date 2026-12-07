@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Manifiesto .dinter, versión 1",
+  "title": "Manifiesto .dint, versión 1",
   "type": "object",
   "properties": {
     "format": {

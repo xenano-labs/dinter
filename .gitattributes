@@ -4,5 +4,6 @@
 *.yaml text eol=lf
 *.sh text eol=lf
 LICENSE whitespace=-blank-at-eol
+*.dint binary
 *.dinter binary
 *.pdf binary

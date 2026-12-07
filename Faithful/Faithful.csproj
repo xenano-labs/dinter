@@ -12,6 +12,6 @@
   <ItemGroup><Page Include="../Viewer/Theme.xaml" Link="SharedTheme.xaml" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
   <ItemGroup Condition="'$(StartupDocument)' != ''">
-    <EmbeddedResource Include="$(StartupDocument)" LogicalName="Dinter.Startup.dinter" />
+    <EmbeddedResource Include="$(StartupDocument)" LogicalName="Dinter.Startup.dint" />
   </ItemGroup>
 </Project>

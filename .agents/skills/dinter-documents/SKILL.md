@@ -1,6 +1,6 @@
 ---
 name: dinter-documents
-description: Design, create, and read interactive Dinter documents. Use for .dinter requests, attachments, or conversions that benefit from dashboards, native controls, rich media, and branded layouts.
+description: Design, create, and read interactive Dinter documents. Use for .dint requests, .dint or legacy .dinter attachments, or conversions that benefit from dashboards, native controls, rich media, and branded layouts.
 ---
 
 # Dinter documents
@@ -9,7 +9,7 @@ Use the [v1 JSON Schema](../../../Spec/manifest.schema.json) and a working manif
 
 The examples describe the repository revision that ships this skill. If the user targets a different Dinter release, check its [format overview](../../../Spec/FORMAT.en.md) and use the schema and tools for that release.
 
-## Create an interactive .dinter
+## Create an interactive .dint
 
 1. Use a UTF-8 manifest with `format: "interactive-document"` and `version: 1`. Build views around the reader's tasks. Reuse typed datasets, stable IDs and the controls declared in the schema. For a dashboard, start from the sample's shared selector, table and recalculating metric. Check at least one filter with a known result.
 2. Package local PNG or JPEG files under `recursos/` and reference them in `image` blocks with a text description. For in-document video where supported, use a `video` block with a title and a direct HTTPS URL with no username or password whose path ends in `.mp4`. Images travel with the file. The MP4 needs connectivity, Windows limits playback to 128 MiB, and Linux, macOS and iOS offer an external link. Use a `link` block for a video platform page.
@@ -35,13 +35,15 @@ Use the [styled input example in English](../../../Examples/inputs/manifest.en.j
 From the Dinter repository root with its .NET SDK installed, substitute the actual manifest and output paths. The following works in Bash and PowerShell 7 or later.
 
 ```sh
-dotnet run --project Tool -- pack ./manifest.json ./Report.dinter && dotnet run --project Tool -- validate ./Report.dinter
-dotnet run --project Tool -- inspect ./Report.dinter --json
+dotnet run --project Tool -- pack ./manifest.json ./Report.dint && dotnet run --project Tool -- validate ./Report.dint
+dotnet run --project Tool -- inspect ./Report.dint --json
 ```
 
-Run the inspection command only after successful packaging and validation. If a standalone Dinter CLI is available, use `dinter` in place of `dotnet run --project Tool --`. Attach the validated `.dinter` when the environment can deliver files. For text-only output, return the manifest and the exact list of required local resources, with their intended paths.
+Run the inspection command only after successful packaging and validation. If a standalone Dinter CLI is available, use `dinter` in place of `dotnet run --project Tool --`. Attach the validated `.dint` when the environment can deliver files. For text-only output, return the manifest and the exact list of required local resources, with their intended paths.
 
-## Read a .dinter
+## Read a .dint
 
-- For interactive v1, run `dinter inspect FILE.dinter --json` or the equivalent .NET command. Use the manifest to identify views, filters, data and metrics. Distinguish source values from your calculations. The resource inventory describes packaged files. Request the actual assets separately if you need to analyse their visual or audio content.
-- If the platform rejects a `.dinter` attachment, ask for the JSON exported by `inspect --json` and any necessary assets. Use the [format overview](../../../Spec/FORMAT.en.md) and a compatible reader for fixed-page v2.
+The CLI and reader also accept existing .dinter files. Save new documents with .dint.
+
+- For interactive v1, run `dinter inspect FILE.dint --json` or the equivalent .NET command. Use the manifest to identify views, filters, data and metrics. Distinguish source values from your calculations. The resource inventory describes packaged files. Request the actual assets separately if you need to analyse their visual or audio content.
+- If the platform rejects a `.dint` attachment, ask for the JSON exported by `inspect --json` and any necessary assets. Use the [format overview](../../../Spec/FORMAT.en.md) and a compatible reader for fixed-page v2.

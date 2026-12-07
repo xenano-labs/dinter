@@ -77,7 +77,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_busy || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return;
         var type = new FilePickerFileType(UiText.Get("DinterFile"))
         {
-            Patterns = ["*.dinter"], MimeTypes = ["application/vnd.dinter.document", "application/zip"],
+            Patterns = [$"*{Contract.Extension}", $"*{Contract.LegacyExtension}"], MimeTypes = ["application/vnd.dinter.document", "application/zip"],
             AppleUniformTypeIdentifiers = ["app.dinter.document"]
         };
         try
@@ -103,11 +103,11 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private async Task OpenAsync(string name, Func<Task<Stream>> getStream)
     {
         if (_busy || _disposed) return;
-        if (!name.EndsWith(".dinter", StringComparison.OrdinalIgnoreCase))
+        if (!Contract.IsDocumentPath(name))
         { Notice(UiText.Get("ChooseDinter")); return; }
         _busy = true;
         _notice.IsVisible = false;
-        var local = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.dinter");
+        var local = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}{Contract.Extension}");
         try
         {
             using (Stream input = await getStream())

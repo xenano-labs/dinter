@@ -126,20 +126,23 @@ internal static class Verification
             const string extensionPath = @"Software\Classes\.dinter";
             const string betaPath = @"Software\Classes\DocumentosInteractivos.Documento.1\shell\open\command";
             const string releasePath = @"Software\Classes\Dinter.Documento.2\shell\open\command";
-            const string choicePath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.dinter\UserChoice";
+            const string choicePath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.dint\UserChoice";
             using RegistryKey beta = account.CreateSubKey(betaPath);
             beta.SetValue("", "\"C:\\Beta\\VisorDocumentos.exe\" \"%1\"");
             using RegistryKey extension = account.CreateSubKey(extensionPath);
             extension.SetValue("", Setup.BetaId);
-            Require(Setup.Register(account, installed, Setup.BetaId), "El programa unificado recibe la asociación de la beta.");
+            Require(Setup.Register(account, installed, _ => null), "El programa unificado recibe la asociación de la beta.");
+            using RegistryKey? canonical = account.OpenSubKey(@"Software\Classes\.dint");
+            Require(canonical?.GetValue("") as string == Setup.DocumentId, "La asociación .dint apunta al visor.");
             using (RegistryKey? command = account.OpenSubKey(releasePath))
                 Require(command?.GetValue("") as string == Setup.OpenCommand(installed), "Comando de Windows apunta al visor unificado.");
             Require(extension.GetValue("") as string == Setup.DocumentId &&
                 beta.GetValue("") as string == "\"C:\\Beta\\VisorDocumentos.exe\" \"%1\"", "El registro de la beta se conserva.");
             using (RegistryKey choice = account.CreateSubKey(choicePath)) choice.SetValue("ProgId", "Otro.Visor");
-            Require(!Setup.Register(account, installed, Setup.DocumentId), "Se conserva la elección explícita del usuario.");
+            Require(!Setup.Register(account, installed, _ => null), "Se conserva la elección explícita del usuario.");
             Setup.Unregister(account);
-            Require(extension.GetValue("") as string == Setup.BetaId && account.OpenSubKey(releasePath) is null,
+            Require(extension.GetValue("") as string == Setup.BetaId && canonical?.GetValue("") is null &&
+                account.OpenSubKey(releasePath) is null,
                 "Desinstalación del visor nuevo restaura la asociación anterior.");
         }
         return "Registro de instalación, asociación, elección protegida y desinstalación verificados en una copia aislada.";

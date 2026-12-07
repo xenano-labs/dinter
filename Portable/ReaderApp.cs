@@ -1,4 +1,5 @@
 using Avalonia;
+using Documentos;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
@@ -47,7 +48,7 @@ public sealed class ReaderApp : Application
             using Stream? icon = typeof(ReaderApp).Assembly.GetManifestResourceStream("Dinter.Icon.png");
             if (icon is not null) window.Icon = new WindowIcon(icon);
             window.Closed += (_, _) => view.Dispose();
-            if (desktop.Args?.FirstOrDefault(path => path.EndsWith(".dinter", StringComparison.OrdinalIgnoreCase)) is { } path)
+            if (desktop.Args?.FirstOrDefault(Contract.IsDocumentPath) is { } path)
                 window.Opened += async (_, _) => await view.OpenPathAsync(path);
             desktop.MainWindow = window;
         }

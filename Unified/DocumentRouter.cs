@@ -60,7 +60,7 @@ internal sealed class DocumentRouter(bool showWindows = true)
 
     internal static bool IsFixed(string path)
     {
-        if (!Path.GetExtension(path).Equals(".dinter", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!Contract.IsDocumentPath(path)) return false;
         try
         {
             using ZipArchive archive = ZipFile.OpenRead(path);

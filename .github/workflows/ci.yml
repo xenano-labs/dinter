@@ -20,8 +20,8 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet run --project Tests/FormatChecks -c Release
-      - run: dotnet run --project Tool -c Release -- pack Examples/ladera/manifest.json "${{ runner.temp }}/ladera.dinter"
-      - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dinter"
+      - run: dotnet run --project Tool -c Release -- pack Examples/ladera/manifest.json "${{ runner.temp }}/ladera.dint"
+      - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dint"
 
   windows:
     name: Windows x64

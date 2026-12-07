@@ -5,8 +5,8 @@ namespace Dinter.Faithful;
 
 public partial class App : Application
 {
-    internal const string DefaultDocument = "Documento.dinter";
-    internal const string StartupResource = "Dinter.Startup.dinter";
+    internal const string DefaultDocument = "Documento.dint";
+    internal const string StartupResource = "Dinter.Startup.dint";
 
     protected override void OnStartup(StartupEventArgs args)
     {

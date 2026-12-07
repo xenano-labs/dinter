@@ -25,9 +25,9 @@ try
             break;
         default:
             Console.WriteLine("""
-                dinter empaquetar <manifest.json> <archivo.dinter>
-                dinter validar <archivo.dinter>
-                dinter inspeccionar <archivo.dinter> [--json]
+                dinter empaquetar <manifest.json> <archivo.dint>
+                dinter validar <archivo.dint>
+                dinter inspeccionar <archivo.dint> [--json]
                 """);
             return args.Length == 0 || args.SequenceEqual(["--help"]) ? 0 : 2;
     }

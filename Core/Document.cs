@@ -49,7 +49,10 @@ public sealed record PublishedDocument(Document Definition, IReadOnlyDictionary<
 public static class Contract
 {
     public const string Format = "interactive-document";
-    public const string Extension = ".dinter";
+    public const string Extension = ".dint";
+    public const string LegacyExtension = ".dinter";
+    public static bool IsDocumentPath(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() is Extension or LegacyExtension;
     public const int Version = 1;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {

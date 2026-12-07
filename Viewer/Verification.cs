@@ -20,18 +20,18 @@ internal static class Verification
         {
             string[] original = [Hash(first), Hash(second)];
             var outgoing = new List<string>();
-            string saveAs = Path.Combine(output, "importado.dinter");
+            string saveAs = Path.Combine(output, "importado.dint");
             string? selected = null;
             int savePrompts = 0;
             var window = new MainWindow(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
             string[] filters = MainWindow.CreateOpenDialog().Filter.Split('|');
-            Require(filters[1] == "*.dinter;*.html;*.htm" &&
+            Require(filters[1] == "*.dint;*.dinter;*.html;*.htm" &&
                 MainWindow.CreateOpenDialog(htmlOnly: true).Filter.Split('|')[1] == "*.html;*.htm",
                 "Filtros de los selectores de archivos");
             Require(window.AllowDrop && !await window.OpenDroppedDocumentAsync(FileDrop("ignorar.txt")) &&
                 !await window.OpenDroppedDocumentAsync(FileDrop(first, second)), "Arrastre de archivos compatibles de uno en uno");
             Capture(window, output, "inicio", 1200, 800);
-            Require(await window.OpenDroppedDocumentAsync(FileDrop(first)), "Apertura de .dinter desde un arrastre");
+            Require(await window.OpenDroppedDocumentAsync(FileDrop(first)), "Apertura de .dint desde un arrastre");
             Require(TextIs(window.ContentHost, "6") && TextIs(window.ContentHost, "150 ms"), "Indicadores iniciales");
             Capture(window, output, "resultados", 1200, 800);
 
@@ -131,13 +131,13 @@ internal static class Verification
             Click(window.PublishButton);
             await WaitUntilAsync(() => window.PublishButton.IsEnabled);
             Require(savePrompts == 1 && Package.Open(saveAs).Resources.Count == 1 &&
-                window.StatusText.Text == "Guardado como importado.dinter", "Guardado solo bajo petición explícita");
+                window.StatusText.Text == "Guardado como importado.dint", "Guardado solo bajo petición explícita");
 
             if (htmlExample is not null)
             {
                 selected = htmlExample;
                 string exampleHash = Hash(htmlExample);
-                var existing = Directory.GetFiles(Path.GetDirectoryName(htmlExample)!, "*.dinter").Order().ToArray();
+                var existing = Directory.GetFiles(Path.GetDirectoryName(htmlExample)!, "*.dint").Order().ToArray();
                 var fromWelcome = new MainWindow(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
                 Click(ButtonNamed(fromWelcome.ContentHost, "Elegir documento"));
                 await WaitUntilAsync(() => fromWelcome.OpenButton.IsEnabled);
@@ -145,7 +145,7 @@ internal static class Verification
                     Hash(htmlExample) == exampleHash && savePrompts == 1, "Apertura del HTML de prueba desde Elegir documento");
                 Require(await window.OpenDroppedDocumentAsync(FileDrop(htmlExample)) &&
                     TextIs(window.ContentHost, "Observación de una flor") && savePrompts == 1 &&
-                    existing.SequenceEqual(Directory.GetFiles(Path.GetDirectoryName(htmlExample)!, "*.dinter").Order()),
+                    existing.SequenceEqual(Directory.GetFiles(Path.GetDirectoryName(htmlExample)!, "*.dint").Order()),
                     "Arrastre del HTML de prueba sin publicación ni segundo diálogo");
                 VerifyVideoPresent(fromWelcome);
                 Require(Nodes(fromWelcome.ContentHost).OfType<Border>().Any(border =>
@@ -167,13 +167,13 @@ internal static class Verification
                 Capture(fromWelcome, output, "prueba-html-abierta", 1200, 1050);
                 fromWelcome.Scroll.ScrollToVerticalOffset(760);
                 Capture(fromWelcome, output, "prueba-html-analisis", 1200, 900);
-                saveAs = Path.Combine(output, "Prueba-Dinter-con-estilos.dinter");
+                saveAs = Path.Combine(output, "Prueba-Dinter-con-estilos.dint");
                 if (File.Exists(saveAs)) File.Delete(saveAs);
                 Click(fromWelcome.PublishButton);
                 await WaitUntilAsync(() => fromWelcome.PublishButton.IsEnabled);
                 Require(savePrompts == 2 && await window.OpenDocumentAsync(saveAs) &&
                     TextIs(window.ContentHost, "28 s") && RowTitles(window, "tabla-1").Length == 3,
-                    "El .dinter conserva estilos y controles, y reabre con sus valores iniciales");
+                    "El .dint conserva estilos y controles, y reabre con sus valores iniciales");
                 Require(Nodes(window.ContentHost).OfType<Border>().Any(border =>
                         border.Background is SolidColorBrush fill && fill.Color == Color.FromRgb(0x19, 0x27, 0x43)) &&
                     Nodes(window.ContentHost).OfType<DocumentVideo>().Count() == 1, "Estilos y vídeo conservados tras publicar");
@@ -182,7 +182,7 @@ internal static class Verification
             {
                 string originalVideo = Hash(videoDocument);
                 Require(await window.OpenDocumentAsync(videoDocument) && TextIs(window.ContentHost, "28 s"),
-                    "Apertura del .dinter corregido y conservación de sus datos");
+                    "Apertura del .dint corregido y conservación de sus datos");
                 Capture(window, output, "dinter-con-video", 1200, 800);
                 await VerifyVideoTransferAsync(window, output);
                 Nodes(window.ContentHost).OfType<ComboBox>().First().SelectedIndex = 2;
@@ -191,7 +191,7 @@ internal static class Verification
             }
             await VerifyCommonControlsAsync(window, output);
 
-            string bad = Path.Combine(output, "invalido.dinter");
+            string bad = Path.Combine(output, "invalido.dint");
             File.WriteAllText(bad, "Este fichero no es un paquete.");
             Require(!window.TryOpen(bad) && window.Banner.Visibility == Visibility.Visible, "Rechazo visible de un paquete inválido");
             Require(original.SequenceEqual(new[] { Hash(first), Hash(second) }), "Archivos originales intactos");
@@ -284,7 +284,7 @@ internal static class Verification
     private static async Task VerifyCommonControlsAsync(MainWindow window, string output)
     {
         string source = Path.Combine(output, "Controles-Dinter.html");
-        string exported = Path.ChangeExtension(source, ".dinter");
+        string exported = Path.ChangeExtension(source, ".dint");
         File.WriteAllText(source, """
             <!doctype html><meta charset="utf-8"><title>Controles de un informe</title>
             <style>
@@ -348,7 +348,7 @@ internal static class Verification
         if (File.Exists(exported)) File.Delete(exported);
         HtmlImport.Read(source).Publish(exported);
         Require(await window.OpenDocumentAsync(exported) && Nodes(window.ContentHost).OfType<TabControl>().Single().Items.Count == 2,
-            "Controles guardados y reabiertos en el .dinter");
+            "Controles guardados y reabiertos en el .dint");
     }
 
     private static async Task WaitUntilAsync(Func<bool> finished)

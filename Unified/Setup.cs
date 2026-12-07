@@ -17,7 +17,7 @@ internal static class Setup
     internal const string ExecutableName = "Dinter.exe";
     internal const string BetaId = "DocumentosInteractivos.Documento.1";
     internal const string DocumentId = "Dinter.Documento.2";
-    private const string Extension = ".dinter";
+    private static readonly string[] Extensions = [Contract.Extension, Contract.LegacyExtension];
     private const string AppName = "Dinter";
     private const string Version = "2.0.0";
     private const string Classes = @"Software\Classes";
@@ -25,7 +25,6 @@ internal static class Setup
     private const string ProgramKey = @"Software\Dinter\Release";
     private const string Capabilities = ProgramKey + @"\Capabilities";
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DinterRelease";
-    private const string UserChoice = @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.dinter\UserChoice";
     internal static string InstallDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Programs", "Dinter");
     private static string InstalledFile => Path.Combine(InstallDirectory, ExecutableName);
@@ -107,13 +106,21 @@ internal static class Setup
     private static bool Install(string installer)
     {
         string installed = Installer.CopyViewer(installer, InstallDirectory, ExecutableName);
-        using RegistryKey? merged = Registry.ClassesRoot.OpenSubKey(Extension);
-        bool result = Register(Registry.CurrentUser, installed, merged?.GetValue("") as string);
+        bool result = Register(Registry.CurrentUser, installed, SystemDefault);
         Notify();
         return result;
     }
 
-    internal static bool Register(RegistryKey account, string installed, string? systemDefault)
+    private static string? SystemDefault(string suffix)
+    {
+        using RegistryKey? merged = Registry.ClassesRoot.OpenSubKey(suffix);
+        return merged?.GetValue("") as string;
+    }
+
+    private static string PreviousAssociationKey(string suffix) =>
+        suffix == Contract.LegacyExtension ? "PreviousProgId" : "PreviousDintProgId";
+
+    internal static bool Register(RegistryKey account, string installed, Func<string, string?> systemDefault)
     {
         using RegistryKey classes = account.CreateSubKey(Classes);
         using RegistryKey program = classes.CreateSubKey(DocumentId);
@@ -121,16 +128,11 @@ internal static class Setup
         using (RegistryKey icon = program.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{installed}\",0");
         using (RegistryKey command = program.CreateSubKey(@"shell\open\command")) command.SetValue("", OpenCommand(installed));
 
-        using RegistryKey extension = classes.CreateSubKey(Extension);
-        string? existing = extension.GetValue("") as string ?? systemDefault;
-        using (RegistryKey openWith = extension.CreateSubKey("OpenWithProgids"))
-            openWith.SetValue(DocumentId, Array.Empty<byte>(), RegistryValueKind.None);
-
         using RegistryKey app = account.CreateSubKey(Capabilities);
         app.SetValue("ApplicationName", "Dinter 2.0");
         app.SetValue("ApplicationDescription", UiText.Get("ViewerDescription"));
         using (RegistryKey fileAssociations = app.CreateSubKey("FileAssociations"))
-            fileAssociations.SetValue(Extension, DocumentId);
+            foreach (string suffix in Extensions) fileAssociations.SetValue(suffix, DocumentId);
         using (RegistryKey registered = account.CreateSubKey(Registered))
             registered.SetValue(AppName, Capabilities);
 
@@ -142,15 +144,28 @@ internal static class Setup
         uninstall.SetValue("UninstallString", $"\"{installed}\" --desinstalar");
         uninstall.SetValue("NoModify", 1);
         uninstall.SetValue("NoRepair", 1);
-        if (ShouldSetClassDefault(existing) && existing != DocumentId)
+        bool canonicalDefault = false;
+        foreach (string suffix in Extensions)
         {
-            uninstall.SetValue("PreviousProgId", extension.GetValue("") as string ?? "");
-            extension.SetValue("", DocumentId);
-        }
+            using RegistryKey extension = classes.CreateSubKey(suffix);
+            string? existing = extension.GetValue("") as string ?? systemDefault(suffix);
+            using (RegistryKey openWith = extension.CreateSubKey("OpenWithProgids"))
+                openWith.SetValue(DocumentId, Array.Empty<byte>(), RegistryValueKind.None);
+            if (ShouldSetClassDefault(existing) && existing != DocumentId)
+            {
+                uninstall.SetValue(PreviousAssociationKey(suffix), extension.GetValue("") as string ?? "");
+                extension.SetValue("", DocumentId);
+            }
 
-        using RegistryKey? choice = account.OpenSubKey(UserChoice);
-        string? selected = choice?.GetValue("ProgId") as string;
-        return string.IsNullOrEmpty(selected) ? ShouldSetClassDefault(existing) : selected == DocumentId;
+            if (suffix == Contract.Extension)
+            {
+                using RegistryKey? choice = account.OpenSubKey(
+                    $@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{suffix}\UserChoice");
+                string? selected = choice?.GetValue("ProgId") as string;
+                canonicalDefault = string.IsNullOrEmpty(selected) ? ShouldSetClassDefault(existing) : selected == DocumentId;
+            }
+        }
+        return canonicalDefault;
     }
 
     private static void Start(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
@@ -176,9 +191,11 @@ internal static class Setup
     internal static void Unregister(RegistryKey account)
     {
         using RegistryKey? uninstall = account.OpenSubKey(UninstallKey);
-        string? previous = uninstall?.GetValue("PreviousProgId") as string;
-        using (RegistryKey? extension = account.OpenSubKey($@"{Classes}\{Extension}", true))
+        foreach (string suffix in Extensions)
         {
+            string? previous = uninstall?.GetValue(PreviousAssociationKey(suffix)) as string;
+            using RegistryKey? extension = account.OpenSubKey($@"{Classes}\{suffix}", true);
+
             if (extension?.GetValue("") as string == DocumentId)
             {
                 using RegistryKey? prior = string.IsNullOrEmpty(previous) ? null : account.OpenSubKey($@"{Classes}\{previous}");

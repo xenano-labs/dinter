@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
@@ -116,7 +115,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                 byte[] buffer = new byte[65536];
                 while (await input.ReadAsync(buffer) is > 0 and var count)
                 {
-                    if (output.Length + count > 256L * 1024 * 1024)
+                    if (output.Length + count > Package.MaxArchiveBytes)
                         throw new InvalidDataException(UiText.Get("FileTooLarge"));
                     await output.WriteAsync(buffer.AsMemory(0, count));
                 }
@@ -146,18 +145,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private static (PublishedDocument? Interactive, FixedPackage? Fixed) ReadDocument(string path)
     {
-        bool fixedLayout;
-        using (var zip = ZipFile.OpenRead(path))
-        {
-            if (zip.GetEntry("manifest.json") is not { Length: > 0 and <= 12582912 } manifest)
-                throw new InvalidDataException(UiText.Get("MissingManifest"));
-            using Stream manifestStream = manifest.Open();
-            using var json = JsonDocument.Parse(manifestStream);
-            fixedLayout = json.RootElement.ValueKind == JsonValueKind.Object &&
-                json.RootElement.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
-                mode.GetString() == "fixed-layout";
-        }
-        if (!fixedLayout) return (Package.Open(path), null);
+        if (!Package.IsFixedLayout(path)) return (Package.Open(path), null);
         return (null, new FixedPackage(new FileStream(path, FileMode.Open, FileAccess.Read,
             FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose)));
     }

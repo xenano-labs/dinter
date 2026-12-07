@@ -11,6 +11,14 @@ Dinter es un proyecto personal que mantengo en mi tiempo libre. Puedo tardar en 
 3. Compila los proyectos que cambies y ejecuta **dotnet run --project Tests/FormatChecks**. Si modificas el formato, incluye un ejemplo de compatibilidad y actualiza la especificación en ambos idiomas.
 4. Abre un pull request explicando qué cambia para el usuario y en qué plataformas lo has probado. Si una revisión o prueba pide cambios, puedes solicitar ayuda o aclaraciones.
 
+## Colaboración y revisión
+
+- Debate los cambios con respeto y basa los comentarios en el comportamiento, la especificación o las pruebas. La persona responsable puede moderar ataques personales, acoso, spam y publicación de información privada.
+- Puedes contribuir desde un fork. El acceso de escritura se concede a quienes mantienen partes concretas del proyecto. Abre un pull request acotado e indica qué plataformas y casos has comprobado.
+- La rama protegida `main` requiere la aprobación de un responsable del código sobre los cambios actuales, las comprobaciones configuradas en verde y los hilos de revisión resueltos. La persona responsable revisa las correcciones propuestas por personas o bots antes de fusionarlas.
+- Indica en el pull request los cambios que afecten a la seguridad y aporta pruebas seguras de los cambios en analizadores, acceso a archivos, dependencias, permisos o publicación. Comunica las vulnerabilidades y los detalles sensibles por el [canal privado de seguridad](SECURITY.md#comunicar-un-problema-de-seguridad).
+- Usa datos sintéticos. Antes de subir cambios, comprueba que no contengan secretos, material de firma, documentos privados ni datos personales. Si publicas alguno por error, comunícalo por el canal privado para poder actuar cuanto antes.
+
 ## Mantener al día la skill de creación
 
 Revisa [`$dinter-documents`](.agents/skills/dinter-documents/SKILL.md) antes de publicar una versión mayor o cuando un cambio afecte de forma sustancial al formato, a los controles disponibles o al flujo de uso de la CLI. Contrasta sus instrucciones con la especificación, la CLI y los ejemplos, y corrige las que hayan quedado desactualizadas. Los arreglos rutinarios y los cambios visuales normalmente no requieren editar la skill.

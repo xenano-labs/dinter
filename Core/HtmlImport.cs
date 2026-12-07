@@ -14,12 +14,15 @@ public sealed record ImportedHtml(Document Definition, IReadOnlyDictionary<strin
 
 public static partial class HtmlImport
 {
+    private const int MaxDepth = 64;
+
     public static ImportedHtml Read(string source)
     {
         var input = new FileInfo(source);
         Contract.Need(input.Length <= 4 * 1024 * 1024, UiText.Get("HtmlTooLarge"));
         using FileStream stream = input.OpenRead();
-        using var html = new HtmlParser().ParseDocument(stream);
+        using var html = new HtmlParser(new HtmlParserOptions { IsScripting = false }).ParseDocument(stream);
+        CheckTreeDepth(html);
         var styles = new HtmlStyles(html, input.DirectoryName!);
         var conversion = new Conversion(input.DirectoryName!, styles);
         conversion.DiscoverTabs(html);
@@ -39,6 +42,18 @@ public static partial class HtmlImport
                 HideTitle: html.Body?.QuerySelector("h1") is not null)],
             conversion.Data.Count == 0 ? null : conversion.Data);
         return new ImportedHtml(document, conversion.Assets, conversion.Notices.Order(StringComparer.Ordinal).ToArray());
+    }
+
+    private static void CheckTreeDepth(INode root)
+    {
+        var pending = new Stack<(INode Node, int Depth)>();
+        pending.Push((root, 0));
+        while (pending.TryPop(out var entry))
+        {
+            Contract.Need(entry.Depth <= MaxDepth, UiText.Get("HtmlStructureTooLarge"));
+            foreach (INode child in entry.Node.ChildNodes)
+                pending.Push((child, entry.Depth + 1));
+        }
     }
 
     private sealed class Conversion(string root, HtmlStyles styles)
@@ -65,10 +80,13 @@ public static partial class HtmlImport
             }
         }
 
-        internal IEnumerable<Block> Blocks(IElement parent) =>
-            parent.ChildNodes.SelectMany(Convert);
+        internal IEnumerable<Block> Blocks(IElement parent, int depth = 0)
+        {
+            Contract.Need(depth <= MaxDepth, UiText.Get("HtmlStructureTooLarge"));
+            return parent.ChildNodes.SelectMany(node => Convert(node, depth));
+        }
 
-        private IEnumerable<Block> Convert(INode node)
+        private IEnumerable<Block> Convert(INode node, int depth)
         {
             if (node is IText text)
             {
@@ -77,17 +95,17 @@ public static partial class HtmlImport
             }
             if (node is not IElement element || element.HasAttribute("hidden") || _tabPanels.Contains(element)) return [];
             BlockStyle? style = styles.For(element);
-            return ConvertElement(element).Select(block => block.Style is null ? block with { Style = style } : block);
+            return ConvertElement(element, depth + 1).Select(block => block.Style is null ? block with { Style = style } : block);
         }
 
-        private IEnumerable<Block> ConvertElement(IElement element)
+        private IEnumerable<Block> ConvertElement(IElement element, int depth)
         {
             if (_tabLists.TryGetValue(element, out var tabs))
             {
                 var groups = tabs.Select((tab, index) =>
                 {
                     string label = Plain(tab.Tab);
-                    Block[] content = Blocks(tab.Panel).ToArray();
+                    Block[] content = Blocks(tab.Panel, depth).ToArray();
                     return new Block("group", Title: label.Length == 0 ? UiText.Format("TabNumber", index + 1) : label,
                         Blocks: content.Length > 0 ? content : [new Block("text", Text: UiText.Get("EmptyContent"))],
                         Style: styles.For(tab.Panel));
@@ -104,12 +122,12 @@ public static partial class HtmlImport
                 case "output" when element.HasAttribute("data-dinter-sum") || element.HasAttribute("data-dinter-count"):
                     return [];
                 case "header": case "main": case "section": case "article": case "aside": case "footer": case "div":
-                    Block[] group = Blocks(element).ToArray();
+                    Block[] group = Blocks(element, depth).ToArray();
                     return group.Length == 0 ? [] : [new Block("group", Blocks: group)];
                 case "video":
                     return Video(element) is { } video ? [video] : Links(element);
                 case "details":
-                    var children = Blocks(element).ToArray();
+                    var children = Blocks(element, depth).ToArray();
                     string summary = Clean(element.Children.FirstOrDefault(e => e.LocalName == "summary")?.TextContent ?? "");
                     return children.Length == 0 ? [] :
                         [new Block("section", Title: summary.Length == 0 ? UiText.Get("MoreInformation") : summary, Blocks: children,
@@ -138,7 +156,7 @@ public static partial class HtmlImport
                     string heading = Plain(element);
                     return heading.Length == 0 ? [] : [new Block("text", Title: heading, Text: heading)];
                 default:
-                    return Blocks(element);
+                    return Blocks(element, depth);
             }
         }
 
@@ -218,7 +236,7 @@ public static partial class HtmlImport
         private Block? Link(IElement anchor)
         {
             string target = anchor.GetAttribute("href")?.Trim() ?? "";
-            if (Uri.TryCreate(target, UriKind.Absolute, out var url) && url.Scheme is "http" or "https")
+            if (Contract.TryWebLink(target, out var url))
             {
                 string label = Plain(anchor);
                 return new Block("link", Title: label.Length == 0 ? url.Host : label, Url: url.AbsoluteUri, Style: styles.For(anchor));

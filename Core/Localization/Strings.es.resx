@@ -120,6 +120,9 @@
   <data name="GoToMatch" xml:space="preserve">
     <value>Ir a la coincidencia</value>
   </data>
+  <data name="HtmlStructureTooLarge" xml:space="preserve">
+    <value>El documento HTML contiene demasiados niveles de anidación para importarlo.</value>
+  </data>
   <data name="HtmlTooLarge" xml:space="preserve">
     <value>El HTML supera el límite de 4 MiB.</value>
   </data>
@@ -164,6 +167,12 @@
   </data>
   <data name="MergedCells" xml:space="preserve">
     <value>Las tablas con celdas combinadas se conservaron como texto por filas.</value>
+  </data>
+  <data name="InvalidJpegHeader" xml:space="preserve">
+    <value>La cabecera de la imagen JPEG no es válida.</value>
+  </data>
+  <data name="InvalidPngHeader" xml:space="preserve">
+    <value>La cabecera de la imagen PNG no es válida.</value>
   </data>
   <data name="MissingManifest" xml:space="preserve">
     <value>Falta la definición del documento o supera el tamaño admitido.</value>

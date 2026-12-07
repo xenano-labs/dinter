@@ -1,5 +1,4 @@
 using System.IO;
-using System.IO.Compression;
 using System.Text.Json;
 using System.Windows;
 using Documentos.Viewer;
@@ -63,16 +62,7 @@ internal sealed class DocumentRouter(bool showWindows = true)
         if (!Contract.IsDocumentPath(path)) return false;
         try
         {
-            using ZipArchive archive = ZipFile.OpenRead(path);
-            if (archive.GetEntry("manifest.json") is not { Length: > 0 and <= 12_582_912 } entry) return false;
-            using Stream data = entry.Open();
-            using var manifest = JsonDocument.Parse(data);
-            var root = manifest.RootElement;
-            return root.ValueKind == JsonValueKind.Object &&
-                root.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.String &&
-                format.GetString() == "interactive-document" &&
-                root.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
-                mode.GetString() == "fixed-layout";
+            return Package.IsFixedLayout(path);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
         {

@@ -45,7 +45,7 @@ Estos bloques requieren un visor que admita `input`. [Ejemplo en español](../Ex
 
 ### Contenedor
 
-Un .dint es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes son PNG o JPEG.
+Un .dint es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes PNG y JPEG admiten hasta 16.000 píxeles por lado y 48 millones de píxeles en total.
 
 El manifiesto declara `format: "interactive-document"` y `version: 1`. Requiere un título y al menos una página. Cada página contiene un identificador, un título y bloques en orden de lectura. Los identificadores admiten letras ASCII, números, guion y guion bajo. Los identificadores de página son únicos. Los identificadores de bloque que se declaren son únicos en todo el documento. Se rechazan las versiones o tipos de bloque desconocidos, las propiedades sin definir y los nombres JSON duplicados.
 
@@ -67,7 +67,7 @@ El manifiesto declara `format: "interactive-document"` y `version: 1`. Requiere 
 | `metric` | `title`, `table`, `operation`, `field` | Recalcula `count`, `sum`, `min`, `max` o `average`. Salvo `count`, requiere un campo numérico. |
 | `image` | `resource`, `text` | Imagen local y descripción visible. |
 | `video` | `title`, `url`, `text` opcional | Reproductor dentro de la página. `url` es un enlace HTTPS absoluto directo a un MP4, sin credenciales. |
-| `link` | `title`, `page` o `url` | Navega a una página o abre una URL HTTP(S) en el navegador habitual al pulsar. |
+| `link` | `title`, `page` o `url` | Navega a una página o abre una URL HTTP(S) sin credenciales en el navegador habitual al pulsar. |
 
 Cada filtro liga `field` a un `selector`. Varios filtros se combinan con Y. Un selector con valor `null` desactiva su filtro. Las comparaciones de texto del filtro se hacen sobre el valor exacto. Los indicadores calculan sobre todas las filas que coinciden, aunque la tabla esté paginada. Se omiten los valores numéricos ausentes. Si no queda ningún valor, el indicador muestra un guion. El detalle muestra los campos listados en `details`, o todos los campos si se omite. La selección de filas para comparar se conserva al cambiar los filtros. La búsqueda incluye texto y datos de todas las páginas e ignora mayúsculas y tildes.
 

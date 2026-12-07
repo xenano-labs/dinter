@@ -5,7 +5,6 @@ using Android.Views;
 using Android.Widget;
 using Documentos;
 using Dinter.Faithful;
-using System.IO.Compression;
 using System.Text.Json;
 using Uri = Android.Net.Uri;
 using File = System.IO.File;
@@ -147,7 +146,7 @@ public sealed partial class MainActivity : Activity
                     var buffer = new byte[65536];
                     while (await source.ReadAsync(buffer) is > 0 and var count)
                     {
-                        if (output.Length + count > 256L * 1024 * 1024)
+                        if (output.Length + count > Package.MaxArchiveBytes)
                             throw new InvalidDataException(UiText.Get("FileTooLarge"));
                         await output.WriteAsync(buffer.AsMemory(0, count));
                     }
@@ -186,18 +185,7 @@ public sealed partial class MainActivity : Activity
 
     private static (PublishedDocument? Interactive, FixedPackage? Fixed) ReadDocument(string file)
     {
-        bool fixedLayout;
-        using (var zip = ZipFile.OpenRead(file))
-        {
-            if (zip.GetEntry("manifest.json") is not { Length: > 0 and <= 12582912 } manifest)
-                throw new InvalidDataException(UiText.Get("MissingManifest"));
-            using Stream data = manifest.Open();
-            using var json = JsonDocument.Parse(data);
-            fixedLayout = json.RootElement.ValueKind == JsonValueKind.Object &&
-                json.RootElement.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
-                mode.GetString() == "fixed-layout";
-        }
-        if (!fixedLayout) return (Package.Open(file), null);
+        if (!Package.IsFixedLayout(file)) return (Package.Open(file), null);
         return (null, new FixedPackage(new FileStream(file, FileMode.Open, FileAccess.Read,
             FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose)));
     }

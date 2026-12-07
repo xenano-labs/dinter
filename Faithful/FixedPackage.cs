@@ -34,13 +34,10 @@ internal sealed partial class FixedPackage : IDisposable
         _stream = stream;
         try
         {
-            if (_stream.Length > 256L * 1024 * 1024) throw new InvalidDataException("El archivo excede el tamaño admitido.");
+            if (_stream.Length > Package.MaxArchiveBytes) throw new InvalidDataException("El archivo excede el tamaño admitido.");
             _archive = new ZipArchive(_stream, ZipArchiveMode.Read, true);
-            ZipArchiveEntry entry = _archive.GetEntry("manifest.json") ??
-                throw new InvalidDataException("Falta el manifiesto del documento.");
-            if (entry.Length > 12 * 1024 * 1024) throw new InvalidDataException("El índice de texto excede el tamaño admitido.");
-            using Stream manifest = entry.Open();
-            Document = JsonSerializer.Deserialize<FixedDocument>(manifest, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            Document = JsonSerializer.Deserialize<FixedDocument>(Package.ReadRoutingManifest(_archive),
+                new JsonSerializerOptions(JsonSerializerDefaults.Web) { MaxDepth = 48 })
                 ?? throw new InvalidDataException("El documento está vacío.");
             if (Document is not { Format: "interactive-document", Version: 2, Mode: "fixed-layout" })
                 throw new InvalidDataException("Abre este documento con la edición de Dinter que corresponda a su formato.");
@@ -58,6 +55,7 @@ internal sealed partial class FixedPackage : IDisposable
     {
         if (string.IsNullOrWhiteSpace(Document.Title) || Document.Pages is not { Length: > 0 and <= 2000 } || Document.Index is null)
             throw new InvalidDataException("La estructura de páginas o del índice es incorrecta.");
+        var expected = new HashSet<string>(StringComparer.Ordinal) { Package.Manifest };
         for (int i = 0; i < Document.Pages.Length; i++)
         {
             FixedPage page = Document.Pages[i];
@@ -66,7 +64,16 @@ internal sealed partial class FixedPackage : IDisposable
                 page.Rows.Any(row => row is null || row.Text is null || !ValidBox(row.Box)) ||
                 _archive.GetEntry(page.Image) is not { Length: > 0 and <= 24000000 })
                 throw new InvalidDataException($"Página {i + 1} incorrecta.");
+            expected.Add(page.Image);
         }
+        long total = 0;
+        foreach (ZipArchiveEntry entry in _archive.Entries)
+        {
+            if (!expected.Remove(entry.FullName) || entry.Length > 512L * 1024 * 1024 - total)
+                throw new InvalidDataException("El paquete contiene entradas inesperadas, duplicadas o demasiado grandes.");
+            total += entry.Length;
+        }
+        if (expected.Count != 0) throw new InvalidDataException("Faltan entradas en el paquete.");
         foreach (IndexItem item in Document.Index)
             if (item is null || string.IsNullOrWhiteSpace(item.Title) || !PageNumber(item.Page) ||
                 (item.TargetBox is not null && !ValidBox(item.TargetBox)) ||
@@ -85,6 +92,9 @@ internal sealed partial class FixedPackage : IDisposable
         var image = new byte[checked((int)_archive.GetEntry(page.Image)!.Length)];
         source.ReadExactly(image);
         if (source.ReadByte() != -1) throw new InvalidDataException($"Tamaño incorrecto en la página {pageNumber}.");
+        var (width, height) = Package.ReadPngDimensions(image);
+        if (width != page.Width || height != page.Height)
+            throw new InvalidDataException($"Las dimensiones de la página {pageNumber} no coinciden.");
         return image;
     }
 

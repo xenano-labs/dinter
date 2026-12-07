@@ -57,7 +57,7 @@ Get the file for your device from [GitHub Releases](https://github.com/xenano-la
 
 | Platform | Installation and first launch | Verification |
 |---|---|---|
-| Windows x64 | Run **Instalar-Dinter-2.0.exe**. Double-click a .dint file or use **Open document**. | Both document modes were exercised in automated Windows viewer tests. |
+| Windows x64 | Run **Dinter-Windows-x64-Setup.exe**. Double-click a .dint file or use **Open document**. | Both document modes were exercised in automated Windows viewer tests. |
 | Android | Open the APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. In Dinter, choose **Open document**. | Tested on Android 16 in airplane mode. A user also confirmed the APK worked on their device. |
 | Linux | On Debian or Ubuntu, use your package installer to install the .deb for amd64 or arm64. From a terminal, use **sudo apt install ./Dinter-Linux-amd64.deb**, replacing the filename if you use ARM64. | The viewer was run from an extracted x64 package in Ubuntu. A full installer test is pending for both architectures. |
 | macOS | Download the ZIP for Apple Silicon or Intel, extract it, and move **Dinter.app** to **Applications**. | Cross-built preview bundles. Launch on macOS and Apple notarisation are pending. |

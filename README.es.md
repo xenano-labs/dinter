@@ -57,7 +57,7 @@ Descarga el archivo correspondiente desde [GitHub Releases](https://github.com/x
 
 | Plataforma | Instalación y primer uso | Comprobación |
 |---|---|---|
-| Windows x64 | Ejecuta **Instalar-Dinter-2.0.exe**. Abre un .dint con doble clic o usa **Abrir documento**. | Los dos modos se comprobaron con pruebas automatizadas del visor de Windows. |
+| Windows x64 | Ejecuta **Dinter-Windows-x64-Setup.exe**. Abre un .dint con doble clic o usa **Abrir documento**. | Los dos modos se comprobaron con pruebas automatizadas del visor de Windows. |
 | Android | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. | Probado en Android 16 en modo avión. Un usuario también confirmó que el APK funcionó en su dispositivo. |
 | Linux | En Debian o Ubuntu, instala el .deb de amd64 o arm64 desde el instalador de paquetes. En la terminal puedes usar **sudo apt install ./Dinter-Linux-amd64.deb**, cambiando el nombre si usas ARM64. | En Ubuntu se ejecutó el visor extraído del paquete x64. La prueba completa del instalador está pendiente en ambas arquitecturas. |
 | macOS | Descarga el ZIP para Apple Silicon o Intel, descomprímelo y mueve **Dinter.app** a **Aplicaciones**. | Paquetes preliminares compilados de forma cruzada. Quedan pendientes la prueba en macOS y la notarización de Apple. |

@@ -72,7 +72,9 @@ internal static class Verification
             string installed = Installer.CopyViewer(executable, Path.Combine(folder, "instalación aislada"), Setup.ExecutableName);
             Require(Hash(installed) == Hash(executable) && Setup.OpenCommand(installed) == $"\"{installed}\" \"%1\"",
                 "Copia exacta y comando de apertura con rutas entrecomilladas");
-            Require(Setup.IsSetup("Instalar-Dinter-2.0 (1).exe") && !Setup.IsSetup(installed) &&
+            Require(Setup.IsSetup("Dinter-Windows-x64-Setup.exe") &&
+                Setup.IsSetup("Dinter-Windows-x64-Setup (1).exe") &&
+                Setup.IsSetup("Instalar-Dinter-2.0 (1).exe") && !Setup.IsSetup(installed) &&
                 Setup.ShouldSetClassDefault(Setup.BetaId) && !Setup.ShouldSetClassDefault("Otro.Visor"),
                 "Arranque del instalador y tratamiento del visor anterior");
             string registry = TestRegistry(installed, folder);

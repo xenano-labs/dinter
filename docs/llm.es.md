@@ -32,7 +32,7 @@ El operador `&&` ejecuta la validación solo si se completa el empaquetado. En W
 
 > Usa el PNG o JPEG adjunto como ilustración de portada. Añade una descripción breve y empaqueta la imagen para que se pueda ver sin conexión. En Criterios, añade un bloque de vídeo con la URL HTTPS directa al MP4 que te he dado y un título descriptivo. Mantén legibles el texto y los datos sin conexión.
 
-Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa sin credenciales incluidas. La ruta de la URL debe terminar en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
+Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa sin información de usuario (nombre de usuario o contraseña). La ruta de la URL debe terminar en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
 
 ```json
 [
@@ -41,7 +41,7 @@ Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El
 ]
 ```
 
-El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. El reproductor de Windows admite MP4 de hasta 128 MiB. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
+El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. Los archivos MP4 directos de más de 128 MiB pueden pasar la validación del paquete, pero el visor de Windows los rechaza al intentar reproducirlos. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
 
 ## Pedirle que lea un .dinter
 

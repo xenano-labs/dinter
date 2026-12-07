@@ -1,0 +1,435 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Back" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="BackToPage" xml:space="preserve">
+    <value>Volver a la página</value>
+  </data>
+  <data name="BackToTable" xml:space="preserve">
+    <value>Volver a la tabla</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CancelLoad" xml:space="preserve">
+    <value>Cancelar carga</value>
+  </data>
+  <data name="CancelVideoLoad" xml:space="preserve">
+    <value>Cancelar carga del vídeo</value>
+  </data>
+  <data name="ChooseCompatible" xml:space="preserve">
+    <value>Elige un archivo .dinter, .html o .htm.</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Selecciona un archivo .dinter de tu dispositivo.</value>
+  </data>
+  <data name="ChooseDeviceRead" xml:space="preserve">
+    <value>Elige en tu dispositivo el archivo .dinter que quieres leer.</value>
+  </data>
+  <data name="ChooseDinter" xml:space="preserve">
+    <value>Elige un archivo con extensión .dinter.</value>
+  </data>
+  <data name="ChooseDocument" xml:space="preserve">
+    <value>Elegir documento</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="ColumnNumber" xml:space="preserve">
+    <value>Columna {0}</value>
+  </data>
+  <data name="Compare" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareHint" xml:space="preserve">
+    <value>Selecciona al menos dos filas para comparar sus valores.</value>
+  </data>
+  <data name="CompareRow" xml:space="preserve">
+    <value>Seleccionar {0} para comparar</value>
+  </data>
+  <data name="Comparison" xml:space="preserve">
+    <value>Comparación</value>
+  </data>
+  <data name="ComparisonCount" xml:space="preserve">
+    <value>Comparar ({0})</value>
+  </data>
+  <data name="ConversionNotes" xml:space="preserve">
+    <value>Notas de conversión</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Detalle</value>
+  </data>
+  <data name="DinterFile" xml:space="preserve">
+    <value>Documento Dinter</value>
+  </data>
+  <data name="DownloadTimedOut" xml:space="preserve">
+    <value>La descarga del vídeo tardó demasiado.</value>
+  </data>
+  <data name="DownloadingVideo" xml:space="preserve">
+    <value>Descargando el MP4…</value>
+  </data>
+  <data name="DropCompatible" xml:space="preserve">
+    <value>Arrastra aquí un archivo .dinter, .html o .htm, o elígelo en tu equipo.</value>
+  </data>
+  <data name="EmptyContent" xml:space="preserve">
+    <value>Sin contenido.</value>
+  </data>
+  <data name="EmptyTable" xml:space="preserve">
+    <value>Tabla sin filas.</value>
+  </data>
+  <data name="FileProviderError" xml:space="preserve">
+    <value>El proveedor no entregó el archivo.</value>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>El archivo supera el límite de 256 MiB.</value>
+  </data>
+  <data name="FirstMatches" xml:space="preserve">
+    <value>Primeras 200 coincidencias</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>Ajustar</value>
+  </data>
+  <data name="FitPage" xml:space="preserve">
+    <value>Ajustar página</value>
+  </data>
+  <data name="FitWidth" xml:space="preserve">
+    <value>Ajustar ancho</value>
+  </data>
+  <data name="FixedLayout" xml:space="preserve">
+    <value>Maquetación original</value>
+  </data>
+  <data name="FixedWelcome" xml:space="preserve">
+    <value>Abre o arrastra un documento de maquetación fija.</value>
+  </data>
+  <data name="FormatVersion" xml:space="preserve">
+    <value>Formato {0}</value>
+  </data>
+  <data name="GoToMatch" xml:space="preserve">
+    <value>Ir a la coincidencia</value>
+  </data>
+  <data name="HtmlTooLarge" xml:space="preserve">
+    <value>El HTML supera el límite de 4 MiB.</value>
+  </data>
+  <data name="ImportHtml" xml:space="preserve">
+    <value>Importar HTML</value>
+  </data>
+  <data name="ImportStyles" xml:space="preserve">
+    <value>Se trasladaron los estilos compatibles. Las hojas remotas, animaciones y diseños que dependen del navegador pueden cambiar.</value>
+  </data>
+  <data name="Index" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Instalar</value>
+  </data>
+  <data name="InstallDinter" xml:space="preserve">
+    <value>Instalar Dinter</value>
+  </data>
+  <data name="InstallDinter2" xml:space="preserve">
+    <value>Instalar Dinter 2.0</value>
+  </data>
+  <data name="InstallError" xml:space="preserve">
+    <value>Windows no pudo completar la instalación. {0}</value>
+  </data>
+  <data name="InstallSummary" xml:space="preserve">
+    <value>Instala el visor para abrir documentos interactivos y de maquetación fija desde Windows.</value>
+  </data>
+  <data name="Installed" xml:space="preserve">
+    <value>Dinter 2.0 está instalado. Puedes abrir tus archivos .dinter desde el Explorador.</value>
+  </data>
+  <data name="InstalledSetDefault" xml:space="preserve">
+    <value>Dinter 2.0 está instalado. Para abrir tus .dinter con doble clic, selecciónalo como aplicación predeterminada.</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Licencias</value>
+  </data>
+  <data name="Matches" xml:space="preserve">
+    <value>{0} coincidencias</value>
+  </data>
+  <data name="Measurement" xml:space="preserve">
+    <value>Medición</value>
+  </data>
+  <data name="MergedCells" xml:space="preserve">
+    <value>Las tablas con celdas combinadas se conservaron como texto por filas.</value>
+  </data>
+  <data name="MissingManifest" xml:space="preserve">
+    <value>Falta la definición del documento o supera el tamaño admitido.</value>
+  </data>
+  <data name="MoreInformation" xml:space="preserve">
+    <value>Más información</value>
+  </data>
+  <data name="MoreMatches" xml:space="preserve">
+    <value>Mostrar más coincidencias</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Silenciar</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="NextPage" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="NoDocumentOpen" xml:space="preserve">
+    <value>Sin documento abierto</value>
+  </data>
+  <data name="NoImage" xml:space="preserve">
+    <value>No se pudo mostrar la imagen.</value>
+  </data>
+  <data name="NoImportableElements" xml:space="preserve">
+    <value>El HTML no contiene elementos que Dinter pueda importar.</value>
+  </data>
+  <data name="NoLinkApplication" xml:space="preserve">
+    <value>No hay una aplicación para ese enlace.</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Sin coincidencias.</value>
+  </data>
+  <data name="NoPage" xml:space="preserve">
+    <value>No se pudo mostrar la página.</value>
+  </data>
+  <data name="NoRows" xml:space="preserve">
+    <value>No hay resultados con esta selección.</value>
+  </data>
+  <data name="OneMatch" xml:space="preserve">
+    <value>1 coincidencia</value>
+  </data>
+  <data name="OpenDinter" xml:space="preserve">
+    <value>Abrir Dinter</value>
+  </data>
+  <data name="OpenDocument" xml:space="preserve">
+    <value>Abrir documento</value>
+  </data>
+  <data name="OpenError" xml:space="preserve">
+    <value>No se pudo abrir el documento</value>
+  </data>
+  <data name="OpenHtml" xml:space="preserve">
+    <value>Abrir HTML</value>
+  </data>
+  <data name="OpenInteractive" xml:space="preserve">
+    <value>Abre un documento interactivo</value>
+  </data>
+  <data name="OpenLinkError" xml:space="preserve">
+    <value>No se pudo abrir el enlace.</value>
+  </data>
+  <data name="OpenVideo" xml:space="preserve">
+    <value>Abrir vídeo</value>
+  </data>
+  <data name="OpenViewer" xml:space="preserve">
+    <value>Abrir visor</value>
+  </data>
+  <data name="OpeningVideo" xml:space="preserve">
+    <value>Abriendo el vídeo…</value>
+  </data>
+  <data name="OrderAscending" xml:space="preserve">
+    <value>{0} (ascendente)</value>
+  </data>
+  <data name="OrderDescending" xml:space="preserve">
+    <value>{0} (descendente)</value>
+  </data>
+  <data name="OriginalImage" xml:space="preserve">
+    <value>Imagen del documento original</value>
+  </data>
+  <data name="OriginalOrder" xml:space="preserve">
+    <value>Orden original</value>
+  </data>
+  <data name="PageDimensions" xml:space="preserve">
+    <value>Las dimensiones de la página no coinciden.</value>
+  </data>
+  <data name="PageFormat" xml:space="preserve">
+    <value>Página {0} de {1}</value>
+  </data>
+  <data name="PageNumber" xml:space="preserve">
+    <value>Ir a página</value>
+  </data>
+  <data name="PageRange" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="PageSearch" xml:space="preserve">
+    <value>Pág. {0}</value>
+  </data>
+  <data name="PageShort" xml:space="preserve">
+    <value>pág. {0}</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pausar</value>
+  </data>
+  <data name="PauseVideo" xml:space="preserve">
+    <value>Pausar vídeo</value>
+  </data>
+  <data name="Paused" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="PlayVideo" xml:space="preserve">
+    <value>Reproducir vídeo</value>
+  </data>
+  <data name="PlaybackOnline" xml:space="preserve">
+    <value>La reproducción necesita conexión.</value>
+  </data>
+  <data name="Playing" xml:space="preserve">
+    <value>Reproduciendo</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="PreviousPage" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Progreso</value>
+  </data>
+  <data name="PublishDocument" xml:space="preserve">
+    <value>Publicar el documento en Dinter</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Solo lectura</value>
+  </data>
+  <data name="Restart" xml:space="preserve">
+    <value>Volver al inicio</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>Resultados</value>
+  </data>
+  <data name="RowCount" xml:space="preserve">
+    <value>{0} filas</value>
+  </data>
+  <data name="SaveAs" xml:space="preserve">
+    <value>Guardar como .dinter</value>
+  </data>
+  <data name="SavedAs" xml:space="preserve">
+    <value>Guardado como {0}</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="SearchAllTip" xml:space="preserve">
+    <value>Buscar en todo el documento (Ctrl+F)</value>
+  </data>
+  <data name="SearchDocument" xml:space="preserve">
+    <value>Buscar en el documento</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Escribe un término para buscar en textos y datos.</value>
+  </data>
+  <data name="SearchPrompt" xml:space="preserve">
+    <value>Texto que quieres encontrar</value>
+  </data>
+  <data name="SearchTable" xml:space="preserve">
+    <value>Buscar en la tabla</value>
+  </data>
+  <data name="SearchText" xml:space="preserve">
+    <value>Texto de búsqueda</value>
+  </data>
+  <data name="Section" xml:space="preserve">
+    <value>Sección</value>
+  </data>
+  <data name="SelectToCompare" xml:space="preserve">
+    <value>Seleccionar para comparar </value>
+  </data>
+  <data name="SetDefault" xml:space="preserve">
+    <value>Elegir aplicación predeterminada</value>
+  </data>
+  <data name="SkippedImages" xml:space="preserve">
+    <value>Se omitieron imágenes remotas, inaccesibles o de un tipo no admitido.</value>
+  </data>
+  <data name="SkippedLink" xml:space="preserve">
+    <value>Se omitieron destinos que no son enlaces HTTP o HTTPS absolutos.</value>
+  </data>
+  <data name="SkippedScripts" xml:space="preserve">
+    <value>Se omitieron scripts, controles HTML y elementos incrustados sin equivalente.</value>
+  </data>
+  <data name="SkippedVideo" xml:space="preserve">
+    <value>Se omitieron los reproductores que no ofrecían una fuente MP4 por HTTPS.</value>
+  </data>
+  <data name="Tab" xml:space="preserve">
+    <value>Pestaña</value>
+  </data>
+  <data name="TabNumber" xml:space="preserve">
+    <value>Pestaña {0}</value>
+  </data>
+  <data name="TableNumber" xml:space="preserve">
+    <value>Tabla {0}</value>
+  </data>
+  <data name="TableOrder" xml:space="preserve">
+    <value>Orden de la tabla</value>
+  </data>
+  <data name="ThirdPartyLicences" xml:space="preserve">
+    <value>Licencias de terceros</value>
+  </data>
+  <data name="UninstallDinter" xml:space="preserve">
+    <value>¿Quieres quitar Dinter 2.0 de tu cuenta de Windows?</value>
+  </data>
+  <data name="UninstallError" xml:space="preserve">
+    <value>Windows no pudo quitar Dinter. {0}</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Vídeo</value>
+  </data>
+  <data name="VideoEnded" xml:space="preserve">
+    <value>Fin del vídeo.</value>
+  </data>
+  <data name="VideoPosition" xml:space="preserve">
+    <value>Posición del vídeo</value>
+  </data>
+  <data name="VideoReady" xml:space="preserve">
+    <value>Pulsa Reproducir para cargar el vídeo desde internet.</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Ver</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Ver detalle</value>
+  </data>
+  <data name="VisibleRows" xml:space="preserve">
+    <value>Filas visibles</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Ampliar</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Reducir</value>
+  </data>
+  <data name="FixedWindowTitle" xml:space="preserve">
+    <value>Dinter · Maquetación original</value>
+  </data>
+  <data name="FixedWindowTitle2" xml:space="preserve">
+    <value>Dinter 2.0 · Maquetación original</value>
+  </data>
+  <data name="SupportedFiles" xml:space="preserve">
+    <value>Archivos compatibles</value>
+  </data>
+  <data name="HtmlFile" xml:space="preserve">
+    <value>Documento HTML</value>
+  </data>
+  <data name="ViewerDescription" xml:space="preserve">
+    <value>Visor de documentos interactivos y de maquetación fija.</value>
+  </data>
+  <data name="SaveDuplicate" xml:space="preserve">
+    <value>Ya existe un documento con ese nombre. Elige un nombre distinto para publicar.</value>
+  </data>
+  <data name="ImageDecodeError" xml:space="preserve">
+    <value>No se pudo mostrar la imagen.</value>
+  </data>
+  <data name="BrowserOpenFailed" xml:space="preserve">
+    <value>Windows no pudo abrir el enlace en su navegador habitual.</value>
+  </data>
+</root>

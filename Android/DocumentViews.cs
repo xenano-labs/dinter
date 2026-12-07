@@ -126,7 +126,7 @@ public sealed partial class MainActivity
             image.SetImageBitmap(bitmap);
             content.AddView(image, -1, -2);
         }
-        else content.AddView(Label("No se pudo mostrar la imagen."));
+        else content.AddView(Label(UiText.Get("NoImage")));
         content.AddView(Label(block.Text!, 13, color: Muted));
         return content;
     }
@@ -188,7 +188,7 @@ public sealed partial class MainActivity
             for (int i = 0; i < hosts.Length; i++)
                 hosts[i].Visibility = i == selected ? ViewStates.Visible : ViewStates.Gone;
         }
-        panel.AddView(Choose(block.Blocks!.Select(item => item.Title!).ToArray(), block.Default, Select, "Pestaña"));
+        panel.AddView(Choose(block.Blocks!.Select(item => item.Title!).ToArray(), block.Default, Select, UiText.Get("Tab")));
         foreach (View host in hosts) panel.AddView(host);
         Select(block.Default);
         return panel;
@@ -212,10 +212,10 @@ public sealed partial class MainActivity
     {
         var panel = Column();
         panel.AddView(Label(block.Title!, 20, true));
-        panel.AddView(Label("La reproducción necesita conexión.", 13, color: Muted));
+        panel.AddView(Label(UiText.Get("PlaybackOnline"), 13, color: Muted));
         var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
         var media = new MediaController(this);
-        var play = Action("Reproducir", () =>
+        var play = Action(UiText.Get("Play"), () =>
         {
             video.Visibility = ViewStates.Visible;
             video.SetMediaController(media);
@@ -234,7 +234,7 @@ public sealed partial class MainActivity
         else if (Uri.Parse(block.Url!) is { Scheme: "https" or "http" } uri)
         {
             try { StartActivity(new Intent(Intent.ActionView, uri)); }
-            catch (ActivityNotFoundException) { Toast.MakeText(this, "No hay una aplicación para ese enlace.", ToastLength.Short)!.Show(); }
+            catch (ActivityNotFoundException) { Toast.MakeText(this, UiText.Get("NoLinkApplication"), ToastLength.Short)!.Show(); }
         }
     }
 

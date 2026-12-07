@@ -1,3 +1,4 @@
+using Documentos;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -111,7 +112,7 @@ public partial class ReaderWindow : Window
             Canvas.SetTop(highlight, Math.Max(0, target.Y - 2));
             Overlay.Children.Add(highlight);
         }
-        Status.Text = $"{_file}   ·   Página {CurrentPage} de {_package.Document.Pages.Length}   ·   Solo lectura";
+        Status.Text = _file + "   ·   " + UiText.Format("PageFormat", CurrentPage, _package.Document.Pages.Length) + "   ·   " + UiText.Get("ReadOnly");
     }
 
     private void ScrollToFocus()
@@ -135,10 +136,10 @@ public partial class ReaderWindow : Window
         Results.ItemsSource = hits;
         SearchCount.Text = hits.Count switch
         {
-            0 => "Sin coincidencias.",
-            1 => "1 coincidencia",
-            200 => "Primeras 200 coincidencias",
-            _ => $"{hits.Count} coincidencias",
+            0 => UiText.Get("NoMatches"),
+            1 => UiText.Get("OneMatch"),
+            200 => UiText.Get("FirstMatches"),
+            _ => UiText.Format("Matches", hits.Count),
         };
         if (hits.Count > 0) Results.SelectedIndex = 0;
         return hits;
@@ -154,8 +155,8 @@ public partial class ReaderWindow : Window
 
     private async void ChooseFile(object sender, RoutedEventArgs args)
     {
-        string filter = RouteFile is null ? "Documento Dinter (*.dinter)|*.dinter" :
-            "Archivos compatibles (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm|Documento Dinter (*.dinter)|*.dinter";
+        string filter = RouteFile is null ? UiText.Get("DinterFile") + " (*.dinter)|*.dinter" :
+            UiText.Get("SupportedFiles") + " (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm|" + UiText.Get("DinterFile") + " (*.dinter)|*.dinter";
         var picker = new OpenFileDialog { Filter = filter, CheckFileExists = true };
         if (picker.ShowDialog(this) == true) await OpenFromUserAsync(picker.FileName);
     }
@@ -242,7 +243,7 @@ public partial class ReaderWindow : Window
     {
         using Stream stream = typeof(ReaderWindow).Assembly.GetManifestResourceStream("Dinter.Licencias.txt")!;
         using var reader = new StreamReader(stream);
-        new Window { Owner = this, Title = "Licencias", Width = 650, Height = 510,
+        new Window { Owner = this, Title = UiText.Get("Licences"), Width = 650, Height = 510,
             Content = new TextBox { Text = reader.ReadToEnd(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, WindowStartupLocation = WindowStartupLocation.CenterOwner }
             .ShowDialog();

@@ -17,10 +17,10 @@ public sealed partial class ReaderView
         var pane = new StackPanel { Spacing = 8 };
         var rows = new StackPanel { Spacing = 2 };
         var paging = new WrapPanel();
-        var compare = Button("Comparar", () => ShowRecords(table, session.Selected(table), "Comparación"));
+        var compare = Button(UiText.Get("Compare"), () => ShowRecords(table, session.Selected(table), UiText.Get("Comparison")));
         var pageNumber = Text("");
-        var previous = Button("Anterior", () => { });
-        var next = Button("Siguiente", () => { });
+        var previous = Button(UiText.Get("Previous"), () => { });
+        var next = Button(UiText.Get("Next"), () => { });
         previous.Click += (_, _) => { page--; Draw(); };
         next.Click += (_, _) => { page++; Draw(); };
         paging.Children.Add(previous);
@@ -30,7 +30,7 @@ public sealed partial class ReaderView
         pane.Children.Add(Text(table.Title!, 21, bold: true));
         if (table.Search)
         {
-            var search = new TextBox { Watermark = "Buscar en la tabla", Text = session.TableQuery(table), MaxWidth = 390,
+            var search = new TextBox { Watermark = UiText.Get("SearchTable"), Text = session.TableQuery(table), MaxWidth = 390,
                 HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 210 };
             search.TextChanged += (_, _) => { session.SearchTable(table, search.Text ?? ""); page = 0; Refresh(); };
             pane.Children.Add(search);
@@ -38,8 +38,8 @@ public sealed partial class ReaderView
         if (table.Sort)
         {
             (Field? Field, bool Descending)[] options = [(null, false), ..fields.SelectMany(field => new[] { (field, false), (field, true) })];
-            var labels = options.Select(order => order.Field is null ? "Orden original" :
-                $"{order.Field.Label} ({(order.Descending ? "descendente" : "ascendente")})").ToArray();
+            var labels = options.Select(order => order.Field is null ? UiText.Get("OriginalOrder") :
+                UiText.Format(order.Descending ? "OrderDescending" : "OrderAscending", order.Field.Label)).ToArray();
             int current = session.CurrentSort(table) is { } sort ? Math.Max(0, Array.IndexOf(options, (sort.Field, sort.Descending))) : 0;
             pane.Children.Add(Choose(labels, current, index =>
             {
@@ -61,7 +61,7 @@ public sealed partial class ReaderView
         void Selected()
         {
             int count = session.Selected(table).Count;
-            string label = count == 0 ? "Comparar" : $"Comparar ({count})";
+            string label = count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count);
             compare.Content = Text(label, 14);
             Avalonia.Automation.AutomationProperties.SetName(compare, label);
             compare.IsEnabled = count >= 2;
@@ -73,7 +73,7 @@ public sealed partial class ReaderView
             int last = Math.Max(0, (visible.Count - 1) / pageSize);
             page = Math.Clamp(page, 0, last);
             rows.Children.Clear();
-            if (visible.Count == 0) rows.Children.Add(Text("No hay resultados con esta selección."));
+            if (visible.Count == 0) rows.Children.Add(Text(UiText.Get("NoRows")));
             else
             {
                 rows.Children.Add(new Border { Background = Brush(table.Style?.TableHeaderBackground ?? "#E5EFE7"),
@@ -84,18 +84,18 @@ public sealed partial class ReaderView
                     if (table.Compare)
                     {
                         var check = new CheckBox { IsChecked = session.IsSelected(table, row.Index) };
-                        Avalonia.Automation.AutomationProperties.SetName(check, $"Seleccionar {RowName(table, row)} para comparar");
+                        Avalonia.Automation.AutomationProperties.SetName(check, UiText.Format("CompareRow", RowName(table, row)));
                         check.IsCheckedChanged += (_, _) => { session.Select(table, row.Index, check.IsChecked == true); Selected(); };
                         line.Children.Add(check);
                     }
-                    line.Children.Add(Button("Ver", () => ShowRecords(table, [row], RowName(table, row))));
+                    line.Children.Add(Button(UiText.Get("View"), () => ShowRecords(table, [row], RowName(table, row))));
                     rows.Children.Add(new Border { Child = line, Background = Brush("#FFFFFF") });
                 }
             }
             paging.IsVisible = last > 0;
             previous.IsEnabled = page > 0;
             next.IsEnabled = page < last;
-            pageNumber.Text = $"{page + 1} de {last + 1}";
+            pageNumber.Text = UiText.Format("PageRange", page + 1, last + 1);
             Selected();
         }
     }
@@ -123,7 +123,7 @@ public sealed partial class ReaderView
     private void ShowRecords(Block table, IReadOnlyList<VisibleRow> rows, string title)
     {
         ResetBody();
-        _body.Children.Add(Button("Volver a la tabla", () => ShowPage(_page!)));
+        _body.Children.Add(Button(UiText.Get("BackToTable"), () => ShowPage(_page!)));
         _body.Children.Add(Text(title, 24, bold: true));
         foreach (VisibleRow row in rows)
         {

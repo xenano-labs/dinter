@@ -7,7 +7,12 @@ namespace Dinter.Mobile;
 
 internal static class Program
 {
-    private static void Main(string[] args) => UIApplication.Main(args, null, typeof(AppDelegate));
+    private static void Main(string[] args)
+    {
+        if (NSBundle.MainBundle.PreferredLocalizations.FirstOrDefault() is { } language)
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
+        UIApplication.Main(args, null, typeof(AppDelegate));
+    }
 }
 
 [Register(nameof(AppDelegate))]

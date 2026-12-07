@@ -10,14 +10,14 @@ namespace Documentos.Viewer;
 
 internal sealed class DocumentVideo : StackPanel
 {
-    private const string Ready = "Pulsa Reproducir para cargar el vídeo desde internet.";
+    private static string Ready => UiText.Get("VideoReady");
     private readonly Uri _source;
     private readonly MediaElement _media = new()
     {
         LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform
     };
-    private readonly Button _play = new() { Content = "Reproducir" };
-    private readonly Button _restart = new() { Content = "Volver al inicio", IsEnabled = false };
+    private readonly Button _play = new() { Content = UiText.Get("Play") };
+    private readonly Button _restart = new() { Content = UiText.Get("Restart"), IsEnabled = false };
     private readonly Slider _position = new() { Minimum = 0, IsEnabled = false, Margin = new Thickness(0, 7, 0, 5) };
     private readonly Button _placeholder = new()
     {
@@ -37,8 +37,8 @@ internal sealed class DocumentVideo : StackPanel
     {
         _source = new Uri(block.Url!, UriKind.Absolute);
         AutomationProperties.SetName(_media, block.Title);
-        AutomationProperties.SetName(_placeholder, "Reproducir vídeo");
-        AutomationProperties.SetName(_position, "Posición del vídeo");
+        AutomationProperties.SetName(_placeholder, UiText.Get("PlayVideo"));
+        AutomationProperties.SetName(_position, UiText.Get("VideoPosition"));
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         Children.Add(new TextBlock { Text = block.Title, FontWeight = FontWeights.SemiBold, FontSize = 18,
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
@@ -54,7 +54,7 @@ internal sealed class DocumentVideo : StackPanel
         _play.Margin = _restart.Margin = new Thickness(0, 0, 7, 0);
         controls.Children.Add(_play);
         controls.Children.Add(_restart);
-        var mute = new CheckBox { Content = "Silenciar", VerticalAlignment = VerticalAlignment.Center };
+        var mute = new CheckBox { Content = UiText.Get("Mute"), VerticalAlignment = VerticalAlignment.Center };
         mute.Checked += (_, _) => _media.IsMuted = true;
         mute.Unchecked += (_, _) => _media.IsMuted = false;
         controls.Children.Add(mute);
@@ -80,7 +80,7 @@ internal sealed class DocumentVideo : StackPanel
                 _position.Maximum = _media.NaturalDuration.TimeSpan.TotalSeconds;
                 _position.IsEnabled = _position.Maximum > 0;
             }
-            _status.Text = _playing ? "Reproduciendo" : "En pausa";
+            _status.Text = _playing ? UiText.Get("Playing") : UiText.Get("Paused");
             if (_playing) _timer.Start();
         };
         _media.MediaEnded += (_, _) =>
@@ -88,7 +88,7 @@ internal sealed class DocumentVideo : StackPanel
             _media.Stop();
             SetPlaying(false);
             UpdatePosition();
-            _status.Text = "Fin del vídeo.";
+            _status.Text = UiText.Get("VideoEnded");
         };
         _media.MediaFailed += (_, args) =>
         {
@@ -113,7 +113,7 @@ internal sealed class DocumentVideo : StackPanel
         {
             _media.Pause();
             SetPlaying(false);
-            _status.Text = "En pausa";
+            _status.Text = UiText.Get("Paused");
             return;
         }
         if (_media.Source is null)
@@ -124,7 +124,7 @@ internal sealed class DocumentVideo : StackPanel
         _media.Play();
         SetPlaying(true);
         if (_position.IsEnabled) _timer.Start();
-        _status.Text = "Reproduciendo";
+        _status.Text = UiText.Get("Playing");
     }
 
     internal Task StartPlaybackAsync(Func<Uri, CancellationToken, Task<string>>? download = null) =>
@@ -134,10 +134,10 @@ internal sealed class DocumentVideo : StackPanel
     {
         using var pending = new CancellationTokenSource();
         _transfer = pending;
-        _play.Content = "Cancelar carga";
+        _play.Content = UiText.Get("CancelLoad");
         _placeholder.Content = "×";
-        AutomationProperties.SetName(_placeholder, "Cancelar carga del vídeo");
-        _status.Text = "Descargando el MP4…";
+        AutomationProperties.SetName(_placeholder, UiText.Get("CancelVideoLoad"));
+        _status.Text = UiText.Get("DownloadingVideo");
         try
         {
             string path = await (download is null
@@ -151,14 +151,14 @@ internal sealed class DocumentVideo : StackPanel
             _localVideo = path;
             _media.Source = new Uri(path);
             SetPlaying(true);
-            _status.Text = "Abriendo el vídeo…";
+            _status.Text = UiText.Get("OpeningVideo");
             _media.Play();
         }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or
             UnauthorizedAccessException or OperationCanceledException)
         {
             if (!pending.IsCancellationRequested)
-                Reset(error is OperationCanceledException ? "La descarga del vídeo tardó demasiado." :
+                Reset(error is OperationCanceledException ? UiText.Get("DownloadTimedOut") :
                     $"No se pudo descargar el vídeo. {error.Message}");
         }
         finally
@@ -170,9 +170,9 @@ internal sealed class DocumentVideo : StackPanel
     private void SetPlaying(bool playing)
     {
         _playing = playing;
-        _play.Content = playing ? "Pausar" : "Reproducir";
+        _play.Content = playing ? UiText.Get("Pause") : UiText.Get("Play");
         _placeholder.Content = playing ? "Ⅱ" : "▶";
-        AutomationProperties.SetName(_placeholder, playing ? "Pausar vídeo" : "Reproducir vídeo");
+        AutomationProperties.SetName(_placeholder, playing ? UiText.Get("PauseVideo") : UiText.Get("PlayVideo"));
         if (!playing) _timer.Stop();
     }
 

@@ -1,8 +1,6 @@
-<p align="center"><img src="Viewer/Assets/Dinter.png" width="72" alt="Dinter"></p>
-
 # Dinter
 
-**Documentos abiertos e interactivos que puedes usar sin conexión.** &nbsp; [Read in English](README.md)
+**Documentos abiertos e interactivos que puedes usar sin conexión. · Beta pública** &nbsp; [Read in English](README.md)
 
 Dinter es un formato de archivo y un visor nativo para informes, catálogos y guías que necesitan explorarse. Un solo archivo .dinter puede reunir una portada ilustrada, datos consultables, filtros, comparaciones y secciones plegables. Comparte el archivo y la otra persona podrá explorarlo en su dispositivo. La lectura del contenido local funciona sin cuenta, suscripción ni servicio en la nube.
 
@@ -35,11 +33,11 @@ Descarga el archivo correspondiente desde [GitHub Releases](https://github.com/x
 |---|---|---|
 | Windows x64 | Ejecuta **Instalar-Dinter-2.0.exe**. Abre un .dinter con doble clic o usa **Abrir documento**. | Los dos modos se comprobaron con pruebas automatizadas del visor de Windows. |
 | Android | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. | Probado en Android 16 en modo avión. Un usuario también confirmó que el APK funcionó en su dispositivo. |
-| Linux | En Debian o Ubuntu, instala el .deb de amd64 o arm64 desde el instalador de paquetes. En la terminal puedes usar **sudo apt install ./Dinter-Linux-amd64.deb**, cambiando el nombre si usas ARM64. | Se abrió el paquete x64 y se probó el filtrado en Ubuntu. Se comprobó la estructura del paquete ARM64. |
+| Linux | En Debian o Ubuntu, instala el .deb de amd64 o arm64 desde el instalador de paquetes. En la terminal puedes usar **sudo apt install ./Dinter-Linux-amd64.deb**, cambiando el nombre si usas ARM64. | En Ubuntu se ejecutó el visor extraído del paquete x64. La prueba completa del instalador está pendiente en ambas arquitecturas. |
 | macOS | Descarga el ZIP para Apple Silicon o Intel, descomprímelo y mueve **Dinter.app** a **Aplicaciones**. | Paquetes preliminares compilados de forma cruzada. Quedan pendientes la prueba en macOS y la notarización de Apple. |
 | iOS y iPadOS | El [proyecto iOS](iOS/README.md) está disponible para compilar en un Mac. | El código administrado compila. Quedan pendientes el instalador firmado y la prueba en dispositivo. |
 
-Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
+El ejemplo está disponible en [español](Examples/ladera/Ladera-Solar.dinter?raw=1) y [en inglés](Examples/ladera-en/Ladera-Solar.en.dinter?raw=1). Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
 
 ## Lee el informe a tu ritmo
 
@@ -57,6 +55,19 @@ Los documentos interactivos combinan un modelo de datos y controles nativos. El 
 Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**, **Explorar los datos** y **Metodología**. El lector filtra una tabla común y despliega los detalles cuando los necesita. La reducción se refiere a lo que tiene que leer de corrido. El resultado depende del contenido y del diseño del informe.
 
 **Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración en **10.799 bytes**. Esa cifra mide solo este archivo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
+
+### Compara el mismo dossier sintético
+
+**Marea Norte** es un dossier de coberturas de obra ficticio, organizado como un informe tradicional con portada, resumen, 27 fichas y criterios. En Dinter, los mismos 27 registros se consultan desde **tres vistas**. En **Coberturas**, filtra por familia o estado, ordena por límite y compara dos registros.
+
+| Idioma | PDF · 30 páginas | Dinter · 3 vistas interactivas |
+|---|---|---|
+| Español | [Descargar PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62.956 bytes | [Descargar Dinter](Examples/marea/es/Marea-Norte.es.dinter?raw=1) · 11.719 bytes |
+| Inglés | [Descargar PDF](Examples/marea/en/Marea-Norte.en.pdf?raw=1) · 62.376 bytes | [Descargar Dinter](Examples/marea/en/Marea-Norte.en.dinter?raw=1) · 11.599 bytes |
+
+Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/generate.py). Los tamaños se midieron en estos archivos. El consumo de memoria del visor queda por medir.
+
+![Las tres vistas de Dinter y dos coberturas filtradas por familia y estado](docs/screenshots/marea-filter-es.png)
 
 ## Crea un documento con IA o con un programa
 
@@ -82,7 +93,7 @@ Para leer o crear documentos no hace falta una cuenta ni registrar la extensión
 
 ## Proyecto y licencias
 
-- [Compilar y contribuir](CONTRIBUTING.md) · [Informar de una vulnerabilidad](SECURITY.md)
+- [Compilar y contribuir](CONTRIBUTING.es.md) · [Informar de una vulnerabilidad](SECURITY.md)
 - [MPL 2.0](LICENSE) para el código del proyecto y el esquema de datos.
 - [CC BY 4.0](Spec/LICENSE.md) para la documentación del formato.
 - [Política de marca](TRADEMARKS.md) para el nombre, logotipo y releases oficiales de Dinter.

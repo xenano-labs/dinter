@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows;
 using Documentos.Viewer;
 using Dinter.Faithful;
+using Documentos;
 
 namespace Dinter.Unified;
 
@@ -33,7 +34,7 @@ internal sealed class DocumentRouter(bool showWindows = true)
 
     private MainWindow NewInteractive() => new() { RouteFile = OpenAsync, Title = "Dinter 2.0" };
 
-    private ReaderWindow NewFixed() => new() { RouteFile = OpenAsync, Title = "Dinter 2.0 · Maquetación original" };
+    private ReaderWindow NewFixed() => new() { RouteFile = OpenAsync, Title = UiText.Get("FixedWindowTitle2") };
 
     private void Switch(Window window)
     {

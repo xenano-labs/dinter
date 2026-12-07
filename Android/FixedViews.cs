@@ -1,3 +1,4 @@
+using Documentos;
 using Android.App;
 using Android.Graphics;
 using Android.Views;
@@ -19,9 +20,9 @@ public sealed partial class MainActivity
         _navigation.RemoveAllViews();
         _content.RemoveAllViews();
         var commands = new LinearLayout(this) { Orientation = Orientation.Horizontal };
-        commands.AddView(Action("Índice", FixedIndex), new LinearLayout.LayoutParams(0, -2, 1));
-        commands.AddView(Action("Buscar", FixedSearch), new LinearLayout.LayoutParams(0, -2, 1));
-        commands.AddView(Action(_fixedZoom == 1 ? "Ampliar" : "Ajustar", () =>
+        commands.AddView(Action(UiText.Get("Index"), FixedIndex), new LinearLayout.LayoutParams(0, -2, 1));
+        commands.AddView(Action(UiText.Get("Search"), FixedSearch), new LinearLayout.LayoutParams(0, -2, 1));
+        commands.AddView(Action(_fixedZoom == 1 ? UiText.Get("ZoomIn") : UiText.Get("Fit"), () =>
         {
             _fixedZoom = _fixedZoom == 1 ? 1.8 : 1;
             ShowFixedPage(number, focus);
@@ -31,14 +32,14 @@ public sealed partial class MainActivity
         var paging = Row();
         var previous = Action("‹", () => ShowFixedPage(number - 1));
         previous.Enabled = number > 1;
-        previous.ContentDescription = "Página anterior";
+        previous.ContentDescription = UiText.Get("PreviousPage");
         paging.AddView(previous);
         var pageInfo = Label($"{number} / {pages}", 14, true);
         pageInfo.Gravity = GravityFlags.Center;
         paging.AddView(pageInfo, new LinearLayout.LayoutParams(0, -2, 1));
         var next = Action("›", () => ShowFixedPage(number + 1));
         next.Enabled = number < pages;
-        next.ContentDescription = "Página siguiente";
+        next.ContentDescription = UiText.Get("NextPage");
         paging.AddView(next);
         _navigation.AddView(paging);
 
@@ -49,13 +50,16 @@ public sealed partial class MainActivity
             using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };
             BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
             if (bounds.OutWidth != metadata.Width || bounds.OutHeight != metadata.Height)
-                throw new InvalidDataException("Las dimensiones de la página no coinciden.");
+                throw new InvalidDataException(UiText.Get("PageDimensions"));
             using var options = new BitmapFactory.Options
                 { InSampleSize = Math.Max(bounds.OutWidth, bounds.OutHeight) > 3000 ? 2 : 1 };
             using var bitmap = BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, options) ??
-                throw new InvalidDataException("No se pudo mostrar la página.");
+                throw new InvalidDataException(UiText.Get("NoPage"));
             var panel = new FrameLayout(this);
-            var image = new ImageView(this) { ContentDescription = $"{_fixed.Document.Title} · página {number}" };
+            var image = new ImageView(this)
+            {
+                ContentDescription = _fixed.Document.Title + " · " + UiText.Format("PageTitle", number)
+            };
             image.SetScaleType(ImageView.ScaleType.FitXy);
             image.SetImageBitmap(bitmap);
             int width = (int)Math.Round((Resources!.DisplayMetrics!.WidthPixels - Dp(28)) * _fixedZoom);
@@ -98,29 +102,29 @@ public sealed partial class MainActivity
     private void FixedIndex()
     {
         var entries = _fixed!.Document.Index;
-        new AlertDialog.Builder(this).SetTitle("Índice")!
+        new AlertDialog.Builder(this).SetTitle(UiText.Get("Index"))!
             .SetItems(entries.Select(item => item.ToString()).ToArray(), (_, args) =>
             {
                 var entry = entries[args.Which];
                 ShowFixedPage(entry.Page, entry.TargetBox);
-            })!.SetNegativeButton("Cerrar", (_, _) => { })!.Show();
+            })!.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Show();
     }
 
     private void FixedSearch()
     {
-        var query = SearchField("Texto que quieres encontrar");
-        new AlertDialog.Builder(this).SetTitle("Buscar en el documento")!.SetView(query)!
-            .SetNegativeButton("Cancelar", (_, _) => { })!.SetPositiveButton("Buscar", (_, _) =>
+        var query = SearchField(UiText.Get("SearchPrompt"));
+        new AlertDialog.Builder(this).SetTitle(UiText.Get("SearchDocument"))!.SetView(query)!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!.SetPositiveButton(UiText.Get("Search"), (_, _) =>
             {
                 var hits = _fixed!.Find(query.Text ?? "").ToArray();
-                var dialog = new AlertDialog.Builder(this).SetTitle("Resultados")!;
-                if (hits.Length == 0) dialog.SetMessage("Sin coincidencias.");
+                var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("Results"))!;
+                if (hits.Length == 0) dialog.SetMessage(UiText.Get("NoMatches"));
                 else dialog.SetItems(hits.Select(hit => hit.ToString()).ToArray(), (_, args) =>
                 {
                     var hit = hits[args.Which];
                     ShowFixedPage(hit.Page, hit.Box);
                 });
-                dialog.SetNegativeButton("Cerrar", (_, _) => { })!.Show();
+                dialog.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Show();
             })!.Show();
     }
 }

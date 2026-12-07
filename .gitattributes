@@ -5,3 +5,4 @@
 *.sh text eol=lf
 LICENSE whitespace=-blank-at-eol
 *.dinter binary
+*.pdf binary

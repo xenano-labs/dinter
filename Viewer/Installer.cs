@@ -28,7 +28,7 @@ internal static class Installer
     {
         Window window = new()
         {
-            Title = "Instalar Dinter", Width = 565, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            Title = UiText.Get("InstallDinter"), Width = 565, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/Dinter.png")),
             WindowStartupLocation = WindowStartupLocation.CenterScreen, FontFamily = new FontFamily("Segoe UI"),
             FontSize = 14, Background = (Brush)Application.Current.FindResource("Canvas")
@@ -43,7 +43,7 @@ internal static class Installer
         body.Children.Add(status);
         var button = new Button
         {
-            Content = "Instalar", HorizontalAlignment = HorizontalAlignment.Left, IsDefault = true,
+            Content = UiText.Get("Install"), HorizontalAlignment = HorizontalAlignment.Left, IsDefault = true,
             Style = (Style)Application.Current.FindResource("Primary")
         };
         body.Children.Add(button);
@@ -56,7 +56,7 @@ internal static class Installer
                     ? "El visor está instalado. Puedes abrir archivos .dinter desde el Explorador."
                     : "El visor está instalado. Selecciónalo en «Abrir con» para abrir un archivo .dinter.";
                 body.Children.Remove(button);
-                var open = new Button { Content = "Abrir visor", Style = button.Style, IsDefault = true,
+                var open = new Button { Content = UiText.Get("OpenViewer"), Style = button.Style, IsDefault = true,
                     HorizontalAlignment = HorizontalAlignment.Left };
                 open.Click += (_, _) => { Launch(); window.Close(); };
                 body.Children.Add(open);
@@ -67,7 +67,7 @@ internal static class Installer
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                status.Text = $"Windows no pudo completar la instalación. {error.Message}";
+                status.Text = UiText.Format("InstallError", error.Message);
             }
         };
         window.Content = new Border { Background = window.Background, Child = body };
@@ -120,7 +120,7 @@ internal static class Installer
         using RegistryKey classes = Registry.CurrentUser.CreateSubKey(Classes)
             ?? throw new IOException("No se pudo registrar la extensión en la cuenta actual.");
         using RegistryKey prog = classes.CreateSubKey(ProgId);
-        prog.SetValue("", "Documento Dinter");
+        prog.SetValue("", UiText.Get("DinterFile"));
         using (RegistryKey icon = prog.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{target}\",0");
         using (RegistryKey open = prog.CreateSubKey(@"shell\open\command")) open.SetValue("", OpenCommand(target));
         using RegistryKey extension = classes.CreateSubKey(Contract.Extension);

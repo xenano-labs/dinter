@@ -1,3 +1,4 @@
+using Documentos;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -50,7 +51,7 @@ internal static class Setup
         launch ??= Start;
         var window = new Window
         {
-            Title = "Instalar Dinter 2.0", Width = 590, SizeToContent = SizeToContent.Height,
+            Title = UiText.Get("InstallDinter2"), Width = 590, SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Background = (Brush)Application.Current.FindResource("Canvas"), FontFamily = new FontFamily("Segoe UI"),
             FontSize = 14, Icon = new BitmapImage(new Uri("pack://application:,,,/VisorDocumentos;component/Assets/Dinter.png"))
@@ -59,7 +60,7 @@ internal static class Setup
         panel.Children.Add(new TextBlock { Text = "Dinter 2.0", Style = (Style)Application.Current.FindResource("Heading") });
         var message = new TextBlock
         {
-            Text = "Instala el visor para abrir documentos interactivos y de maquetación fija desde Windows.",
+            Text = UiText.Get("InstallSummary"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18)
         };
         panel.Children.Add(message);
@@ -74,24 +75,24 @@ internal static class Setup
             return button;
         }
 
-        AddButton("Instalar", () =>
+        AddButton(UiText.Get("Install"), () =>
         {
             try
             {
                 bool selected = install(source);
                 actions.Children.Clear();
                 message.Text = selected
-                    ? "Dinter 2.0 está instalado. Puedes abrir tus archivos .dinter desde el Explorador."
-                    : "Dinter 2.0 está instalado. Para abrir tus .dinter con doble clic, selecciónalo como aplicación predeterminada.";
+                    ? UiText.Get("Installed")
+                    : UiText.Get("InstalledSetDefault");
                 if (!selected)
-                    AddButton("Elegir aplicación predeterminada", () =>
+                    AddButton(UiText.Get("SetDefault"), () =>
                         launch("ms-settings:defaultapps?registeredAppUser=" + Uri.EscapeDataString(AppName)), true);
-                AddButton("Abrir Dinter", () => { launch(InstalledFile); window.Close(); }, selected);
+                AddButton(UiText.Get("OpenDinter"), () => { launch(InstalledFile); window.Close(); }, selected);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
                 message.Text = error is Installer.ViewerInUseException ? error.Message :
-                    $"Windows no pudo completar la instalación. {error.Message}";
+                    UiText.Format("InstallError", error.Message);
             }
         }, true);
         window.Content = new Border { Background = window.Background, Child = panel };
@@ -116,7 +117,7 @@ internal static class Setup
     {
         using RegistryKey classes = account.CreateSubKey(Classes);
         using RegistryKey program = classes.CreateSubKey(DocumentId);
-        program.SetValue("", "Documento Dinter");
+        program.SetValue("", UiText.Get("DinterFile"));
         using (RegistryKey icon = program.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{installed}\",0");
         using (RegistryKey command = program.CreateSubKey(@"shell\open\command")) command.SetValue("", OpenCommand(installed));
 
@@ -127,7 +128,7 @@ internal static class Setup
 
         using RegistryKey app = account.CreateSubKey(Capabilities);
         app.SetValue("ApplicationName", "Dinter 2.0");
-        app.SetValue("ApplicationDescription", "Visor de documentos interactivos y de maquetación fija.");
+        app.SetValue("ApplicationDescription", UiText.Get("ViewerDescription"));
         using (RegistryKey fileAssociations = app.CreateSubKey("FileAssociations"))
             fileAssociations.SetValue(Extension, DocumentId);
         using (RegistryKey registered = account.CreateSubKey(Registered))
@@ -157,7 +158,7 @@ internal static class Setup
 
     internal static void ConfirmUninstall()
     {
-        if (MessageBox.Show("¿Quieres quitar Dinter 2.0 de tu cuenta de Windows?", "Dinter 2.0",
+        if (MessageBox.Show(UiText.Get("UninstallDinter"), "Dinter 2.0",
             MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
@@ -168,7 +169,7 @@ internal static class Setup
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
             System.Security.SecurityException or System.ComponentModel.Win32Exception)
         {
-            MessageBox.Show($"Windows no pudo quitar Dinter. {error.Message}", "Dinter 2.0");
+            MessageBox.Show(UiText.Format("UninstallError", error.Message), "Dinter 2.0");
         }
     }
 

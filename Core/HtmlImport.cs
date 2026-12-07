@@ -17,22 +17,22 @@ public static partial class HtmlImport
     public static ImportedHtml Read(string source)
     {
         var input = new FileInfo(source);
-        Contract.Need(input.Length <= 4 * 1024 * 1024, "El HTML supera el límite de 4 MiB.");
+        Contract.Need(input.Length <= 4 * 1024 * 1024, UiText.Get("HtmlTooLarge"));
         using FileStream stream = input.OpenRead();
         using var html = new HtmlParser().ParseDocument(stream);
         var styles = new HtmlStyles(html, input.DirectoryName!);
         var conversion = new Conversion(input.DirectoryName!, styles);
         conversion.DiscoverTabs(html);
         if (html.QuerySelector("style,link[rel~=stylesheet],[style]") is not null)
-            conversion.Notices.Add("Se trasladaron los estilos compatibles. Las hojas remotas, animaciones y diseños que dependen del navegador pueden cambiar.");
+            conversion.Notices.Add(UiText.Get("ImportStyles"));
         if (html.QuerySelector("script,[onclick],[onload],form,input,button,select,iframe,canvas,audio,object,embed,svg") is not null)
-            conversion.Notices.Add("Se omitieron scripts, controles HTML y elementos incrustados sin equivalente.");
+            conversion.Notices.Add(UiText.Get("SkippedScripts"));
 
         var title = Clean(html.Title ?? "");
         if (title.Length == 0) title = Clean(html.Body?.QuerySelector("h1")?.TextContent ?? "");
         if (title.Length == 0) title = Path.GetFileNameWithoutExtension(source);
         Block[] blocks = html.Body is null ? [] : conversion.Blocks(html.Body).ToArray();
-        Contract.Need(blocks.Length != 0, "El HTML no contiene elementos que Dinter pueda importar.");
+        Contract.Need(blocks.Length != 0, UiText.Get("NoImportableElements"));
         string? background = styles.For(html.Body)?.Background ?? styles.For(html.DocumentElement)?.Background;
         var document = new Document(Contract.Format, Contract.Version, title,
             [new Page("contenido", title, blocks, background is null ? null : new BlockStyle(Background: background),
@@ -88,8 +88,8 @@ public static partial class HtmlImport
                 {
                     string label = Plain(tab.Tab);
                     Block[] content = Blocks(tab.Panel).ToArray();
-                    return new Block("group", Title: label.Length == 0 ? $"Pestaña {index + 1}" : label,
-                        Blocks: content.Length > 0 ? content : [new Block("text", Text: "Sin contenido.")],
+                    return new Block("group", Title: label.Length == 0 ? UiText.Format("TabNumber", index + 1) : label,
+                        Blocks: content.Length > 0 ? content : [new Block("text", Text: UiText.Get("EmptyContent"))],
                         Style: styles.For(tab.Panel));
                 }).ToArray();
                 int active = Array.FindIndex(tabs, tab => tab.Tab.GetAttribute("aria-selected") == "true");
@@ -112,7 +112,7 @@ public static partial class HtmlImport
                     var children = Blocks(element).ToArray();
                     string summary = Clean(element.Children.FirstOrDefault(e => e.LocalName == "summary")?.TextContent ?? "");
                     return children.Length == 0 ? [] :
-                        [new Block("section", Title: summary.Length == 0 ? "Más información" : summary, Blocks: children,
+                        [new Block("section", Title: summary.Length == 0 ? UiText.Get("MoreInformation") : summary, Blocks: children,
                             Default: element.HasAttribute("open") ? 1 : 0)];
                 case "progress": case "meter":
                     return [Progress(element)];
@@ -165,7 +165,7 @@ public static partial class HtmlImport
             if (maximum <= minimum) maximum = minimum + 1;
             double? position = element.HasAttribute("value") || meter ? Math.Clamp(Read("value", minimum), minimum, maximum) : null;
             string title = Clean(element.GetAttribute("aria-label") ?? element.GetAttribute("title") ?? Plain(element));
-            return new Block("progress", Title: title.Length == 0 ? (meter ? "Medición" : "Progreso") : title,
+            return new Block("progress", Title: title.Length == 0 ? (meter ? UiText.Get("Measurement") : UiText.Get("Progress")) : title,
                 Minimum: minimum, Maximum: maximum, Value: position);
         }
 
@@ -206,9 +206,9 @@ public static partial class HtmlImport
             {
                 if (!Contract.TryVideoUrl(source, out Uri? url)) continue;
                 string title = Clean(element.GetAttribute("aria-label") ?? element.GetAttribute("title") ?? "");
-                return new Block("video", Title: title.Length == 0 ? "Vídeo" : title, Url: url.AbsoluteUri);
+                return new Block("video", Title: title.Length == 0 ? UiText.Get("Video") : title, Url: url.AbsoluteUri);
             }
-            Notices.Add("Se omitieron los reproductores que no ofrecían una fuente MP4 por HTTPS.");
+            Notices.Add(UiText.Get("SkippedVideo"));
             return null;
         }
 
@@ -223,7 +223,7 @@ public static partial class HtmlImport
                 string label = Plain(anchor);
                 return new Block("link", Title: label.Length == 0 ? url.Host : label, Url: url.AbsoluteUri, Style: styles.For(anchor));
             }
-            if (target.Length > 0) Notices.Add("Se omitieron destinos que no son enlaces HTTP o HTTPS absolutos.");
+            if (target.Length > 0) Notices.Add(UiText.Get("SkippedLink"));
             return null;
         }
 
@@ -232,10 +232,10 @@ public static partial class HtmlImport
             var rows = element.QuerySelectorAll("tr").Where(row => ReferenceEquals(row.Closest("table"), element))
                 .Select(row => row.Children.Where(c => c.LocalName is "th" or "td").ToArray())
                 .Where(cells => cells.Length > 0).ToArray();
-            if (rows.Length == 0) return [new Block("text", Text: "Tabla sin filas.")];
+            if (rows.Length == 0) return [new Block("text", Text: UiText.Get("EmptyTable"))];
             if (rows.SelectMany(row => row).Any(cell => cell.HasAttribute("rowspan") || cell.HasAttribute("colspan")))
             {
-                Notices.Add("Las tablas con celdas combinadas se conservaron como texto por filas.");
+                Notices.Add(UiText.Get("MergedCells"));
                 return [new Block("text", Text: string.Join("\n", rows.Select(row => string.Join("  |  ", row.Select(Plain)))))];
             }
             int columns = rows.Max(row => row.Length);
@@ -249,7 +249,7 @@ public static partial class HtmlImport
                 string[] units = parsed.Select(match => match.Groups[2].Value).Distinct().ToArray();
                 bool numeric = units.Length == 1 && parsed.All(match => match.Success &&
                     decimal.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out _));
-                return new Field($"c{index + 1}", label.Length == 0 ? $"Columna {index + 1}" : label,
+                return new Field($"c{index + 1}", label.Length == 0 ? UiText.Format("ColumnNumber", index + 1) : label,
                     numeric ? "number" : "text", numeric && units[0].Length > 0 ? units[0] : null);
             }).ToArray();
             string id = $"tabla-{Data.Count + 1}";
@@ -283,7 +283,7 @@ public static partial class HtmlImport
                     filters.Add(new Filter(field.Id, selectorId));
                 }
                 if (scope.QuerySelector("output[data-dinter-count]") is not null)
-                    controls.Add(new Block("metric", Title: "Filas visibles", Table: id, Operation: "count"));
+                    controls.Add(new Block("metric", Title: UiText.Get("VisibleRows"), Table: id, Operation: "count"));
                 foreach (IElement output in scope.QuerySelectorAll("output[data-dinter-sum]"))
                 {
                     Field? field = fields.FirstOrDefault(field => field.Type == "number" && Same(field.Label, output.GetAttribute("data-dinter-sum")));
@@ -293,7 +293,7 @@ public static partial class HtmlImport
             }
             BlockStyle style = styles.For(element) ?? new BlockStyle();
             string? tableHeader = styles.For(element.QuerySelector("thead"))?.Background;
-            controls.Add(new Block("table", Id: id, Title: caption.Length > 0 ? caption : $"Tabla {Data.Count}",
+            controls.Add(new Block("table", Id: id, Title: caption.Length > 0 ? caption : UiText.Format("TableNumber", Data.Count),
                 Dataset: id, Sort: true, Compare: true, Search: true, Filters: filters.Count > 0 ? filters.ToArray() : null,
                 Style: style with { TableHeaderBackground = tableHeader }));
             return controls.ToArray();
@@ -323,14 +323,14 @@ public static partial class HtmlImport
                         Package.ValidateImage(name, bytes);
                         Assets.Add(name, bytes);
                         _imageBytes += bytes.Length;
-                        return new Block("image", Text: label.Length == 0 ? "Imagen del documento original" : label,
+                        return new Block("image", Text: label.Length == 0 ? UiText.Get("OriginalImage") : label,
                             Resource: name);
                     }
                 }
                 catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
                     or ArgumentException) { }
             }
-            Notices.Add("Se omitieron imágenes remotas, inaccesibles o de un tipo no admitido.");
+            Notices.Add(UiText.Get("SkippedImages"));
             return new Block("text", Text: label.Length == 0 ? "Imagen sin importar." : $"Imagen sin importar: {label}");
         }
     }

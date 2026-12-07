@@ -25,6 +25,7 @@ public sealed partial class ReaderView
             "tabs" => new TabControl { ItemsSource = block.Blocks!.Select(tab => new TabItem { Header = tab.Title, Content = Render(tab) }).ToArray(),
                 SelectedIndex = block.Default },
             "selector" => Selector(block),
+            "input" => Input(block),
             "metric" => Metric(block),
             "progress" => Progress(block),
             "table" => Table(block),
@@ -33,8 +34,7 @@ public sealed partial class ReaderView
         if (view is Button button && block.Style is { } style)
         {
             if (style.Background is { } background) button.Background = Brush(background);
-            if (style.Foreground is { } foreground && button.Content is TextBlock buttonLabel)
-                buttonLabel.Foreground = Brush(foreground);
+            if (style.Foreground is { } foreground) button.Foreground = Brush(foreground);
         }
         return Styled(view, view is Button ? block.Style is { } btnStyle ? btnStyle with { Background = null } : null : block.Style);
     }
@@ -136,6 +136,85 @@ public sealed partial class ReaderView
             { Spacing = 4, Children = { number, Text(block.Title!, 14, "#49645B") } } };
     }
 
+    private StackPanel Input(Block block)
+    {
+        var section = new StackPanel { Spacing = 6 };
+        var heading = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (block.Resource is { } path)
+        {
+            try
+            {
+                using var stream = new MemoryStream(_interactive!.Resources[path], writable: false);
+                Bitmap bitmap = Bitmap.DecodeToWidth(stream, 64);
+                _bitmaps.Add(bitmap);
+                heading.Children.Add(new Image { Source = bitmap, Width = 22, Height = 22 });
+            }
+            catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException) { }
+        }
+        heading.Children.Add(Text(block.Title!, 14, bold: true, styled: block.Style));
+        section.Children.Add(heading);
+        ReaderSession session = _session!;
+        string current = session.Input(block);
+        void Set(string value)
+        {
+            session.SetInput(block, value);
+            Refresh();
+        }
+        Control editor;
+        if (block.InputKind is "checkbox" or "switch")
+        {
+            Avalonia.Controls.Primitives.ToggleButton toggle = block.InputKind == "switch" ? new ToggleSwitch() : new CheckBox();
+            toggle.IsChecked = current == "true";
+            toggle.IsCheckedChanged += (_, _) => Set(toggle.IsChecked == true ? "true" : "false");
+            editor = toggle;
+        }
+        else if (block.InputKind == "range")
+        {
+            var slider = new Slider { Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
+                Value = double.Parse(current, System.Globalization.CultureInfo.InvariantCulture) };
+            var readout = Text(current, 13, "#49645B");
+            slider.ValueChanged += (_, args) =>
+            {
+                string text = args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                readout.Text = text;
+                Set(text);
+            };
+            section.Children.Add(readout);
+            editor = slider;
+        }
+        else
+        {
+            bool multiline = block.InputKind == "multiline";
+            var field = new TextBox { Text = current, Watermark = block.Placeholder, MaxLength = 4096,
+                AcceptsReturn = multiline, TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
+                MinHeight = multiline ? 86 : 42 };
+            if (block.Style?.Foreground is { } color) field.Foreground = Brush(color);
+            if (block.Style?.Background is { } fill) field.Background = Brush(fill);
+            if (block.Style?.BorderColor is { } border) field.BorderBrush = Brush(border);
+            if (block.Style?.BorderWidth is { } width) field.BorderThickness = new Thickness(width);
+            if (block.Style?.Radius is { } radius) field.CornerRadius = new CornerRadius(radius);
+            field.TextChanged += (_, _) => Set(field.Text ?? "");
+            editor = field;
+        }
+        Avalonia.Automation.AutomationProperties.SetName(editor, block.Title);
+        if (block.Clearable && editor is TextBox text)
+        {
+            var row = new DockPanel();
+            var clear = Button("×", () => text.Text = "", current.Length > 0);
+            Avalonia.Automation.AutomationProperties.SetName(clear, UiText.Get("ClearInput"));
+            clear.Margin = new Thickness(6, 0, 0, 0);
+            text.TextChanged += (_, _) => clear.IsEnabled = text.Text?.Length > 0;
+            DockPanel.SetDock(clear, Dock.Right);
+            row.Children.Add(clear);
+            row.Children.Add(text);
+            section.Children.Add(row);
+        }
+        else section.Children.Add(editor);
+        if (block.Text is { } hint)
+            section.Children.Add(Text(hint, 13, "#49645B"));
+        return section;
+    }
+
     private static StackPanel Progress(Block block) => new()
     {
         Spacing = 5,
@@ -180,7 +259,8 @@ public sealed partial class ReaderView
 
     private static Button Button(string label, Action click, bool enabled = true)
     {
-        var button = new Button { Content = Text(label, 14), IsEnabled = enabled, Margin = new Thickness(0, 0, 5, 3) };
+        var button = new Button { Content = label, IsEnabled = enabled, Margin = new Thickness(0, 0, 6, 4) };
+        button.Classes.Add("reader");
         Avalonia.Automation.AutomationProperties.SetName(button, label);
         button.Click += (_, _) => click();
         return button;
@@ -189,7 +269,8 @@ public sealed partial class ReaderView
     private static ComboBox Choose(string[] options, int index, Action<int> change)
     {
         var control = new ComboBox { ItemsSource = options, SelectedIndex = index, MaxDropDownHeight = 370,
-            Margin = new Thickness(0, 0, 5, 3) };
+            Margin = new Thickness(0, 0, 5, 3), MinHeight = 38,
+            FontFamily = new FontFamily("Arial, DejaVu Sans, sans-serif") };
         control.SelectionChanged += (_, _) => { if (control.SelectedIndex >= 0) change(control.SelectedIndex); };
         return control;
     }

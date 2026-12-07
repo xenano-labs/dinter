@@ -43,6 +43,33 @@ Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El
 
 El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. Los archivos MP4 directos de más de 128 MiB pueden pasar la validación del paquete, pero el visor de Windows los rechaza al intentar reproducirlos. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
 
+## Crear tu propia skill de diseño
+
+Una skill es una carpeta con un archivo de texto llamado `SKILL.md`. Describe cómo quieres que el asistente diseñe tus documentos. Puedes guardarla junto a los archivos de tu equipo y cambiarla cuando evolucione vuestra identidad visual.
+
+1. Abre en Codex la carpeta del proyecto donde preparas los documentos. Crea dentro la carpeta `.agents/skills/mi-diseno-dinter/` y guarda en ella un archivo llamado `SKILL.md`.
+2. Copia la plantilla y cambia los colores, los radios y las reglas según tu marca. Asegúrate de que el campo `name` coincide con el nombre de la carpeta. Si usas iconos, dale al agente sus archivos PNG o JPEG.
+3. Abre un chat nuevo en esa misma carpeta y pide «Usa `$dinter-documents` y `$mi-diseno-dinter` para crear un informe .dinter a partir de estos datos». Si utilizas un asistente sin descubrimiento de skills, adjunta el archivo y pídele que siga su contenido. Facilítale también el esquema, un ejemplo y los recursos. [Ubicación de las skills de Codex](https://developers.openai.com/codex/skills)
+
+```markdown
+---
+name: mi-diseno-dinter
+description: Aplica la identidad visual de mi equipo al crear informes Dinter.
+---
+
+# Diseño de mis informes
+
+- Usa texto #17352E sobre fondo #F5F6F1 y verde #00634A para las acciones.
+- Agrupa los campos por tarea. Aplica borde #D5E0DB de 1 px, radio 14 y
+  relleno de 12 px. Coloca los iconos PNG junto a etiquetas breves. Añade
+  ayuda visible y una acción para borrar cuando el campo filtre resultados.
+- Deja espacio para que los títulos largos se lean también en móvil.
+- Si un campo filtra una tabla, comprueba los resultados con un valor conocido
+  y vuelve a probar al borrar el campo.
+```
+
+Consulta los [controles y estilos del formato](../Spec/ESPECIFICACION.md#campos-de-entrada) y el [manifiesto completo de ejemplo](../Examples/inputs/manifest.es.json). La skill oficial explica cómo empaquetar y validar el resultado.
+
 ## Pedirle que lea un .dinter
 
 > El archivo adjunto es un Dinter interactivo v1. Si puedes ejecutar la CLI, inspecciónalo en JSON. Usa los datos del manifiesto para explicar las vistas, identificar qué filtros puede aplicar el lector y calcular el total de las filas que cumplen el estado solicitado. Distingue los valores del documento de tus cálculos y señala si necesitas una imagen que no está en el JSON.

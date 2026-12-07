@@ -1,0 +1,888 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+
+namespace Documentos.Viewer;
+
+public partial class MainWindow : Window
+{
+    private const int PageSize = 24;
+    private sealed record TableView(Block Model, Panel Rows, Button Compare, TextBlock PageLabel,
+        Button Previous, Button Next)
+    {
+        public int PageIndex { get; set; }
+    }
+    private sealed record Screen(FrameworkElement Content, double ScrollOffset, TableView[] Tables,
+        (Block Model, TextBlock Value)[] Metrics, KeyValuePair<string, Expander>[] Sections);
+    private readonly List<TableView> _tables = [];
+    private readonly List<(Block Model, TextBlock Value)> _metrics = [];
+    private readonly Dictionary<string, Expander> _sections = new(StringComparer.Ordinal);
+    private readonly Stack<Screen> _history = new();
+    private readonly Action<string> _openExternalLink;
+    private readonly Func<OpenFileDialog, string?> _chooseSource;
+    private readonly Func<string, string?> _choosePublishDestination;
+    private Document? _document;
+    private IReadOnlyDictionary<string, byte[]> _resources = new Dictionary<string, byte[]>();
+    private ImportedHtml? _html;
+    private string? _htmlSource;
+    private ReaderSession? _session;
+    private string _query = "";
+    private bool _busy;
+    internal Func<string, Task<bool>>? RouteFile { get; set; }
+
+    public MainWindow() : this(OpenInBrowser) { }
+
+    internal MainWindow(Action<string> openExternalLink, Func<OpenFileDialog, string?>? chooseSource = null,
+        Func<string, string?>? choosePublishDestination = null)
+    {
+        _openExternalLink = openExternalLink;
+        _chooseSource = chooseSource ?? (picker => picker.ShowDialog(this) == true ? picker.FileName : null);
+        _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
+        InitializeComponent();
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
+            (_, args) => args.CanExecute = _document is not null));
+        var welcome = PageBody("Abre un documento interactivo");
+        welcome.Children.Add(Text("Arrastra aquí un archivo .dinter, .html o .htm, o elígelo en tu equipo.",
+            15, "Muted", bottom: 14));
+        var open = Action("Elegir documento", () => Open_Click(this, new RoutedEventArgs()));
+        open.Style = (Style)FindResource("Primary");
+        welcome.Children.Add(open);
+        ContentHost.Content = welcome;
+        StatusText.Text = "Sin documento abierto";
+    }
+
+    internal bool TryOpen(string path)
+    {
+        try
+        {
+            PublishedDocument publication = Package.Open(path);
+            ShowDocument(publication.Definition, publication.Resources, path);
+            return true;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        {
+            ShowError(error.Message);
+            return false;
+        }
+    }
+
+    internal static OpenFileDialog CreateOpenDialog(bool htmlOnly = false) => new()
+    {
+        Title = htmlOnly ? "Importar HTML" : "Abrir documento",
+        CheckFileExists = true,
+        Filter = htmlOnly
+            ? "Documento HTML (*.html;*.htm)|*.html;*.htm"
+            : "Archivos compatibles (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm"
+              + "|Documento Dinter (*.dinter)|*.dinter|Documento HTML (*.html;*.htm)|*.html;*.htm"
+    };
+
+    private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
+
+    private async void ImportHtml_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync(htmlOnly: true);
+
+    private async Task PickDocumentAsync(bool htmlOnly = false)
+    {
+        if (_busy) return;
+        string? path = _chooseSource(CreateOpenDialog(htmlOnly));
+        if (path is not null) await OpenFromUserAsync(path);
+    }
+
+    private enum FileKind { Unsupported, Dinter, Html }
+
+    private static FileKind KindOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        Contract.Extension => FileKind.Dinter,
+        ".html" or ".htm" => FileKind.Html,
+        _ => FileKind.Unsupported
+    };
+
+    internal async Task<bool> OpenDocumentAsync(string path)
+    {
+        if (_busy) return false;
+        switch (KindOf(path))
+        {
+            case FileKind.Dinter: return TryOpen(path);
+            case FileKind.Html: return await ImportHtmlAsync(path);
+            default:
+                ShowError("Elige un archivo .dinter, .html o .htm.");
+                return false;
+        }
+    }
+
+    internal Task<bool> OpenFromUserAsync(string path) =>
+        _busy ? Task.FromResult(false) : RouteFile?.Invoke(path) ?? OpenDocumentAsync(path);
+
+    private static string? DroppedPath(IDataObject data) =>
+        data.GetData(DataFormats.FileDrop, false) is string[] { Length: 1 } paths
+        && KindOf(paths[0]) != FileKind.Unsupported ? paths[0] : null;
+
+    private void Document_DragOver(object sender, DragEventArgs args)
+    {
+        args.Effects = !_busy && args.AllowedEffects.HasFlag(DragDropEffects.Copy) && DroppedPath(args.Data) is not null
+            ? DragDropEffects.Copy : DragDropEffects.None;
+        args.Handled = true;
+    }
+
+    private async void Document_Drop(object sender, DragEventArgs args)
+    {
+        Document_DragOver(sender, args);
+        if (args.Effects == DragDropEffects.Copy) await OpenDroppedDocumentAsync(args.Data);
+    }
+
+    internal Task<bool> OpenDroppedDocumentAsync(IDataObject data) =>
+        DroppedPath(data) is { } path ? OpenFromUserAsync(path) : Task.FromResult(false);
+
+    private async Task<bool> ImportHtmlAsync(string source)
+    {
+        SetBusy(true);
+        try
+        {
+            ImportedHtml imported = await Task.Run(() => HtmlImport.Read(source));
+            ShowDocument(imported.Definition, imported.Resources, source, imported);
+            return true;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        {
+            ShowError(error.Message);
+            return false;
+        }
+        finally { SetBusy(false); }
+    }
+
+    private void ShowDocument(Document document, IReadOnlyDictionary<string, byte[]> resources, string path,
+        ImportedHtml? html = null)
+    {
+        _document = document;
+        _resources = resources;
+        _html = html;
+        _htmlSource = html is null ? null : path;
+        _session = new ReaderSession(document);
+        _query = "";
+        Banner.Visibility = Visibility.Collapsed;
+        SidebarTitle.Text = document.Title;
+        string format = html is null ? $"Formato {document.Version}" : "HTML";
+        StatusText.Text = $"{Path.GetFileName(path)}   ·   {format}   ·   Solo lectura";
+        PublishButton.Visibility = html is null ? Visibility.Collapsed : Visibility.Visible;
+        ConversionNotes.IsExpanded = false;
+        ConversionNotes.Visibility = html is { Notices.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        ConversionText.Text = html is null ? "" : string.Join("\n", html.Notices);
+        BuildNavigation();
+        ShowPage(document.Pages[0]);
+    }
+
+    private async void PublishHtml_Click(object sender, RoutedEventArgs args)
+    {
+        if (_busy || _html is not { } html || _htmlSource is not { } source) return;
+        SetBusy(true);
+        try
+        {
+            string? destination = _choosePublishDestination(source);
+            if (destination is null) return;
+            if (File.Exists(destination))
+            {
+                ShowError("Ya existe un documento con ese nombre. Elige un nombre distinto para publicar.");
+                return;
+            }
+            await Task.Run(() => html.Publish(destination));
+            Banner.Visibility = Visibility.Collapsed;
+            StatusText.Text = $"Guardado como {Path.GetFileName(destination)}";
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        {
+            ShowError(error.Message);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        OpenButton.IsEnabled = ImportButton.IsEnabled = PublishButton.IsEnabled = !busy;
+    }
+
+    private string? ChoosePublishDestination(string source)
+    {
+        var picker = new SaveFileDialog
+        {
+            Title = "Publicar el documento en Dinter", Filter = "Documento Dinter (*.dinter)|*.dinter",
+            FileName = Path.GetFileNameWithoutExtension(source), DefaultExt = Contract.Extension, AddExtension = true
+        };
+        return picker.ShowDialog(this) == true ? picker.FileName : null;
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        Banner.Visibility = Visibility.Visible;
+        Scroll.ScrollToTop();
+    }
+
+    private void BuildNavigation()
+    {
+        Navigation.Children.Clear();
+        foreach (Page page in _document!.Pages)
+        {
+            var link = Action(page.Title, () => ShowPage(page));
+            link.Style = (Style)FindResource("Nav");
+            link.ToolTip = page.Title;
+            link.Name = "nav_" + page.Id.Replace('-', '_');
+            link.Tag = page.Id;
+            link.HorizontalAlignment = HorizontalAlignment.Stretch;
+            Navigation.Children.Add(link);
+        }
+        var search = Action("Buscar en el documento", () => ShowSearch(true));
+        search.Style = (Style)FindResource("Nav");
+        search.Name = "nav_search";
+        search.HorizontalAlignment = HorizontalAlignment.Stretch;
+        search.Margin = new Thickness(0, 12, 0, 0);
+        Navigation.Children.Add(search);
+    }
+
+    private void ShowPage(Page page, bool keepPrevious = false)
+    {
+        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
+        if (keepPrevious)
+        {
+            Push();
+            body.Children.Insert(0, BackButton());
+        }
+        else _history.Clear();
+        _tables.Clear();
+        _metrics.Clear();
+        _sections.Clear();
+        AddBlocks(body, page.Blocks);
+        RefreshData();
+        Show(ApplyStyle(body, page.Style, styleText: false));
+    }
+
+    private void AddBlocks(Panel body, Block[] blocks)
+    {
+        WrapPanel? indicators = null;
+        foreach (Block block in blocks)
+        {
+            FrameworkElement content = Render(block);
+            if (block.Type == "metric")
+            {
+                if (indicators is null)
+                {
+                    indicators = new WrapPanel();
+                    body.Children.Add(indicators);
+                }
+                content.Margin = new Thickness(0, 0, 10, 11);
+                indicators.Children.Add(content);
+            }
+            else
+            {
+                indicators = null;
+                body.Children.Add(content);
+            }
+        }
+    }
+
+    private FrameworkElement Render(Block block)
+    {
+        FrameworkElement element = block.Type switch
+        {
+            "text" => RenderText(block),
+            "group" => RenderGroup(block),
+            "tabs" => RenderTabs(block),
+            "progress" => RenderProgress(block),
+            "selector" => RenderSelector(block),
+            "table" => RenderTable(block),
+            "metric" => RenderMetric(block),
+            "section" => RenderSection(block),
+            "image" => RenderImage(block),
+            "video" => Card(new DocumentVideo(block), 11),
+            "link" => Action(block.Title!, () => Follow(block)),
+            _ => throw new InvalidOperationException($"Bloque no admitido: {block.Type}.")
+        };
+        BlockStyle? style = block.Style;
+        if (block.Type == "video" && style is not null) style = style with { Background = null };
+        if (style is null) element.Margin = new Thickness(0, 0, 0, 11);
+        return ApplyStyle(element, style, styleText: block.Type is not ("group" or "section" or "table" or "video" or "tabs"));
+    }
+
+    private TabControl RenderTabs(Block block)
+    {
+        var tabs = new TabControl();
+        foreach (Block panel in block.Blocks!)
+            tabs.Items.Add(new TabItem { Header = panel.Title, Content = Render(panel) });
+        tabs.SelectedIndex = block.Default;
+        return tabs;
+    }
+
+    private StackPanel RenderProgress(Block block)
+    {
+        var pane = new StackPanel();
+        string title = block.Value is null ? block.Title! : $"{block.Title} · {block.Value:0.##} / {block.Maximum:0.##}";
+        pane.Children.Add(Text(title, 14, bottom: 5));
+        var bar = new ProgressBar { Height = 14, Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
+            Value = block.Value ?? block.Minimum.Value, IsIndeterminate = block.Value is null, Foreground = BrushOf("Accent") };
+        AutomationProperties.SetName(bar, block.Title);
+        pane.Children.Add(bar);
+        return pane;
+    }
+
+    private Panel RenderGroup(Block block)
+    {
+        Panel content = block.Style?.Layout is { } layout ? new DocumentFlowPanel(layout) : new StackPanel();
+        AddBlocks(content, block.Blocks!);
+        return content;
+    }
+
+    private static Thickness Insets(double[] values) => new(values[3], values[0], values[1], values[2]);
+
+    private static Brush? CssBrush(string? value) => value is null ? null : new SolidColorBrush(
+        (Color)ColorConverter.ConvertFromString(value));
+
+    private static FrameworkElement ApplyStyle(FrameworkElement element, BlockStyle? style, bool styleText = true)
+    {
+        if (style is null) return element;
+        if (styleText) ApplyTextStyle(element, style);
+        if (element is Control control && style.Background is { } controlBackground) control.Background = CssBrush(controlBackground);
+        bool wrap = (style.Background is not null && element is not Control) ||
+            style.BorderWidth is not null || style.Padding is not null || style.Radius is not null;
+        FrameworkElement outer = element;
+        if (wrap)
+        {
+            var box = element as Border ?? new Border { Child = element };
+            if (style.Background is { } background) box.Background = CssBrush(background);
+            if (style.BorderColor is { } color) box.BorderBrush = CssBrush(color);
+            if (style.BorderWidth is { } borderWidth) box.BorderThickness = new Thickness(borderWidth);
+            if (style.Radius is { } radius) box.CornerRadius = new CornerRadius(radius);
+            if (style.Padding is { } padding) box.Padding = Insets(padding);
+            outer = box;
+        }
+        if (style.MaxWidth is { } maxWidth)
+        {
+            outer.MaxWidth = maxWidth;
+            outer.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+        outer.Margin = style.Margin is { } margin ? Insets(margin) : new Thickness(0, 0, 0, 9);
+        return outer;
+    }
+
+    private static void ApplyTextStyle(DependencyObject node, BlockStyle style)
+    {
+        Brush? foreground = CssBrush(style.Foreground);
+        if (node is TextBlock text)
+        {
+            if (foreground is not null) text.Foreground = foreground;
+            if (style.FontSize is { } size) text.FontSize = size;
+            if (style.FontFamily is { } family) text.FontFamily = new FontFamily(family);
+            if (style.FontWeight is { } weight) text.FontWeight = FontWeight.FromOpenTypeWeight(weight);
+            if (style.Italic is { } italic) text.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
+            if (Enum.TryParse(style.Alignment, true, out TextAlignment alignment)) text.TextAlignment = alignment;
+        }
+        if (node is Control control)
+        {
+            if (foreground is not null) control.Foreground = foreground;
+            if (style.FontSize is { } size) control.FontSize = size;
+            if (style.FontFamily is { } family) control.FontFamily = new FontFamily(family);
+            if (style.FontWeight is { } weight) control.FontWeight = FontWeight.FromOpenTypeWeight(weight);
+            if (style.Italic is { } italic) control.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
+        }
+        foreach (DependencyObject child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
+            ApplyTextStyle(child, style);
+    }
+
+    private StackPanel RenderText(Block block)
+    {
+        var content = new StackPanel();
+        if (!string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
+        if (block.Text != block.Title)
+        {
+            TextBlock paragraph = Text(block.Text!, 14);
+            if (block.Spans is { Length: > 0 } spans)
+            {
+                paragraph.Inlines.Clear();
+                foreach (TextSpan span in spans)
+                {
+                    if (span.Text == "\n") { paragraph.Inlines.Add(new LineBreak()); continue; }
+                    var run = new Run(span.Text);
+                    if (span.Bold == true) run.FontWeight = FontWeights.Bold;
+                    if (span.Italic == true) run.FontStyle = FontStyles.Italic;
+                    if (span.Code == true) run.FontFamily = new FontFamily("Consolas");
+                    if (span.Highlight == true) run.Background = Brushes.LightGoldenrodYellow;
+                    paragraph.Inlines.Add(run);
+                }
+            }
+            content.Children.Add(paragraph);
+        }
+        return content;
+    }
+
+    private Border RenderSelector(Block block)
+    {
+        var row = new DockPanel();
+        var title = Text(block.Title!, 13, "Muted", true);
+        title.VerticalAlignment = VerticalAlignment.Center;
+        title.Margin = new Thickness(0, 0, 16, 0);
+        DockPanel.SetDock(title, Dock.Left);
+        row.Children.Add(title);
+        var select = new ComboBox
+        {
+            ItemsSource = block.Options!.Select(option => option.Label).ToArray(),
+            SelectedIndex = _session!.Choice(block), MinWidth = 155, MaxWidth = 300,
+            Tag = block.Id, HorizontalAlignment = HorizontalAlignment.Left
+        };
+        AutomationProperties.SetName(select, block.Title);
+        select.SelectionChanged += (_, _) =>
+        {
+            if (select.SelectedIndex < 0) return;
+            _session.Choose(block, select.SelectedIndex);
+            RefreshData();
+        };
+        row.Children.Add(select);
+        var card = Card(row, 10);
+        card.HorizontalAlignment = HorizontalAlignment.Left;
+        return card;
+    }
+
+    private Border RenderMetric(Block block)
+    {
+        var row = new DockPanel();
+        var value = Text("", 21, "Accent", true);
+        value.MinWidth = 64;
+        value.Margin = new Thickness(0, 0, 16, 0);
+        DockPanel.SetDock(value, Dock.Left);
+        row.Children.Add(value);
+        var label = Text(block.Title!, 14, "Muted", true);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        row.Children.Add(label);
+        _metrics.Add((block, value));
+        var card = Card(row, 10);
+        card.HorizontalAlignment = HorizontalAlignment.Left;
+        card.Tag = block.Id ?? block.Title;
+        return card;
+    }
+
+    private Expander RenderSection(Block block)
+    {
+        var content = new StackPanel();
+        AddBlocks(content, block.Blocks!);
+        var panel = new Expander
+        {
+            Header = Text(block.Title!, 15, "Ink", true), Content = content, IsExpanded = block.Default == 1,
+            Tag = block.Id ?? block.Title
+        };
+        if (block.Style is { } style && panel.Header is TextBlock label) ApplyTextStyle(label, style);
+        AutomationProperties.SetName(panel, block.Title);
+        _sections.TryAdd(block.Id ?? block.Title!, panel);
+        return panel;
+    }
+
+    private Border RenderImage(Block block)
+    {
+        var body = new StackPanel();
+        using var buffer = new MemoryStream(_resources[block.Resource!], false);
+        try
+        {
+            var source = new BitmapImage();
+            source.BeginInit();
+            source.CacheOption = BitmapCacheOption.OnLoad;
+            source.DecodePixelWidth = 1450;
+            source.StreamSource = buffer;
+            source.EndInit();
+            source.Freeze();
+            var image = new Image { Source = source, MaxHeight = 430, HorizontalAlignment = HorizontalAlignment.Left };
+            AutomationProperties.SetName(image, block.Text);
+            body.Children.Add(image);
+        }
+        catch (Exception error) when (error is IOException or NotSupportedException or FormatException)
+        {
+            body.Children.Add(Text("No se pudo mostrar la imagen.", 14, "Muted"));
+        }
+        body.Children.Add(Text(block.Text!, 13, "Muted"));
+        return Card(body, 11);
+    }
+
+    private FrameworkElement RenderTable(Block block)
+    {
+        var body = new StackPanel();
+        var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 9) };
+        var compare = Action("Comparar", () => ShowComparison(block));
+        compare.ToolTip = "Selecciona al menos dos filas para comparar sus valores.";
+        ToolTipService.SetShowOnDisabled(compare, true);
+        compare.Visibility = block.Compare ? Visibility.Visible : Visibility.Collapsed;
+        DockPanel.SetDock(compare, Dock.Right);
+        bar.Children.Add(compare);
+        var title = Text(block.Title!, 20, "Ink", true);
+        title.VerticalAlignment = VerticalAlignment.Center;
+        bar.Children.Add(title);
+        body.Children.Add(bar);
+        IReadOnlyList<Field> fields = _session!.Columns(block);
+        if (block.Search)
+        {
+            var search = new TextBox { Text = _session.TableQuery(block), MinWidth = 160, MaxWidth = 300,
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 9), Tag = "buscar-" + block.Id };
+            AutomationProperties.SetName(search, "Buscar en la tabla");
+            search.TextChanged += (_, _) => { _session.SearchTable(block, search.Text); RefreshData(); };
+            body.Children.Add(Text("Buscar en la tabla", 12, "Muted", true, 3));
+            body.Children.Add(search);
+        }
+        if (block.Sort)
+        {
+            Order[] choices = [new(null, false), ..fields.SelectMany(field =>
+                new[] { new Order(field, false), new Order(field, true) })];
+            var sort = new ComboBox
+            {
+                ItemsSource = choices, DisplayMemberPath = "Label", MinWidth = 180, MaxWidth = 290,
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 9),
+                Tag = "orden-" + block.Id, SelectedIndex = 0
+            };
+            AutomationProperties.SetName(sort, "Ordenar " + block.Title);
+            if (_session.CurrentSort(block) is { } current)
+                sort.SelectedItem = choices.First(entry => entry.Field == current.Field && entry.Descending == current.Descending);
+            sort.SelectionChanged += (_, _) =>
+            {
+                if (sort.SelectedItem is Order selected)
+                {
+                    if (selected.Field is null) _session.ClearSort(block);
+                    else _session.Sort(block, selected.Field, selected.Descending);
+                    RefreshData();
+                }
+            };
+            body.Children.Add(sort);
+        }
+        var rows = new StackPanel { MinWidth = Math.Max(530, fields.Count * 111 + (block.Compare ? 154 : 99)), Tag = block.Id };
+        var scrolling = new ScrollViewer
+        {
+            Content = Card(rows, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
+        body.Children.Add(scrolling);
+        var pager = new WrapPanel { Margin = new Thickness(0, 7, 0, 0) };
+        var label = Text("", 12, "Muted");
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.Margin = new Thickness(0, 0, 8, 0);
+        var previous = new Button { Content = "Anterior", Margin = new Thickness(0, 0, 6, 0) };
+        var next = new Button { Content = "Siguiente" };
+        var model = new TableView(block, rows, compare, label, previous, next);
+        previous.Click += (_, _) => { model.PageIndex--; RenderRows(model); };
+        next.Click += (_, _) => { model.PageIndex++; RenderRows(model); };
+        pager.Children.Add(label);
+        pager.Children.Add(previous);
+        pager.Children.Add(next);
+        body.Children.Add(pager);
+        _tables.Add(model);
+        return body;
+    }
+
+    private void RefreshData()
+    {
+        foreach (var binding in _metrics) binding.Value.Text = _session!.Measure(binding.Model);
+        foreach (TableView table in _tables) RenderRows(table);
+    }
+
+    private void RenderRows(TableView view)
+    {
+        Block table = view.Model;
+        IReadOnlyList<VisibleRow> rows = _session!.Visible(table);
+        IReadOnlyList<Field> columns = _session.Columns(table);
+        view.Rows.Children.Clear();
+        Grid Header() => NewTableRow(columns.Count, table.Compare);
+        var headings = Header();
+        for (int i = 0; i < columns.Count; i++)
+            At(headings, Text(columns[i].Label, 12, "Muted", true), i);
+        if (table.Compare) At(headings, Text("Comparar", 12, "Muted", true), columns.Count);
+        At(headings, Text("Detalle", 12, "Muted", true), headings.ColumnDefinitions.Count - 1);
+        view.Rows.Children.Add(new Border { Background = CssBrush(table.Style?.TableHeaderBackground) ?? BrushOf("Soft"), Child = headings });
+        int lastPage = Math.Max(0, (rows.Count - 1) / PageSize);
+        view.PageIndex = Math.Clamp(view.PageIndex, 0, lastPage);
+        int start = view.PageIndex * PageSize;
+        view.PageLabel.Text = lastPage == 0 ? "" : $"{start + 1}–{Math.Min(start + PageSize, rows.Count)} de {rows.Count}";
+        view.Previous.IsEnabled = view.PageIndex > 0;
+        view.Next.IsEnabled = view.PageIndex < lastPage;
+        if (view.Next.Parent is FrameworkElement pager)
+            pager.Visibility = lastPage == 0 ? Visibility.Collapsed : Visibility.Visible;
+        foreach (VisibleRow row in rows.Skip(start).Take(PageSize))
+        {
+            var visual = Header();
+            visual.Tag = row;
+            for (int i = 0; i < columns.Count; i++)
+                At(visual, Text(ReaderSession.Display(row.Value(columns[i].Id), columns[i]), 13, "Ink", i == 0), i);
+            if (table.Compare)
+            {
+                var checkbox = new CheckBox { IsChecked = _session.IsSelected(table, row.Index), Tag = row.Index,
+                    Cursor = Cursors.Hand };
+                AutomationProperties.SetName(checkbox, "Seleccionar para comparar " + RowTitle(table, row));
+                checkbox.Click += (_, _) =>
+                {
+                    _session.Select(table, row.Index, checkbox.IsChecked == true);
+                    UpdateCompare(view);
+                };
+                At(visual, checkbox, columns.Count);
+            }
+            At(visual, Action("Ver", () => ShowDetail(table, row), row.Index), visual.ColumnDefinitions.Count - 1);
+            view.Rows.Children.Add(new Border { Child = visual, BorderThickness = new Thickness(0, 1, 0, 0),
+                BorderBrush = BrushOf("Line") });
+        }
+        if (rows.Count == 0)
+        {
+            var text = Text("No hay resultados con esta selección.", 14, "Muted");
+            text.Margin = new Thickness(12);
+            view.Rows.Children.Add(text);
+        }
+        UpdateCompare(view);
+    }
+
+    private void UpdateCompare(TableView table)
+    {
+        int count = _session!.Selected(table.Model).Count;
+        table.Compare.Content = count == 0 ? "Comparar" : $"Comparar ({count})";
+        table.Compare.IsEnabled = count >= 2;
+    }
+
+    private void ShowDetail(Block table, VisibleRow row)
+    {
+        var body = PageBody(RowTitle(table, row));
+        body.Children.Insert(0, BackButton());
+        body.Children.Add(Text(table.Title!, 14, "Muted", bottom: 10));
+        var fields = new StackPanel();
+        foreach (Field field in _session!.DetailFields(table))
+        {
+            fields.Children.Add(Text(field.Label, 12, "Muted", true, 2));
+            fields.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field), 15, bottom: 11));
+        }
+        body.Children.Add(Card(fields, 14));
+        Push();
+        Show(body);
+    }
+
+    private string RowTitle(Block table, VisibleRow row)
+    {
+        Field field = _session!.Columns(table)[0];
+        return ReaderSession.Display(row.Value(field.Id), field);
+    }
+
+    private void ShowComparison(Block table)
+    {
+        var body = PageBody("Comparación");
+        body.Children.Insert(0, BackButton());
+        body.Children.Add(Text(table.Title!, 14, "Muted", bottom: 12));
+        IReadOnlyList<VisibleRow> rows = _session!.Selected(table);
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(154) });
+        foreach (var row in rows) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });
+        ComparisonCell(grid, 0, 0, Text("Campo", 13, "Accent", true));
+        for (int index = 0; index < rows.Count; index++)
+        {
+            VisibleRow row = rows[index];
+            var heading = new StackPanel();
+            heading.Children.Add(Text(RowTitle(table, row), 16, "Ink", true, 6));
+            heading.Children.Add(Action("Ver detalle", () => ShowDetail(table, row)));
+            ComparisonCell(grid, 0, index + 1, heading);
+        }
+        Field[] fields = _session.Columns(table).Concat(_session.DetailFields(table)).Distinct().ToArray();
+        for (int i = 0; i < fields.Length; i++)
+        {
+            Field field = fields[i];
+            ComparisonCell(grid, i + 1, 0, Text(field.Label, 13, "Muted", true));
+            for (int j = 0; j < rows.Count; j++)
+                ComparisonCell(grid, i + 1, j + 1, Text(ReaderSession.Display(rows[j].Value(field.Id), field), 14));
+        }
+        Border comparison = Card(grid, 0);
+        comparison.HorizontalAlignment = HorizontalAlignment.Left;
+        body.Children.Add(new ScrollViewer { Content = comparison, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        Push();
+        Show(body);
+    }
+
+    private void ComparisonCell(Grid grid, int row, int column, FrameworkElement content)
+    {
+        if (grid.RowDefinitions.Count == row) grid.RowDefinitions.Add(new RowDefinition());
+        var cell = new Border
+        {
+            Background = BrushOf(row == 0 ? "Soft" : "Paper"), BorderBrush = BrushOf("Line"),
+            BorderThickness = new Thickness(column == 0 ? 0 : 1, row == 0 ? 0 : 1, 0, 0),
+            Padding = new Thickness(9), Child = content
+        };
+        Grid.SetRow(cell, row);
+        Grid.SetColumn(cell, column);
+        grid.Children.Add(cell);
+    }
+
+    private void ShowSearch(bool focus)
+    {
+        _history.Clear();
+        var body = PageBody("Buscar en el documento");
+        var input = new TextBox { Text = _query, Tag = "busqueda", Margin = new Thickness(0, 0, 0, 9) };
+        AutomationProperties.SetName(input, "Texto de búsqueda");
+        body.Children.Add(input);
+        var list = new StackPanel { Tag = "coincidencias" };
+        body.Children.Add(list);
+        void Present()
+        {
+            _query = input.Text;
+            list.Children.Clear();
+            if (string.IsNullOrWhiteSpace(_query))
+            {
+                list.Children.Add(Text("Escribe un término para buscar en textos y datos.", 14, "Muted"));
+                return;
+            }
+            IReadOnlyList<Match> matches = _session!.Search(_query);
+            list.Children.Add(Text(matches.Count == 0 ? "No se encontraron coincidencias."
+                : $"{matches.Count} {(matches.Count == 1 ? "coincidencia" : "coincidencias")}", 13, "Muted", bottom: 8));
+            const int batchSize = 40;
+            int displayed = 0;
+            void ShowBatch()
+            {
+                foreach (Match match in matches.Skip(displayed).Take(batchSize))
+                {
+                    var item = new StackPanel();
+                    item.Children.Add(Text(string.Join(" / ", new[] { match.PageTitle, match.Section }.Where(x => x is not null)),
+                        14, "Ink", true, 4));
+                    item.Children.Add(Text(match.Excerpt, 14, bottom: 7));
+                    item.Children.Add(Action("Ir a la coincidencia", () => ShowMatch(match), match));
+                    var card = Card(item, 10);
+                    card.Margin = new Thickness(0, 0, 0, 7);
+                    list.Children.Add(card);
+                }
+                displayed += batchSize;
+                if (displayed < matches.Count)
+                {
+                    var more = new Button { Content = "Mostrar más coincidencias", HorizontalAlignment = HorizontalAlignment.Left };
+                    more.Click += (_, _) => { list.Children.Remove(more); ShowBatch(); };
+                    list.Children.Add(more);
+                }
+            }
+            ShowBatch();
+        }
+        input.TextChanged += (_, _) => Present();
+        Present();
+        Show(body);
+        if (focus) input.Focus();
+    }
+
+    private void ShowMatch(Match match)
+    {
+        Document document = _document!;
+        if (match.Row is int index)
+        {
+            Block table = document.AllBlocks().First(block => block.Id == match.TableId);
+            ShowDetail(table, new VisibleRow(index, _session!.Data(table).Rows[index]));
+            return;
+        }
+        ShowPage(document.Pages.First(page => page.Id == match.PageId), true);
+        if (_sections.TryGetValue(match.TableId ?? match.Section ?? "", out Expander? target))
+        {
+            for (DependencyObject? node = target; node is not null; node = LogicalTreeHelper.GetParent(node))
+                if (node is Expander section) section.IsExpanded = true;
+            Dispatcher.BeginInvoke(() => target.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    private void Follow(Block link)
+    {
+        if (link.Page is not null)
+            ShowPage(_document!.Pages.First(page => page.Id == link.Page), true);
+        else
+        {
+            try { _openExternalLink(link.Url!); }
+            catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
+            { ShowError("Windows no pudo abrir el enlace en su navegador habitual."); }
+        }
+    }
+
+    private static void OpenInBrowser(string url) =>
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+
+    private void Show(FrameworkElement element)
+    {
+        ContentHost.Content = element;
+        Scroll.ScrollToTop();
+    }
+
+    private void Push() => _history.Push(new Screen((FrameworkElement)ContentHost.Content, Scroll.VerticalOffset,
+        _tables.ToArray(), _metrics.ToArray(), _sections.ToArray()));
+    private Button BackButton() => Action("Volver", Back);
+    private void Back()
+    {
+        if (!_history.TryPop(out Screen? previous)) return;
+        _tables.Clear();
+        _tables.AddRange(previous.Tables);
+        _metrics.Clear();
+        _metrics.AddRange(previous.Metrics);
+        _sections.Clear();
+        foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
+        ContentHost.Content = previous.Content;
+        RefreshData();
+        Dispatcher.BeginInvoke(() => Scroll.ScrollToVerticalOffset(previous.ScrollOffset),
+            System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (e.Key == Key.Escape && _history.Count > 0) { Back(); e.Handled = true; }
+    }
+
+    internal void Licenses_Click(object sender, RoutedEventArgs args)
+    {
+        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("Documentos.Viewer.ThirdPartyNotices.txt");
+        if (stream is null) return;
+        using var reader = new StreamReader(stream);
+        new Window
+        {
+            Owner = this, Title = "Licencias de terceros", Width = 690, Height = 530,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new TextBox { Text = reader.ReadToEnd(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(11) }
+        }.ShowDialog();
+    }
+
+    private StackPanel PageBody(string heading)
+    {
+        var content = new StackPanel();
+        content.Children.Add(new TextBlock { Text = heading, Style = (Style)FindResource("Heading") });
+        return content;
+    }
+
+    private Brush BrushOf(string key) => (Brush)FindResource(key);
+    private Border Card(UIElement content, int padding) =>
+        new() { Background = BrushOf("Paper"), BorderBrush = BrushOf("Line"), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(padding), Child = content };
+    private TextBlock Text(string text, int size, string color = "Ink", bool bold = false, double bottom = 0) =>
+        new() { Text = text, FontSize = size, Foreground = BrushOf(color),
+            FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, bottom) };
+    private static Button Action(string label, Action click, object? tag = null)
+    {
+        var button = new Button { Content = label, Tag = tag, HorizontalAlignment = HorizontalAlignment.Left };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    private static Grid NewTableRow(int columns, bool compare)
+    {
+        var grid = new Grid { Margin = new Thickness(11, 7, 11, 7) };
+        for (int i = 0; i < columns; i++)
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(i == 0 ? 1.3 : 1, GridUnitType.Star) });
+        if (compare) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(69) });
+        return grid;
+    }
+
+    private static void At(Grid grid, FrameworkElement element, int index)
+    {
+        Grid.SetColumn(element, index);
+        element.VerticalAlignment = VerticalAlignment.Center;
+        element.Margin = new Thickness(0, 0, 7, 0);
+        grid.Children.Add(element);
+    }
+
+    private sealed record Order(Field? Field, bool Descending)
+    {
+        public string Label => Field is null ? "Orden original" : $"{Field.Label} ({(Descending ? "descendente" : "ascendente")})";
+    }
+}

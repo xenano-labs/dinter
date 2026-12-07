@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: 'Core/**'
+      instructions: 'Review input validation, offline behaviour and compatibility with existing .dinter files.'
+    - path: 'Spec/**'
+      instructions: 'Check the English and Spanish documentation, schema and format tests for consistency.'

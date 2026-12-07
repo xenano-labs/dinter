@@ -1,0 +1,140 @@
+using System.IO.Compression;
+
+namespace Documentos;
+
+public static class Package
+{
+    public const string Manifest = "manifest.json";
+    private const int MaxManifest = 4 * 1024 * 1024;
+    internal const int MaxResource = 24 * 1024 * 1024;
+    private const int MaxTotal = 64 * 1024 * 1024;
+
+    public static PublishedDocument Open(string path)
+    {
+        RequireExtension(path);
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Contract.Need(file.Length <= MaxTotal, "El archivo supera el límite de 64 MiB.");
+        using var archive = new ZipArchive(file, ZipArchiveMode.Read);
+        var index = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
+        long total = 0;
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            string name = entry.FullName;
+            Contract.Need(name == Manifest || Contract.ResourcePath(name), $"Entrada de paquete no admitida: {name}.");
+            Contract.Need(index.TryAdd(name, entry), $"Entrada repetida: {name}.");
+            Contract.Need(entry.Length >= 0 && entry.Length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
+            total += entry.Length;
+        }
+        Contract.Need(index.TryGetValue(Manifest, out ZipArchiveEntry? manifest), "El paquete carece de manifest.json.");
+        byte[] manifestContent = Read(manifest, MaxManifest);
+        Document definition = Contract.Deserialize(manifestContent);
+        HashSet<string> expected = Contract.Validate(definition);
+        Contract.Need(index.Count == expected.Count + 1 && expected.All(index.ContainsKey),
+            "Los recursos del paquete no coinciden con la definición del documento.");
+        var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (string name in expected)
+        {
+            byte[] content = Read(index[name], MaxResource);
+            ValidateImage(name, content);
+            resources.Add(name, content);
+        }
+        return new PublishedDocument(definition, resources, manifestContent);
+    }
+
+    public static void Pack(string manifestPath, string destination)
+    {
+        RequireExtension(destination);
+        var input = new FileInfo(manifestPath);
+        Contract.Need(input.Length <= MaxManifest, "La definición supera el límite de 4 MiB.");
+        byte[] manifest = File.ReadAllBytes(input.FullName);
+        Document definition = Contract.Deserialize(manifest);
+        HashSet<string> resources = Contract.Validate(definition);
+        var assets = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+        long total = manifest.Length;
+        foreach (string name in resources)
+        {
+            string file = SafeResourceFile(input.DirectoryName!, name);
+            long length = new FileInfo(file).Length;
+            Contract.Need(length <= MaxResource && length <= MaxTotal - total, $"El tamaño de {name} excede el límite.");
+            byte[] content = File.ReadAllBytes(file);
+            ValidateImage(name, content);
+            assets.Add(name, content);
+            total += content.Length;
+        }
+        Publish(manifest, assets, destination);
+    }
+
+    public static void Pack(Document definition, IReadOnlyDictionary<string, byte[]> assets, string destination)
+    {
+        RequireExtension(destination);
+        using var buffer = new MemoryStream();
+        Contract.WriteJson(buffer, definition);
+        Contract.Need(buffer.Length <= MaxManifest, "La definición supera el límite de 4 MiB.");
+        Publish(buffer.ToArray(), assets, destination);
+    }
+
+    private static void Publish(byte[] manifest, IReadOnlyDictionary<string, byte[]> assets, string destination)
+    {
+        string target = Path.GetFullPath(destination);
+        string temp = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}{Contract.Extension}");
+        try
+        {
+            using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var archive = new ZipArchive(file, ZipArchiveMode.Create))
+            {
+                Add(archive, Manifest, manifest);
+                foreach ((string name, byte[] bytes) in assets.OrderBy(asset => asset.Key, StringComparer.Ordinal))
+                    Add(archive, name, bytes);
+            }
+            Open(temp);
+            File.Move(temp, target);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    private static void RequireExtension(string path) =>
+        Contract.Need(Path.GetExtension(path).Equals(Contract.Extension, StringComparison.OrdinalIgnoreCase),
+            $"El archivo debe tener la extensión {Contract.Extension}.");
+
+    internal static string SafeResourceFile(string root, string relative)
+    {
+        string current = root;
+        foreach (string part in relative.Split('/'))
+        {
+            current = Path.Combine(current, part);
+            Contract.Need((File.GetAttributes(current) & FileAttributes.ReparsePoint) == 0,
+                $"El recurso {relative} contiene un enlace de sistema de archivos.");
+        }
+        return current;
+    }
+
+    private static void Add(ZipArchive archive, string name, byte[] content)
+    {
+        ZipArchiveEntry entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+        entry.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        using Stream stream = entry.Open();
+        stream.Write(content);
+    }
+
+    private static byte[] Read(ZipArchiveEntry entry, int maximum)
+    {
+        Contract.Need(entry.Length <= maximum, $"La entrada {entry.FullName} supera el límite admitido.");
+        using Stream stream = entry.Open();
+        byte[] bytes = new byte[checked((int)entry.Length)];
+        stream.ReadExactly(bytes);
+        Contract.Need(stream.ReadByte() == -1, $"El tamaño real de {entry.FullName} no es válido.");
+        return bytes;
+    }
+
+    internal static void ValidateImage(string name, byte[] bytes)
+    {
+        bool png = Path.GetExtension(name).Equals(".png", StringComparison.OrdinalIgnoreCase);
+        bool formatMatches = png
+            ? bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
+            : bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 });
+        Contract.Need(formatMatches, $"El contenido de {name} no coincide con su formato de imagen.");
+    }
+}

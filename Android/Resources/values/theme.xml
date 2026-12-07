@@ -1,0 +1,9 @@
+<resources>
+  <style name="DinterTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#215747</item>
+    <item name="android:windowBackground">#F5F7F6</item>
+    <item name="android:statusBarColor">#14382F</item>
+    <item name="android:navigationBarColor">#14382F</item>
+  </style>
+</resources>

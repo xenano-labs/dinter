@@ -1,0 +1,249 @@
+using Android.App;
+using Android.Content;
+using Android.OS;
+using Android.Views;
+using Android.Widget;
+using Documentos;
+using Dinter.Faithful;
+using System.IO.Compression;
+using System.Text.Json;
+using Uri = Android.Net.Uri;
+using File = System.IO.File;
+
+namespace Dinter.Mobile;
+
+[Activity(Name = "app.dinter.reader.MainActivity", MainLauncher = true, Exported = true,
+    LaunchMode = global::Android.Content.PM.LaunchMode.SingleTop, Label = "Dinter",
+    Theme = "@style/DinterTheme", Icon = "@drawable/dinter")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataMimeType = "application/vnd.dinter.document", DataScheme = "content")]
+public sealed partial class MainActivity : Activity
+{
+    private const int PickRequest = 17;
+    private LinearLayout _content = null!;
+    private LinearLayout _navigation = null!;
+    private ScrollView _scroll = null!;
+    private PublishedDocument? _publication;
+    private FixedPackage? _fixed;
+    private ReaderSession? _session;
+    private Uri? _opened;
+    private string? _page;
+    private int _generation;
+    private readonly List<Action> _refresh = [];
+    private readonly List<VideoView> _videos = [];
+    private readonly Stack<(string Page, int Scroll)> _history = new();
+
+    protected override void OnCreate(Bundle? state)
+    {
+        base.OnCreate(state);
+        BuildShell();
+        if (OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            int lightStatus = (int)WindowInsetsControllerAppearance.LightStatusBars;
+            Window?.InsetsController?.SetSystemBarsAppearance(lightStatus, lightStatus);
+        }
+        _content.AddView(Label("Abre un documento interactivo", 25, true));
+        _content.AddView(Label("Elige en tu dispositivo el archivo .dinter que quieres leer.", 16));
+        string? saved = state?.GetString("document");
+        if (saved is not null && Uri.Parse(saved) is { } uri)
+            _ = OpenAsync(uri, state?.GetString("page"));
+        else HandleIntent(Intent);
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        HandleIntent(intent);
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        outState.PutString("document", _opened?.ToString());
+        outState.PutString("page", _page);
+    }
+
+    protected override void OnDestroy()
+    {
+        _generation++;
+        _fixed?.Dispose();
+        StopVideos();
+        base.OnDestroy();
+    }
+
+    private void BuildShell()
+    {
+        var root = Column();
+        root.SetFitsSystemWindows(true);
+        root.SetBackgroundColor(Color("#F5F7F6"));
+        var header = Row();
+        header.SetBackgroundColor(Color("#14382F"));
+        header.SetPadding(Dp(16), Dp(5), Dp(12), Dp(5));
+        var icon = new ImageView(this);
+        icon.SetImageResource(Resource.Drawable.dinter);
+        header.AddView(icon, Dp(29), Dp(29));
+        var name = Label("Dinter", 22, true, "#FFFFFF");
+        name.SetPadding(Dp(10), 0, 0, 0);
+        header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        header.AddView(Action("Abrir documento", Pick));
+        root.AddView(header);
+        _navigation = Column();
+        _navigation.SetPadding(Dp(14), 0, Dp(14), 0);
+        root.AddView(_navigation);
+        _scroll = new ScrollView(this) { FillViewport = true };
+        _content = Column();
+        _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(25));
+        _scroll.AddView(_content);
+        root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        SetContentView(root);
+    }
+
+    private void Pick()
+    {
+        var picker = new Intent(Intent.ActionOpenDocument);
+        picker.AddCategory(Intent.CategoryOpenable);
+        picker.SetType("*/*");
+        picker.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantPersistableUriPermission);
+        StartActivityForResult(picker, PickRequest);
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode != PickRequest || resultCode != Result.Ok || data?.Data is not { } uri) return;
+        try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); }
+        catch (Java.Lang.SecurityException) { }
+        _ = OpenAsync(uri);
+    }
+
+    private void HandleIntent(Intent? intent)
+    {
+        if (intent?.Action == Intent.ActionView && intent.Data is { Scheme: "content" } uri) _ = OpenAsync(uri);
+    }
+
+    private async Task OpenAsync(Uri uri, string? page = null)
+    {
+        int generation = ++_generation;
+        string file = Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.dinter");
+        try
+        {
+            var document = await Task.Run(async () =>
+            {
+                using Stream source = ContentResolver!.OpenInputStream(uri) ??
+                    throw new IOException("El proveedor no entregó el archivo.");
+                await using (var output = File.Create(file))
+                {
+                    var buffer = new byte[65536];
+                    while (await source.ReadAsync(buffer) is > 0 and var count)
+                    {
+                        if (output.Length + count > 256L * 1024 * 1024)
+                            throw new InvalidDataException("El archivo supera el límite de 256 MiB.");
+                        await output.WriteAsync(buffer.AsMemory(0, count));
+                    }
+                }
+                return ReadDocument(file);
+            });
+            if (generation != _generation)
+            {
+                document.Fixed?.Dispose();
+                return;
+            }
+            _opened = uri;
+            _fixed?.Dispose();
+            _fixed = document.Fixed;
+            _fixedZoom = 1;
+            _publication = document.Interactive;
+            _history.Clear();
+            if (_fixed is not null)
+                ShowFixedPage(int.TryParse(page, out int number) ? number : 1);
+            else
+            {
+                Document definition = _publication!.Definition;
+                _session = new ReaderSession(definition);
+                ShowPage(definition.Pages.FirstOrDefault(entry => entry.Id == page) ?? definition.Pages[0]);
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
+            or Java.IO.IOException or Java.Lang.SecurityException or ArgumentException or JsonException)
+        {
+            if (generation == _generation && !IsFinishing)
+                new AlertDialog.Builder(this).SetTitle("No se pudo abrir el documento")!
+                    .SetMessage(error.Message)!.SetPositiveButton("Cerrar", (_, _) => { })!.Show();
+        }
+        finally { File.Delete(file); }
+    }
+
+    private static (PublishedDocument? Interactive, FixedPackage? Fixed) ReadDocument(string file)
+    {
+        bool fixedLayout;
+        using (var zip = ZipFile.OpenRead(file))
+        {
+            if (zip.GetEntry("manifest.json") is not { Length: > 0 and <= 12582912 } manifest)
+                throw new InvalidDataException("Falta la definición del documento o supera el tamaño admitido.");
+            using Stream data = manifest.Open();
+            using var json = JsonDocument.Parse(data);
+            fixedLayout = json.RootElement.ValueKind == JsonValueKind.Object &&
+                json.RootElement.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
+                mode.GetString() == "fixed-layout";
+        }
+        if (!fixedLayout) return (Package.Open(file), null);
+        return (null, new FixedPackage(new FileStream(file, FileMode.Open, FileAccess.Read,
+            FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose)));
+    }
+
+    private void ShowPage(Page page, int position = 0)
+    {
+        StopVideos();
+        _page = page.Id;
+        _refresh.Clear();
+        _navigation.RemoveAllViews();
+        _content.RemoveAllViews();
+        Page[] pages = _publication!.Definition.Pages;
+        var bar = Row();
+        if (_history.Count > 0) bar.AddView(Action("Volver", Return));
+        if (pages.Length > 1)
+            bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),
+                index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, "Sección"),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        bar.AddView(Action("Buscar", SearchDocument));
+        _navigation.AddView(bar);
+        LinearLayout body = Column();
+        if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
+        AddBlocks(body, page.Blocks);
+        _content.AddView(Styled(body, page.Style));
+        _scroll.Post(() => _scroll.ScrollTo(0, position));
+    }
+
+    private void Navigate(string id)
+    {
+        if (_page is not null) _history.Push((_page, _scroll.ScrollY));
+        ShowPage(_publication!.Definition.Pages.Single(page => page.Id == id));
+    }
+
+    private void Return()
+    {
+        if (_history.TryPop(out var previous))
+            ShowPage(_publication!.Definition.Pages.Single(page => page.Id == previous.Page), previous.Scroll);
+    }
+
+    private void SearchDocument()
+    {
+        var query = SearchField("Texto que quieres encontrar");
+        new AlertDialog.Builder(this).SetTitle("Buscar en el documento")!.SetView(query)!
+            .SetNegativeButton("Cancelar", (_, _) => { })!.SetPositiveButton("Buscar", (_, _) =>
+            {
+                var hits = _session!.Search(query.Text ?? "").Take(50).ToArray();
+                var dialog = new AlertDialog.Builder(this).SetTitle("Resultados")!;
+                if (hits.Length == 0) dialog.SetMessage("Sin coincidencias.");
+                else dialog.SetItems(hits.Select(hit => $"{hit.PageTitle} · {hit.Excerpt}").ToArray(),
+                    (_, args) => Navigate(hits[args.Which].PageId));
+                dialog.SetNegativeButton("Cerrar", (_, _) => { })!.Show();
+            })!.Show();
+    }
+
+    private void StopVideos()
+    {
+        foreach (VideoView video in _videos) video.StopPlayback();
+        _videos.Clear();
+    }
+}

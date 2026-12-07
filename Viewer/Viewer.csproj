@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VisorDocumentos</AssemblyName>
+    <RootNamespace>Documentos.Viewer</RootNamespace>
+    <ApplicationIcon>Assets/Dinter.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="ThirdPartyNotices.txt" /></ItemGroup>
+  <ItemGroup><Resource Include="Assets/Dinter.png" /></ItemGroup>
+</Project>

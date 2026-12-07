@@ -1,0 +1,39 @@
+{
+  "format": "interactive-document",
+  "version": 1,
+  "title": "Seguimiento de lotes",
+  "description": "Estado ficticio de lotes en un centro de distribución.",
+  "pages": [
+    {
+      "id": "inventario",
+      "title": "Inventario",
+      "blocks": [
+        {"type":"text","title":"Estado de expedición","text":"Revisa las unidades disponibles por estado y consulta las observaciones de cada lote."},
+        {"type":"selector","id":"estado","title":"Estado del lote","options":[{"label":"Todos","value":null},{"label":"Liberado","value":"Liberado"},{"label":"En revisión","value":"En revisión"}]},
+        {"type":"metric","id":"suma","title":"Unidades en los lotes visibles","table":"lotes","operation":"sum","field":"unidades"},
+        {"type":"table","id":"lotes","title":"Lotes registrados","dataset":"inventario","columns":["lote","estado","unidades","almacen"],"filters":[{"field":"estado","selector":"estado"}],"sort":true,"compare":true},
+        {"type":"link","title":"Ver flujo de expedición","page":"flujo"}
+      ]
+    },
+    {
+      "id":"flujo",
+      "title":"Flujo de expedición",
+      "blocks":[
+        {"type":"image","resource":"recursos/flujo.png","text":"Recepción, revisión de calidad y liberación para expedición."},
+        {"type":"section","id":"criterios","title":"Criterios de liberación","blocks":[{"type":"text","text":"Los lotes pasan a expedición cuando se completa el recuento y se valida la etiqueta de trazabilidad."}]},
+        {"type":"link","title":"Consultar información sobre trazabilidad (GS1)","url":"https://www.gs1.org/standards/traceability"}
+      ]
+    }
+  ],
+  "data":{
+    "inventario":{
+      "fields":[{"id":"lote","label":"Lote","type":"text"},{"id":"estado","label":"Estado","type":"text"},{"id":"unidades","label":"Unidades","type":"number"},{"id":"almacen","label":"Almacén","type":"text"},{"id":"observacion","label":"Observación","type":"text"}],
+      "rows":[
+        {"lote":"LT-041","estado":"Liberado","unidades":120,"almacen":"Norte","observacion":"Listo para la siguiente recogida."},
+        {"lote":"LT-042","estado":"En revisión","unidades":85,"almacen":"Sur","observacion":"Pendiente de verificar el etiquetado."},
+        {"lote":"LT-043","estado":"Liberado","unidades":72,"almacen":"Norte","observacion":"Recuento confirmado."},
+        {"lote":"LT-044","estado":"En revisión","unidades":25,"almacen":"Sur","observacion":"Revisión de embalaje pendiente."}
+      ]
+    }
+  }
+}

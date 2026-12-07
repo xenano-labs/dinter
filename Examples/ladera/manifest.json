@@ -1,0 +1,533 @@
+{
+  "format": "interactive-document",
+  "version": 1,
+  "title": "Ladera Solar · Balance de producción",
+  "pages": [
+    {
+      "id": "portada",
+      "title": "Portada",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#215747",
+            "radius": 8,
+            "padding": [
+              13,
+              19,
+              13,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              13,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "LADERA SOLAR",
+              "style": {
+                "fontSize": 14,
+                "foreground": "#FFFFFF",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Operación de planta  /  Mayo de 2026",
+              "style": {
+                "fontSize": 12,
+                "foreground": "#E4F0E7",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "style": {
+            "background": "#FCF6EC",
+            "radius": 8,
+            "padding": [
+              18,
+              19,
+              14,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Producción fotovoltaica",
+              "style": {
+                "fontSize": 40,
+                "foreground": "#17352E",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  4,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Balance mensual por sector y estado operativo",
+              "style": {
+                "fontSize": 17,
+                "foreground": "#215747",
+                "fontWeight": 500,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "resource": "recursos/ladera.png",
+          "text": "Ilustración de la planta. Datos simulados para este ejemplo.",
+          "style": {
+            "background": "#FCF6EC",
+            "padding": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "radius": 8
+          }
+        },
+        {
+          "type": "link",
+          "title": "Explorar la producción",
+          "page": "produccion",
+          "style": {
+            "foreground": "#FFFFFF",
+            "background": "#215747",
+            "padding": [
+              6,
+              14,
+              6,
+              14
+            ],
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "produccion",
+      "title": "Producción",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#215747",
+            "radius": 8,
+            "padding": [
+              13,
+              19,
+              13,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              13,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "LADERA SOLAR",
+              "style": {
+                "fontSize": 14,
+                "foreground": "#FFFFFF",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Operación de planta  /  Producción",
+              "style": {
+                "fontSize": 12,
+                "foreground": "#E4F0E7",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Producción por sector",
+          "style": {
+            "fontSize": 31,
+            "foreground": "#17352E",
+            "fontWeight": 700,
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "selector",
+          "id": "estado",
+          "title": "Estado",
+          "options": [
+            {
+              "label": "Todos",
+              "value": null
+            },
+            {
+              "label": "Operativo",
+              "value": "Operativo"
+            },
+            {
+              "label": "En revisión",
+              "value": "En revisión"
+            }
+          ]
+        },
+        {
+          "type": "metric",
+          "id": "energia",
+          "title": "Producción del filtro",
+          "table": "sectores",
+          "operation": "sum",
+          "field": "mwh"
+        },
+        {
+          "type": "metric",
+          "id": "cantidad",
+          "title": "Sectores visibles",
+          "table": "sectores",
+          "operation": "count"
+        },
+        {
+          "type": "table",
+          "id": "sectores",
+          "title": "Registros de mayo",
+          "dataset": "registros",
+          "columns": [
+            "sector",
+            "estado",
+            "mwh"
+          ],
+          "details": [
+            "nota"
+          ],
+          "sort": true,
+          "search": true,
+          "compare": true,
+          "filters": [
+            {
+              "field": "estado",
+              "selector": "estado"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#E5EFE7"
+          }
+        },
+        {
+          "type": "link",
+          "title": "Ver criterios de lectura",
+          "page": "criterios",
+          "style": {
+            "foreground": "#FFFFFF",
+            "background": "#215747",
+            "padding": [
+              6,
+              14,
+              6,
+              14
+            ],
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "criterios",
+      "title": "Criterios",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#215747",
+            "radius": 8,
+            "padding": [
+              13,
+              19,
+              13,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              13,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "LADERA SOLAR",
+              "style": {
+                "fontSize": 14,
+                "foreground": "#FFFFFF",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Operación de planta  /  Criterios",
+              "style": {
+                "fontSize": 12,
+                "foreground": "#E4F0E7",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Cómo leer el informe",
+          "style": {
+            "fontSize": 31,
+            "foreground": "#17352E",
+            "fontWeight": 700,
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "section",
+          "id": "calculo",
+          "title": "Cómo se calcula el total",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "El indicador suma la energía de las filas visibles. Si filtras por estado o buscas en la tabla, cambian tanto el total como el recuento.",
+              "style": {
+                "fontSize": 15,
+                "foreground": "#17352E",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "background": "#FCF6EC",
+            "borderColor": "#ECDAC1",
+            "borderWidth": 1,
+            "radius": 8,
+            "padding": [
+              10,
+              14,
+              10,
+              14
+            ]
+          }
+        },
+        {
+          "type": "section",
+          "id": "revision",
+          "title": "Qué significa «En revisión»",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "El sector ha producido energía, pero tiene una comprobación técnica pendiente. El detalle de cada fila indica cuál.",
+              "style": {
+                "fontSize": 15,
+                "foreground": "#17352E",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "background": "#FCF6EC",
+            "borderColor": "#ECDAC1",
+            "borderWidth": 1,
+            "radius": 8,
+            "padding": [
+              10,
+              14,
+              10,
+              14
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Volver a producción",
+          "page": "produccion",
+          "style": {
+            "foreground": "#FFFFFF",
+            "background": "#215747",
+            "padding": [
+              6,
+              14,
+              6,
+              14
+            ],
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "registros": {
+      "fields": [
+        {
+          "id": "sector",
+          "label": "Sector",
+          "type": "text"
+        },
+        {
+          "id": "estado",
+          "label": "Estado",
+          "type": "text"
+        },
+        {
+          "id": "mwh",
+          "label": "Producción",
+          "type": "number",
+          "unit": "MWh"
+        },
+        {
+          "id": "nota",
+          "label": "Observación",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "sector": "Norte 1",
+          "estado": "Operativo",
+          "mwh": 142,
+          "nota": "Inspección de conectores completada."
+        },
+        {
+          "sector": "Norte 2",
+          "estado": "En revisión",
+          "mwh": 118,
+          "nota": "Pendiente de contrastar dos lecturas del inversor."
+        },
+        {
+          "sector": "Centro 1",
+          "estado": "Operativo",
+          "mwh": 156,
+          "nota": "Producción registrada durante todo el mes."
+        },
+        {
+          "sector": "Centro 2",
+          "estado": "Operativo",
+          "mwh": 134,
+          "nota": "Limpieza preventiva completada en la primera semana."
+        },
+        {
+          "sector": "Sur 1",
+          "estado": "En revisión",
+          "mwh": 105,
+          "nota": "Pendiente de verificar un aviso de temperatura."
+        },
+        {
+          "sector": "Sur 2",
+          "estado": "Operativo",
+          "mwh": 121,
+          "nota": "Sin interrupciones registradas."
+        }
+      ]
+    }
+  }
+}

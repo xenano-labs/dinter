@@ -1,0 +1,131 @@
+<Window x:Class="Dinter.Faithful.ReaderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dinter · Maquetación original" Width="1280" Height="870" MinWidth="790" MinHeight="540"
+        FontFamily="Segoe UI" FontSize="14" Background="#EDF2F8" WindowStartupLocation="CenterScreen"
+        AllowDrop="True" PreviewDragOver="DragOverFile" PreviewDrop="DropFile" PreviewKeyDown="KeyPressed">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="Foreground" Value="#153F63"/>
+      <Setter Property="BorderBrush" Value="#C6D5E4"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="MinHeight" Value="31"/>
+    </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#1B3047"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="7,5"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="Surface" Background="#EDF2F8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="58"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="27"/>
+    </Grid.RowDefinitions>
+    <Border BorderBrush="#CCD8E4" BorderThickness="0,0,0,1" Background="White">
+      <DockPanel Margin="16,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="Abrir documento" Click="ChooseFile"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border CornerRadius="7" Background="#225681" Padding="8,4" Margin="0,0,9,0">
+            <TextBlock Text="D" Foreground="White" FontWeight="SemiBold" FontSize="18"/>
+          </Border>
+          <TextBlock Text="Dinter" FontWeight="SemiBold" FontSize="21" VerticalAlignment="Center"/>
+          <TextBlock Text="Maquetación original" Foreground="#49627B" Margin="12,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="300" MinWidth="230"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="#F8FAFD" BorderBrush="#CCD8E4" BorderThickness="0,0,1,0">
+        <Grid Margin="13">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <TextBlock x:Name="DocumentTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,1,0,13"/>
+          <DockPanel Grid.Row="1" Margin="0,0,0,11">
+            <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Buscar" Click="RunSearch"/>
+            <TextBox x:Name="Query" Padding="6,4" MinWidth="65" AutomationProperties.Name="Buscar en todo el documento"
+                     ToolTip="Buscar en todo el documento (Ctrl+F)" KeyDown="SearchKey"/>
+          </DockPanel>
+          <TabControl x:Name="Sidebar" Grid.Row="2" Background="White" BorderBrush="#CBD8E5">
+            <TabItem Header="Índice">
+              <ListBox x:Name="Outline" BorderThickness="0" SelectionChanged="IndexSelected"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </TabItem>
+            <TabItem Header="Resultados">
+              <DockPanel>
+                <TextBlock x:Name="SearchCount" DockPanel.Dock="Top" Margin="8" TextWrapping="Wrap"/>
+                <ListBox x:Name="Results" BorderThickness="0" SelectionChanged="HitSelected"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </TabItem>
+          </TabControl>
+        </Grid>
+      </Border>
+      <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#DCE6EF" ResizeBehavior="PreviousAndNext"/>
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="47"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Background="#F8FAFD" BorderBrush="#CCD8E4" BorderThickness="0,0,0,1">
+          <DockPanel Margin="12,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+              <Button Content="−" Click="ZoomOut" ToolTip="Reducir"/>
+              <Button Content="+" Click="ZoomIn" ToolTip="Ampliar"/>
+              <Button Content="Ajustar ancho" Click="FitWidth"/>
+              <Button Content="Ajustar página" Click="FitPage"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Content="‹" Click="PreviousPage" ToolTip="Página anterior"/>
+              <TextBox x:Name="PageInput" MinWidth="37" Padding="5,4" VerticalContentAlignment="Center"
+                       AutomationProperties.Name="Ir a página" KeyDown="PageKey"/>
+              <TextBlock x:Name="PageCount" Text=" / —" Margin="3,0,8,0" VerticalAlignment="Center"/>
+              <Button Content="›" Click="NextPage" ToolTip="Página siguiente"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="Notice" Grid.Row="1" Foreground="#8B2436" Background="#F8E8EC" Padding="11,8"
+                   TextWrapping="Wrap" Visibility="Collapsed"/>
+        <ScrollViewer x:Name="Viewport" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                      SizeChanged="ViewportResized">
+          <Grid x:Name="PageSurface" Margin="14" HorizontalAlignment="Center" VerticalAlignment="Top" Background="White">
+            <Image x:Name="PageImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Canvas x:Name="Overlay"/>
+          </Grid>
+        </ScrollViewer>
+        <TextBlock x:Name="Welcome" Grid.Row="2" Text="Abre o arrastra un documento de maquetación fija."
+                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="19"/>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Background="White" BorderBrush="#CCD8E4" BorderThickness="0,1,0,0">
+      <DockPanel Margin="12,0">
+        <Button Content="Licencias" Click="ShowLicenses" DockPanel.Dock="Right" MinHeight="20" Padding="3,1"
+                FontSize="11" Margin="0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="Status" VerticalAlignment="Center" FontSize="11" Text="Solo lectura"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

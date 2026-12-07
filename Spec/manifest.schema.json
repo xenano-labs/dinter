@@ -1,0 +1,511 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifiesto .dinter, versión 1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "interactive-document"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      },
+      "minItems": 1
+    },
+    "data": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/dataset"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "pages"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreground": { "$ref": "#/$defs/color" },
+        "background": { "$ref": "#/$defs/color" },
+        "borderColor": { "$ref": "#/$defs/color" },
+        "tableHeaderBackground": { "$ref": "#/$defs/color" },
+        "borderWidth": { "type": "number", "minimum": 0, "maximum": 12 },
+        "radius": { "type": "number", "minimum": 0, "maximum": 80 },
+        "fontSize": { "type": "number", "minimum": 8, "maximum": 100 },
+        "fontFamily": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "fontWeight": { "type": "integer", "minimum": 100, "maximum": 900 },
+        "italic": { "type": "boolean" },
+        "alignment": { "enum": ["left", "center", "right", "justify"] },
+        "padding": { "$ref": "#/$defs/edges" },
+        "margin": { "$ref": "#/$defs/edges" },
+        "maxWidth": { "type": "number", "minimum": 160, "maximum": 1600 },
+        "layout": { "$ref": "#/$defs/layout" }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "minimumWidth": { "type": "number", "minimum": 0, "maximum": 600 },
+        "gap": { "type": "number", "minimum": 0, "maximum": 64 },
+        "reverse": { "type": "boolean" }
+      }
+    },
+    "span": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "code": { "type": "boolean" },
+        "highlight": { "type": "boolean" }
+      }
+    },
+    "edges": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": { "type": "number", "minimum": 0, "maximum": 120 }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "filter": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/id"
+        },
+        "selector": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "field",
+        "selector"
+      ],
+      "additionalProperties": false
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "style": { "$ref": "#/$defs/style" },
+        "hideTitle": { "type": "boolean" },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "blocks"
+      ],
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "minItems": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "fields",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "style": { "$ref": "#/$defs/style" },
+        "search": { "type": "boolean" },
+        "spans": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/span" } },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "value": { "type": "number" },
+        "type": {
+          "enum": [
+            "text",
+            "section",
+            "group",
+            "tabs",
+            "progress",
+            "selector",
+            "table",
+            "metric",
+            "image",
+            "video",
+            "link"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 1
+        },
+        "default": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataset": {
+          "$ref": "#/$defs/id"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "sort": {
+          "type": "boolean"
+        },
+        "compare": {
+          "type": "boolean"
+        },
+        "table": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "count",
+            "sum",
+            "min",
+            "max",
+            "average"
+          ]
+        },
+        "field": {
+          "$ref": "#/$defs/id"
+        },
+        "page": {
+          "$ref": "#/$defs/id"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[hH][tT][tT][pP][sS]?://"
+        },
+        "resource": {
+          "type": "string",
+          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "section"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title",
+              "blocks"
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["group", "tabs"] } } },
+          "then": { "required": ["blocks"] }
+        },
+        {
+          "if": { "properties": { "type": { "not": { "enum": ["group", "section", "tabs"] } } } },
+          "then": { "not": { "required": ["blocks"] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "progress" } } },
+          "then": { "required": ["title", "minimum", "maximum"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "selector"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "title",
+              "options"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "title",
+              "dataset"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "metric"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title",
+              "table",
+              "operation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resource",
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video"
+              }
+            }
+          },
+          "then": {
+            "required": ["title", "url"],
+            "properties": {
+              "url": { "pattern": "^[hH][tT][tT][pP][sS]://[^/?#]+/[^?#]+\\.[mM][pP]4([?#].*)?$" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "page"
+                ]
+              },
+              {
+                "required": [
+                  "url"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "metric"
+              },
+              "operation": {
+                "enum": [
+                  "sum",
+                  "min",
+                  "max",
+                  "average"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "field"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

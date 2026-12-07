@@ -1,0 +1,22 @@
+# Source and diagnostics
+**/bin/
+**/obj/
+**/.review/
+.delivery/
+.dotnet/
+artifacts/
+TestResults/
+__pycache__/
+*.user
+*.log
+
+# Local signing material
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.dpapi
+*.mobileprovision
+*.provisionprofile

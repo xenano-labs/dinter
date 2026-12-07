@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Dinter</AssemblyName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.7" />
+    <ProjectReference Include="../Portable/Portable.csproj" />
+    <EmbeddedResource Include="../Viewer/Assets/Dinter.png" LogicalName="Dinter.Icon.png" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,41 @@
+{
+  "format": "interactive-document",
+  "version": 1,
+  "title": "Rendimiento de procesos",
+  "description": "Datos de ejemplo de una prueba de duración y repetibilidad.",
+  "pages": [
+    {
+      "id": "resultados",
+      "title": "Resultados",
+      "blocks": [
+        {"type":"text","title":"Prueba de duración y repetibilidad","text":"Seis ejecuciones con dos cargas de trabajo. Filtra por condición para recalcular los indicadores y selecciona ejecuciones para comparar sus resultados."},
+        {"type":"selector","id":"condicion","title":"Condición","options":[{"label":"Todas","value":null},{"label":"Estándar","value":"Estándar"},{"label":"Intensiva","value":"Intensiva"},{"label":"Control","value":"Control"}]},
+        {"type":"metric","id":"total","title":"Ejecuciones visibles","table":"ejecuciones","operation":"count"},
+        {"type":"metric","id":"promedio","title":"Duración promedio","table":"ejecuciones","operation":"average","field":"duracion"},
+        {"type":"table","id":"ejecuciones","title":"Ejecuciones registradas","dataset":"pruebas","columns":["ejecucion","condicion","duracion","repetible"],"filters":[{"field":"condicion","selector":"condicion"}],"details":["ejecucion","condicion","duracion","repetible","observacion"],"sort":true,"compare":true},
+        {"type":"link","title":"Ver método y criterios","page":"metodo"}
+      ]
+    },
+    {
+      "id": "metodo",
+      "title": "Método y criterios",
+      "blocks": [
+        {"type":"text","title":"Cómo se realizó la prueba","text":"La duración se mide desde el inicio hasta que termina el proceso. Las cifras de este documento son ficticias."},
+        {"type":"section","id":"repetibilidad","title":"Criterio de repetibilidad","blocks":[{"type":"text","text":"Una ejecución se considera repetible cuando el resultado se conserva al repetir la misma condición con idénticos parámetros."}]}
+      ]
+    }
+  ],
+  "data": {
+    "pruebas":{
+      "fields":[{"id":"ejecucion","label":"Ejecución","type":"text"},{"id":"condicion","label":"Condición","type":"text"},{"id":"duracion","label":"Duración","type":"number","unit":"ms"},{"id":"repetible","label":"Repetible","type":"boolean"},{"id":"observacion","label":"Observación","type":"text"}],
+      "rows":[
+        {"ejecucion":"Serie A01","condicion":"Estándar","duracion":100,"repetible":true,"observacion":"Arranque en frío."},
+        {"ejecucion":"Serie A02","condicion":"Estándar","duracion":110,"repetible":true,"observacion":"Repetición con configuración base."},
+        {"ejecucion":"Serie A03","condicion":"Estándar","duracion":120,"repetible":false,"observacion":"Variación en la fase de calibración."},
+        {"ejecucion":"Serie B01","condicion":"Intensiva","duracion":170,"repetible":true,"observacion":"Carga sostenida durante toda la prueba."},
+        {"ejecucion":"Serie B02","condicion":"Intensiva","duracion":180,"repetible":true,"observacion":"Repetición con carga sostenida."},
+        {"ejecucion":"Serie B03","condicion":"Intensiva","duracion":220,"repetible":false,"observacion":"Pico de latencia al final del proceso."}
+      ]
+    }
+  }
+}

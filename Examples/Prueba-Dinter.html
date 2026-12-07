@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observación de una flor · Prueba de Dinter</title>
+  <style>
+    :root {
+      font: 100%/1.6 system-ui, sans-serif;
+      color: #192743;
+      background: #eef4f7;
+    }
+    main {
+      width: min(100% - 2rem, 48rem);
+      margin: 2rem auto;
+    }
+    header {
+      padding: clamp(1.25rem, 4vw, 2rem);
+      border-radius: 1.25rem;
+      background: #192743;
+      color: #f5faff;
+    }
+    h1 { font-size: clamp(1.85rem, 5vw, 2.85rem); }
+    h1, h2, p { margin-block: 0 .65rem; }
+    header p { margin-bottom: 0; color: #d7edeb; }
+    section, details {
+      margin-top: 1rem;
+      padding: clamp(1rem, 4vw, 1.5rem);
+      border: 1px solid #cfdee5;
+      border-radius: 1rem;
+      background: #fff;
+    }
+    figure { margin: 0; }
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: .65rem;
+      background: #101927;
+    }
+    figcaption { margin-top: .75rem; }
+    a { color: #07575e; font-weight: 650; text-underline-offset: .15em; }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      align-items: end;
+      margin-block: .9rem;
+    }
+    form label { display: grid; flex: 1 1 9rem; gap: .25rem; font-weight: 650; }
+    input, select, button {
+      min-width: 0;
+      min-height: 2.5rem;
+      padding: .35rem .55rem;
+      border: 1px solid #718a9f;
+      border-radius: .4rem;
+      background: #fff;
+      color: #192743;
+      font: inherit;
+    }
+    button { cursor: pointer; }
+    output { display: block; margin-bottom: .65rem; }
+    caption { text-align: left; font-weight: 650; margin-bottom: .35rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .5rem; border-bottom: 1px solid #cfdee5; text-align: left; }
+    thead { background: #def2ee; }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { margin: .55rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Observación de una flor</h1>
+      <p>Un vídeo y una tabla de ejemplo para probar la importación de HTML en Dinter.</p>
+    </header>
+    <section aria-labelledby="video-titulo">
+      <h2 id="video-titulo">Vídeo de referencia</h2>
+      <figure>
+        <video aria-label="Plano corto de una flor" controls playsinline preload="none" width="640" height="360">
+          <source src="https://developer.mozilla.org/shared-assets/videos/flower.webm" type="video/webm">
+          <source src="https://developer.mozilla.org/shared-assets/videos/flower.mp4" type="video/mp4">
+        </video>
+        <figcaption>Clip de demostración de MDN. La reproducción necesita conexión.</figcaption>
+      </figure>
+      <p><a href="https://developer.mozilla.org/shared-assets/videos/flower.mp4">Abrir el vídeo en el navegador</a></p>
+    </section>
+    <section aria-labelledby="registro-titulo">
+      <h2 id="registro-titulo">Registro de observación</h2>
+      <form id="controles">
+        <label>Buscar toma
+          <input type="search" name="consulta" placeholder="A-02 o detalle">
+        </label>
+        <label>Estado
+          <select name="estado">
+            <option value="">Todos</option>
+            <option>Revisada</option>
+            <option>Seleccionada</option>
+            <option>Pendiente</option>
+          </select>
+        </label>
+        <label>Orden
+          <select name="orden">
+            <option value="original">Por toma</option>
+            <option value="duracion">Mayor duración primero</option>
+          </select>
+        </label>
+        <button type="reset">Restablecer</button>
+      </form>
+      <output id="totales" data-dinter-count data-dinter-sum="Duración" aria-live="polite">3 tomas visibles · 28 s en total</output>
+      <table>
+        <caption>Tres tomas de ejemplo</caption>
+        <thead><tr><th scope="col">Toma</th><th scope="col">Encuadre</th><th scope="col">Estado</th><th scope="col">Duración</th></tr></thead>
+        <tbody id="tomas">
+          <tr data-segundos="8"><td>A-01</td><td>Plano general</td><td>Revisada</td><td>8 s</td></tr>
+          <tr data-segundos="13"><td>A-02</td><td>Plano corto</td><td>Seleccionada</td><td>13 s</td></tr>
+          <tr data-segundos="7"><td>A-03</td><td>Detalle</td><td>Pendiente</td><td>7 s</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <details>
+      <summary>Notas de revisión</summary>
+      <p>La toma A-02 es la referencia elegida. Los datos de la tabla son ficticios.</p>
+      <details>
+        <summary>Criterio de selección</summary>
+        <p>Se elige la toma en la que mejor se aprecian los pétalos.</p>
+      </details>
+    </details>
+  </main>
+  <script>
+    const form = document.querySelector("#controles");
+    const tableBody = document.querySelector("#tomas");
+    const totals = document.querySelector("#totales");
+    const rows = [...tableBody.rows];
+    const duration = row => Number(row.dataset.segundos);
+    const normalize = value => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+    function update() {
+      const { consulta, estado, orden } = form.elements;
+      const query = normalize(consulta.value.trim());
+      const ordered = orden.value === "duracion"
+        ? [...rows].sort((a, b) => duration(b) - duration(a))
+        : rows;
+      let count = 0;
+      let seconds = 0;
+      for (const row of ordered) {
+        row.hidden = !normalize(row.textContent).includes(query)
+          || (estado.value !== "" && row.cells[2].textContent !== estado.value);
+        if (!row.hidden) {
+          count++;
+          seconds += duration(row);
+        }
+        tableBody.append(row);
+      }
+      totals.textContent = count
+        ? `${count} ${count === 1 ? "toma visible" : "tomas visibles"} · ${seconds} s en total`
+        : "No hay tomas que coincidan.";
+    }
+
+    form.addEventListener("input", update);
+    form.addEventListener("reset", () => requestAnimationFrame(update));
+    form.addEventListener("submit", event => event.preventDefault());
+  </script>
+</body>
+</html>

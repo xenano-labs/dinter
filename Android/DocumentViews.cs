@@ -1,0 +1,328 @@
+using Android.Content;
+using Android.Graphics;
+using Android.Graphics.Drawables;
+using Android.Text;
+using Android.Text.Style;
+using Android.Views;
+using Android.Widget;
+using Documentos;
+using Uri = Android.Net.Uri;
+
+namespace Dinter.Mobile;
+
+public sealed partial class MainActivity
+{
+    private const string Ink = "#17352E";
+    private const string Muted = "#49645B";
+    private const string Surface = "#FFFFFF";
+    private const string Line = "#D5E0DB";
+
+    private void AddBlocks(LinearLayout body, Block[] blocks)
+    {
+        int index = 0;
+        bool wide = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density >= 350;
+        while (index < blocks.Length)
+        {
+            Block block = blocks[index++];
+            if (wide && block.Type == "metric" && index < blocks.Length && blocks[index].Type == "metric")
+            {
+                var pair = Row();
+                pair.SetGravity(GravityFlags.Top);
+                pair.AddView(Render(block), new LinearLayout.LayoutParams(0, -2, 1) { RightMargin = Dp(8), BottomMargin = Dp(9) });
+                pair.AddView(Render(blocks[index++]), new LinearLayout.LayoutParams(0, -2, 1) { BottomMargin = Dp(9) });
+                body.AddView(pair);
+            }
+            else body.AddView(Render(block));
+        }
+    }
+
+    private View Render(Block block)
+    {
+        View view = block.Type switch
+        {
+            "text" => TextContent(block),
+            "group" => Group(block),
+            "image" => ImageContent(block),
+            "link" => Action(block.Title!, () => Follow(block)),
+            "section" => Section(block),
+            "selector" => Selector(block),
+            "metric" => Metric(block),
+            "table" => Table(block),
+            "tabs" => Tabs(block),
+            "progress" => Progress(block),
+            "video" => Video(block),
+            _ => Label(block.Title ?? block.Type)
+        };
+        return Styled(view, block.Style);
+    }
+
+    private LinearLayout Group(Block block)
+    {
+        LinearLayout group = Column();
+        int columns = block.Style?.Layout?.Columns ?? 0;
+        if (columns > 1)
+        {
+            float width = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density - 32;
+            columns = Math.Min(columns, Math.Max(1, (int)(width / block.Style!.Layout!.MinimumWidth)));
+        }
+        Block[] blocks = block.Style?.Layout?.Reverse == true ? block.Blocks!.Reverse().ToArray() : block.Blocks!;
+        foreach (Block[] chunk in blocks.Chunk(Math.Max(1, columns)))
+        {
+            if (columns <= 1) group.AddView(Render(chunk[0]));
+            else
+            {
+                var row = new LinearLayout(this) { Orientation = Orientation.Horizontal, BaselineAligned = false };
+                int gap = Dp(block.Style!.Layout!.Gap);
+                foreach ((Block child, int index) in chunk.Select((item, index) => (item, index)))
+                    row.AddView(Render(child), new LinearLayout.LayoutParams(0, -2, 1)
+                        { RightMargin = index == chunk.Length - 1 ? 0 : gap });
+                group.AddView(row);
+            }
+        }
+        return group;
+    }
+
+    private LinearLayout TextContent(Block block)
+    {
+        LinearLayout content = Column();
+        if (block.Title is { } title) content.AddView(Label(title, 20, true));
+        if (block.Spans is { Length: > 0 } spans)
+        {
+            var value = new SpannableStringBuilder();
+            foreach (TextSpan span in spans)
+            {
+                int start = value.Length();
+                value.Append(span.Text);
+                int end = value.Length();
+                if (start == end) continue;
+                if (span.Bold == true || span.Italic == true)
+                    value.SetSpan(new StyleSpan(span.Bold == true && span.Italic == true
+                        ? TypefaceStyle.BoldItalic : span.Bold == true ? TypefaceStyle.Bold : TypefaceStyle.Italic),
+                        start, end, SpanTypes.ExclusiveExclusive);
+                if (span.Highlight == true) value.SetSpan(new BackgroundColorSpan(Color("#F4DD93")), start, end, SpanTypes.ExclusiveExclusive);
+                if (span.Code == true) value.SetSpan(new TypefaceSpan("monospace"), start, end, SpanTypes.ExclusiveExclusive);
+            }
+            TextView label = Label("", style: block.Style);
+            label.SetText(value, TextView.BufferType.Spannable);
+            content.AddView(label);
+        }
+        else if (block.Text is { } text) content.AddView(Label(text, style: block.Style));
+        return content;
+    }
+
+    private LinearLayout ImageContent(Block block)
+    {
+        LinearLayout content = Column();
+        byte[] bytes = _publication!.Resources[block.Resource!];
+        using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };
+        BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
+        int sample = 1;
+        while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample > 2400) sample *= 2;
+        using var options = new BitmapFactory.Options { InSampleSize = sample };
+        var image = new ImageView(this) { ContentDescription = block.Text };
+        image.SetAdjustViewBounds(true);
+        if (BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, options) is { } bitmap)
+        {
+            image.SetImageBitmap(bitmap);
+            content.AddView(image, -1, -2);
+        }
+        else content.AddView(Label("No se pudo mostrar la imagen."));
+        content.AddView(Label(block.Text!, 13, color: Muted));
+        return content;
+    }
+
+    private LinearLayout Section(Block block)
+    {
+        LinearLayout section = Column();
+        var toggle = new ToggleButton(this) { TextOn = $"−  {block.Title}", TextOff = $"+  {block.Title}",
+            Checked = block.Default == 1, Gravity = GravityFlags.CenterVertical | GravityFlags.Start };
+        var body = Column();
+        bool built = false;
+        void Expand(bool expanded)
+        {
+            if (expanded && !built)
+            {
+                AddBlocks(body, block.Blocks!);
+                built = true;
+            }
+            body.Visibility = expanded ? ViewStates.Visible : ViewStates.Gone;
+        }
+        toggle.CheckedChange += (_, args) => Expand(args.IsChecked);
+        section.AddView(toggle);
+        section.AddView(body);
+        Expand(toggle.Checked);
+        return section;
+    }
+
+    private LinearLayout Selector(Block block)
+    {
+        var panel = Column();
+        panel.AddView(Label(block.Title!, 14, true));
+        panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), _session!.Choice(block), index =>
+        {
+            if (_session.Choice(block) == index) return;
+            _session.Choose(block, index);
+            Refresh();
+        }, block.Title!));
+        return panel;
+    }
+
+    private LinearLayout Metric(Block block)
+    {
+        LinearLayout panel = Column();
+        panel.Background = Background(Surface, Line, 9);
+        panel.SetPadding(Dp(13), Dp(10), Dp(13), Dp(10));
+        TextView value = Label(_session!.Measure(block), 25, true);
+        _refresh.Add(() => value.Text = _session.Measure(block));
+        panel.AddView(value);
+        panel.AddView(Label(block.Title!, 13, color: Muted));
+        return panel;
+    }
+
+    private LinearLayout Tabs(Block block)
+    {
+        var panel = Column();
+        var hosts = block.Blocks!.Select(Render).ToArray();
+        void Select(int selected)
+        {
+            for (int i = 0; i < hosts.Length; i++)
+                hosts[i].Visibility = i == selected ? ViewStates.Visible : ViewStates.Gone;
+        }
+        panel.AddView(Choose(block.Blocks!.Select(item => item.Title!).ToArray(), block.Default, Select, "Pestaña"));
+        foreach (View host in hosts) panel.AddView(host);
+        Select(block.Default);
+        return panel;
+    }
+
+    private LinearLayout Progress(Block block)
+    {
+        var panel = Column();
+        panel.AddView(Label(block.Value is { } value ? $"{block.Title} · {value:0.##} / {block.Maximum:0.##}" : block.Title!));
+        var bar = new ProgressBar(this, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal)
+        {
+            Max = 1000, Indeterminate = block.Value is null, ContentDescription = block.Title
+        };
+        if (block.Value is { } progress)
+            bar.Progress = (int)Math.Round(1000 * (progress - block.Minimum!.Value) / (block.Maximum!.Value - block.Minimum.Value));
+        panel.AddView(bar);
+        return panel;
+    }
+
+    private LinearLayout Video(Block block)
+    {
+        var panel = Column();
+        panel.AddView(Label(block.Title!, 20, true));
+        panel.AddView(Label("La reproducción necesita conexión.", 13, color: Muted));
+        var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
+        var media = new MediaController(this);
+        var play = Action("Reproducir", () =>
+        {
+            video.Visibility = ViewStates.Visible;
+            video.SetMediaController(media);
+            video.SetVideoURI(Uri.Parse(block.Url!));
+            video.Start();
+        });
+        panel.AddView(play);
+        panel.AddView(video, -1, Dp(220));
+        _videos.Add(video);
+        return panel;
+    }
+
+    private void Follow(Block block)
+    {
+        if (block.Page is { } id) Navigate(id);
+        else if (Uri.Parse(block.Url!) is { Scheme: "https" or "http" } uri)
+        {
+            try { StartActivity(new Intent(Intent.ActionView, uri)); }
+            catch (ActivityNotFoundException) { Toast.MakeText(this, "No hay una aplicación para ese enlace.", ToastLength.Short)!.Show(); }
+        }
+    }
+
+    private void Refresh()
+    {
+        foreach (Action update in _refresh) update();
+    }
+
+    private Spinner Choose(string[] options, int index, Action<int> changed, string label)
+    {
+        var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem, options);
+        adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
+        var spinner = new Spinner(this) { Adapter = adapter, ContentDescription = label };
+        spinner.SetMinimumHeight(Dp(48));
+        spinner.SetSelection(index);
+        spinner.ItemSelected += (_, args) => changed(args.Position);
+        return spinner;
+    }
+
+    private View Styled(View view, BlockStyle? style)
+    {
+        var wrapper = Column();
+        var layout = new LinearLayout.LayoutParams(-1, -2);
+        if (style?.Margin is { } margin)
+            layout.SetMargins(Dp(margin[3]), Dp(margin[0]), Dp(margin[1]), Dp(margin[2]));
+        else layout.BottomMargin = Dp(9);
+        wrapper.LayoutParameters = layout;
+        if (style?.Padding is { } padding)
+            wrapper.SetPadding(Dp(padding[3]), Dp(padding[0]), Dp(padding[1]), Dp(padding[2]));
+        if (style?.Background is not null || style?.BorderWidth > 0)
+            wrapper.Background = Background(style.Background, style.BorderColor, style.Radius ?? 0, style.BorderWidth ?? 0);
+        wrapper.AddView(view, -1, -2);
+        return wrapper;
+    }
+
+    private GradientDrawable Background(string? fill, string? stroke, double radius, double strokeWidth = 1)
+    {
+        var background = new GradientDrawable();
+        background.SetColor(fill is null ? global::Android.Graphics.Color.Transparent : Color(fill));
+        if (stroke is not null && strokeWidth > 0) background.SetStroke(Dp(strokeWidth), Color(stroke));
+        background.SetCornerRadius(Dp(radius));
+        return background;
+    }
+
+    private LinearLayout Column() => new(this) { Orientation = Orientation.Vertical };
+    private LinearLayout Row()
+    {
+        var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        row.SetGravity(GravityFlags.CenterVertical);
+        return row;
+    }
+
+    private EditText SearchField(string hint)
+    {
+        var field = new EditText(this) { Hint = hint, ContentDescription = hint };
+        field.SetSingleLine(true);
+        return field;
+    }
+
+    private int Dp(double value) => (int)Math.Round(value * Resources!.DisplayMetrics!.Density);
+
+    private static Color Color(string value)
+    {
+        if (value.Length == 7) return global::Android.Graphics.Color.ParseColor(value);
+        if (value.Length == 4) return global::Android.Graphics.Color.ParseColor($"#{value[1]}{value[1]}{value[2]}{value[2]}{value[3]}{value[3]}");
+        return global::Android.Graphics.Color.ParseColor(value);
+    }
+
+    private TextView Label(string value, float size = 16, bool bold = false, string color = Ink, BlockStyle? style = null)
+    {
+        var label = new TextView(this) { Text = value, TextSize = (float)(style?.FontSize ?? size) };
+        label.SetTextColor(Color(style?.Foreground ?? color));
+        var face = (bold || style?.FontWeight >= 600 ? TypefaceStyle.Bold : TypefaceStyle.Normal) |
+            (style?.Italic == true ? TypefaceStyle.Italic : TypefaceStyle.Normal);
+        label.SetTypeface(style?.FontFamily is { } family ? Typeface.Create(family, face) : Typeface.Default, face);
+        label.TextAlignment = style?.Alignment?.ToLowerInvariant() switch
+        {
+            "center" => global::Android.Views.TextAlignment.Center,
+            "right" => global::Android.Views.TextAlignment.TextEnd,
+            _ => global::Android.Views.TextAlignment.TextStart,
+        };
+        return label;
+    }
+
+    private Button Action(string caption, Action handler)
+    {
+        var button = new Button(this) { Text = caption, TransformationMethod = null };
+        button.Click += (_, _) => handler();
+        return button;
+    }
+}

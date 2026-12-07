@@ -1,0 +1,50 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using Documentos;
+using Dinter.Faithful;
+
+string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dinter" : args[0];
+byte[] original = SHA256.HashData(File.ReadAllBytes(sample));
+var document = Package.Open(sample);
+var session = new ReaderSession(document.Definition);
+Block ById(string id) => document.Definition.AllBlocks().Single(block => block.Id == id);
+Need(document.Resources.Count == 1 && document.Definition.Pages.Length == 3, "Cover and three views");
+Need(session.Visible(ById("sectores")).Count == 6 && session.Measure(ById("energia")) == "776 MWh", "Initial indicators");
+session.Choose(ById("estado"), 2);
+Need(session.Visible(ById("sectores")).Count == 2 && session.Measure(ById("energia")) == "223 MWh", "Filtered total");
+session.Sort(ById("sectores"), session.Columns(ById("sectores"))[2], false);
+Need(session.Visible(ById("sectores"))[0].Value("sector").GetString() == "Sur 1", "Numeric sorting");
+session.SearchTable(ById("sectores"), "norte");
+Need(session.Measure(ById("energia")) == "118 MWh", "Search updates indicators");
+Need(SHA256.HashData(File.ReadAllBytes(sample)).SequenceEqual(original), "Read-only source document");
+
+using var buffer = new MemoryStream();
+using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+{
+    Add(zip, "manifest.json", """
+        {"format":"interactive-document","version":2,"mode":"fixed-layout","title":"Synthetic fixed page",
+         "sourceSha256":"","pages":[{"image":"paginas/001.png","width":1,"height":1,
+         "rows":[{"text":"Línea de ejemplo","box":[0.1,0.2,0.8,0.3]}]}],
+         "index":[{"title":"Index","page":1}]}
+        """);
+    using var image = zip.CreateEntry("paginas/001.png").Open();
+    image.Write(Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9lH8QAAAAASUVORK5CYII="));
+}
+buffer.Position = 0;
+using var fixedDocument = new FixedPackage(buffer);
+var hit = fixedDocument.Find("linea de ejemplo").Single();
+Need(hit.Page == 1 && hit.Box.SequenceEqual(new[] { 0.1, 0.2, 0.8, 0.3 })
+     && fixedDocument.ReadPageImage(1).Length > 8, "Fixed-page search and source coordinates");
+Console.WriteLine("OK: package resources, interactive calculations, sorting, search, read-only and fixed-page navigation.");
+
+static void Add(ZipArchive zip, string name, string text)
+{
+    using var stream = zip.CreateEntry(name).Open();
+    stream.Write(Encoding.UTF8.GetBytes(text));
+}
+
+static void Need(bool condition, string check)
+{
+    if (!condition) throw new InvalidOperationException(check);
+}

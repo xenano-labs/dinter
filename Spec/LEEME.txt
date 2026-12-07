@@ -1,0 +1,35 @@
+Dinter · formato .dinter, versión 1
+
+1. Ejecuta Instalar-Visualizador.exe en Windows x64 y pulsa Instalar.
+2. Abre Rendimiento-de-procesos.dinter o Seguimiento-de-lotes.dinter.
+3. Usa el menú lateral, los desplegables, la búsqueda y la comparación.
+
+Para ver una página guardada como .html o .htm, selecciónala desde
+Abrir documento o Abrir HTML, o arrástrala a la ventana de Dinter.
+Se abre directamente. Pulsa Guardar como .dinter si quieres publicar
+una copia que se pueda compartir. El visor convierte el
+contenido estático, las secciones plegables y las tablas para ordenar y
+comparar. Los enlaces absolutos HTTP(S) y las imágenes PNG/JPEG de la
+carpeta de origen se conservan. Un reproductor HTML con fuente MP4 por
+HTTPS se convierte en un reproductor dentro de Dinter. El vídeo se carga
+al pulsar Reproducir. El visor traduce pestañas, indicadores de progreso y
+distribuciones habituales de columnas y filas. Reconoce números y unidades en tablas,
+añade búsqueda y puede enlazar desplegables e indicadores declarados en
+el HTML. Importa colores, tipografía, márgenes y otros estilos compatibles
+como propiedades del documento. Los scripts originales quedan fuera.
+
+Cada .dinter se puede copiar y abrir por separado. Sus datos, imágenes locales y
+controles de lectura funcionan sin conexión. Los enlaces a sitios se abren en
+el navegador al pulsarlos.
+
+Para publicar uno nuevo, consulta ESPECIFICACION.md y manifest.schema.json.
+Las carpetas ejemplos/fuentes contienen los dos manifiestos de ejemplo.
+En PowerShell, desde la raíz de este paquete:
+
+  .\herramientas\dinter.exe empaquetar ejemplos\fuentes\rendimiento\manifest.json mi-informe.dinter
+  .\herramientas\dinter.exe validar mi-informe.dinter
+  .\herramientas\dinter.exe inspeccionar mi-informe.dinter --json
+
+El visor mantiene el archivo de solo lectura y recuerda las selecciones
+durante la lectura. Puedes desinstalarlo desde Aplicaciones instaladas de
+Windows. Los documentos que hayas guardado aparte permanecen disponibles.

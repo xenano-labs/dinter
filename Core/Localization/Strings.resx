@@ -444,4 +444,25 @@
   <data name="BrowserOpenFailed" xml:space="preserve">
     <value>Windows could not open the link in your default browser.</value>
   </data>
+  <data name="InterfaceLanguage" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="SystemLanguage" xml:space="preserve">
+    <value>System language</value>
+  </data>
+  <data name="Field" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="VideoDecodeFailed" xml:space="preserve">
+    <value>Windows could not decode the video (0x{0}).</value>
+  </data>
+  <data name="VideoDownloadFailed" xml:space="preserve">
+    <value>Could not download the video. {0}</value>
+  </data>
+  <data name="VideoPlaybackFailed" xml:space="preserve">
+    <value>The video could not be played. Check the connection or try again.</value>
+  </data>
 </root>

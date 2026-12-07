@@ -50,6 +50,7 @@ public sealed partial class ReaderView
     {
         var view = new StackPanel { Spacing = 6 };
         view.Children.Add(Text(block.Title!, 18, bold: true));
+        if (!string.IsNullOrWhiteSpace(block.Text)) view.Children.Add(Text(block.Text));
         view.Children.Add(Button(UiText.Get("OpenVideo"), async () => await OpenLinkAsync(block.Url!)));
         return view;
     }

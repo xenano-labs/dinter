@@ -10,6 +10,8 @@ Dinter está pensado para que un asistente de IA o un programa **genere el docum
 
 [Descargar el visor](https://github.com/xenano-labs/dinter/releases) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1) · [Especificación del formato](Spec/ESPECIFICACION.md)
 
+Usa el selector de la cabecera del visor para elegir español, inglés o el idioma del sistema. El texto del documento conserva el idioma de su autor.
+
 ## Usar Dinter con un LLM
 
 1. **Dale el formato.** Comparte el [esquema JSON v1](Spec/manifest.schema.json), un [manifiesto de ejemplo](Examples/ladera/manifest.json) y tus datos.
@@ -38,7 +40,7 @@ Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-dis
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
-Con conexión, prueba **Vista de la planta solar** en **Criterios**. Es una animación de seis segundos de la ilustración de portada, sin audio. [Archivo MP4](Examples/media/ladera-solar.mp4?raw=1)
+Con conexión, abre **Vídeo** para reproducir el clip de demostración de MDN. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
@@ -80,7 +82,7 @@ Los documentos interactivos combinan un modelo de datos y controles nativos. El 
 
 Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**, **Explorar los datos** y **Metodología**. El lector filtra una tabla común y despliega los detalles cuando los necesita. La reducción se refiere a lo que tiene que leer de corrido. El resultado depende del contenido y del diseño del informe.
 
-**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración empaquetada en **10.975 bytes** en español. El MP4 se obtiene por separado al reproducirlo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
+**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas de informe, una demostración de vídeo, seis filas de datos y una ilustración empaquetada. El MP4 se obtiene por separado al reproducirlo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
 
 ### Compara el mismo dossier sintético
 

@@ -56,6 +56,23 @@ internal static class Verification
             var normal = (MainWindow)interactiveRouter.Current!;
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
+            normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
+            Require(Equals(normal.OpenButton.Content, "Open document") &&
+                Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Windows language selector preserves the document");
+            Capture(normal.Surface, folder, "interactivo-ingles");
+            var detail = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "View"));
+            detail.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, detail));
+            var back = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "Back"));
+            Require(back.Margin.Bottom >= 12, "Spacing between the back button and the content header");
+            normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "es");
+            back = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "Volver"));
+            Capture(normal.Surface, folder, "detalle-volver");
+            back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, back));
+            Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Back keeps navigation across language changes");
+            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
+            Require(faithful.CurrentPage == 1 && faithful.Status.Text.Contains("Read only"),
+                "Fixed reader language selector preserves the page");
+            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "es");
 
             Require(await faithful.OpenFromUserAsync(interactive) && fromExplorer.Current is MainWindow,
                 "Abrir un documento interactivo desde modo fijo");

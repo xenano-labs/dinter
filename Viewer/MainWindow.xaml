@@ -15,12 +15,16 @@
     </Grid.RowDefinitions>
     <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
       <DockPanel Margin="20,0">
-        <Button x:Name="OpenButton" Content="{x:Static ui:UiText.OpenDocument}" Style="{StaticResource Primary}" DockPanel.Dock="Right"
+        <Button x:Name="OpenButton" Content="{Binding [OpenDocument], Source={x:Static ui:ReaderLanguage.Current}}" Style="{StaticResource Primary}" DockPanel.Dock="Right"
                 VerticalAlignment="Center" Click="Open_Click"/>
-        <Button x:Name="ImportButton" Content="{x:Static ui:UiText.OpenHtml}" DockPanel.Dock="Right" Margin="0,0,9,0"
+        <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Click="ImportHtml_Click"/>
-        <Button x:Name="PublishButton" Content="{x:Static ui:UiText.SaveAs}" DockPanel.Dock="Right" Margin="0,0,9,0"
+        <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>
+        <ComboBox x:Name="LanguagePicker" DockPanel.Dock="Right" MinWidth="130" VerticalAlignment="Center" Margin="0,0,9,0"
+                  ToolTip="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}" AutomationProperties.Name="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}"
+                  ItemsSource="{Binding Options, Source={x:Static ui:ReaderLanguage.Current}}" DisplayMemberPath="Label"
+                  SelectedValuePath="Code" SelectedValue="{Binding Code, Source={x:Static ui:ReaderLanguage.Current}, Mode=TwoWay}"/>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Image Source="Assets/Dinter.png" Width="34" Height="34" Margin="0,0,12,0"/>
           <TextBlock Text="Dinter" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -43,7 +47,7 @@
           <Border x:Name="Banner" Background="#F8E8EB" CornerRadius="8" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
             <TextBlock x:Name="ErrorText" Foreground="#892936"/>
           </Border>
-          <Expander x:Name="ConversionNotes" Header="{x:Static ui:UiText.ConversionNotes}" Visibility="Collapsed" Margin="0,0,0,11">
+          <Expander x:Name="ConversionNotes" Header="{Binding [ConversionNotes], Source={x:Static ui:ReaderLanguage.Current}}" Visibility="Collapsed" Margin="0,0,0,11">
             <TextBlock x:Name="ConversionText" TextWrapping="Wrap" Margin="12,4,12,10"/>
           </Expander>
           <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch"/>
@@ -52,7 +56,7 @@
     </Grid>
     <Border Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
       <DockPanel Margin="18,0">
-        <Button Content="{x:Static ui:UiText.Licences}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
+        <Button Content="{Binding [Licences], Source={x:Static ui:ReaderLanguage.Current}}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
                 Padding="5,2" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>
         <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" FontSize="11"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>

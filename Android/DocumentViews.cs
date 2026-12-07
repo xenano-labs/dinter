@@ -327,15 +327,33 @@ public sealed partial class MainActivity
         panel.AddView(Label(UiText.Get("PlaybackOnline"), 13, color: Muted));
         var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
         var media = new MediaController(this);
-        var play = Action(UiText.Get("Play"), () =>
+        var play = Action(UiText.Get("Play"), () => { });
+        play.Click += (_, _) =>
         {
+            play.Enabled = false;
+            play.Text = UiText.Get("OpeningVideo");
             video.Visibility = ViewStates.Visible;
             video.SetMediaController(media);
             video.SetVideoURI(Uri.Parse(block.Url!));
+        };
+        video.Prepared += (_, _) =>
+        {
+            play.Visibility = ViewStates.Gone;
             video.Start();
-        });
+        };
+        video.Error += (_, args) =>
+        {
+            args.Handled = true;
+            video.Visibility = ViewStates.Gone;
+            play.Text = UiText.Get("Play");
+            play.Enabled = true;
+            play.Visibility = ViewStates.Visible;
+            Toast.MakeText(this, UiText.Get("VideoPlaybackFailed"), ToastLength.Short)!.Show();
+        };
         panel.AddView(play);
         panel.AddView(video, -1, Dp(220));
+        if (!string.IsNullOrWhiteSpace(block.Text))
+            panel.AddView(Label(block.Text, 14, color: Muted));
         _videos.Add(video);
         return panel;
     }

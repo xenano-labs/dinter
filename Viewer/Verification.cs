@@ -184,11 +184,12 @@ internal static class Verification
                 Require(await window.OpenDocumentAsync(videoDocument) && TextIs(window.ContentHost, "28 s"),
                     "Apertura del .dint corregido y conservación de sus datos");
                 Capture(window, output, "dinter-con-video", 1200, 800);
-                await VerifyVideoTransferAsync(window, output);
+                VerifyVideoPresent(window);
                 Nodes(window.ContentHost).OfType<ComboBox>().First().SelectedIndex = 2;
                 Require(TextIs(window.ContentHost, "13 s") && originalVideo == Hash(videoDocument),
                     "El filtro y el recálculo del documento siguen funcionando");
             }
+            await VerifyVideoTransferAsync(output);
             await VerifyCommonControlsAsync(window, output);
 
             string bad = Path.Combine(output, "invalido.dint");
@@ -241,10 +242,8 @@ internal static class Verification
         return video;
     }
 
-    private static async Task VerifyVideoTransferAsync(MainWindow window, string output)
+    private static async Task VerifyVideoTransferAsync(string output)
     {
-        DocumentVideo video = VerifyVideoPresent(window);
-        var media = Nodes(video).OfType<MediaElement>().Single();
         string fixture = Path.Combine(output, "mp4-de-prueba.mp4");
         byte[] content = File.Exists(fixture) ? await File.ReadAllBytesAsync(fixture) :
             [0, 0, 0, 16, (byte)'f', (byte)'t', (byte)'y', (byte)'p', 0, 0, 0, 0, 0, 0, 0, 0];
@@ -259,12 +258,19 @@ internal static class Verification
                 };
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(content) };
         }));
-        await video.StartPlaybackAsync((source, token) => VideoTransfer.DownloadAsync(source, token, client, output));
+        var video = new DocumentVideo(new Block("video", Title: "Video",
+            Url: "https://developer.mozilla.org/shared-assets/videos/flower.mp4"),
+            (source, token) => VideoTransfer.DownloadAsync(source, token, client, output));
+        var media = Nodes(video).OfType<MediaElement>().Single();
+        Click(ButtonNamed(video, "▶"));
+        await WaitUntilAsync(() => media.Source is not null);
         Require(requests == 2 && media.Source is { IsFile: true } &&
             File.ReadAllBytes(media.Source.LocalPath).SequenceEqual(content),
-            "El reproductor descarga por HTTPS, sigue una redirección y recibe un archivo local");
+            "Un clic en el botón central descarga el MP4 y lo entrega al reproductor");
+        media.RaiseEvent(new RoutedEventArgs(MediaElement.MediaOpenedEvent));
         Click(ButtonNamed(video, "Pausar"));
-        Require(ButtonNamed(video, "Reproducir").IsEnabled, "Pausa del vídeo integrado");
+        Require(ButtonNamed(video, "Reproducir").IsEnabled, "Pausa tras apertura automática del vídeo");
+        video.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
         using var insecure = new HttpClient(new StubHttp(_ => new HttpResponseMessage(HttpStatusCode.Redirect)
             { Headers = { Location = new Uri("http://example.test/video.mp4") } }));
         try

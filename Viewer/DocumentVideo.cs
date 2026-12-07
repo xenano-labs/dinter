@@ -14,27 +14,30 @@ internal sealed class DocumentVideo : StackPanel
     private readonly Uri _source;
     private readonly MediaElement _media = new()
     {
-        LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform
+        LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, IsHitTestVisible = false
     };
     private readonly Button _play = new() { Content = UiText.Get("Play") };
     private readonly Button _restart = new() { Content = UiText.Get("Restart"), IsEnabled = false };
+    private readonly WrapPanel _controls = new() { Margin = new Thickness(0, 0, 0, 6), Visibility = Visibility.Collapsed };
     private readonly Slider _position = new() { Minimum = 0, IsEnabled = false, Margin = new Thickness(0, 7, 0, 5) };
     private readonly Button _placeholder = new()
     {
-        Content = "▶", FontSize = 34, Foreground = Brushes.White,
-        Background = new SolidColorBrush(Color.FromRgb(37, 76, 115)), BorderBrush = Brushes.Transparent,
+        Content = "▶", FontSize = 30, Foreground = new SolidColorBrush(Color.FromRgb(23, 53, 46)),
+        Background = new SolidColorBrush(Color.FromRgb(245, 197, 104)), BorderBrush = Brushes.Transparent,
         Width = 75, Height = 62, HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center
     };
     private readonly TextBlock _status = new() { Text = Ready, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private bool _opened;
     private bool _playing;
     private bool _syncing;
     private CancellationTokenSource? _transfer;
     private string? _localVideo;
 
-    internal DocumentVideo(Block block)
+    internal DocumentVideo(Block block, Func<Uri, CancellationToken, Task<string>>? download = null)
     {
+        MaxWidth = 720;
         _source = new Uri(block.Url!, UriKind.Absolute);
         AutomationProperties.SetName(_media, block.Title);
         AutomationProperties.SetName(_placeholder, UiText.Get("PlayVideo"));
@@ -42,29 +45,33 @@ internal sealed class DocumentVideo : StackPanel
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         Children.Add(new TextBlock { Text = block.Title, FontWeight = FontWeights.SemiBold, FontSize = 18,
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-        var viewport = new Grid { Height = 248, ClipToBounds = true };
+        var viewport = new Grid { Height = 248, ClipToBounds = true, MaxWidth = 720 };
+        viewport.SizeChanged += (_, args) =>
+        {
+            if (args.WidthChanged) viewport.Height = Math.Clamp(args.NewSize.Width * 9 / 16, 120, 405);
+        };
         viewport.Children.Add(_media);
         viewport.Children.Add(_placeholder);
         var background = block.Style?.Background is { } color ? (Color)ColorConverter.ConvertFromString(color) :
             Color.FromRgb(19, 32, 54);
         Children.Add(new Border { Background = new SolidColorBrush(background), Child = viewport,
-            CornerRadius = new CornerRadius(block.Style?.Radius ?? 4) });
+            MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Stretch,
+            CornerRadius = new CornerRadius(block.Style?.Radius ?? 8) });
         Children.Add(_position);
-        var controls = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         _play.Margin = _restart.Margin = new Thickness(0, 0, 7, 0);
-        controls.Children.Add(_play);
-        controls.Children.Add(_restart);
+        _controls.Children.Add(_play);
+        _controls.Children.Add(_restart);
         var mute = new CheckBox { Content = UiText.Get("Mute"), VerticalAlignment = VerticalAlignment.Center };
         mute.Checked += (_, _) => _media.IsMuted = true;
         mute.Unchecked += (_, _) => _media.IsMuted = false;
-        controls.Children.Add(mute);
-        Children.Add(controls);
+        _controls.Children.Add(mute);
+        Children.Add(_controls);
         Children.Add(_status);
         if (!string.IsNullOrWhiteSpace(block.Text))
             Children.Add(new TextBlock { Text = block.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
 
-        _play.Click += async (_, _) => await ToggleAsync();
-        _placeholder.Click += async (_, _) => await ToggleAsync();
+        _play.Click += async (_, _) => await ToggleAsync(download);
+        _placeholder.Click += async (_, _) => await ToggleAsync(download);
         _restart.Click += (_, _) => _media.Position = TimeSpan.Zero;
         _position.ValueChanged += (_, args) =>
         {
@@ -73,7 +80,11 @@ internal sealed class DocumentVideo : StackPanel
         _timer.Tick += (_, _) => UpdatePosition();
         _media.MediaOpened += (_, _) =>
         {
+            if (_media.Source is null) return;
+            _opened = true;
+            SetPlaying(_playing);
             _placeholder.Visibility = Visibility.Collapsed;
+            _controls.Visibility = Visibility.Visible;
             _restart.IsEnabled = true;
             if (_media.NaturalDuration.HasTimeSpan)
             {
@@ -81,7 +92,11 @@ internal sealed class DocumentVideo : StackPanel
                 _position.IsEnabled = _position.Maximum > 0;
             }
             _status.Text = _playing ? UiText.Get("Playing") : UiText.Get("Paused");
-            if (_playing) _timer.Start();
+            if (_playing)
+            {
+                _media.Play();
+                _timer.Start();
+            }
         };
         _media.MediaEnded += (_, _) =>
         {
@@ -93,7 +108,7 @@ internal sealed class DocumentVideo : StackPanel
         _media.MediaFailed += (_, args) =>
         {
             if (_media.Source is not null)
-                Reset($"Windows recibió el vídeo pero no pudo decodificarlo. Código: 0x{args.ErrorException.HResult:X8}.");
+                Reset(UiText.Format("VideoDecodeFailed", args.ErrorException.HResult.ToString("X8")));
         };
         IsVisibleChanged += (_, args) =>
         {
@@ -102,9 +117,9 @@ internal sealed class DocumentVideo : StackPanel
         Unloaded += (_, _) => Reset(Ready);
     }
 
-    private async Task ToggleAsync()
+    private async Task ToggleAsync(Func<Uri, CancellationToken, Task<string>>? download)
     {
-        if (_transfer is not null)
+        if (_transfer is not null || _media.Source is not null && !_opened)
         {
             Reset(Ready);
             return;
@@ -118,7 +133,7 @@ internal sealed class DocumentVideo : StackPanel
         }
         if (_media.Source is null)
         {
-            await LoadAndPlayAsync();
+            await LoadAndPlayAsync(download);
             return;
         }
         _media.Play();
@@ -126,9 +141,6 @@ internal sealed class DocumentVideo : StackPanel
         if (_position.IsEnabled) _timer.Start();
         _status.Text = UiText.Get("Playing");
     }
-
-    internal Task StartPlaybackAsync(Func<Uri, CancellationToken, Task<string>>? download = null) =>
-        LoadAndPlayAsync(download);
 
     private async Task LoadAndPlayAsync(Func<Uri, CancellationToken, Task<string>>? download = null)
     {
@@ -150,7 +162,7 @@ internal sealed class DocumentVideo : StackPanel
             }
             _localVideo = path;
             _media.Source = new Uri(path);
-            SetPlaying(true);
+            _playing = true;
             _status.Text = UiText.Get("OpeningVideo");
             _media.Play();
         }
@@ -159,7 +171,7 @@ internal sealed class DocumentVideo : StackPanel
         {
             if (!pending.IsCancellationRequested)
                 Reset(error is OperationCanceledException ? UiText.Get("DownloadTimedOut") :
-                    $"No se pudo descargar el vídeo. {error.Message}");
+                    UiText.Format("VideoDownloadFailed", error.Message));
         }
         finally
         {
@@ -188,6 +200,7 @@ internal sealed class DocumentVideo : StackPanel
     {
         _transfer?.Cancel();
         _transfer = null;
+        _opened = false;
         SetPlaying(false);
         _position.IsEnabled = false;
         _position.Value = 0;
@@ -196,6 +209,7 @@ internal sealed class DocumentVideo : StackPanel
         _media.Source = null;
         VideoTransfer.Delete(_localVideo);
         _localVideo = null;
+        _controls.Visibility = Visibility.Collapsed;
         _placeholder.Visibility = Visibility.Visible;
         _status.Text = message;
     }

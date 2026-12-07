@@ -43,6 +43,15 @@ public sealed partial class MainActivity : Activity
             int lightStatus = (int)WindowInsetsControllerAppearance.LightStatusBars;
             Window?.InsetsController?.SetSystemBarsAppearance(lightStatus, lightStatus);
         }
+        ShowWelcome();
+        string? saved = state?.GetString("document");
+        if (saved is not null && Uri.Parse(saved) is { } uri)
+            _ = OpenAsync(uri, state?.GetString("page"));
+        else HandleIntent(Intent);
+    }
+
+    private void ShowWelcome()
+    {
         var welcome = Column();
         welcome.Background = Background(Surface, Line, 22);
         welcome.SetPadding(Dp(22), Dp(23), Dp(22), Dp(22));
@@ -54,10 +63,6 @@ public sealed partial class MainActivity : Activity
         description.SetPadding(0, Dp(6), 0, Dp(18));
         welcome.AddView(description);
         _content.AddView(welcome);
-        string? saved = state?.GetString("document");
-        if (saved is not null && Uri.Parse(saved) is { } uri)
-            _ = OpenAsync(uri, state?.GetString("page"));
-        else HandleIntent(Intent);
     }
 
     protected override void OnNewIntent(Intent? intent)
@@ -95,6 +100,11 @@ public sealed partial class MainActivity : Activity
         var name = Label("Dinter", 22, true, "#FFFFFF");
         name.SetPadding(Dp(10), 0, 0, 0);
         header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        name.SetSingleLine();
+        name.Ellipsize = global::Android.Text.TextUtils.TruncateAt.End;
+        var language = Action(UiText.Get("Language"), ChooseLanguage);
+        language.ContentDescription = UiText.Get("InterfaceLanguage");
+        header.AddView(language, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
         header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
         root.AddView(header);
         _navigation = Column();
@@ -106,6 +116,33 @@ public sealed partial class MainActivity : Activity
         _scroll.AddView(_content);
         root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         SetContentView(root);
+    }
+
+    private void ChooseLanguage()
+    {
+        var options = ReaderLanguage.Current.Options;
+        int selected = Array.FindIndex(options.ToArray(), option => option.Code == ReaderLanguage.Current.Code);
+        var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("InterfaceLanguage"))!;
+        AlertDialog? chooser = null;
+        dialog.SetSingleChoiceItems(options.Select(option => option.Label).ToArray(), selected, (_, choice) =>
+            {
+                chooser?.Dismiss();
+                SetLanguage(options[choice.Which].Code);
+            });
+        dialog.SetNegativeButton(UiText.Get("Cancel"), (_, _) => { });
+        chooser = dialog.Show();
+    }
+
+    private void SetLanguage(string code)
+    {
+        if (code == ReaderLanguage.Current.Code) return;
+        ReaderLanguage.Current.Code = code;
+        int offset = _scroll.ScrollY;
+        BuildShell();
+        if (_fixed is not null && int.TryParse(_page, out int number)) ShowFixedPage(number);
+        else if (_publication is not null && _page is { } id)
+            ShowPage(_publication.Definition.Pages.Single(page => page.Id == id), offset);
+        else ShowWelcome();
     }
 
     private void Pick()
@@ -203,7 +240,7 @@ public sealed partial class MainActivity : Activity
         {
             var back = Action("‹", Return);
             back.ContentDescription = UiText.Get("Back");
-            bar.AddView(back, new LinearLayout.LayoutParams(Dp(48), -2) { MarginEnd = Dp(6) });
+            bar.AddView(back, new LinearLayout.LayoutParams(Dp(48), -2) { MarginEnd = Dp(10) });
         }
         if (pages.Length > 1)
             bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),

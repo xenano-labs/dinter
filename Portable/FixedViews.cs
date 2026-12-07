@@ -11,6 +11,7 @@ public sealed partial class ReaderView
 {
     private double _zoom = 1;
     private int _fixedPage;
+    private double[]? _fixedFocus;
 
     private void ShowFixedPage(int number, double[]? focus = null)
     {
@@ -18,18 +19,10 @@ public sealed partial class ReaderView
         int total = package.Document.Pages.Length;
         if (number < 1 || number > total) return;
         _fixedPage = number;
+        _fixedFocus = focus;
+        _renderScreen = () => ShowFixedPage(number, focus);
         ResetBody(horizontal: _zoom > 1);
-        _navigation.Children.Clear();
-        _navigation.Children.Add(Button("‹", () => ShowFixedPage(number - 1), number > 1));
-        _navigation.Children.Add(Button($"{number} / {total}", ShowIndex));
-        _navigation.Children.Add(Button("›", () => ShowFixedPage(number + 1), number < total));
-        _navigation.Children.Add(Button(UiText.Get("Index"), ShowIndex));
-        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(true)));
-        _navigation.Children.Add(Button(_zoom == 1 ? UiText.Get("ZoomIn") : UiText.Get("Fit"), () =>
-        {
-            _zoom = _zoom == 1 ? 1.7 : 1;
-            ShowFixedPage(number, focus);
-        }));
+        BuildFixedNavigation(number, focus);
         try
         {
             var metadata = package.Document.Pages[number - 1];
@@ -90,8 +83,26 @@ public sealed partial class ReaderView
         { Notice(error.Message); }
     }
 
+    private void BuildFixedNavigation(int number, double[]? focus)
+    {
+        int total = _fixed!.Document.Pages.Length;
+        _navigation.Children.Clear();
+        _navigation.Children.Add(Button("‹", () => ShowFixedPage(number - 1), number > 1));
+        _navigation.Children.Add(Button($"{number} / {total}", ShowIndex));
+        _navigation.Children.Add(Button("›", () => ShowFixedPage(number + 1), number < total));
+        _navigation.Children.Add(Button(UiText.Get("Index"), ShowIndex));
+        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(true)));
+        _navigation.Children.Add(Button(_zoom == 1 ? UiText.Get("ZoomIn") : UiText.Get("Fit"), () =>
+        {
+            _zoom = _zoom == 1 ? 1.7 : 1;
+            ShowFixedPage(number, focus);
+        }));
+    }
+
     private void ShowIndex()
     {
+        _renderScreen = ShowIndex;
+        BuildFixedNavigation(_fixedPage, _fixedFocus);
         ResetBody();
         _body.Children.Add(Button(UiText.Get("BackToPage"), () => ShowFixedPage(_fixedPage)));
         _body.Children.Add(Text(UiText.Get("Index"), 25, bold: true));

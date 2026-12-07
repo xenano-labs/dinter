@@ -33,7 +33,7 @@ internal sealed class DocumentRouter(bool showWindows = true)
 
     private MainWindow NewInteractive() => new() { RouteFile = OpenAsync, Title = "Dinter 2.0" };
 
-    private ReaderWindow NewFixed() => new() { RouteFile = OpenAsync, Title = UiText.Get("FixedWindowTitle2") };
+    private ReaderWindow NewFixed() => new() { RouteFile = OpenAsync };
 
     private void Switch(Window window)
     {

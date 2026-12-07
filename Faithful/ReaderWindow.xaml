@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Documentos;assembly=Core"
-        Title="{x:Static ui:UiText.FixedWindowTitle}" Width="1280" Height="870" MinWidth="790" MinHeight="540"
+        Title="{x:Static ui:UiText.FixedWindowTitle}" Icon="/Dinter-Lectura-Fija;component/Assets/Dinter.png"
+        Width="1280" Height="870" MinWidth="790" MinHeight="540"
         FontFamily="Segoe UI" FontSize="14" Background="#EDF2F8" WindowStartupLocation="CenterScreen"
         AllowDrop="True" PreviewDragOver="DragOverFile" PreviewDrop="DropFile" PreviewKeyDown="KeyPressed">
   <Window.Resources>
@@ -34,9 +35,7 @@
           <Button Content="{x:Static ui:UiText.OpenDocument}" Click="ChooseFile"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Border CornerRadius="7" Background="#225681" Padding="8,4" Margin="0,0,9,0">
-            <TextBlock Text="D" Foreground="White" FontWeight="SemiBold" FontSize="18"/>
-          </Border>
+          <Image Source="/Dinter-Lectura-Fija;component/Assets/Dinter.png" Width="34" Height="34" Margin="0,0,9,0"/>
           <TextBlock Text="Dinter" FontWeight="SemiBold" FontSize="21" VerticalAlignment="Center"/>
           <TextBlock Text="{x:Static ui:UiText.FixedLayout}" Foreground="#49627B" Margin="12,0,0,0" VerticalAlignment="Center"/>
         </StackPanel>

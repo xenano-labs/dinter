@@ -1,5 +1,7 @@
 # Dinter
 
+<img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Dinter logo">
+
 **Interactive documents authored by LLMs and software, ready to open offline. · Public beta** &nbsp; [Leer en español](README.es.md)
 
 Dinter is designed so an AI assistant or program can **generate a document directly from data**. That is why authoring uses a JSON manifest with a public schema and a packer, with no dedicated editor. The result is a single .dinter file with views, filters, calculations, images and collapsible sections. People can explore it offline in a native viewer without an LLM.

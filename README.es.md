@@ -1,5 +1,7 @@
 # Dinter
 
+<img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Logo de Dinter">
+
 **Documentos interactivos creados con LLMs y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [Read in English](README.md)
 
 Dinter está pensado para que un asistente de IA o un programa **genere el documento directamente a partir de datos**. Por eso el proceso de creación usa un manifiesto JSON con un esquema público y un empaquetador, sin un editor dedicado. El resultado es un solo archivo .dinter con vistas, filtros, cálculos, imágenes y secciones plegables. El destinatario lo abre en un visor nativo. Puede explorarlo sin conexión y sin necesitar un LLM.

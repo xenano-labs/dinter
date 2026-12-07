@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Dinter</title>
+  <rect width="128" height="128" rx="23" fill="#00634A"/>
+  <g fill="#F5C568">
+    <rect x="20" y="16" width="21" height="21" rx="4"/>
+    <path d="M 57 16 C 88 16 111 36 111 64 C 111 92 90 112 57 112 L 25 112 Q 20 112 20 107 L 20 54 Q 20 49 25 49 L 36 49 Q 41 49 41 54 L 41 91 L 57 91 C 77 91 90 81 90 64 C 90 47 77 37 57 37 L 55 37 Q 51 37 51 33 L 51 20 Q 51 16 55 16 Z"/>
+  </g>
+</svg>

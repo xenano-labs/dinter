@@ -8,6 +8,7 @@
     <ApplicationIcon>../Viewer/Assets/Dinter.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="../Viewer/ThirdPartyNotices.txt" LogicalName="Dinter.Licencias.txt" /></ItemGroup>
+  <ItemGroup><Resource Include="../Viewer/Assets/Dinter.png" Link="Assets/Dinter.png" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
   <ItemGroup Condition="'$(StartupDocument)' != ''">
     <EmbeddedResource Include="$(StartupDocument)" LogicalName="Dinter.Startup.dinter" />

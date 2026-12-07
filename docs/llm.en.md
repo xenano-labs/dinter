@@ -18,22 +18,21 @@ For an integration, expose these three operations. The CLI accepts command names
 
 ## Ask it to create a .dinter
 
-> Create a Dinter v1 interactive document using the attached data, schema and sample manifest. Organise it into Overview, Explore and Methodology. Add a status filter, a sortable table and a total that recalculates for the visible rows. Preserve the source numbers and units. If you can run the CLI, package and validate the result and attach Report.dinter. If your environment only supports text, return the JSON manifest and list the local assets it needs.
+> Create a Dinter v1 interactive document using the attached data, schema and sample manifest. Organise it into Cover, Production and Methodology. Add a status filter, a sortable table and a total that recalculates for the visible rows. Preserve the source numbers and units. If you can run the CLI, package and validate the result and attach Report.dinter. If your environment only supports text, return the JSON manifest and list the local assets it needs.
 
-If the assistant returns **manifest.json** and assets, put them in the same folder using their declared paths, such as **recursos/cover.png**. From a repository checkout with the .NET SDK installed, run:
+If the assistant returns **manifest.json** and assets, put them in the same folder using their declared paths, such as **recursos/cover.png**. Choose a new output filename. From a repository checkout with the .NET SDK installed, run the following in Bash or PowerShell 7+.
 
 ~~~sh
-dotnet run --project Tool -- pack ./manifest.json ./Report.dinter
-dotnet run --project Tool -- validate ./Report.dinter
+dotnet run --project Tool -- pack ./manifest.json ./Report.dinter && dotnet run --project Tool -- validate ./Report.dinter
 ~~~
 
-The packer needs valid JSON and the referenced resources. Renaming a text response or an HTML file does not create a valid package.
+The `&&` runs validation only after packaging succeeds. In Windows PowerShell 5.1, run the commands separately and validate only after the packer reports that it created the file. The packer needs valid JSON and the referenced resources. Renaming a text response or an HTML file does not create a valid package.
 
 ## Add images and video
 
 > Use the attached PNG or JPEG as the cover illustration. Include a short description and package the image so it is available offline. In Methodology, add a video block with the direct HTTPS MP4 URL I supplied and a descriptive title. Keep the text and data usable offline.
 
-Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For video, use a `video` block with a title and a direct HTTPS URL whose path ends in `.mp4`. Use a `link` block for a video page such as YouTube.
+Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For video, use a `video` block with a title and a direct HTTPS URL without embedded credentials. The URL path must end in `.mp4`. Use a `link` block for a video page such as YouTube.
 
 ```json
 [
@@ -42,7 +41,7 @@ Use an `image` block with a resource path relative to the manifest and a text de
 ]
 ```
 
-The `.dinter` stores the video URL. With internet access, Windows and Android can play it inside the document. Linux, macOS and iOS offer an external link. When inspecting a document for an assistant, the JSON provides the resource inventory and video URL. Share the media themselves if the task requires analysing the image or video content. [Working example](../Examples/ladera-en/manifest.json)
+The `.dinter` stores the video URL. With internet access, Windows and Android can play it inside the document. The Windows player accepts MP4 files up to 128 MiB. Linux, macOS and iOS offer an external link. When inspecting a document for an assistant, the JSON provides the resource inventory and video URL. Share the media themselves if the task requires analysing the image or video content. [Working example](../Examples/ladera-en/manifest.json)
 
 ## Ask it to read a .dinter
 

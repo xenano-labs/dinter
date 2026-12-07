@@ -18,22 +18,21 @@ Para una integración propia, ofrece estas tres operaciones. La CLI acepta los n
 
 ## Pedirle que cree un .dinter
 
-> Crea un documento interactivo Dinter v1 con los datos adjuntos. Usa el esquema y el manifiesto de ejemplo. Organiza el informe en Resumen, Exploración y Metodología. Añade un filtro por estado, una tabla ordenable y un total que se recalcule con las filas visibles. Conserva los números y las unidades del origen. Si puedes ejecutar la CLI, empaqueta y valida el resultado y adjunta Informe.dinter. Si tu entorno solo permite texto, entrega el manifiesto JSON y la lista de recursos locales necesarios.
+> Crea un documento interactivo Dinter v1 con los datos adjuntos. Usa el esquema y el manifiesto de ejemplo. Organiza el informe en Portada, Producción y Criterios. Añade un filtro por estado, una tabla ordenable y un total que se recalcule con las filas visibles. Conserva los números y las unidades del origen. Si puedes ejecutar la CLI, empaqueta y valida el resultado y adjunta Informe.dinter. Si tu entorno solo permite texto, entrega el manifiesto JSON y la lista de recursos locales necesarios.
 
-Si el asistente devuelve **manifest.json** y recursos, colócalos en la misma carpeta respetando las rutas indicadas, como **recursos/portada.png**. Ejecuta desde un checkout del repositorio con el SDK de .NET instalado:
+Si el asistente devuelve **manifest.json** y recursos, colócalos en la misma carpeta respetando las rutas indicadas, como **recursos/portada.png**. Elige un nombre de salida nuevo. Con el SDK de .NET instalado, ejecuta el comando desde el repositorio en Bash o PowerShell 7 o posterior.
 
 ~~~sh
-dotnet run --project Tool -- empaquetar ./manifest.json ./Informe.dinter
-dotnet run --project Tool -- validar ./Informe.dinter
+dotnet run --project Tool -- empaquetar ./manifest.json ./Informe.dinter && dotnet run --project Tool -- validar ./Informe.dinter
 ~~~
 
-El empaquetador trabaja a partir de JSON válido y los recursos referenciados. Una respuesta en texto o un HTML al que se le cambia el nombre no produce un paquete válido.
+El operador `&&` ejecuta la validación solo si se completa el empaquetado. En Windows PowerShell 5.1, ejecuta los comandos por separado y valida solo si el empaquetador indica que ha creado el archivo. El empaquetador trabaja a partir de JSON válido y los recursos referenciados. Una respuesta en texto o un HTML al que se le cambia el nombre no produce un paquete válido.
 
 ## Añadir imágenes y vídeo
 
 > Usa el PNG o JPEG adjunto como ilustración de portada. Añade una descripción breve y empaqueta la imagen para que se pueda ver sin conexión. En Criterios, añade un bloque de vídeo con la URL HTTPS directa al MP4 que te he dado y un título descriptivo. Mantén legibles el texto y los datos sin conexión.
 
-Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa cuya ruta termine en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
+Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa sin credenciales incluidas. La ruta de la URL debe terminar en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
 
 ```json
 [
@@ -42,7 +41,7 @@ Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El
 ]
 ```
 
-El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
+El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. El reproductor de Windows admite MP4 de hasta 128 MiB. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
 
 ## Pedirle que lea un .dinter
 

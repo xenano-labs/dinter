@@ -14,6 +14,10 @@ A manifest declares pages, blocks and optional datasets. A selector chooses a va
 
 An audio block uses a title, a transcript in text and a resource under recursos/. The resource is a standard PCM WAV with a 44-byte header, 16-bit samples, one or two channels, and a sample rate from 8 to 48 kHz. The recording is included in the .dint and plays offline with a compatible reader. Audio starts when the reader requests playback.
 
+### Video
+
+Use a `link` block for a YouTube share URL. Readers with the official player open it on demand, and other readers can still follow the link. An MP4 `video` block uses a direct HTTPS URL without credentials. Only include `offlineBytes` when you have permission to distribute the MP4. Supply its exact size in bytes, up to 128 MiB. The reader shows the size before saving a local copy. Readers that do not recognise `offlineBytes` require a manifest without that field.
+
 ## Input fields
 
 An `input` block requires `id`, `title` and `inputKind`. Use `text`, `multiline`, `number`, `date`, `time`, `email`, `tel`, `url`, `color`, `checkbox`, `switch` or `range`. Use `selector` for a list of predefined options. The reader uses text controls for date, time and colour entry. Android supplies the appropriate keyboard where available.

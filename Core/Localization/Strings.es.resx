@@ -477,4 +477,11 @@
   <data name="AudioPlaybackFailed" xml:space="preserve">
     <value>No se pudo reproducir la grabación.</value>
   </data>
+  <data name="PlayYouTube" xml:space="preserve"><value>Reproducir vídeo de YouTube</value></data>
+  <data name="OpenYouTube" xml:space="preserve"><value>Abrir en YouTube</value></data>
+  <data name="YouTubeUnavailable" xml:space="preserve"><value>El reproductor integrado no está disponible. Prueba a abrir el vídeo en YouTube.</value></data>
+  <data name="SaveOfflineVideo" xml:space="preserve"><value>Guardar para ver sin conexión</value></data>
+  <data name="PlayOfflineVideo" xml:space="preserve"><value>Reproducir MP4 guardado</value></data>
+  <data name="OfflineVideoSize" xml:space="preserve"><value>{0:N0} bytes</value></data>
+  <data name="OfflineVideoFailed" xml:space="preserve"><value>No se pudo guardar el MP4. Comprueba la conexión y el tamaño declarado por el autor.</value></data>
 </root>

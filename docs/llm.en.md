@@ -32,12 +32,13 @@ The `&&` runs validation only after packaging succeeds. In Windows PowerShell 5.
 
 > Use the attached PNG or JPEG as the cover illustration. Include a short description and package the image so it is available offline. In Methodology, add a video block with the direct HTTPS MP4 URL I supplied and a descriptive title. Keep the text and data usable offline.
 
-Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For video, use a `video` block with a title and a direct HTTPS URL without user information (a username or password). The URL path must end in `.mp4`. Use a `link` block for a video page such as YouTube.
+Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For an MP4, use a `video` block with a title and a direct HTTPS URL without credentials. Use the YouTube Share URL in a `link` block for the official online player. To enable offline saving for an MP4 you have permission to distribute, specify its exact size in `offlineBytes` (maximum 128 MiB). Only include the field when the author supplied both permission and the byte count.
 
 ```json
 [
   { "type": "image", "resource": "recursos/ladera.png", "text": "Illustration of the solar plant" },
-  { "type": "video", "title": "A view of the solar plant", "url": "https://example.com/solar.mp4" }
+  { "type": "video", "title": "A view of the solar plant", "url": "https://example.com/solar.mp4" },
+  { "type": "link", "title": "Play the YouTube example", "url": "https://youtu.be/M7lc1UVf-VE" }
 ]
 ```
 

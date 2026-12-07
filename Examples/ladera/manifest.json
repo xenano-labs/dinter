@@ -528,8 +528,14 @@
         {
           "type": "video",
           "title": "Una flor en primer plano",
-          "text": "Clip de demostración de MDN. La reproducción requiere conexión.",
-          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4"
+          "text": "Clip de demostración de MDN. Puedes guardarlo para verlo sin conexión.",
+          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4",
+          "offlineBytes": 1128375
+        },
+        {
+          "type": "link",
+          "title": "Reproducir el vídeo de ejemplo de YouTube",
+          "url": "https://www.youtube.com/watch?v=M7lc1UVf-VE"
         }
       ]
     }

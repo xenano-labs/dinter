@@ -2,13 +2,13 @@
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Logo de Dinter">
 
-**Documentos interactivos creados con LLMs y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [Read in English](README.md)
+**Documentos interactivos creados con LLM y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [README en inglés](README.md)
 
-**Dinter** es el lector de documentos interactivos **.dint**. El visor actualizado también abre los archivos .dinter existentes. Para abrir .dint, usa una versión del lector que admita esta extensión.
+**Dinter** es el lector de documentos interactivos **.dint**.
 
 Dinter está pensado para que un asistente de IA o un programa **genere el documento directamente a partir de datos**. Por eso el proceso de creación usa un manifiesto JSON con un esquema público y un empaquetador, sin un editor dedicado. El resultado es un solo archivo .dint con vistas, filtros, cálculos, imágenes y secciones plegables. El destinatario lo abre en un visor nativo. Puede explorarlo sin conexión y sin necesitar un LLM.
 
-[Descargar el visor](https://github.com/xenano-labs/dinter/releases) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1) · [Especificación del formato](Spec/ESPECIFICACION.md)
+[Instalar Dinter](#instalar-y-abrir-un-documento) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1) · [Especificación del formato](Spec/ESPECIFICACION.md)
 
 Usa el selector de la cabecera del visor para elegir español, inglés o el idioma del sistema. El texto del documento conserva el idioma de su autor.
 
@@ -20,7 +20,7 @@ Usa el selector de la cabecera del visor para elegir español, inglés o el idio
 
 **¿Hay que registrar la extensión?** No. Puedes crear, compartir y abrir .dint sin registro. La asociación con el visor se hace en cada sistema. Registrar un tipo MIME ante IANA es un paso distinto y no hace que un asistente aprenda a leer el formato.
 
-**[Guía de creación y lectura con LLMs](docs/llm.es.md)** · [Índice de integración](llms.txt)
+**[Guía de creación y lectura con LLM](docs/llm.es.md)**
 
 ### Da a tus documentos un diseño propio
 
@@ -30,7 +30,13 @@ Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-dis
 
 [Ver el campo con icono, ayuda y borrado en Android](docs/screenshots/android-inputs-es.png) · [Ver el mismo informe en Windows](docs/screenshots/inputs-es.png)
 
-**Imágenes y vídeo.** Pide al asistente que empaquete imágenes PNG o JPEG y añada un bloque de vídeo con una URL HTTPS directa a un MP4. Las imágenes viajan dentro del documento y se ven sin conexión. Windows y Android reproducen el vídeo dentro del documento con conexión. Los visores de Linux, macOS y iOS lo abren mediante un enlace externo. [Ejemplos de imágenes y vídeo para el asistente](docs/llm.es.md#añadir-imágenes-y-vídeo)
+### Añade vídeo a un documento
+
+**Añade YouTube sin alojar archivos.** En YouTube, pulsa **Compartir → Copiar enlace**. Dale la URL al asistente y pídele que añada un bloque `link` con título en tu `.dint`. Abre el enlace en Dinter y pulsa **Reproducir** en el reproductor oficial de YouTube. Requiere internet. Si la reproducción integrada no está disponible, pulsa **Abrir en YouTube**.
+
+**Reproduce un MP4.** Usa un bloque `video` con la URL HTTPS directa al archivo MP4. En Windows y Android, pulsa **Reproducir** para verlo en Dinter. [Ejemplos de imágenes y vídeo para el asistente](docs/llm.es.md#añadir-imágenes-y-vídeo)
+
+**Ofrece un MP4 para ver sin conexión.** Si tienes permiso para distribuirlo, dale al asistente su URL HTTPS directa y su tamaño exacto en bytes. Pídele un bloque `video` con ese tamaño en `offlineBytes` (máximo 128 MiB). Dinter muestra el tamaño en **Guardar para ver sin conexión** antes de descargar. Una vez guardado, pulsa **Reproducir MP4 guardado**. Los enlaces de YouTube se reproducen siempre con conexión. Si la información debe viajar dentro del documento, incluye una transcripción o un audio empaquetado.
 
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
 
@@ -40,32 +46,29 @@ Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-dis
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
-En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la ilustración sin conexión. La transcripción está debajo del control. Con conexión, abre **Vídeo** para reproducir el clip de demostración de MDN. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
+En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la ilustración sin conexión. La transcripción está debajo del control. En **Vídeo**, usa **Guardar para ver sin conexión** para guardar el clip de MDN, o pulsa **Reproducir el vídeo de ejemplo de YouTube** para probar el reproductor en línea. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
 <details>
-<summary>Ver el mismo informe en Android y Linux</summary>
+<summary>Ver el informe en Android</summary>
 
-| Android | Linux |
-|---|---|
-| <img src="docs/screenshots/android-reader-es.png" width="240" alt="Android con dos sectores filtrados y un total de 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu con el mismo filtro y los indicadores recalculados"> |
+<img src="docs/screenshots/android-reader-es.png" width="240" alt="Android con dos sectores filtrados y un total de 223 MWh">
 
 </details>
 
 ## Instalar y abrir un documento
 
-Descarga el archivo correspondiente desde [GitHub Releases](https://github.com/xenano-labs/dinter/releases). Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso.
+Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso. La beta de vídeo está pendiente de publicarse en GitHub.
 
-| Plataforma | Instalación y primer uso | Comprobación |
-|---|---|---|
-| Windows x64 | Ejecuta **Dinter-Windows-x64-Setup.exe**. Abre un .dint con doble clic o usa **Abrir documento**. | Los dos modos se comprobaron con pruebas automatizadas del visor de Windows. |
-| Android | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. | Probado en Android 16 en modo avión. Un usuario también confirmó que el APK funcionó en su dispositivo. |
-| Linux | En Debian o Ubuntu, instala el .deb de amd64 o arm64 desde el instalador de paquetes. En la terminal puedes usar **sudo apt install ./Dinter-Linux-amd64.deb**, cambiando el nombre si usas ARM64. | En Ubuntu se ejecutó el visor extraído del paquete x64. La prueba completa del instalador está pendiente en ambas arquitecturas. |
-| macOS | Descarga el ZIP para Apple Silicon o Intel, descomprímelo y mueve **Dinter.app** a **Aplicaciones**. | Paquetes preliminares compilados de forma cruzada. Quedan pendientes la prueba en macOS y la notarización de Apple. |
-| iOS y iPadOS | El [proyecto iOS](iOS/README.md) está disponible para compilar en un Mac. | El código administrado compila. Quedan pendientes el instalador firmado y la prueba en dispositivo. |
+| Plataforma | Instalación y primer uso |
+|---|---|
+| Windows x64 | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
+| Android | Abre el APK de prueba en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. |
 
-El ejemplo está disponible en [español](Examples/ladera/Ladera-Solar.dint?raw=1) y [en inglés](Examples/ladera-en/Ladera-Solar.en.dint?raw=1). Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
+**Linux, macOS, iOS y iPadOS** quedan pendientes de comprobar en dispositivo para esta beta.
+
+Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
 
 ## Lee el informe a tu ritmo
 
@@ -91,7 +94,6 @@ Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**,
 | Idioma | PDF · 30 páginas | Dinter · 3 vistas interactivas |
 |---|---|---|
 | Español | [Descargar PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62.956 bytes | [Descargar Dinter](Examples/marea/es/Marea-Norte.es.dint?raw=1) · 11.719 bytes |
-| Inglés | [Descargar PDF](Examples/marea/en/Marea-Norte.en.pdf?raw=1) · 62.376 bytes | [Descargar Dinter](Examples/marea/en/Marea-Norte.en.dint?raw=1) · 11.599 bytes |
 
 Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/generate.py). Los tamaños se midieron en estos archivos. El consumo de memoria del visor queda por medir.
 
@@ -103,7 +105,7 @@ En Windows, **Abrir HTML** importa el HTML compatible a controles nativos y perm
 
 ## Proyecto y licencias
 
-- [Compilar y contribuir](CONTRIBUTING.es.md) · [Informar de una vulnerabilidad](SECURITY.md)
+- [Compilar y contribuir](CONTRIBUTING.es.md) · [Informar de una vulnerabilidad](SECURITY.md#comunicar-un-problema-de-seguridad)
 - [MPL 2.0](LICENSE) para el código del proyecto y el esquema de datos.
 - [CC BY 4.0](Spec/LICENSE.md) para la documentación del formato.
-- [Política de marca](TRADEMARKS.md) para el nombre, logotipo y releases oficiales de Dinter.
+- La política de marca cubre el nombre, el logotipo y las versiones oficiales de Dinter. [Política de marca en inglés](TRADEMARKS.md)

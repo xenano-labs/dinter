@@ -7,7 +7,10 @@
     <RootNamespace>Documentos.Viewer</RootNamespace>
     <ApplicationIcon>Assets/Dinter.ico</ApplicationIcon>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
+  </ItemGroup>
   <ItemGroup><EmbeddedResource Include="ThirdPartyNotices.txt" /></ItemGroup>
   <ItemGroup><Resource Include="Assets/Dinter.png" /></ItemGroup>
 </Project>

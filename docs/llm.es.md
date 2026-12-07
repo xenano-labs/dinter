@@ -32,12 +32,13 @@ El operador `&&` ejecuta la validación solo si se completa el empaquetado. En W
 
 > Usa el PNG o JPEG adjunto como ilustración de portada. Añade una descripción breve y empaqueta la imagen para que se pueda ver sin conexión. En Criterios, añade un bloque de vídeo con la URL HTTPS directa al MP4 que te he dado y un título descriptivo. Mantén legibles el texto y los datos sin conexión.
 
-Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa sin información de usuario (nombre de usuario o contraseña). La ruta de la URL debe terminar en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
+Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para un MP4, usa un bloque `video` con un título y una URL HTTPS directa sin credenciales. Para el reproductor oficial de YouTube, usa la URL de Compartir en un bloque `link`. Si tienes permiso para distribuir un MP4 y quieres habilitar la descarga, indica en `offlineBytes` su tamaño exacto (máximo 128 MiB). Incluye ese campo solo cuando el autor confirma el permiso y proporciona el tamaño en bytes.
 
 ```json
 [
   { "type": "image", "resource": "recursos/ladera.png", "text": "Ilustración de la planta solar" },
-  { "type": "video", "title": "Vista de la planta solar", "url": "https://example.com/solar.mp4" }
+  { "type": "video", "title": "Vista de la planta solar", "url": "https://example.com/solar.mp4" },
+  { "type": "link", "title": "Reproducir el vídeo de ejemplo de YouTube", "url": "https://youtu.be/M7lc1UVf-VE" }
 ]
 ```
 

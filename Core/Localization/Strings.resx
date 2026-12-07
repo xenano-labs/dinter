@@ -477,4 +477,11 @@
   <data name="AudioPlaybackFailed" xml:space="preserve">
     <value>The recording could not be played.</value>
   </data>
+  <data name="PlayYouTube" xml:space="preserve"><value>Play YouTube video</value></data>
+  <data name="OpenYouTube" xml:space="preserve"><value>Open on YouTube</value></data>
+  <data name="YouTubeUnavailable" xml:space="preserve"><value>The embedded player is unavailable. Try opening the video on YouTube.</value></data>
+  <data name="SaveOfflineVideo" xml:space="preserve"><value>Save for offline viewing</value></data>
+  <data name="PlayOfflineVideo" xml:space="preserve"><value>Play saved MP4</value></data>
+  <data name="OfflineVideoSize" xml:space="preserve"><value>{0:N0} bytes</value></data>
+  <data name="OfflineVideoFailed" xml:space="preserve"><value>Could not save the MP4. Check your connection and the file size declared by the author.</value></data>
 </root>

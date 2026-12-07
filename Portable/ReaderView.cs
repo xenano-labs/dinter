@@ -25,6 +25,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly List<Bitmap> _bitmaps = [];
     private readonly List<string> _audioFiles = [];
     private readonly Func<byte[], IDisposable?>? _playAudio;
+    private readonly Func<YouTubeVideo, string, Task<bool>>? _playYouTube;
+    private readonly Func<string, bool>? _playLocalVideo;
     private IDisposable? _playingAudio;
     private readonly Bitmap? _brandIcon;
     private readonly Button _open;
@@ -37,9 +39,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private bool _busy;
     private bool _disposed;
 
-    public ReaderView(Func<byte[], IDisposable?>? playAudio = null)
+    public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
+        Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null)
     {
         _playAudio = playAudio;
+        _playYouTube = playYouTube;
+        _playLocalVideo = playLocalVideo;
         var header = new DockPanel { LastChildFill = true };
         _open = Button(UiText.OpenDocument, async () => await PickAsync());
         _open.Classes.Add("primary");

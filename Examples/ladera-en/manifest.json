@@ -528,8 +528,14 @@
         {
           "type": "video",
           "title": "A close-up of a flower",
-          "text": "Demonstration clip from MDN. Playback requires an internet connection.",
-          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4"
+          "text": "Demonstration clip from MDN. Save it to play it offline.",
+          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4",
+          "offlineBytes": 1128375
+        },
+        {
+          "type": "link",
+          "title": "Play the YouTube example",
+          "url": "https://www.youtube.com/watch?v=M7lc1UVf-VE"
         }
       ]
     }

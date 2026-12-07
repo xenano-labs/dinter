@@ -29,8 +29,7 @@ public sealed partial class MainActivity
         var paging = Row();
         int page = 0;
         var count = Label("");
-        var compare = Action(UiText.Get("Compare"), () => ShowComparison(block));
-        if (block.Compare) table.AddView(compare);
+        var compare = Action(UiText.Get("Compare"), () => ShowComparison(block), primary: true);
         Button previous = null!;
         Button next = null!;
         void DrawRows()
@@ -48,6 +47,9 @@ public sealed partial class MainActivity
                 foreach (VisibleRow row in visible.Skip(page * TablePageSize).Take(TablePageSize))
                 {
                     var values = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), cellWidth);
+                    void Shade() => values.SetBackgroundColor(Color(session.IsSelected(block, row.Index)
+                        ? Soft : row.Index % 2 == 0 ? Surface : "#F2F6F2"));
+                    Shade();
                     if (block.Compare)
                     {
                         var check = new CheckBox(this) { Checked = session.IsSelected(block, row.Index),
@@ -55,6 +57,7 @@ public sealed partial class MainActivity
                         check.CheckedChange += (_, args) =>
                         {
                             session.Select(block, row.Index, args.IsChecked);
+                            Shade();
                             UpdateCompare();
                         };
                         values.AddView(check, Dp(44), -2);
@@ -87,7 +90,7 @@ public sealed partial class MainActivity
                 page = 0;
                 Refresh();
             };
-            table.AddView(search);
+            table.AddView(search, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8), BottomMargin = Dp(6) });
         }
         if (block.Sort)
         {
@@ -103,7 +106,9 @@ public sealed partial class MainActivity
                 DrawRows();
             }, UiText.Get("TableOrder")));
         }
-        table.AddView(horizontal);
+        table.AddView(horizontal, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
+        if (block.Compare)
+            table.AddView(compare, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
         previous = Action(UiText.Get("Previous"), () => { page--; DrawRows(); });
         next = Action(UiText.Get("Next"), () => { page++; DrawRows(); });
         paging.AddView(previous);
@@ -121,8 +126,8 @@ public sealed partial class MainActivity
         line.SetBackgroundColor(Color(Surface));
         foreach (string value in cells)
         {
-            TextView label = Label(value, 14, heading);
-            label.SetPadding(Dp(8), Dp(8), Dp(8), Dp(8));
+            TextView label = Label(value, heading ? 12 : 14, heading);
+            label.SetPadding(Dp(5), Dp(9), Dp(5), Dp(9));
             line.AddView(label, Dp(width), -2);
         }
         return line;

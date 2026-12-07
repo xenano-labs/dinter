@@ -33,6 +33,16 @@ La lógica de interacción reside en el visor. El paquete guarda contenido, dato
 
 ## Comportamiento
 
+### Campos de entrada
+
+Un bloque `input` requiere `id`, `title` e `inputKind`. Los tipos disponibles son `text`, `multiline`, `number`, `date`, `time`, `email`, `tel`, `url`, `color`, `checkbox`, `switch` y `range`. Usa un bloque `selector` para una lista de opciones predefinidas. La fecha, la hora y el color se introducen mediante campos de texto. Android muestra un teclado adaptado al tipo cuando está disponible.
+
+- Usa `placeholder` para una indicación, `text` para ayuda visible y `clearable: true` para añadir una acción de borrado a un campo de escritura. Usa `initial` para un valor inicial de texto. Usa `"true"` o `"false"` para una casilla o interruptor y un decimal con punto para los números. Un deslizador requiere `minimum` y `maximum` y empieza en el mínimo si se omite su valor inicial. Una casilla o interruptor empieza desactivado.
+- Usa `style` con `foreground`, `background`, `borderColor`, `borderWidth`, `radius`, `padding` y `margin`. Puedes añadir un icono PNG o JPEG en `recursos/` mediante `resource`.
+- Un filtro de tabla puede usar el ID del campo en `filters[].selector`. El tipo del campo debe coincidir con el dato de la tabla. El filtro utiliza coincidencia exacta y omite los campos de texto o número vacíos. Los valores se mantienen al navegar durante la sesión y el archivo publicado sigue siendo de solo lectura.
+
+Estos bloques requieren un visor que admita `input`. [Ejemplo en español](../Examples/inputs/manifest.es.json) · [Ejemplo en inglés](../Examples/inputs/manifest.en.json)
+
 ### Contenedor
 
 Un .dinter es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes son PNG o JPEG.

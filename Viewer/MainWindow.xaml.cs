@@ -296,6 +296,7 @@ public partial class MainWindow : Window
             "tabs" => RenderTabs(block),
             "progress" => RenderProgress(block),
             "selector" => RenderSelector(block),
+            "input" => RenderInput(block),
             "table" => RenderTable(block),
             "metric" => RenderMetric(block),
             "section" => RenderSection(block),
@@ -445,6 +446,98 @@ public partial class MainWindow : Window
         var card = Card(row, 10);
         card.HorizontalAlignment = HorizontalAlignment.Left;
         return card;
+    }
+
+    private StackPanel RenderInput(Block block)
+    {
+        var panel = new StackPanel();
+        var heading = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        if (block.Resource is { } path)
+        {
+            try
+            {
+                using var stream = new MemoryStream(_resources[path]);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.DecodePixelWidth = 64;
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                var image = new Image { Source = bitmap, Width = 22, Height = 22, Margin = new Thickness(0, 0, 8, 0) };
+                DockPanel.SetDock(image, Dock.Left);
+                heading.Children.Add(image);
+            }
+            catch (Exception error) when (error is FileFormatException or IOException or NotSupportedException or ArgumentException) { }
+        }
+        heading.Children.Add(Text(block.Title!, 14, "Ink", true));
+        panel.Children.Add(heading);
+        ReaderSession session = _session!;
+        string current = session.Input(block);
+        void Set(string value)
+        {
+            session.SetInput(block, value);
+            RefreshData();
+        }
+        Control editor;
+        if (block.InputKind is "checkbox" or "switch")
+        {
+            var toggle = new CheckBox { IsChecked = current == "true", MinHeight = 32 };
+            toggle.Checked += (_, _) => Set("true");
+            toggle.Unchecked += (_, _) => Set("false");
+            editor = toggle;
+        }
+        else if (block.InputKind == "range")
+        {
+            var slider = new Slider { Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
+                Value = double.Parse(current, System.Globalization.CultureInfo.InvariantCulture), MinHeight = 35 };
+            var readout = Text(current, 13, "Muted");
+            slider.ValueChanged += (_, args) =>
+            {
+                string text = args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                readout.Text = text;
+                Set(text);
+            };
+            panel.Children.Add(readout);
+            editor = slider;
+        }
+        else
+        {
+            bool multiline = block.InputKind == "multiline";
+            var field = new TextBox { Text = current, AcceptsReturn = multiline,
+                TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap, MinLines = multiline ? 3 : 1,
+                MaxLength = 4096, ToolTip = block.Placeholder };
+            if (block.Style?.Background is { } fill) field.Background = CssBrush(fill);
+            if (block.Style?.BorderColor is { } border) field.BorderBrush = CssBrush(border);
+            if (block.Style?.BorderWidth is { } width) field.BorderThickness = new Thickness(width);
+            field.TextChanged += (_, _) => Set(field.Text);
+            if (!string.IsNullOrEmpty(block.Placeholder))
+                panel.Children.Add(Text(block.Placeholder, 12, "Muted"));
+            editor = field;
+        }
+        editor.Tag = block.Id;
+        AutomationProperties.SetName(editor, block.Title);
+        if (block.Clearable && editor is TextBox text)
+        {
+            var row = new DockPanel();
+            var clear = Action("×", text.Clear);
+            clear.ToolTip = UiText.Get("ClearInput");
+            AutomationProperties.SetName(clear, UiText.Get("ClearInput"));
+            clear.IsEnabled = current.Length > 0;
+            clear.Margin = new Thickness(6, 0, 0, 0);
+            text.TextChanged += (_, _) => clear.IsEnabled = text.Text.Length > 0;
+            DockPanel.SetDock(clear, Dock.Right);
+            row.Children.Add(clear);
+            row.Children.Add(text);
+            panel.Children.Add(row);
+        }
+        else panel.Children.Add(editor);
+        if (block.Text is { } hint)
+        {
+            var note = Text(hint, 12, "Muted");
+            note.Margin = new Thickness(0, 5, 0, 0);
+            panel.Children.Add(note);
+        }
+        return panel;
     }
 
     private Border RenderMetric(Block block)

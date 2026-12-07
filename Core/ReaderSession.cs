@@ -17,12 +17,38 @@ public sealed class ReaderSession(Document document)
     private readonly Dictionary<string, Block> _blocks = document.AllBlocks().Where(block => block.Id is not null)
         .ToDictionary(block => block.Id!, StringComparer.Ordinal);
     private readonly Dictionary<string, int> _choices = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _inputs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (Field Field, bool Descending)> _sort = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<int>> _selection = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _tableQueries = new(StringComparer.Ordinal);
 
     public int Choice(Block selector) => _choices.GetValueOrDefault(selector.Id!, selector.Default);
     public void Choose(Block selector, int index) => _choices[selector.Id!] = index;
+    public string Input(Block block) => _inputs.GetValueOrDefault(block.Id!) ??
+        (block.Initial is { Length: > 0 } initial ? initial : block.InputKind switch
+        {
+            "range" => block.Minimum!.Value.ToString(CultureInfo.InvariantCulture),
+            "checkbox" or "switch" => "false",
+            _ => ""
+        });
+    public void SetInput(Block block, string value) =>
+        _inputs[block.Id!] = value.Length <= 4096 ? value : value[..4096];
+
+    private JsonElement FilterValue(Block block)
+    {
+        if (block.Type == "selector") return block.Options![Choice(block)].Value;
+        string value = Input(block).Trim();
+        if (value.Length == 0) return default;
+        return Contract.InputFieldType(block.InputKind) switch
+        {
+            "number" when decimal.TryParse(value, NumberStyles.Float, Culture, out var number) ||
+                          decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) =>
+                JsonSerializer.SerializeToElement(number),
+            "boolean" when bool.TryParse(value, out var flag) => JsonSerializer.SerializeToElement(flag),
+            "text" => JsonSerializer.SerializeToElement(value),
+            _ => default
+        };
+    }
     public void Sort(Block table, Field field, bool descending) => _sort[table.Id!] = (field, descending);
     public void ClearSort(Block table) => _sort.Remove(table.Id!);
     public (Field Field, bool Descending)? CurrentSort(Block table) =>
@@ -54,8 +80,8 @@ public sealed class ReaderSession(Document document)
         foreach (Filter filter in table.Filters ?? [])
         {
             Block selector = _blocks[filter.Selector];
-            JsonElement value = selector.Options![Choice(selector)].Value;
-            if (value.ValueKind != JsonValueKind.Null)
+            JsonElement value = FilterValue(selector);
+            if (value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined))
                 rows = rows.Where(row => Equal(row.Value(filter.Field), value));
         }
         string[] words = TableQuery(table).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);

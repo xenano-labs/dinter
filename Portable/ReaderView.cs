@@ -16,7 +16,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 {
     private const string Ink = "#17352E";
     private const string Green = "#215747";
-    private const string Paper = "#F5F7F6";
+    private const string Paper = "#F5F6F1";
     private readonly StackPanel _body = new() { Spacing = 11, Margin = new Thickness(18), MaxWidth = 1150 };
     private readonly WrapPanel _navigation = new() { Margin = new Thickness(16, 8) };
     private readonly TextBlock _notice = Text("", 14, "#A32F35");
@@ -24,6 +24,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly List<Action> _refresh = [];
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
+    private readonly Bitmap? _brandIcon;
     private PublishedDocument? _interactive;
     private ReaderSession? _session;
     private FixedPackage? _fixed;
@@ -35,13 +36,22 @@ public sealed partial class ReaderView : UserControl, IDisposable
     {
         var header = new DockPanel { LastChildFill = true };
         var open = Button(UiText.Get("OpenDocument"), async () => await PickAsync());
-        open.Background = Brush("#F0F6F1");
+        open.Classes.Add("primary");
         DockPanel.SetDock(open, Dock.Right);
         header.Children.Add(open);
-        var brand = Text("Dinter", 25, "#FFFFFF", true);
-        brand.VerticalAlignment = VerticalAlignment.Center;
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10,
+            VerticalAlignment = VerticalAlignment.Center };
+        using Stream? icon = typeof(ReaderView).Assembly.GetManifestResourceStream("Dinter.Icon.png");
+        if (icon is not null)
+        {
+            _brandIcon = new Bitmap(icon);
+            brand.Children.Add(new Image { Source = _brandIcon, Width = 32, Height = 32 });
+        }
+        var productName = Text("Dinter", 25, "#FFFFFF", true);
+        productName.VerticalAlignment = VerticalAlignment.Center;
+        brand.Children.Add(productName);
         header.Children.Add(brand);
-        var banner = new Border { Background = Brush("#14382F"), Padding = new Thickness(18, 12), Child = header };
+        var banner = new Border { Background = Brush("#102C25"), Padding = new Thickness(18, 14), Child = header };
         _notice.Margin = new Thickness(18, 0, 18, 9);
         _notice.IsVisible = false;
         _scroll.Content = _body;
@@ -53,8 +63,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
         root.Children.Add(_scroll);
         Content = root;
-        _body.Children.Add(Text(UiText.Get("OpenInteractive"), 29, bold: true));
-        _body.Children.Add(Text(UiText.Get("ChooseDevice"), 16));
+        _body.Children.Add(new Border
+        {
+            Background = Brush("#FFFFFF"), BorderBrush = Brush("#D5E0DB"), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(22), Padding = new Thickness(24),
+            Child = new StackPanel { Spacing = 8, Children =
+                { Text(UiText.Get("OpenInteractive"), 29, bold: true), Text(UiText.Get("ChooseDevice"), 16, "#49645B") } }
+        });
     }
 
     private async Task PickAsync()
@@ -220,7 +235,9 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
         _disposed = true;
+        _brandIcon?.Dispose();
         _fixed?.Dispose();
         ResetBody();
     }

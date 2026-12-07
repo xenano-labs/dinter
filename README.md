@@ -18,6 +18,14 @@ Dinter is designed so an AI assistant or program can **generate a document direc
 
 **[LLM authoring and reading guide](docs/llm.en.md)** · [Integration index](llms.txt)
 
+### Give your documents a consistent design
+
+In Codex, open this repository as a project and ask **`Use $dinter-documents`**. The skill helps the agent design the reading experience and combine forms, filters, metrics, comparisons and media. For example, it can pair a field with an icon, inline help and a clear button with a total that recalculates as the reader types. [View the manifest](Examples/inputs/manifest.en.json) · [Download the sample for a viewer that supports `input`](Examples/inputs/Inputs.en.dinter?raw=1)
+
+To reuse your design across reports, create **`.agents/skills/my-dinter-design/SKILL.md`** in the root of the project you open in Codex. Write down your palette, icons and layout rules. Start a new chat in that project and ask **`Use $dinter-documents and $my-dinter-design`**. If your assistant only accepts attachments, share the `SKILL.md`, schema and a sample manifest. [Copy-ready template and full instructions](docs/llm.en.md#create-your-own-design-skill)
+
+[See the field with an icon, help and a clear button on Android](docs/screenshots/android-inputs-es.png) · [See the same report in English on Windows](docs/screenshots/inputs-en.png)
+
 **Images and video.** Ask the assistant to package PNG or JPEG images and add a native video block pointing to a direct HTTPS MP4. Images travel inside the document and open offline. Windows and Android have in-document playback when connected. The Linux, macOS and iOS viewers open the video via an external link. [Authoring examples for images and video](docs/llm.en.md#add-images-and-video)
 
 ![Dinter on Windows showing Ladera Solar, with a branded header and an illustration of a solar plant](docs/screenshots/desktop-cover-en.png)
@@ -37,7 +45,7 @@ With an internet connection, try **A view of the solar plant** in **Methodology*
 
 | Android | Linux |
 |---|---|
-| <img src="docs/screenshots/android-filter.png" width="240" alt="Android showing two filtered sectors and 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu showing the same filter and recalculated indicators"> |
+| <img src="docs/screenshots/android-reader-es.png" width="240" alt="Android showing two filtered sectors and 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu showing the same filter and recalculated indicators"> |
 
 </details>
 

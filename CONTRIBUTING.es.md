@@ -19,6 +19,10 @@ Dinter es un proyecto personal que mantengo en mi tiempo libre. Puedo tardar en 
 - Indica en el pull request los cambios que afecten a la seguridad y aporta pruebas seguras de los cambios en analizadores, acceso a archivos, dependencias, permisos o publicación. Comunica las vulnerabilidades y los detalles sensibles por el [canal privado de seguridad](SECURITY.md#comunicar-un-problema-de-seguridad).
 - Usa datos sintéticos. Antes de subir cambios, comprueba que no contengan secretos, material de firma, documentos privados ni datos personales. Si publicas alguno por error, comunícalo por el canal privado para poder actuar cuanto antes.
 
+## Mantener al día la skill de creación
+
+Revisa [`$dinter-documents`](.agents/skills/dinter-documents/SKILL.md) antes de publicar una versión mayor o cuando un cambio afecte de forma sustancial al formato, a los controles disponibles o al flujo de uso de la CLI. Contrasta sus instrucciones con la especificación, la CLI y los ejemplos, y corrige las que hayan quedado desactualizadas. Los arreglos rutinarios y los cambios visuales normalmente no requieren editar la skill.
+
 ## Traducciones
 
 El texto de la interfaz está en catálogos .resx en **Core/Localization**. Añade un catálogo **Strings.<idioma>.resx** y reutiliza las claves existentes. El catálogo inglés se usa cuando falta una traducción. Para ofrecer el idioma en móviles, actualiza también la declaración de idiomas de la plataforma. En escritorio puedes fijar **DINTER_LANGUAGE** antes de iniciar el visor para comprobar una traducción. Los textos de los documentos y los ejemplos se preparan aparte.

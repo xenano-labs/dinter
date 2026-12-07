@@ -230,7 +230,7 @@ def generate(destination, cli):
         json_path.write_text(json.dumps(manifest(t,rows),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         name=f"Marea-Norte.{language}"
         pdf=folder/(name+".pdf")
-        package=folder/(name+".dinter")
+        package=folder/(name+".dint")
         make_pdf(pdf,t,rows,language)
         with TemporaryDirectory(dir=folder) as temp:
             candidate=Path(temp)/package.name

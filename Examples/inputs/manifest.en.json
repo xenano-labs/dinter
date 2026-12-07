@@ -1,0 +1,468 @@
+{
+  "format": "interactive-document",
+  "version": 1,
+  "title": "Production dashboard · Synthetic data",
+  "pages": [
+    {
+      "id": "explore",
+      "title": "Explore production",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Type North or South to filter. Clear the field to see all records again."
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 10
+            }
+          },
+          "blocks": [
+            {
+              "type": "input",
+              "id": "sector-filter",
+              "inputKind": "text",
+              "title": "Exact sector",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "Type North or South",
+              "resource": "recursos/dinter.png",
+              "clearable": true,
+              "text": "The field updates the table and total."
+            },
+            {
+              "type": "input",
+              "id": "production-filter",
+              "inputKind": "number",
+              "title": "Exact production",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "105",
+              "clearable": true,
+              "text": "Enter a value in MWh."
+            }
+          ]
+        },
+        {
+          "type": "metric",
+          "title": "Visible production",
+          "table": "readings-table",
+          "operation": "sum",
+          "field": "energy"
+        },
+        {
+          "type": "table",
+          "id": "readings-table",
+          "title": "Readings",
+          "dataset": "readings",
+          "sort": true,
+          "compare": true,
+          "columns": [
+            "sector",
+            "energy",
+            "shift"
+          ],
+          "filters": [
+            {
+              "field": "sector",
+              "selector": "sector-filter"
+            },
+            {
+              "field": "energy",
+              "selector": "production-filter"
+            },
+            {
+              "field": "shift",
+              "selector": "shift"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#DFEDE4"
+          }
+        },
+        {
+          "type": "link",
+          "title": "Input fields",
+          "page": "controls"
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Input fields",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Try the fields. Their values stay available while you read the document."
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 10
+            }
+          },
+          "blocks": [
+            {
+              "type": "input",
+              "id": "notes",
+              "inputKind": "multiline",
+              "title": "Session notes",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "Add a note"
+            },
+            {
+              "type": "input",
+              "id": "verified",
+              "inputKind": "checkbox",
+              "title": "Review complete",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "id": "included",
+              "inputKind": "switch",
+              "title": "Priority review",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "id": "threshold",
+              "inputKind": "range",
+              "title": "Reference threshold",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "minimum": 0,
+              "maximum": 250,
+              "initial": "100"
+            },
+            {
+              "type": "input",
+              "id": "inspection",
+              "inputKind": "date",
+              "title": "Review date",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "2026-12-07"
+            },
+            {
+              "type": "input",
+              "id": "time",
+              "inputKind": "time",
+              "title": "Local time",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "09:30"
+            },
+            {
+              "type": "input",
+              "id": "contact",
+              "inputKind": "email",
+              "title": "Contact email",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "equipo@example.com"
+            },
+            {
+              "type": "input",
+              "id": "phone",
+              "inputKind": "tel",
+              "title": "Telephone",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "Example number"
+            },
+            {
+              "type": "input",
+              "id": "url",
+              "inputKind": "url",
+              "title": "Reference link",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "placeholder": "https://example.com"
+            },
+            {
+              "type": "input",
+              "id": "color",
+              "inputKind": "color",
+              "title": "Reference colour",
+              "style": {
+                "background": "#FFFFFF",
+                "foreground": "#17352E",
+                "borderColor": "#D5E0DB",
+                "borderWidth": 1,
+                "radius": 16,
+                "padding": [
+                  12,
+                  12,
+                  12,
+                  12
+                ],
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              },
+              "initial": "#00634A"
+            },
+            {
+              "type": "selector",
+              "id": "shift",
+              "title": "Shift",
+              "options": [
+                {
+                  "label": "All",
+                  "value": null
+                },
+                {
+                  "label": "Morning",
+                  "value": "Morning"
+                },
+                {
+                  "label": "Afternoon",
+                  "value": "Afternoon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Explore production",
+          "page": "explore"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "readings": {
+      "fields": [
+        {
+          "id": "sector",
+          "label": "Sector",
+          "type": "text"
+        },
+        {
+          "id": "energy",
+          "label": "Production",
+          "type": "number",
+          "unit": "MWh"
+        },
+        {
+          "id": "shift",
+          "label": "Shift",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "sector": "North",
+          "energy": 118,
+          "shift": "Morning"
+        },
+        {
+          "sector": "South",
+          "energy": 105,
+          "shift": "Afternoon"
+        }
+      ]
+    }
+  }
+}

@@ -38,7 +38,7 @@
     <key>UTTypeDescription</key><string>Documento Dinter</string>
     <key>UTTypeConformsTo</key><array><string>public.data</string></array>
     <key>UTTypeTagSpecification</key><dict>
-      <key>public.filename-extension</key><array><string>dinter</string></array>
+      <key>public.filename-extension</key><array><string>dint</string><string>dinter</string></array>
       <key>public.mime-type</key><string>application/vnd.dinter.document</string>
     </dict>
   </dict></array>

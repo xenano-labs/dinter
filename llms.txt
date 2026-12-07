@@ -4,8 +4,8 @@
 
 ## Create and read interactive documents
 
-- [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dinter.
-- [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dinter.
+- [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
+- [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
 - [Format overview](Spec/FORMAT.en.md): interactive v1 and fixed-page v2.
 - [Interactive v1 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.

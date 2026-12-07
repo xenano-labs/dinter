@@ -8,6 +8,6 @@ reviews:
     drafts: false
   path_instructions:
     - path: 'Core/**'
-      instructions: 'Review input validation, offline behaviour and compatibility with existing .dinter files.'
+      instructions: 'Review input validation, offline behaviour and compatibility with .dint and legacy .dinter files.'
     - path: 'Spec/**'
       instructions: 'Check the English and Spanish documentation, schema and format tests for consistency.'

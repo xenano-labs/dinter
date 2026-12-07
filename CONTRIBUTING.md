@@ -19,6 +19,10 @@ Dinter is a personal project maintained in spare time. Responses, reviews and re
 - Mention security-sensitive changes in the pull request. Include safe test evidence for parsers, file access, dependencies, permissions and publishing. Send vulnerability reports and sensitive details through the [private security channel](SECURITY.md).
 - Use synthetic fixtures. Review the diff for secrets, signing material, private documents and personal data before pushing it. Report any inadvertent disclosure privately so it can be handled promptly.
 
+## Keep the authoring skill current
+
+Review [`$dinter-documents`](.agents/skills/dinter-documents/SKILL.md) before publishing a major release, or when a change materially affects the format, the controls available to authors, or the CLI workflow. Check its guidance against the documented format, the CLI and the examples, and update any instructions that have become outdated. Routine fixes and visual changes usually need no edit to the skill.
+
 ## Translations
 
 User interface text lives in the .resx catalogues under **Core/Localization**. Add a catalogue named **Strings.<locale>.resx** and use the existing keys. The English catalogue provides the fallback for untranslated strings. When enabling the language on mobile, also update the platform's locale declaration. To preview a language on desktop, set the **DINTER_LANGUAGE** environment variable to its locale code before starting the viewer. Document text and example files are authored separately from the reader interface.

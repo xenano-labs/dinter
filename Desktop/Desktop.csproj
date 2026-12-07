@@ -9,6 +9,5 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.7" />
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <ProjectReference Include="../Portable/Portable.csproj" />
-    <EmbeddedResource Include="../Viewer/Assets/Dinter.png" LogicalName="Dinter.Icon.png" />
   </ItemGroup>
 </Project>

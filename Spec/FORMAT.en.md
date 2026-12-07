@@ -1,6 +1,6 @@
 # Dinter format overview
 
-The reader dispatches by the structure of the package, using the manifest at its root. The [.dinter v1 JSON Schema](manifest.schema.json) and the [full project specification in Spanish](ESPECIFICACION.md) document the authoring contract. The tests and [synthetic example](../Examples/ladera/manifest.json) show the expected behaviour.
+The reader dispatches by the structure of the package, using the manifest at its root. The [.dint v1 JSON Schema](manifest.schema.json) and the [full project specification in Spanish](ESPECIFICACION.md) document the authoring contract. The tests and [synthetic example](../Examples/ladera/manifest.json) show the expected behaviour.
 
 ## Interactive package (version 1)
 
@@ -9,6 +9,16 @@ A Dinter file is a ZIP containing **manifest.json** and the local resources refe
 PNG and JPEG resources have a maximum dimension of 16,000 pixels per side and a maximum area of 48 million pixels. External links use HTTP or HTTPS without embedded credentials.
 
 A manifest declares pages, blocks and optional datasets. A selector chooses a value, a table can filter by that value, and a metric evaluates matching rows in the reader session. Include a stable ID for any page or block referenced by another component. The package stores the document and its assets. Filter selections and comparisons are session state.
+
+### Input fields
+
+An `input` block requires `id`, `title` and `inputKind`. Use `text`, `multiline`, `number`, `date`, `time`, `email`, `tel`, `url`, `color`, `checkbox`, `switch` or `range`. Use `selector` for a list of predefined options. The reader uses text controls for date, time and colour entry. Android supplies the appropriate keyboard where available.
+
+- Set `placeholder` for a hint, `text` for persistent help and `clearable: true` to add a clear action to a text-entry control. Use `initial` for an initial string value. Use `"true"` or `"false"` for a checkbox or switch and a decimal string with a dot for numbers. Add `minimum` and `maximum` to a range. A range defaults to its minimum and a checkbox or switch defaults to false.
+- Apply `style` with `foreground`, `background`, `borderColor`, `borderWidth`, `radius`, `padding` and `margin`. Use `resource` for an optional PNG or JPEG icon under `recursos/`.
+- A table filter can reference the input ID using `filters[].selector`. Match a numeric, boolean or text input to the corresponding dataset field type. The filter uses exact equality and ignores an empty text or number entry. Readers keep values in the session while navigating and leave the published .dint file read-only.
+
+These blocks require a viewer that supports `input`. [English example](../Examples/inputs/manifest.en.json) · [Spanish example](../Examples/inputs/manifest.es.json)
 
 ## Fixed-page package (version 2)
 
@@ -20,6 +30,6 @@ Fixed-page archives contain exactly one manifest and the declared page images. T
 
 ## File associations and provenance
 
-The extension is **.dinter** and the project media-type identifier is **application/vnd.dinter.document**. The media type and file extension help choose a reader. Readers should validate the manifest and package contents. Do not treat the extension, ZIP signature or source fingerprint as proof of authenticity.
+New documents use **.dint**. Readers also accept existing **.dinter** files with the same package structure. The project media-type identifier is **application/vnd.dinter.document**. The media type and file extension help choose a reader. Readers should validate the manifest and package contents. Do not treat the extension, ZIP signature or source fingerprint as proof of authenticity.
 
 [Documentation licence](LICENSE.md)

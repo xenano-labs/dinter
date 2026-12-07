@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Manifiesto .dinter, versión 1",
+  "title": "Manifiesto .dint, versión 1",
   "type": "object",
   "properties": {
     "format": {
@@ -229,6 +229,10 @@
         "minimum": { "type": "number" },
         "maximum": { "type": "number" },
         "value": { "type": "number" },
+        "inputKind": { "enum": ["text", "multiline", "number", "range", "date", "time", "email", "tel", "url", "color", "checkbox", "switch"] },
+        "placeholder": { "type": "string", "maxLength": 256 },
+        "initial": { "type": "string", "maxLength": 4096 },
+        "clearable": { "type": "boolean" },
         "type": {
           "enum": [
             "text",
@@ -237,6 +241,7 @@
             "tabs",
             "progress",
             "selector",
+            "input",
             "table",
             "metric",
             "image",
@@ -335,6 +340,14 @@
       ],
       "additionalProperties": false,
       "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "input" } } },
+          "then": {
+            "required": ["id", "title", "inputKind"],
+            "if": { "properties": { "inputKind": { "const": "range" } } },
+            "then": { "required": ["minimum", "maximum"] }
+          }
+        },
         {
           "if": {
             "properties": {

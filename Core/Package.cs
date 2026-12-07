@@ -44,7 +44,8 @@ public static class Package
 
     public static PublishedDocument Open(string path)
     {
-        RequireExtension(path);
+        Contract.Need(Contract.IsDocumentPath(path),
+            $"El archivo debe tener la extensión {Contract.Extension} o {Contract.LegacyExtension}.");
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         Contract.Need(file.Length <= MaxTotal, "El archivo supera el límite de 64 MiB.");
         using var archive = new ZipArchive(file, ZipArchiveMode.Read);

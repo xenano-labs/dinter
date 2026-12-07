@@ -4,7 +4,7 @@ using System.Text;
 using Documentos;
 using Dinter.Faithful;
 
-string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dinter" : args[0];
+string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dint" : args[0];
 byte[] original = SHA256.HashData(File.ReadAllBytes(sample));
 var document = Package.Open(sample);
 var session = new ReaderSession(document.Definition);
@@ -18,6 +18,37 @@ Need(session.Visible(ById("sectores"))[0].Value("sector").GetString() == "Sur 1"
 session.SearchTable(ById("sectores"), "norte");
 Need(session.Measure(ById("energia")) == "118 MWh", "Search updates indicators");
 Need(SHA256.HashData(File.ReadAllBytes(sample)).SequenceEqual(original), "Read-only source document");
+
+string extensionChecks = Directory.CreateTempSubdirectory("dinter-extension-").FullName;
+try
+{
+    var legacy = Path.Combine(extensionChecks, "legacy.DINTER");
+    File.Copy(sample, legacy);
+    Need(Package.Open(legacy).Definition.Title == document.Definition.Title, "Legacy extension reads the same document");
+    string invalid = Path.Combine(extensionChecks, "unrelated.zip");
+    File.Copy(sample, invalid);
+    Need(!Contract.IsDocumentPath(invalid) && Contract.IsDocumentPath("report.DINT"), "Document extension matching");
+}
+finally { Directory.Delete(extensionChecks, recursive: true); }
+
+byte[] fieldManifest = File.ReadAllBytes("Examples/inputs/manifest.es.json");
+Document fieldDocument = Contract.Deserialize(fieldManifest);
+Need(Contract.Validate(fieldDocument).Contains("recursos/dinter.png"), "Input icon is a packaged resource");
+var fields = fieldDocument.AllBlocks().Where(block => block.Id is not null).ToDictionary(block => block.Id!);
+var fieldSession = new ReaderSession(fieldDocument);
+Block fieldTable = fields["readings-table"];
+Need(fieldSession.Visible(fieldTable).Count == 2, "Empty text and numeric inputs leave both rows visible");
+fieldSession.SetInput(fields["sector-filter"], "Norte");
+Need(fieldSession.Visible(fieldTable).Single().Index == 0, "Text input filters using its stable ID");
+fieldSession.SetInput(fields["sector-filter"], "");
+fieldSession.SetInput(fields["production-filter"], "105");
+Need(fieldSession.Visible(fieldTable).Single().Index == 1, "Numeric input filters using the dataset type");
+fieldSession.SetInput(fields["production-filter"], "incomplete");
+Need(fieldSession.Visible(fieldTable).Count == 2, "Incomplete numeric input keeps the reader interactive");
+Need(fieldSession.Input(fields["threshold"]) == "100", "Range input initial value");
+fieldSession.SetInput(fields["included"], "true");
+Need(fieldSession.Input(fields["included"]) == "true" &&
+    new ReaderSession(fieldDocument).Input(fields["included"]) == "false", "Input values belong to the reading session");
 
 using var buffer = new MemoryStream();
 using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))

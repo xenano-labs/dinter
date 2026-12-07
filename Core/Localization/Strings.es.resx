@@ -31,16 +31,16 @@
     <value>Cancelar carga del vídeo</value>
   </data>
   <data name="ChooseCompatible" xml:space="preserve">
-    <value>Elige un archivo .dinter, .html o .htm.</value>
+    <value>Elige un archivo .dint, .html o .htm.</value>
   </data>
   <data name="ChooseDevice" xml:space="preserve">
-    <value>Selecciona un archivo .dinter de tu dispositivo.</value>
+    <value>Selecciona un archivo .dint de tu dispositivo.</value>
   </data>
   <data name="ChooseDeviceRead" xml:space="preserve">
-    <value>Elige en tu dispositivo el archivo .dinter que quieres leer.</value>
+    <value>Elige en tu dispositivo el archivo .dint que quieres leer.</value>
   </data>
   <data name="ChooseDinter" xml:space="preserve">
-    <value>Elige un archivo con extensión .dinter.</value>
+    <value>Elige un archivo con extensión .dint.</value>
   </data>
   <data name="ChooseDocument" xml:space="preserve">
     <value>Elegir documento</value>
@@ -82,7 +82,7 @@
     <value>Descargando el MP4…</value>
   </data>
   <data name="DropCompatible" xml:space="preserve">
-    <value>Arrastra aquí un archivo .dinter, .html o .htm, o elígelo en tu equipo.</value>
+    <value>Arrastra aquí un archivo .dint, .html o .htm, o elígelo en tu equipo.</value>
   </data>
   <data name="EmptyContent" xml:space="preserve">
     <value>Sin contenido.</value>
@@ -151,10 +151,10 @@
     <value>Instala el visor para abrir documentos interactivos y de maquetación fija desde Windows.</value>
   </data>
   <data name="Installed" xml:space="preserve">
-    <value>Dinter 2.0 está instalado. Puedes abrir tus archivos .dinter desde el Explorador.</value>
+    <value>Dinter 2.0 está instalado. Puedes abrir tus archivos .dint desde el Explorador.</value>
   </data>
   <data name="InstalledSetDefault" xml:space="preserve">
-    <value>Dinter 2.0 está instalado. Para abrir tus .dinter con doble clic, selecciónalo como aplicación predeterminada.</value>
+    <value>Dinter 2.0 está instalado. Para abrir tus .dint con doble clic, selecciónalo como aplicación predeterminada.</value>
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Licencias</value>
@@ -322,10 +322,13 @@
     <value>{0} filas</value>
   </data>
   <data name="SaveAs" xml:space="preserve">
-    <value>Guardar como .dinter</value>
+    <value>Guardar como .dint</value>
   </data>
   <data name="SavedAs" xml:space="preserve">
     <value>Guardado como {0}</value>
+  </data>
+  <data name="ClearInput" xml:space="preserve">
+    <value>Borrar campo</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>Buscar</value>

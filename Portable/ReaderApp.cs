@@ -1,6 +1,8 @@
 using Avalonia;
+using Documentos;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 
@@ -11,7 +13,27 @@ public sealed class ReaderApp : Application
     public override void Initialize()
     {
         RequestedThemeVariant = ThemeVariant.Light;
+        Resources["SystemAccentColor"] = Color.Parse("#00634A");
         Styles.Add(new FluentTheme());
+        var button = new Style(x => x.OfType<Button>().Class("reader"));
+        button.Setters.Add(new Setter(Button.CornerRadiusProperty, new CornerRadius(12)));
+        button.Setters.Add(new Setter(Button.PaddingProperty, new Thickness(14, 8)));
+        button.Setters.Add(new Setter(Button.MinHeightProperty, 38d));
+        button.Setters.Add(new Setter(Button.BackgroundProperty, Brush.Parse("#FFFFFF")));
+        button.Setters.Add(new Setter(Button.BorderBrushProperty, Brush.Parse("#D5E0DB")));
+        button.Setters.Add(new Setter(Button.BorderThicknessProperty, new Thickness(1)));
+        button.Setters.Add(new Setter(Button.ForegroundProperty, Brush.Parse("#00634A")));
+        button.Setters.Add(new Setter(Button.FontWeightProperty, FontWeight.SemiBold));
+        button.Setters.Add(new Setter(Button.FontFamilyProperty, new FontFamily("Arial, DejaVu Sans, sans-serif")));
+        Styles.Add(button);
+        var primary = new Style(x => x.OfType<Button>().Class("reader").Class("primary"));
+        primary.Setters.Add(new Setter(Button.BackgroundProperty, Brush.Parse("#F5C568")));
+        primary.Setters.Add(new Setter(Button.BorderBrushProperty, Brush.Parse("#F5C568")));
+        primary.Setters.Add(new Setter(Button.ForegroundProperty, Brush.Parse("#17352E")));
+        Styles.Add(primary);
+        var pressed = new Style(x => x.OfType<Button>().Class("reader").Class(":pressed"));
+        pressed.Setters.Add(new Setter(Button.OpacityProperty, .74d));
+        Styles.Add(pressed);
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -23,10 +45,10 @@ public sealed class ReaderApp : Application
             {
                 Title = "Dinter", Width = 1080, Height = 820, MinWidth = 390, MinHeight = 450, Content = view
             };
-            using Stream? icon = System.Reflection.Assembly.GetEntryAssembly()?.GetManifestResourceStream("Dinter.Icon.png");
+            using Stream? icon = typeof(ReaderApp).Assembly.GetManifestResourceStream("Dinter.Icon.png");
             if (icon is not null) window.Icon = new WindowIcon(icon);
             window.Closed += (_, _) => view.Dispose();
-            if (desktop.Args?.FirstOrDefault(path => path.EndsWith(".dinter", StringComparison.OrdinalIgnoreCase)) is { } path)
+            if (desktop.Args?.FirstOrDefault(Contract.IsDocumentPath) is { } path)
                 window.Opened += async (_, _) => await view.OpenPathAsync(path);
             desktop.MainWindow = window;
         }

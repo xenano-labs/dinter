@@ -155,8 +155,8 @@ public partial class ReaderWindow : Window
 
     private async void ChooseFile(object sender, RoutedEventArgs args)
     {
-        string filter = RouteFile is null ? UiText.Get("DinterFile") + " (*.dinter)|*.dinter" :
-            UiText.Get("SupportedFiles") + " (*.dinter;*.html;*.htm)|*.dinter;*.html;*.htm|" + UiText.Get("DinterFile") + " (*.dinter)|*.dinter";
+        string filter = RouteFile is null ? UiText.Get("DinterFile") + " (*.dint;*.dinter)|*.dint;*.dinter" :
+            UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.html;*.htm)|*.dint;*.dinter;*.html;*.htm|" + UiText.Get("DinterFile") + " (*.dint;*.dinter)|*.dint;*.dinter";
         var picker = new OpenFileDialog { Filter = filter, CheckFileExists = true };
         if (picker.ShowDialog(this) == true) await OpenFromUserAsync(picker.FileName);
     }
@@ -222,7 +222,7 @@ public partial class ReaderWindow : Window
         data.GetData(DataFormats.FileDrop, false) is string[] { Length: 1 } paths &&
         (Path.GetExtension(paths[0]).ToLowerInvariant() switch
         {
-            ".dinter" => true,
+            Contract.Extension or Contract.LegacyExtension => true,
             ".html" or ".htm" => RouteFile is not null,
             _ => false
         }) ? paths[0] : null;

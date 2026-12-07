@@ -11,6 +11,14 @@ Dinter is a personal project maintained in spare time. Responses, reviews and re
 3. Build the projects you changed and run **dotnet run --project Tests/FormatChecks**. For a format change, include a compatibility example and update both language versions of the specification.
 4. Open a pull request describing what someone can do differently and which platforms you tested. Reviews and automated checks may suggest changes. Everyone is welcome to ask for clarification or help.
 
+## Collaboration and review
+
+- Discuss changes respectfully and tie review comments to the behaviour, format or evidence. The maintainer may moderate personal attacks, harassment, spam and publication of private data.
+- Contributors can work from forks. Write access is granted to specific maintainers for the work they own. Open a focused pull request and explain which platforms and cases you verified.
+- The protected `main` branch requires a code owner to approve the latest changes and requires the configured checks and review conversations to pass or be resolved. The maintainer reviews any fixes proposed by people or bots before merging.
+- Mention security-sensitive changes in the pull request. Include safe test evidence for parsers, file access, dependencies, permissions and publishing. Send vulnerability reports and sensitive details through the [private security channel](SECURITY.md).
+- Use synthetic fixtures. Review the diff for secrets, signing material, private documents and personal data before pushing it. Report any inadvertent disclosure privately so it can be handled promptly.
+
 ## Translations
 
 User interface text lives in the .resx catalogues under **Core/Localization**. Add a catalogue named **Strings.<locale>.resx** and use the existing keys. The English catalogue provides the fallback for untranslated strings. When enabling the language on mobile, also update the platform's locale declaration. To preview a language on desktop, set the **DINTER_LANGUAGE** environment variable to its locale code before starting the viewer. Document text and example files are authored separately from the reader interface.

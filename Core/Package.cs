@@ -1,13 +1,46 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text.Json;
 
 namespace Documentos;
 
 public static class Package
 {
     public const string Manifest = "manifest.json";
+    public const long MaxArchiveBytes = 256L * 1024 * 1024;
+    private const int MaxRoutingManifest = 12 * 1024 * 1024;
     private const int MaxManifest = 4 * 1024 * 1024;
     internal const int MaxResource = 24 * 1024 * 1024;
     private const int MaxTotal = 64 * 1024 * 1024;
+
+    public static bool IsFixedLayout(string path)
+    {
+        using FileStream file = File.OpenRead(path);
+        Contract.Need(file.Length <= MaxArchiveBytes, UiText.Get("FileTooLarge"));
+        using var archive = new ZipArchive(file, ZipArchiveMode.Read);
+        using var manifest = JsonDocument.Parse(ReadRoutingManifest(archive), new JsonDocumentOptions { MaxDepth = 48 });
+        JsonElement root = manifest.RootElement;
+        return root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.String &&
+            format.GetString() == Contract.Format &&
+            root.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
+            mode.GetString() == "fixed-layout";
+    }
+
+    public static byte[] ReadRoutingManifest(ZipArchive archive)
+    {
+        ZipArchiveEntry? entry = archive.GetEntry(Manifest);
+        Contract.Need(entry is { Length: > 0 and <= MaxRoutingManifest }, UiText.Get("MissingManifest"));
+        return Read(entry, MaxRoutingManifest);
+    }
+
+    public static (uint Width, uint Height) ReadPngDimensions(ReadOnlySpan<byte> png)
+    {
+        Contract.Need(png.Length >= 33 && png.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) &&
+            BinaryPrimitives.ReadUInt32BigEndian(png[8..]) == 13 && png[12..16].SequenceEqual("IHDR"u8),
+            UiText.Get("InvalidPngHeader"));
+        return (BinaryPrimitives.ReadUInt32BigEndian(png[16..]), BinaryPrimitives.ReadUInt32BigEndian(png[20..]));
+    }
 
     public static PublishedDocument Open(string path)
     {
@@ -131,10 +164,31 @@ public static class Package
 
     internal static void ValidateImage(string name, byte[] bytes)
     {
-        bool png = Path.GetExtension(name).Equals(".png", StringComparison.OrdinalIgnoreCase);
-        bool formatMatches = png
-            ? bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
-            : bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 });
-        Contract.Need(formatMatches, $"El contenido de {name} no coincide con su formato de imagen.");
+        var (width, height) = Path.GetExtension(name).Equals(".png", StringComparison.OrdinalIgnoreCase)
+            ? ReadPngDimensions(bytes) : ReadJpegDimensions(bytes);
+        Contract.Need(width is > 0 and <= 16000 && height is > 0 and <= 16000 && (long)width * height <= 48_000_000,
+            $"Las dimensiones de {name} exceden el límite admitido.");
+    }
+
+    private static (uint Width, uint Height) ReadJpegDimensions(ReadOnlySpan<byte> jpeg)
+    {
+        Contract.Need(jpeg.StartsWith(new byte[] { 255, 216 }), UiText.Get("InvalidJpegHeader"));
+        int offset = 2;
+        while (offset < jpeg.Length && jpeg[offset++] == 255)
+        {
+            while (offset < jpeg.Length && jpeg[offset] == 255) offset++;
+            if (offset >= jpeg.Length) break;
+            byte marker = jpeg[offset++];
+            if (marker is 0 or 216 or 217 or 218) break;
+            if (marker is 1 or (>= 208 and <= 215)) continue;
+            if (jpeg.Length - offset < 2) break;
+            int length = BinaryPrimitives.ReadUInt16BigEndian(jpeg[offset..]);
+            if (length < 2 || length > jpeg.Length - offset) break;
+            if (marker is >= 192 and <= 207 and not (196 or 200 or 204) && length >= 8)
+                return (BinaryPrimitives.ReadUInt16BigEndian(jpeg[(offset + 5)..]),
+                    BinaryPrimitives.ReadUInt16BigEndian(jpeg[(offset + 3)..]));
+            offset += length;
+        }
+        throw new InvalidDataException(UiText.Get("InvalidJpegHeader"));
     }
 }

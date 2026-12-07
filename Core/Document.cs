@@ -228,8 +228,8 @@ public static class Contract
                     Need(!string.IsNullOrWhiteSpace(block.Title) && (block.Page is not null) != (block.Url is not null),
                         "Un enlace requiere texto y un único destino.");
                     if (block.Url is not null)
-                        Need(Uri.TryCreate(block.Url, UriKind.Absolute, out Uri? uri) && uri.Scheme is "http" or "https",
-                            "Los enlaces externos usan HTTP o HTTPS.");
+                        Need(TryWebLink(block.Url, out _),
+                            "Los enlaces externos usan HTTP o HTTPS sin credenciales.");
                     break;
                 default:
                     throw new InvalidDataException($"Tipo de bloque incompatible: {block.Type}.");
@@ -301,8 +301,13 @@ public static class Contract
 
     internal static bool TryVideoUrl(string? value,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Uri? url) =>
-        Uri.TryCreate(value, UriKind.Absolute, out url) && url.Scheme == Uri.UriSchemeHttps
-        && url.UserInfo.Length == 0 && url.AbsolutePath.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase);
+        TryWebLink(value, out url) && url.Scheme == Uri.UriSchemeHttps
+        && url.AbsolutePath.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool TryWebLink(string? value,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Uri? url) =>
+        Uri.TryCreate(value, UriKind.Absolute, out url) &&
+        url.Scheme is "http" or "https" && url.UserInfo.Length == 0;
 
     private static bool ValidId(string? text) => !string.IsNullOrWhiteSpace(text)
         && text.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');

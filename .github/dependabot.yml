@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directories:
+      - /Core
+      - /Portable
+      - /Desktop
+      - /Android
+      - /iOS
+      - /Viewer
+      - /Unified
+      - /Faithful
+      - /Tool
+      - /Tests/FormatChecks
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

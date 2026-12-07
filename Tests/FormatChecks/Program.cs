@@ -47,7 +47,8 @@ try
     Need(UiText.Get("OpenDocument") == "Open document", "Neutral fallback");
 }
 finally { Environment.SetEnvironmentVariable("DINTER_LANGUAGE", priorLocale); }
-Console.WriteLine("OK: package, interactive calculations, search, fixed-page navigation and localised UI catalogues.");
+BoundaryChecks.Run();
+Console.WriteLine("OK: package, interactive calculations, search, fixed-page navigation, input boundaries and localised UI catalogues.");
 
 static void Add(ZipArchive zip, string name, string text)
 {

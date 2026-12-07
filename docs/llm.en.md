@@ -1,0 +1,62 @@
+[Leer en español](llm.es.md)
+
+# Create and read Dinter documents with an LLM
+
+Dinter is designed so an assistant or program can **generate a document directly from data**. That is why the authoring workflow uses a JSON manifest and local assets, with no dedicated editor. The schema defines views and controls. The packer validates and creates the file. The viewer reads the published file and runs its native controls offline.
+
+## Give the assistant what it needs
+
+To create a document, attach the [v1 JSON Schema](../Spec/manifest.schema.json), a [sample manifest](../Examples/ladera-en/manifest.json), and your report data and images. If the assistant can fetch URLs, share the [integration index](../llms.txt). If it can run commands, give it access to the Dinter packer. The extension and the index help identify the format. The assistant still needs access to the file or a representation it can read.
+
+For an integration, expose these three operations. The CLI accepts command names in both English and Spanish.
+
+| Operation | Input | Output |
+|---|---|---|
+| **pack / empaquetar** | JSON manifest and accompanying local assets | A .dinter file |
+| **validate / validar** | A .dinter file | Validation result |
+| **inspect --json / inspeccionar --json** | An interactive v1 .dinter file | JSON containing the manifest and resource inventory |
+
+## Ask it to create a .dinter
+
+> Create a Dinter v1 interactive document using the attached data, schema and sample manifest. Organise it into Cover, Production and Methodology. Add a status filter, a sortable table and a total that recalculates for the visible rows. Preserve the source numbers and units. If you can run the CLI, package and validate the result and attach Report.dinter. If your environment only supports text, return the JSON manifest and list the local assets it needs.
+
+If the assistant returns **manifest.json** and assets, put them in the same folder using their declared paths, such as **recursos/cover.png**. Choose a new output filename. From a repository checkout with the .NET SDK installed, run the following in Bash or PowerShell 7+.
+
+~~~sh
+dotnet run --project Tool -- pack ./manifest.json ./Report.dinter && dotnet run --project Tool -- validate ./Report.dinter
+~~~
+
+The `&&` runs validation only after packaging succeeds. In Windows PowerShell 5.1, run the commands separately and validate only after the packer reports that it created the file. The packer needs valid JSON and the referenced resources. Renaming a text response or an HTML file does not create a valid package.
+
+## Add images and video
+
+> Use the attached PNG or JPEG as the cover illustration. Include a short description and package the image so it is available offline. In Methodology, add a video block with the direct HTTPS MP4 URL I supplied and a descriptive title. Keep the text and data usable offline.
+
+Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For video, use a `video` block with a title and a direct HTTPS URL without user information (a username or password). The URL path must end in `.mp4`. Use a `link` block for a video page such as YouTube.
+
+```json
+[
+  { "type": "image", "resource": "recursos/ladera.png", "text": "Illustration of the solar plant" },
+  { "type": "video", "title": "A view of the solar plant", "url": "https://example.com/solar.mp4" }
+]
+```
+
+The `.dinter` stores the video URL. With internet access, Windows and Android can play it inside the document. Direct MP4 files larger than 128 MiB may pass package validation, but the Windows viewer rejects them during playback. Linux, macOS and iOS offer an external link. When inspecting a document for an assistant, the JSON provides the resource inventory and video URL. Share the media themselves if the task requires analysing the image or video content. [Working example](../Examples/ladera-en/manifest.json)
+
+## Ask it to read a .dinter
+
+> The attachment is an interactive Dinter v1 document. If you can run the CLI, inspect it as JSON. Use the manifest data to explain the views, identify the available filters and calculate the total for rows that match the requested status. Distinguish the document values from your calculations and tell me if you need an image that is missing from the JSON.
+
+If your platform rejects **.dinter** attachments or the assistant has no file tools, export the textual representation and attach **Report.json**:
+
+~~~sh
+dotnet run --project Tool -- inspect ./Report.dinter --json > Report.json
+~~~
+
+This output includes data, blocks, their relationships and the asset inventory. You can attach relevant images separately. This workflow covers the **interactive v1** format. For a version 2 fixed-page document, use the [specification](../Spec/FORMAT.en.md) and a reader that supports that mode.
+
+## Registration and recognition
+
+- **File extension.** You can create and share .dinter files without registering the extension or creating an account. The operating system associates the file with a viewer when it is installed or selected.
+- **Media type.** The project uses **application/vnd.dinter.document** as its identifier. It is not currently listed in the [IANA application media type registry](https://www.iana.org/assignments/media-types/application.csv). Formal IANA registration is a separate step that can improve Internet interoperability. [IANA media type registration](https://www.iana.org/form/media-types)
+- **LLM support.** There is no universal registry that teaches a new format to assistants. Each application decides which attachments it accepts and which tools it can run. Share the schema and sample with the assistant or integrate the Dinter operations in the application you use.

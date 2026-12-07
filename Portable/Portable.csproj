@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.7" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.7" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <ProjectReference Include="../Core/Core.csproj" />
     <Compile Include="../Faithful/FixedPackage.cs" Link="FixedPackage.cs" />
     <EmbeddedResource Include="../Viewer/Assets/Dinter.png" LogicalName="Dinter.Icon.png" />

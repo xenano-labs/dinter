@@ -8,6 +8,6 @@
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dinter.
 - [Format overview](Spec/FORMAT.en.md): interactive v1 and fixed-page v2.
 - [Interactive v1 JSON Schema](Spec/manifest.schema.json): the authoring contract.
-- [English example manifest](Examples/ladera-en/manifest.json): three views with a filter and recalculation.
-- [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro y recálculo.
+- [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.
+- [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro, recálculo, un PNG empaquetado y un bloque de vídeo que apunta a un MP4 por HTTPS.
 - [Tool implementation](Tool/Program.cs): pack, validate and inspect commands.

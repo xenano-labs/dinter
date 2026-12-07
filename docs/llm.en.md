@@ -29,6 +29,21 @@ dotnet run --project Tool -- validate ./Report.dinter
 
 The packer needs valid JSON and the referenced resources. Renaming a text response or an HTML file does not create a valid package.
 
+## Add images and video
+
+> Use the attached PNG or JPEG as the cover illustration. Include a short description and package the image so it is available offline. In Methodology, add a video block with the direct HTTPS MP4 URL I supplied and a descriptive title. Keep the text and data usable offline.
+
+Use an `image` block with a resource path relative to the manifest and a text description. The packer includes the referenced PNG or JPEG. For video, use a `video` block with a title and a direct HTTPS URL whose path ends in `.mp4`. Use a `link` block for a video page such as YouTube.
+
+```json
+[
+  { "type": "image", "resource": "recursos/ladera.png", "text": "Illustration of the solar plant" },
+  { "type": "video", "title": "A view of the solar plant", "url": "https://example.com/solar.mp4" }
+]
+```
+
+The `.dinter` stores the video URL. With internet access, Windows and Android can play it inside the document. Linux, macOS and iOS offer an external link. When inspecting a document for an assistant, the JSON provides the resource inventory and video URL. Share the media themselves if the task requires analysing the image or video content. [Working example](../Examples/ladera-en/manifest.json)
+
 ## Ask it to read a .dinter
 
 > The attachment is an interactive Dinter v1 document. If you can run the CLI, inspect it as JSON. Use the manifest data to explain the views, identify the available filters and calculate the total for rows that match the requested status. Distinguish the document values from your calculations and tell me if you need an image that is missing from the JSON.

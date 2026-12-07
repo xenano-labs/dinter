@@ -16,6 +16,8 @@ Dinter is designed so an AI assistant or program can **generate a document direc
 
 **[LLM authoring and reading guide](docs/llm.en.md)** · [Integration index](llms.txt)
 
+**Images and video.** Ask the assistant to package PNG or JPEG images and add a native video block pointing to a direct HTTPS MP4. Images travel inside the document and open offline. Windows and Android have in-document playback when connected. The Linux, macOS and iOS viewers open the video via an external link. [Authoring examples for images and video](docs/llm.en.md#add-images-and-video)
+
 ![Dinter on Windows showing Ladera Solar, with a branded header and an illustration of a solar plant](docs/screenshots/desktop-cover-en.png)
 
 ## Try it in two minutes
@@ -23,6 +25,8 @@ Dinter is designed so an AI assistant or program can **generate a document direc
 1. Install the viewer from the table below and download [Ladera Solar (English).dinter](Examples/ladera-en/Ladera-Solar.en.dinter?raw=1), a report about six fictional solar plant sectors.
 2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
 3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
+
+With an internet connection, try **A view of the solar plant** in **Methodology**. It is a six-second, silent animation of the cover illustration. [MP4 source](Examples/media/ladera-solar.mp4?raw=1)
 
 ![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
@@ -64,7 +68,7 @@ Interactive documents use a data model and native controls. The fixed-page mode 
 
 A printed 30-page report can become three views: **Overview**, **Explore the data** and **Methodology**. A reader can filter a shared table and open details when needed. This is an example of reducing what the reader has to read in sequence. The achievable reduction depends on the report.
 
-**Page count, disk size and memory use are separate measures.** The Spanish Ladera Solar sample holds three views, six data rows and one embedded illustration in **10,799 bytes**. That is the size of this particular file. A text-heavy PDF may be smaller than a Dinter document with substantial imagery. Compare equivalent information and media quality, measuring file size and viewer memory use separately.
+**Page count, disk size and memory use are separate measures.** The English Ladera Solar file holds three views, six data rows and one embedded illustration in **10,923 bytes**. The MP4 is retrieved separately when the reader plays it. A text-heavy PDF may be smaller than a Dinter document with substantial imagery. Compare equivalent information and media quality, measuring file size and viewer memory use separately.
 
 ### Compare the same synthetic dossier
 

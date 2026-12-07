@@ -16,6 +16,8 @@ Dinter está pensado para que un asistente de IA o un programa **genere el docum
 
 **[Guía de creación y lectura con LLMs](docs/llm.es.md)** · [Índice de integración](llms.txt)
 
+**Imágenes y vídeo.** Pide al asistente que empaquete imágenes PNG o JPEG y añada un bloque de vídeo con una URL HTTPS directa a un MP4. Las imágenes viajan dentro del documento y se ven sin conexión. Windows y Android reproducen el vídeo dentro del documento con conexión. Los visores de Linux, macOS y iOS lo abren mediante un enlace externo. [Ejemplos de imágenes y vídeo para el asistente](docs/llm.es.md#añadir-imágenes-y-vídeo)
+
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
 
 ## Pruébalo en dos minutos
@@ -23,6 +25,8 @@ Dinter está pensado para que un asistente de IA o un programa **genere el docum
 1. Instala el visor de tu dispositivo con la tabla de abajo y descarga [Ladera Solar.dinter](Examples/ladera/Ladera-Solar.dinter?raw=1), un informe ficticio con seis sectores de una planta.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
+
+Con conexión, prueba **Vista de la planta solar** en **Criterios**. Es una animación de seis segundos de la ilustración de portada, sin audio. [Archivo MP4](Examples/media/ladera-solar.mp4?raw=1)
 
 ![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
@@ -64,7 +68,7 @@ Los documentos interactivos combinan un modelo de datos y controles nativos. El 
 
 Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**, **Explorar los datos** y **Metodología**. El lector filtra una tabla común y despliega los detalles cuando los necesita. La reducción se refiere a lo que tiene que leer de corrido. El resultado depende del contenido y del diseño del informe.
 
-**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración en **10.799 bytes**. Esa cifra mide solo este archivo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
+**Número de páginas, espacio en disco y memoria son medidas distintas.** Ladera Solar reúne tres vistas, seis filas de datos y una ilustración empaquetada en **10.975 bytes** en español. El MP4 se obtiene por separado al reproducirlo. Un PDF de texto puede pesar menos que un Dinter con imágenes grandes. Para comparar, hay que usar la misma información y calidad de imagen y medir por separado el espacio en disco y la memoria del visor.
 
 ### Compara el mismo dossier sintético
 

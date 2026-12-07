@@ -29,6 +29,21 @@ dotnet run --project Tool -- validar ./Informe.dinter
 
 El empaquetador trabaja a partir de JSON válido y los recursos referenciados. Una respuesta en texto o un HTML al que se le cambia el nombre no produce un paquete válido.
 
+## Añadir imágenes y vídeo
+
+> Usa el PNG o JPEG adjunto como ilustración de portada. Añade una descripción breve y empaqueta la imagen para que se pueda ver sin conexión. En Criterios, añade un bloque de vídeo con la URL HTTPS directa al MP4 que te he dado y un título descriptivo. Mantén legibles el texto y los datos sin conexión.
+
+Usa un bloque `image` con una ruta relativa al manifiesto y una descripción. El empaquetador incluye el PNG o JPEG referenciado. Para el vídeo, usa un bloque `video` con un título y una URL HTTPS directa cuya ruta termine en `.mp4`. Para una página de vídeo como YouTube, usa un bloque `link`.
+
+```json
+[
+  { "type": "image", "resource": "recursos/ladera.png", "text": "Ilustración de la planta solar" },
+  { "type": "video", "title": "Vista de la planta solar", "url": "https://example.com/solar.mp4" }
+]
+```
+
+El `.dinter` guarda la URL del vídeo. Con conexión, Windows y Android pueden reproducirlo dentro del documento. Linux, macOS y iOS ofrecen un enlace externo. Al inspeccionar el documento para un asistente, el JSON devuelve el inventario de recursos y la URL del vídeo. Facilítale también los archivos multimedia si la tarea exige analizar su contenido. [Ejemplo funcional](../Examples/ladera/manifest.json)
+
 ## Pedirle que lea un .dinter
 
 > El archivo adjunto es un Dinter interactivo v1. Si puedes ejecutar la CLI, inspecciónalo en JSON. Usa los datos del manifiesto para explicar las vistas, identificar qué filtros puede aplicar el lector y calcular el total de las filas que cumplen el estado solicitado. Distingue los valores del documento de tus cálculos y señala si necesitas una imagen que no está en el JSON.

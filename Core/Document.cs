@@ -40,7 +40,9 @@ public sealed record Block(string Type, string? Id = null, string? Title = null,
     bool Compare = false, string? Table = null, string? Operation = null, string? Field = null,
     string? Page = null, string? Url = null, string? Resource = null, BlockStyle? Style = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Search = false,
-    TextSpan[]? Spans = null, double? Minimum = null, double? Maximum = null, double? Value = null);
+    TextSpan[]? Spans = null, double? Minimum = null, double? Maximum = null, double? Value = null,
+    string? InputKind = null, string? Placeholder = null, string? Initial = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Clearable = false);
 
 public sealed record PublishedDocument(Document Definition, IReadOnlyDictionary<string, byte[]> Resources, byte[] Manifest);
 
@@ -212,6 +214,9 @@ public static class Contract
                                 || option.Value.ValueKind == JsonValueKind.Number && option.Value.TryGetDecimal(out _)),
                             $"Opción inválida en el selector {block.Id}.");
                     break;
+                case "input":
+                    ValidateInput(block, resources);
+                    break;
                 case "table":
                     Need(block.Id is not null && !string.IsNullOrWhiteSpace(block.Title), "Una tabla requiere identificador y título.");
                     break;
@@ -240,6 +245,38 @@ public static class Contract
             if (block.Type is not ("section" or "group" or "tabs"))
                 Need(block.Blocks is null, $"El bloque {block.Type} no admite secciones hijas.");
         }
+    }
+
+    internal static string InputFieldType(string? kind) => kind switch
+    {
+        "number" or "range" => "number",
+        "checkbox" or "switch" => "boolean",
+        _ => "text"
+    };
+
+    private static void ValidateInput(Block block, HashSet<string> resources)
+    {
+        Need(block.Id is not null && !string.IsNullOrWhiteSpace(block.Title) && block.InputKind is
+            "text" or "multiline" or "number" or "range" or "date" or "time" or "email" or "tel" or "url" or "color" or "checkbox" or "switch",
+            "Un campo requiere identificador, título y un tipo de entrada admitido.");
+        Need(block.Initial is null or { Length: <= 4096 } && block.Placeholder is null or { Length: <= 256 },
+            "El valor inicial o la indicación del campo es demasiado largo.");
+        if (block.Initial is { Length: > 0 } initial)
+            Need(InputFieldType(block.InputKind) switch
+            {
+                "number" => decimal.TryParse(initial, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out _),
+                "boolean" => initial is "true" or "false",
+                _ => true
+            }, "El valor inicial del campo no coincide con su tipo.");
+        if (block.InputKind == "range")
+            Need(block.Minimum is { } min && block.Maximum is { } max && min >= -1e12 && max <= 1e12 && min < max &&
+                (string.IsNullOrEmpty(block.Initial) ||
+                    double.TryParse(block.Initial, System.Globalization.CultureInfo.InvariantCulture, out double initialRange) &&
+                    initialRange >= min && initialRange <= max), "El deslizador requiere un intervalo y un valor inicial válidos.");
+        if (block.Resource is null) return;
+        Need(ResourcePath(block.Resource), "El icono del campo debe ser un PNG o JPEG local.");
+        resources.Add(block.Resource);
     }
 
     private static void ValidateStyle(BlockStyle? style)
@@ -273,9 +310,11 @@ public static class Contract
         foreach (Filter filter in table.Filters ?? [])
         {
             Need(filter is not null && filter.Selector is not null && ids.TryGetValue(filter.Selector, out Block? selector)
-                && selector.Type == "selector", $"Selector inexistente en la tabla {table.Id}.");
+                && selector.Type is "selector" or "input", $"Selector o campo inexistente en la tabla {table.Id}.");
             Field? field = dataset.Fields.FirstOrDefault(field => field.Id == filter.Field);
-            Need(field is not null && ids[filter.Selector].Options!.All(option => MatchesType(option.Value, field.Type)),
+            Block source = ids[filter.Selector];
+            Need(field is not null && (source.Type == "input" ? Contract.InputFieldType(source.InputKind) == field.Type
+                    : source.Options!.All(option => MatchesType(option.Value, field.Type))),
                 $"El filtro {filter.Selector} no coincide con el tipo de {filter.Field}.");
         }
     }

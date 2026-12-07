@@ -7,6 +7,7 @@ using Android.Views;
 using Android.Widget;
 using Documentos;
 using Uri = Android.Net.Uri;
+using ColorStateList = Android.Content.Res.ColorStateList;
 
 namespace Dinter.Mobile;
 
@@ -16,6 +17,10 @@ public sealed partial class MainActivity
     private const string Muted = "#49645B";
     private const string Surface = "#FFFFFF";
     private const string Line = "#D5E0DB";
+    private const string Canvas = "#F5F6F1";
+    private const string Accent = "#00634A";
+    private const string Gold = "#F5C568";
+    private const string Soft = "#E8F1EA";
 
     private void AddBlocks(LinearLayout body, Block[] blocks)
     {
@@ -43,9 +48,10 @@ public sealed partial class MainActivity
             "text" => TextContent(block),
             "group" => Group(block),
             "image" => ImageContent(block),
-            "link" => Action(block.Title!, () => Follow(block)),
+            "link" => Action(block.Title!, () => Follow(block), primary: block.Page is not null),
             "section" => Section(block),
             "selector" => Selector(block),
+            "input" => Input(block),
             "metric" => Metric(block),
             "table" => Table(block),
             "tabs" => Tabs(block),
@@ -114,14 +120,9 @@ public sealed partial class MainActivity
     {
         LinearLayout content = Column();
         byte[] bytes = _publication!.Resources[block.Resource!];
-        using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };
-        BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
-        int sample = 1;
-        while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample > 2400) sample *= 2;
-        using var options = new BitmapFactory.Options { InSampleSize = sample };
         var image = new ImageView(this) { ContentDescription = block.Text };
         image.SetAdjustViewBounds(true);
-        if (BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, options) is { } bitmap)
+        if (DecodeImage(bytes, 2400) is { } bitmap)
         {
             image.SetImageBitmap(bitmap);
             content.AddView(image, -1, -2);
@@ -136,6 +137,7 @@ public sealed partial class MainActivity
         LinearLayout section = Column();
         var toggle = new ToggleButton(this) { TextOn = $"−  {block.Title}", TextOff = $"+  {block.Title}",
             Checked = block.Default == 1, Gravity = GravityFlags.CenterVertical | GravityFlags.Start };
+        StyleAction(toggle, selectedFill: Soft);
         var body = Column();
         bool built = false;
         void Expand(bool expanded)
@@ -157,7 +159,9 @@ public sealed partial class MainActivity
     private LinearLayout Selector(Block block)
     {
         var panel = Column();
-        panel.AddView(Label(block.Title!, 14, true));
+        var title = Label(block.Title!, 13, true, Muted);
+        title.SetPadding(Dp(2), 0, 0, Dp(5));
+        panel.AddView(title);
         panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), _session!.Choice(block), index =>
         {
             if (_session.Choice(block) == index) return;
@@ -170,13 +174,121 @@ public sealed partial class MainActivity
     private LinearLayout Metric(Block block)
     {
         LinearLayout panel = Column();
-        panel.Background = Background(Surface, Line, 9);
-        panel.SetPadding(Dp(13), Dp(10), Dp(13), Dp(10));
-        TextView value = Label(_session!.Measure(block), 25, true);
+        panel.Background = Background(Surface, Line, 16);
+        panel.SetPadding(Dp(14), Dp(13), Dp(14), Dp(13));
+        TextView value = Label(_session!.Measure(block), 26, true, Accent);
+        TextView caption = Label(block.Title!, 13, color: Muted);
+        caption.SetPadding(0, 0, 0, Dp(4));
         _refresh.Add(() => value.Text = _session.Measure(block));
+        panel.AddView(caption);
         panel.AddView(value);
-        panel.AddView(Label(block.Title!, 13, color: Muted));
         return panel;
+    }
+
+    private LinearLayout Input(Block block)
+    {
+        var panel = Column();
+        var heading = Row();
+        if (block.Resource is { } path && DecodeImage(_publication!.Resources[path], 128) is { } bitmap)
+        {
+            var icon = new ImageView(this) { ImportantForAccessibility = ImportantForAccessibility.No };
+            icon.SetImageBitmap(bitmap);
+            heading.AddView(icon, new LinearLayout.LayoutParams(Dp(22), Dp(22)) { MarginEnd = Dp(8) });
+        }
+        heading.AddView(Label(block.Title!, 14, true, style: block.Style),
+            new LinearLayout.LayoutParams(0, -2, 1));
+        panel.AddView(heading, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(6) });
+
+        ReaderSession session = _session!;
+        string current = session.Input(block);
+        void Set(string value)
+        {
+            session.SetInput(block, value);
+            Refresh();
+        }
+        if (block.InputKind is "checkbox" or "switch")
+        {
+            CompoundButton toggle = block.InputKind == "switch" ? new Switch(this) : new CheckBox(this);
+            toggle.Checked = current == "true";
+            toggle.SetMinimumHeight(Dp(48));
+            toggle.ContentDescription = block.Title;
+            toggle.CheckedChange += (_, args) => Set(args.IsChecked ? "true" : "false");
+            panel.AddView(toggle);
+        }
+        else if (block.InputKind == "range")
+        {
+            double min = block.Minimum!.Value, max = block.Maximum!.Value;
+            var slider = new SeekBar(this) { Max = 1000, ContentDescription = block.Title };
+            slider.SetMinimumHeight(Dp(48));
+            slider.Progress = (int)Math.Round((double.Parse(current, System.Globalization.CultureInfo.InvariantCulture) - min) / (max - min) * slider.Max);
+            var readout = Label(current, 13, color: Muted);
+            slider.ProgressChanged += (_, args) =>
+            {
+                if (!args.FromUser) return;
+                string text = (min + (max - min) * args.Progress / slider.Max)
+                    .ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                readout.Text = text;
+                Set(text);
+            };
+            panel.AddView(slider);
+            panel.AddView(readout);
+        }
+        else
+        {
+            var field = SearchField(block.Placeholder ?? "");
+            field.ContentDescription = block.Title;
+            if (block.Style?.Foreground is { } foreground) field.SetTextColor(Color(foreground));
+            if (block.Style is { } style) field.Background = FocusedField(style);
+            field.SetFilters([new InputFilterLengthFilter(4096)]);
+            field.InputType = block.InputKind switch
+            {
+                "number" => InputTypes.ClassNumber | InputTypes.NumberFlagDecimal | InputTypes.NumberFlagSigned,
+                "email" => InputTypes.ClassText | InputTypes.TextVariationEmailAddress,
+                "url" => InputTypes.ClassText | InputTypes.TextVariationUri,
+                "tel" => InputTypes.ClassPhone,
+                "date" => InputTypes.ClassDatetime | InputTypes.DatetimeVariationDate,
+                "time" => InputTypes.ClassDatetime | InputTypes.DatetimeVariationTime,
+                "multiline" => InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences,
+                _ => InputTypes.ClassText
+            };
+            if (block.InputKind == "multiline")
+            {
+                field.SetSingleLine(false);
+                field.SetMinLines(3);
+                field.Gravity = GravityFlags.Top | GravityFlags.Start;
+            }
+            field.Text = current;
+            field.TextChanged += (_, _) => Set(field.Text ?? "");
+            if (block.Clearable)
+            {
+                var row = Row();
+                var clear = Action("×", () => field.Text = "");
+                clear.ContentDescription = UiText.Get("ClearInput");
+                clear.Enabled = current.Length > 0;
+                field.TextChanged += (_, _) => clear.Enabled = field.Text?.Length > 0;
+                row.AddView(field, new LinearLayout.LayoutParams(0, -2, 1));
+                row.AddView(clear, new LinearLayout.LayoutParams(Dp(48), -2) { MarginStart = Dp(6) });
+                panel.AddView(row);
+            }
+            else panel.AddView(field);
+        }
+        if (block.Text is { } hint)
+        {
+            var note = Label(hint, 13, color: Muted);
+            note.SetPadding(0, Dp(5), 0, 0);
+            panel.AddView(note);
+        }
+        return panel;
+    }
+
+    private static Bitmap? DecodeImage(byte[] bytes, int limit)
+    {
+        using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };
+        BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, bounds);
+        int sample = 1;
+        while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample > limit) sample *= 2;
+        using var options = new BitmapFactory.Options { InSampleSize = sample };
+        return BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, options);
     }
 
     private LinearLayout Tabs(Block block)
@@ -245,9 +357,11 @@ public sealed partial class MainActivity
 
     private Spinner Choose(string[] options, int index, Action<int> changed, string label)
     {
-        var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem, options);
+        var adapter = new ArrayAdapter<string>(this, Resource.Layout.reader_select_item, options);
         adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
         var spinner = new Spinner(this) { Adapter = adapter, ContentDescription = label };
+        spinner.Background = GetDrawable(Resource.Drawable.reader_select);
+        spinner.SetPaddingRelative(Dp(12), 0, Dp(32), 0);
         spinner.SetMinimumHeight(Dp(48));
         spinner.SetSelection(index);
         spinner.ItemSelected += (_, args) => changed(args.Position);
@@ -290,6 +404,12 @@ public sealed partial class MainActivity
     private EditText SearchField(string hint)
     {
         var field = new EditText(this) { Hint = hint, ContentDescription = hint };
+        field.Background = FocusedField();
+        field.SetTextColor(Color(Ink));
+        field.SetHintTextColor(Color(Muted));
+        field.SetPadding(Dp(13), Dp(10), Dp(13), Dp(10));
+        field.SetMinimumHeight(Dp(48));
+        field.TextSize = 15;
         field.SetSingleLine(true);
         return field;
     }
@@ -319,10 +439,46 @@ public sealed partial class MainActivity
         return label;
     }
 
-    private Button Action(string caption, Action handler)
+    private Button Action(string caption, Action handler, bool primary = false, bool gold = false)
     {
-        var button = new Button(this) { Text = caption, TransformationMethod = null };
+        var button = new Button(this) { Text = caption };
+        StyleAction(button, primary, gold);
         button.Click += (_, _) => handler();
         return button;
+    }
+
+    private StateListDrawable FocusedField(BlockStyle? style = null)
+    {
+        var background = new StateListDrawable();
+        string fill = style?.Background ?? Surface;
+        double radius = style?.Radius ?? 13, width = style?.BorderWidth ?? 1;
+        background.AddState([global::Android.Resource.Attribute.StateFocused], Background(fill, Accent, radius, Math.Max(width, 2)));
+        background.AddState([], Background(fill, style?.BorderColor ?? Line, radius, width));
+        return background;
+    }
+
+    private void StyleAction(Button button, bool primary = false, bool gold = false, string? selectedFill = null)
+    {
+        int enabled = global::Android.Resource.Attribute.StateEnabled;
+        var fills = new StateListDrawable();
+        fills.AddState([-enabled], Background("#E7ECE7", null, 13));
+        fills.AddState([global::Android.Resource.Attribute.StateFocused], Background(
+            gold ? Gold : primary ? Accent : Soft, gold ? Surface : Accent, 13, 2));
+        if (selectedFill is not null)
+            fills.AddState([global::Android.Resource.Attribute.StateChecked], Background(selectedFill, Accent, 13));
+        fills.AddState([], Background(gold ? Gold : primary ? Accent : Surface, primary || gold ? null : Line, 13));
+        button.TransformationMethod = null;
+        button.BackgroundTintList = null;
+        button.Background = new RippleDrawable(ColorStateList.ValueOf(Color(primary ? "#33FFFFFF" : "#2600634A")), fills, null);
+        button.StateListAnimator = null;
+        button.SetTextColor(new ColorStateList([[-enabled], []],
+            [Color("#53645C").ToArgb(), Color(gold ? Ink : primary ? Surface : Accent).ToArgb()]));
+        button.Typeface = Typeface.Create("sans-serif-medium", TypefaceStyle.Normal);
+        button.TextSize = 14;
+        button.SetPaddingRelative(Dp(12), Dp(8), Dp(12), Dp(8));
+        button.SetMinWidth(0);
+        button.SetMinimumWidth(0);
+        button.SetMinHeight(Dp(48));
+        button.SetMinimumHeight(Dp(48));
     }
 }

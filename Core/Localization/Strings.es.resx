@@ -318,6 +318,9 @@
   <data name="SavedAs" xml:space="preserve">
     <value>Guardado como {0}</value>
   </data>
+  <data name="ClearInput" xml:space="preserve">
+    <value>Borrar campo</value>
+  </data>
   <data name="Search" xml:space="preserve">
     <value>Buscar</value>
   </data>

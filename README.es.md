@@ -20,6 +20,14 @@ Dinter está pensado para que un asistente de IA o un programa **genere el docum
 
 **[Guía de creación y lectura con LLMs](docs/llm.es.md)** · [Índice de integración](llms.txt)
 
+### Da a tus documentos un diseño propio
+
+En Codex, abre este repositorio como proyecto y pide **`Usa $dinter-documents`**. La skill ayuda al agente a diseñar la experiencia de lectura y combinar formularios, filtros, métricas, comparativas y multimedia. Por ejemplo, puede reunir en una tarjeta un campo con icono, ayuda y un botón para borrar, junto al total que se recalcula al escribir. [Ver el manifiesto](Examples/inputs/manifest.es.json) · [Descargar el ejemplo para un visor compatible con `input`](Examples/inputs/Inputs.es.dint?raw=1)
+
+Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-diseno-dinter/SKILL.md`** en la carpeta raíz del proyecto que abras en Codex. Escribe ahí tu paleta, los iconos que usas y las reglas de presentación. Abre un chat nuevo en ese proyecto y pide **`Usa $dinter-documents y $mi-diseno-dinter`**. Si tu asistente solo acepta adjuntos, comparte el `SKILL.md`, el esquema y un manifiesto de ejemplo. [Plantilla para copiar y pasos completos](docs/llm.es.md#crear-tu-propia-skill-de-diseño)
+
+[Ver el campo con icono, ayuda y borrado en Android](docs/screenshots/android-inputs-es.png) · [Ver el mismo informe en Windows](docs/screenshots/inputs-es.png)
+
 **Imágenes y vídeo.** Pide al asistente que empaquete imágenes PNG o JPEG y añada un bloque de vídeo con una URL HTTPS directa a un MP4. Las imágenes viajan dentro del documento y se ven sin conexión. Windows y Android reproducen el vídeo dentro del documento con conexión. Los visores de Linux, macOS y iOS lo abren mediante un enlace externo. [Ejemplos de imágenes y vídeo para el asistente](docs/llm.es.md#añadir-imágenes-y-vídeo)
 
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
@@ -39,7 +47,7 @@ Con conexión, prueba **Vista de la planta solar** en **Criterios**. Es una anim
 
 | Android | Linux |
 |---|---|
-| <img src="docs/screenshots/android-filter.png" width="240" alt="Android con dos sectores filtrados y un total de 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu con el mismo filtro y los indicadores recalculados"> |
+| <img src="docs/screenshots/android-reader-es.png" width="240" alt="Android con dos sectores filtrados y un total de 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu con el mismo filtro y los indicadores recalculados"> |
 
 </details>
 

@@ -7,14 +7,6 @@
         FontFamily="Segoe UI" FontSize="14" Background="#EDF2F8" WindowStartupLocation="CenterScreen"
         AllowDrop="True" PreviewDragOver="DragOverFile" PreviewDrop="DropFile" PreviewKeyDown="KeyPressed">
   <Window.Resources>
-    <Style TargetType="Button">
-      <Setter Property="Background" Value="White"/>
-      <Setter Property="Foreground" Value="#153F63"/>
-      <Setter Property="BorderBrush" Value="#C6D5E4"/>
-      <Setter Property="Padding" Value="10,5"/>
-      <Setter Property="Margin" Value="0,0,6,0"/>
-      <Setter Property="MinHeight" Value="31"/>
-    </Style>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="#1B3047"/>
     </Style>
@@ -60,7 +52,7 @@
             <TextBox x:Name="Query" Padding="6,4" MinWidth="65" AutomationProperties.Name="Buscar en todo el documento"
                      ToolTip="{x:Static ui:UiText.SearchAllTip}" KeyDown="SearchKey"/>
           </DockPanel>
-          <TabControl x:Name="Sidebar" Grid.Row="2" Background="White" BorderBrush="#CBD8E5">
+          <TabControl x:Name="Sidebar" Grid.Row="2">
             <TabItem Header="{x:Static ui:UiText.Index}">
               <ListBox x:Name="Outline" BorderThickness="0" SelectionChanged="IndexSelected"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">

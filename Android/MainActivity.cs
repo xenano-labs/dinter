@@ -44,8 +44,17 @@ public sealed partial class MainActivity : Activity
             int lightStatus = (int)WindowInsetsControllerAppearance.LightStatusBars;
             Window?.InsetsController?.SetSystemBarsAppearance(lightStatus, lightStatus);
         }
-        _content.AddView(Label(UiText.Get("OpenInteractive"), 25, true));
-        _content.AddView(Label(UiText.Get("ChooseDeviceRead"), 16));
+        var welcome = Column();
+        welcome.Background = Background(Surface, Line, 22);
+        welcome.SetPadding(Dp(22), Dp(23), Dp(22), Dp(22));
+        var mark = new ImageView(this) { ImportantForAccessibility = ImportantForAccessibility.No };
+        mark.SetImageResource(Resource.Drawable.dinter);
+        welcome.AddView(mark, new LinearLayout.LayoutParams(Dp(52), Dp(52)) { BottomMargin = Dp(16) });
+        welcome.AddView(Label(UiText.Get("OpenInteractive"), 29, true));
+        var description = Label(UiText.Get("ChooseDeviceRead"), 16, color: Muted);
+        description.SetPadding(0, Dp(6), 0, Dp(18));
+        welcome.AddView(description);
+        _content.AddView(welcome);
         string? saved = state?.GetString("document");
         if (saved is not null && Uri.Parse(saved) is { } uri)
             _ = OpenAsync(uri, state?.GetString("page"));
@@ -77,20 +86,20 @@ public sealed partial class MainActivity : Activity
     {
         var root = Column();
         root.SetFitsSystemWindows(true);
-        root.SetBackgroundColor(Color("#F5F7F6"));
+        root.SetBackgroundColor(Color(Canvas));
         var header = Row();
-        header.SetBackgroundColor(Color("#14382F"));
-        header.SetPadding(Dp(16), Dp(5), Dp(12), Dp(5));
-        var icon = new ImageView(this);
+        header.SetBackgroundColor(Color("#102C25"));
+        header.SetPadding(Dp(16), Dp(10), Dp(14), Dp(10));
+        var icon = new ImageView(this) { ImportantForAccessibility = ImportantForAccessibility.No };
         icon.SetImageResource(Resource.Drawable.dinter);
         header.AddView(icon, Dp(29), Dp(29));
         var name = Label("Dinter", 22, true, "#FFFFFF");
         name.SetPadding(Dp(10), 0, 0, 0);
         header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
-        header.AddView(Action(UiText.Get("OpenDocument"), Pick));
+        header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
         root.AddView(header);
         _navigation = Column();
-        _navigation.SetPadding(Dp(14), 0, Dp(14), 0);
+        _navigation.SetPadding(Dp(14), Dp(8), Dp(14), 0);
         root.AddView(_navigation);
         _scroll = new ScrollView(this) { FillViewport = true };
         _content = Column();
@@ -202,12 +211,18 @@ public sealed partial class MainActivity : Activity
         _content.RemoveAllViews();
         Page[] pages = _publication!.Definition.Pages;
         var bar = Row();
-        if (_history.Count > 0) bar.AddView(Action(UiText.Get("Back"), Return));
+        if (_history.Count > 0)
+        {
+            var back = Action("‹", Return);
+            back.ContentDescription = UiText.Get("Back");
+            bar.AddView(back, new LinearLayout.LayoutParams(Dp(48), -2) { MarginEnd = Dp(6) });
+        }
         if (pages.Length > 1)
             bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),
                 index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, UiText.Get("Section")),
                 new LinearLayout.LayoutParams(0, -2, 1));
-        bar.AddView(Action(UiText.Get("Search"), SearchDocument));
+        bar.AddView(Action(UiText.Get("Search"), SearchDocument),
+            new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(6) });
         _navigation.AddView(bar);
         LinearLayout body = Column();
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));

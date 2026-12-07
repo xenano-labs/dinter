@@ -1,0 +1,49 @@
+name: Build Microsoft Store package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Four-part Store version ending in .0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Require main and Partner Center package identity
+        shell: pwsh
+        env:
+          STORE_IDENTITY: ${{ vars.DINTER_STORE_IDENTITY }}
+          STORE_PUBLISHER: ${{ vars.DINTER_STORE_PUBLISHER }}
+          STORE_DISPLAY_NAME: ${{ vars.DINTER_STORE_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Build the Store package from main.' }
+          if (!$env:STORE_IDENTITY -or !$env:STORE_PUBLISHER -or !$env:STORE_DISPLAY_NAME) {
+            throw 'Set the DINTER_STORE repository variables using the identity values in Partner Center.'
+          }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - run: dotnet publish Unified/Unified.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o output/windows
+      - name: Build unsigned MSIX for Store submission
+        shell: pwsh
+        env:
+          STORE_IDENTITY: ${{ vars.DINTER_STORE_IDENTITY }}
+          STORE_PUBLISHER: ${{ vars.DINTER_STORE_PUBLISHER }}
+          STORE_DISPLAY_NAME: ${{ vars.DINTER_STORE_PUBLISHER_DISPLAY_NAME }}
+          STORE_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          ./Desktop/WindowsStore/pack.ps1 -Reader output/windows/Dinter.exe -Output output/store/Dinter-Windows-x64.msix -Identity $env:STORE_IDENTITY -Publisher $env:STORE_PUBLISHER -PublisherDisplayName $env:STORE_DISPLAY_NAME -PackageVersion $env:STORE_PACKAGE_VERSION
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dinter-microsoft-store-x64
+          path: output/store/Dinter-Windows-x64.msix
+          if-no-files-found: error

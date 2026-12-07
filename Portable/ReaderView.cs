@@ -23,7 +23,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly List<Action> _refresh = [];
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
+    private readonly List<string> _audioFiles = [];
+    private readonly Func<byte[], IDisposable?>? _playAudio;
+    private IDisposable? _playingAudio;
     private readonly Bitmap? _brandIcon;
+    private readonly Button _open;
+    private readonly Button _language;
+    private Action? _renderScreen;
     private PublishedDocument? _interactive;
     private ReaderSession? _session;
     private FixedPackage? _fixed;
@@ -31,13 +37,19 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private bool _busy;
     private bool _disposed;
 
-    public ReaderView()
+    public ReaderView(Func<byte[], IDisposable?>? playAudio = null)
     {
+        _playAudio = playAudio;
         var header = new DockPanel { LastChildFill = true };
-        var open = Button(UiText.Get("OpenDocument"), async () => await PickAsync());
-        open.Classes.Add("primary");
-        DockPanel.SetDock(open, Dock.Right);
-        header.Children.Add(open);
+        _open = Button(UiText.OpenDocument, async () => await PickAsync());
+        _open.Classes.Add("primary");
+        DockPanel.SetDock(_open, Dock.Right);
+        header.Children.Add(_open);
+        _language = new Button { Margin = new Thickness(0, 0, 8, 0) };
+        _language.Classes.Add("reader");
+        DockPanel.SetDock(_language, Dock.Right);
+        header.Children.Add(_language);
+        LocalizeHeader();
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10,
             VerticalAlignment = VerticalAlignment.Center };
         using Stream? icon = typeof(ReaderView).Assembly.GetManifestResourceStream("Dinter.Icon.png");
@@ -62,6 +74,38 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
         root.Children.Add(_scroll);
         Content = root;
+        ShowWelcome();
+    }
+
+    private void LocalizeHeader()
+    {
+        _open.Content = UiText.OpenDocument;
+        _language.Content = UiText.Get("Language");
+        Avalonia.Automation.AutomationProperties.SetName(_language, UiText.Get("InterfaceLanguage"));
+        var menu = new MenuFlyout();
+        foreach (var option in ReaderLanguage.Current.Options)
+        {
+            var choice = new MenuItem { Header = option.Code == ReaderLanguage.Current.Code ? $"✓  {option.Label}" : option.Label };
+            choice.Click += (_, _) => SetLanguage(option.Code);
+            menu.Items.Add(choice);
+        }
+        _language.Flyout = menu;
+    }
+
+    private void SetLanguage(string code)
+    {
+        if (code == ReaderLanguage.Current.Code) return;
+        ReaderLanguage.Current.Code = code;
+        LocalizeHeader();
+        var offset = _scroll.Offset;
+        _renderScreen?.Invoke();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => _scroll.Offset = offset, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void ShowWelcome()
+    {
+        ResetBody();
+        _renderScreen = ShowWelcome;
         _body.Children.Add(new Border
         {
             Background = Brush("#FFFFFF"), BorderBrush = Brush("#D5E0DB"), BorderThickness = new Thickness(1),
@@ -158,6 +202,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void ResetBody(bool horizontal = false)
     {
+        StopAudio();
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
         _bitmaps.Clear();
@@ -172,8 +217,23 @@ public sealed partial class ReaderView : UserControl, IDisposable
     {
         ResetBody();
         _page = page;
+        _renderScreen = () => ShowPage(page);
+        BuildPageNavigation(page);
+        var blocks = new StackPanel { Spacing = 10 };
+        if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
+        foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
+        _body.Children.Add(Styled(blocks, page.Style));
+    }
+
+    private void BuildPageNavigation(Page page)
+    {
         _navigation.Children.Clear();
-        if (_history.Count > 0) _navigation.Children.Add(Button(UiText.Get("Back"), () => ShowPage(_history.Pop())));
+        if (_history.Count > 0)
+        {
+            var back = Button(UiText.Get("Back"), () => ShowPage(_history.Pop()));
+            back.Margin = new Thickness(0, 0, 10, 4);
+            _navigation.Children.Add(back);
+        }
         Page[] pages = _interactive!.Definition.Pages;
         if (pages.Length > 1)
             _navigation.Children.Add(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page), selected =>
@@ -185,10 +245,6 @@ public sealed partial class ReaderView : UserControl, IDisposable
                 }
             }));
         _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(false)));
-        var blocks = new StackPanel { Spacing = 10 };
-        if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
-        foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
-        _body.Children.Add(Styled(blocks, page.Style));
     }
 
     private void Navigate(string id)
@@ -197,10 +253,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
         ShowPage(_interactive!.Definition.Pages.Single(page => page.Id == id));
     }
 
-    private void ShowSearch(bool fixedLayout)
+    private void ShowSearch(bool fixedLayout, string initialQuery = "")
     {
         ResetBody();
-        var query = new TextBox { Watermark = UiText.Get("SearchPrompt") };
+        var query = new TextBox { Watermark = UiText.Get("SearchPrompt"), Text = initialQuery };
+        _renderScreen = () => ShowSearch(fixedLayout, query.Text ?? "");
+        if (fixedLayout) BuildFixedNavigation(_fixedPage, _fixedFocus);
+        else if (_page is { } page) BuildPageNavigation(page);
         var results = new StackPanel { Spacing = 6 };
         void Find()
         {
@@ -218,6 +277,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _body.Children.Add(query);
         _body.Children.Add(Button(UiText.Get("Search"), Find));
         _body.Children.Add(results);
+        if (!string.IsNullOrWhiteSpace(initialQuery)) Find();
         query.Focus();
     }
 
@@ -226,6 +286,11 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_disposed) return;
         _disposed = true;
         _brandIcon?.Dispose();
+        foreach (string file in _audioFiles)
+        {
+            try { File.Delete(file); }
+            catch (IOException) { }
+        }
         _fixed?.Dispose();
         ResetBody();
     }

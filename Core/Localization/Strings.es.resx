@@ -444,4 +444,37 @@
   <data name="BrowserOpenFailed" xml:space="preserve">
     <value>Windows no pudo abrir el enlace en su navegador habitual.</value>
   </data>
+  <data name="InterfaceLanguage" xml:space="preserve">
+    <value>Idioma de la interfaz</value>
+  </data>
+  <data name="SystemLanguage" xml:space="preserve">
+    <value>Idioma del sistema</value>
+  </data>
+  <data name="Field" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="VideoDecodeFailed" xml:space="preserve">
+    <value>Windows no pudo decodificar el vídeo (0x{0}).</value>
+  </data>
+  <data name="VideoDownloadFailed" xml:space="preserve">
+    <value>No se pudo descargar el vídeo. {0}</value>
+  </data>
+  <data name="VideoPlaybackFailed" xml:space="preserve">
+    <value>No se pudo reproducir el vídeo. Comprueba la conexión o vuelve a intentarlo.</value>
+  </data>
+  <data name="InvalidAudio" xml:space="preserve">
+    <value>La grabación debe ser un WAV PCM estándar de 16 bits.</value>
+  </data>
+  <data name="PlayAudio" xml:space="preserve">
+    <value>Escuchar audio</value>
+  </data>
+  <data name="StopAudio" xml:space="preserve">
+    <value>Detener audio</value>
+  </data>
+  <data name="AudioPlaybackFailed" xml:space="preserve">
+    <value>No se pudo reproducir la grabación.</value>
+  </data>
 </root>

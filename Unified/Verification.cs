@@ -34,7 +34,7 @@ internal static class Verification
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);
 
-    internal static async Task<int> RunAsync(string interactive, string fixedLayout, string html, string folder)
+    internal static async Task<int> RunAsync(string interactive, string fixedLayout, string html, string folder, string? audioExample)
     {
         Directory.CreateDirectory(folder);
         string log = Path.Combine(folder, "resultado.txt");
@@ -56,6 +56,23 @@ internal static class Verification
             var normal = (MainWindow)interactiveRouter.Current!;
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
+            normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
+            Require(Equals(normal.OpenButton.Content, "Open document") &&
+                Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Windows language selector preserves the document");
+            Capture(normal.Surface, folder, "interactivo-ingles");
+            var detail = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "View"));
+            detail.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, detail));
+            var back = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "Back"));
+            Require(back.Margin.Bottom >= 12, "Spacing between the back button and the content header");
+            normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "es");
+            back = Nodes(normal.ContentHost).OfType<Button>().First(button => Equals(button.Content, "Volver"));
+            Capture(normal.Surface, folder, "detalle-volver");
+            back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, back));
+            Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Back keeps navigation across language changes");
+            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
+            Require(faithful.CurrentPage == 1 && faithful.Status.Text.Contains("Read only"),
+                "Fixed reader language selector preserves the page");
+            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "es");
 
             Require(await faithful.OpenFromUserAsync(interactive) && fromExplorer.Current is MainWindow,
                 "Abrir un documento interactivo desde modo fijo");
@@ -68,11 +85,29 @@ internal static class Verification
                 "Apertura directa de HTML desde el modo fijo, con guardado opcional");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(fixedLayout), Hash(html) }), "Archivos en solo lectura");
 
+            if (audioExample is not null)
+            {
+                Require(normal.TryOpen(audioExample), "Open the narrated sample");
+                var narration = Nodes(normal.ContentHost).OfType<DocumentAudio>().Single();
+                var play = Nodes(narration).OfType<Button>().Single(button => Equals(button.Content, "Escuchar audio"));
+                var stop = Nodes(narration).OfType<Button>().Single(button => Equals(button.Content, "Detener audio"));
+                play.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, play));
+                Require(stop.IsEnabled, "Start audio from the embedded WAV");
+                stop.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, stop));
+                Require(!stop.IsEnabled, "Stop the embedded recording");
+                var video = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "video"));
+                video.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, video));
+                Require(Nodes(normal.ContentHost).OfType<DocumentVideo>().Count() == 1, "Video has its own view");
+                Capture(normal.Surface, folder, "video-flor");
+            }
+
             string executable = Environment.ProcessPath!;
             string installed = Installer.CopyViewer(executable, Path.Combine(folder, "instalación aislada"), Setup.ExecutableName);
             Require(Hash(installed) == Hash(executable) && Setup.OpenCommand(installed) == $"\"{installed}\" \"%1\"",
                 "Copia exacta y comando de apertura con rutas entrecomilladas");
-            Require(Setup.IsSetup("Instalar-Dinter-2.0 (1).exe") && !Setup.IsSetup(installed) &&
+            Require(Setup.IsSetup("Dinter-Windows-x64-Setup.exe") &&
+                Setup.IsSetup("Dinter-Windows-x64-Setup (1).exe") &&
+                Setup.IsSetup("Instalar-Dinter-2.0 (1).exe") && !Setup.IsSetup(installed) &&
                 Setup.ShouldSetClassDefault(Setup.BetaId) && !Setup.ShouldSetClassDefault("Otro.Visor"),
                 "Arranque del instalador y tratamiento del visor anterior");
             string registry = TestRegistry(installed, folder);

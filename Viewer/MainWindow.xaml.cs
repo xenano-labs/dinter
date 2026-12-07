@@ -20,7 +20,7 @@ public partial class MainWindow : Window
         public int PageIndex { get; set; }
     }
     private sealed record Screen(FrameworkElement Content, double ScrollOffset, TableView[] Tables,
-        (Block Model, TextBlock Value)[] Metrics, KeyValuePair<string, Expander>[] Sections);
+        (Block Model, TextBlock Value)[] Metrics, KeyValuePair<string, Expander>[] Sections, Action? Rebuild, string Language);
     private readonly List<TableView> _tables = [];
     private readonly List<(Block Model, TextBlock Value)> _metrics = [];
     private readonly Dictionary<string, Expander> _sections = new(StringComparer.Ordinal);
@@ -35,6 +35,9 @@ public partial class MainWindow : Window
     private ReaderSession? _session;
     private string _query = "";
     private bool _busy;
+    private Action? _rebuild;
+    private string? _fileName;
+    private string? _savedName;
     internal Func<string, Task<bool>>? RouteFile { get; set; }
 
     public MainWindow() : this(OpenInBrowser) { }
@@ -49,6 +52,25 @@ public partial class MainWindow : Window
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
+        ReaderLanguage.Current.PropertyChanged += LanguageChanged;
+        Closed += (_, _) => ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
+        ShowWelcome();
+    }
+
+    private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(ReaderLanguage.Code)) return;
+        if (_document is null) { ShowWelcome(); return; }
+        BuildNavigation();
+        RefreshStatus();
+        double offset = Scroll.VerticalOffset;
+        _rebuild?.Invoke();
+        Dispatcher.BeginInvoke(() => Scroll.ScrollToVerticalOffset(offset),
+            System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void ShowWelcome()
+    {
         var welcome = PageBody(UiText.Get("OpenInteractive"));
         welcome.Children.Add(Text(UiText.Get("DropCompatible"),
             15, "Muted", bottom: 14));
@@ -168,8 +190,9 @@ public partial class MainWindow : Window
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
         SidebarTitle.Text = document.Title;
-        string format = html is null ? UiText.Format("FormatVersion", document.Version) : "HTML";
-        StatusText.Text = $"{Path.GetFileName(path)}   ·   {format}   ·   {UiText.Get("ReadOnly")}";
+        _fileName = Path.GetFileName(path);
+        _savedName = null;
+        RefreshStatus();
         PublishButton.Visibility = html is null ? Visibility.Collapsed : Visibility.Visible;
         ConversionNotes.IsExpanded = false;
         ConversionNotes.Visibility = html is { Notices.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
@@ -193,7 +216,8 @@ public partial class MainWindow : Window
             }
             await Task.Run(() => html.Publish(destination));
             Banner.Visibility = Visibility.Collapsed;
-            StatusText.Text = UiText.Format("SavedAs", Path.GetFileName(destination));
+            _savedName = Path.GetFileName(destination);
+            RefreshStatus();
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {
@@ -225,6 +249,13 @@ public partial class MainWindow : Window
         Scroll.ScrollToTop();
     }
 
+    private void RefreshStatus()
+    {
+        string format = _html is null ? UiText.Format("FormatVersion", _document!.Version) : "HTML";
+        StatusText.Text = _savedName is null ? $"{_fileName}   \u00b7   {format}   \u00b7   {UiText.ReadOnly}" :
+            UiText.Format("SavedAs", _savedName);
+    }
+
     private void BuildNavigation()
     {
         Navigation.Children.Clear();
@@ -248,19 +279,21 @@ public partial class MainWindow : Window
 
     private void ShowPage(Page page, bool keepPrevious = false)
     {
-        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
-        if (keepPrevious)
-        {
-            Push();
-            body.Children.Insert(0, BackButton());
-        }
+        if (keepPrevious) Push();
         else _history.Clear();
+        PresentPage(page, keepPrevious);
+    }
+
+    private void PresentPage(Page page, bool showBack)
+    {
+        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
+        if (showBack) body.Children.Insert(0, BackButton());
         _tables.Clear();
         _metrics.Clear();
         _sections.Clear();
         AddBlocks(body, page.Blocks);
         RefreshData();
-        Show(ApplyStyle(body, page.Style, styleText: false));
+        Show(ApplyStyle(body, page.Style, styleText: false), () => PresentPage(page, showBack));
     }
 
     private void AddBlocks(Panel body, Block[] blocks)
@@ -302,6 +335,7 @@ public partial class MainWindow : Window
             "section" => RenderSection(block),
             "image" => RenderImage(block),
             "video" => Card(new DocumentVideo(block), 11),
+            "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" => Action(block.Title!, () => Follow(block)),
             _ => throw new InvalidOperationException($"Bloque no admitido: {block.Type}.")
         };
@@ -735,7 +769,7 @@ public partial class MainWindow : Window
         table.Compare.IsEnabled = count >= 2;
     }
 
-    private void ShowDetail(Block table, VisibleRow row)
+    private void ShowDetail(Block table, VisibleRow row, bool push = true)
     {
         var body = PageBody(RowTitle(table, row));
         body.Children.Insert(0, BackButton());
@@ -747,8 +781,8 @@ public partial class MainWindow : Window
             fields.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field), 15, bottom: 11));
         }
         body.Children.Add(Card(fields, 14));
-        Push();
-        Show(body);
+        if (push) Push();
+        Show(body, () => ShowDetail(table, row, push: false));
     }
 
     private string RowTitle(Block table, VisibleRow row)
@@ -757,7 +791,7 @@ public partial class MainWindow : Window
         return ReaderSession.Display(row.Value(field.Id), field);
     }
 
-    private void ShowComparison(Block table)
+    private void ShowComparison(Block table, bool push = true)
     {
         var body = PageBody(UiText.Get("Comparison"));
         body.Children.Insert(0, BackButton());
@@ -766,7 +800,7 @@ public partial class MainWindow : Window
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(154) });
         foreach (var row in rows) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });
-        ComparisonCell(grid, 0, 0, Text("Campo", 13, "Accent", true));
+        ComparisonCell(grid, 0, 0, Text(UiText.Get("Field"), 13, "Accent", true));
         for (int index = 0; index < rows.Count; index++)
         {
             VisibleRow row = rows[index];
@@ -787,8 +821,8 @@ public partial class MainWindow : Window
         comparison.HorizontalAlignment = HorizontalAlignment.Left;
         body.Children.Add(new ScrollViewer { Content = comparison, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        Push();
-        Show(body);
+        if (push) Push();
+        Show(body, () => ShowComparison(table, push: false));
     }
 
     private void ComparisonCell(Grid grid, int row, int column, FrameworkElement content)
@@ -805,9 +839,9 @@ public partial class MainWindow : Window
         grid.Children.Add(cell);
     }
 
-    private void ShowSearch(bool focus)
+    private void ShowSearch(bool focus, bool resetHistory = true)
     {
-        _history.Clear();
+        if (resetHistory) _history.Clear();
         var body = PageBody(UiText.Get("SearchDocument"));
         var input = new TextBox { Text = _query, Tag = "busqueda", Margin = new Thickness(0, 0, 0, 9) };
         AutomationProperties.SetName(input, UiText.Get("SearchText"));
@@ -857,7 +891,7 @@ public partial class MainWindow : Window
         }
         input.TextChanged += (_, _) => Present();
         Present();
-        Show(body);
+        Show(body, () => ShowSearch(false, resetHistory: false));
         if (focus) input.Focus();
     }
 
@@ -894,15 +928,21 @@ public partial class MainWindow : Window
     private static void OpenInBrowser(string url) =>
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
-    private void Show(FrameworkElement element)
+    private void Show(FrameworkElement element, Action rebuild)
     {
+        _rebuild = rebuild;
         ContentHost.Content = element;
         Scroll.ScrollToTop();
     }
 
     private void Push() => _history.Push(new Screen((FrameworkElement)ContentHost.Content, Scroll.VerticalOffset,
-        _tables.ToArray(), _metrics.ToArray(), _sections.ToArray()));
-    private Button BackButton() => Action(UiText.Get("Back"), Back);
+        _tables.ToArray(), _metrics.ToArray(), _sections.ToArray(), _rebuild, UiText.Culture.Name));
+    private Button BackButton()
+    {
+        var button = Action(UiText.Get("Back"), Back);
+        button.Margin = new Thickness(0, 0, 0, 14);
+        return button;
+    }
     private void Back()
     {
         if (!_history.TryPop(out Screen? previous)) return;
@@ -912,8 +952,13 @@ public partial class MainWindow : Window
         _metrics.AddRange(previous.Metrics);
         _sections.Clear();
         foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
-        ContentHost.Content = previous.Content;
-        RefreshData();
+        _rebuild = previous.Rebuild;
+        if (previous.Language != UiText.Culture.Name && _rebuild is { } rebuild) rebuild();
+        else
+        {
+            ContentHost.Content = previous.Content;
+            RefreshData();
+        }
         Dispatcher.BeginInvoke(() => Scroll.ScrollToVerticalOffset(previous.ScrollOffset),
             System.Windows.Threading.DispatcherPriority.Loaded);
     }

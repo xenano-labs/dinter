@@ -21,7 +21,19 @@ public partial class ReaderWindow : Window
     internal Rect HighlightRectangle { get; private set; }
     internal Func<string, Task<bool>>? RouteFile { get; set; }
 
-    public ReaderWindow() => InitializeComponent();
+    public ReaderWindow()
+    {
+        InitializeComponent();
+        ReaderLanguage.Current.PropertyChanged += LanguageChanged;
+        Closed += (_, _) => ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
+    }
+
+    private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(ReaderLanguage.Code) || _package is null) return;
+        LayoutPage();
+        if (Results.ItemsSource is IReadOnlyList<SearchHit> hits) UpdateSearchCount(hits.Count);
+    }
 
     internal bool OpenDocument(string path) => OpenPackage(Path.GetFileName(path), () => new FixedPackage(path));
 
@@ -134,15 +146,20 @@ public partial class ReaderWindow : Window
         IReadOnlyList<SearchHit> hits = _package.Find(query);
         Sidebar.SelectedIndex = 1;
         Results.ItemsSource = hits;
-        SearchCount.Text = hits.Count switch
+        UpdateSearchCount(hits.Count);
+        if (hits.Count > 0) Results.SelectedIndex = 0;
+        return hits;
+    }
+
+    private void UpdateSearchCount(int count)
+    {
+        SearchCount.Text = count switch
         {
             0 => UiText.Get("NoMatches"),
             1 => UiText.Get("OneMatch"),
             200 => UiText.Get("FirstMatches"),
-            _ => UiText.Format("Matches", hits.Count),
+            _ => UiText.Format("Matches", count),
         };
-        if (hits.Count > 0) Results.SelectedIndex = 0;
-        return hits;
     }
 
     private void ShowNotice(string message)

@@ -35,11 +35,14 @@ internal static class Setup
     internal static bool IsSetup(string executable)
     {
         string name = Path.GetFileNameWithoutExtension(executable);
-        const string prefix = "Instalar-Dinter";
-        return name.Equals(prefix, StringComparison.OrdinalIgnoreCase) ||
-            name.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase) ||
-            name.StartsWith(prefix + " (", StringComparison.OrdinalIgnoreCase);
+        return IsSetupName(name, "Dinter-Windows-x64-Setup") ||
+            IsSetupName(name, "Instalar-Dinter");
     }
+
+    private static bool IsSetupName(string name, string prefix) =>
+        name.Equals(prefix, StringComparison.OrdinalIgnoreCase) ||
+        name.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase) ||
+        name.StartsWith(prefix + " (", StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsInstalledExecutable(string executable) =>
         string.Equals(Path.GetFullPath(executable), Path.GetFullPath(InstalledFile), StringComparison.OrdinalIgnoreCase);

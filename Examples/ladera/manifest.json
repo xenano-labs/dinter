@@ -126,6 +126,12 @@
           }
         },
         {
+          "type": "audio",
+          "title": "Audiodescripción de la portada",
+          "text": "La ilustración muestra varias filas de paneles solares oscuros. A la derecha, un camino claro cruza la ladera. Detrás de los paneles se ven montañas verdes y un sol naranja.",
+          "resource": "recursos/cover-description.wav"
+        },
+        {
           "type": "link",
           "title": "Explorar la producción",
           "page": "produccion",
@@ -461,12 +467,69 @@
               0
             ]
           }
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "title": "Vídeo",
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#215747",
+            "radius": 8,
+            "padding": [
+              13,
+              19,
+              13,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              13,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "LADERA SOLAR",
+              "style": {
+                "fontSize": 14,
+                "foreground": "#FFFFFF",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Operación de planta  / Vídeo",
+              "style": {
+                "fontSize": 12,
+                "foreground": "#E4F0E7",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "video",
-          "title": "Vista de la planta solar",
-          "text": "Animación de la ilustración de portada. Dura 6 segundos, sin audio. Requiere conexión.",
-          "url": "https://raw.githubusercontent.com/xenano-labs/dinter/eabb7f9119afc27cf194c8735af7d2c069512490/Examples/media/ladera-solar.mp4"
+          "title": "Una flor en primer plano",
+          "text": "Clip de demostración de MDN. La reproducción requiere conexión.",
+          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4"
         }
       ]
     }

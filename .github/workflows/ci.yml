@@ -25,6 +25,23 @@ jobs:
       - run: dotnet run --project Tool -c Release -- pack Examples/ladera/manifest.json "${{ runner.temp }}/ladera.dint"
       - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dint"
 
+  examples:
+    name: Bilingual release examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p output/examples
+          cp Examples/ladera/Ladera-Solar.dint output/examples/Ladera-Solar.es.dint
+          cp Examples/ladera-en/Ladera-Solar.en.dint output/examples/Ladera-Solar.en.dint
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bilingual-examples
+          path: output/examples/*.dint
+          if-no-files-found: error
+
   windows:
     name: Windows x64
     runs-on: windows-latest
@@ -36,11 +53,11 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet publish Unified/Unified.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o output/windows
-      - run: Copy-Item output/windows/Dinter.exe output/windows/Instalar-Dinter-2.0.exe
+      - run: Copy-Item output/windows/Dinter.exe output/windows/Dinter-Windows-x64-Setup.exe
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-x64
-          path: output/windows/Instalar-Dinter-2.0.exe
+          path: output/windows/Dinter-Windows-x64-Setup.exe
           if-no-files-found: error
 
   desktop:

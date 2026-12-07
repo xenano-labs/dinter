@@ -12,6 +12,7 @@ public static class UiText
         get
         {
             string? language = Environment.GetEnvironmentVariable("DINTER_LANGUAGE");
+            if (string.IsNullOrWhiteSpace(language)) language = ReaderLanguage.Current.Code;
             if (string.IsNullOrWhiteSpace(language)) return CultureInfo.CurrentUICulture;
             try { return CultureInfo.GetCultureInfo(language); }
             catch (CultureNotFoundException) { return CultureInfo.CurrentUICulture; }

@@ -126,6 +126,12 @@
           }
         },
         {
+          "type": "audio",
+          "title": "Cover audio description",
+          "text": "The illustration shows rows of dark solar panels. On the right, a pale track runs across the hillside. Beyond the panels are green mountains and an orange sun.",
+          "resource": "recursos/cover-description.wav"
+        },
+        {
           "type": "link",
           "title": "Explore production",
           "page": "produccion",
@@ -461,12 +467,69 @@
               0
             ]
           }
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "title": "Video",
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "background": "#215747",
+            "radius": 8,
+            "padding": [
+              13,
+              19,
+              13,
+              19
+            ],
+            "margin": [
+              0,
+              0,
+              13,
+              0
+            ]
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "LADERA SOLAR",
+              "style": {
+                "fontSize": 14,
+                "foreground": "#FFFFFF",
+                "fontWeight": 700,
+                "margin": [
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Plant operations  / Video",
+              "style": {
+                "fontSize": 12,
+                "foreground": "#E4F0E7",
+                "fontWeight": 400,
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "video",
-          "title": "A view of the solar plant",
-          "text": "Animated cover illustration. Runs for 6 seconds with no audio. Requires an internet connection.",
-          "url": "https://raw.githubusercontent.com/xenano-labs/dinter/eabb7f9119afc27cf194c8735af7d2c069512490/Examples/media/ladera-solar.mp4"
+          "title": "A close-up of a flower",
+          "text": "Demonstration clip from MDN. Playback requires an internet connection.",
+          "url": "https://developer.mozilla.org/shared-assets/videos/flower.mp4"
         }
       ]
     }

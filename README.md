@@ -10,6 +10,8 @@ Dinter is designed so an AI assistant or program can **generate a document direc
 
 [Download a viewer](https://github.com/xenano-labs/dinter/releases) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1) · [Format specification](Spec/FORMAT.en.md)
 
+Use the language control in the reader header to switch the interface between English, Spanish and the system language. The document text remains in the language supplied by its author.
+
 ## Use Dinter with an LLM
 
 1. **Give it the format.** Share the [v1 JSON Schema](Spec/manifest.schema.json), a [sample manifest](Examples/ladera-en/manifest.json) and your data.
@@ -38,7 +40,7 @@ To reuse your design across reports, create **`.agents/skills/my-dinter-design/S
 2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
 3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
 
-With an internet connection, try **A view of the solar plant** in **Methodology**. It is a six-second, silent animation of the cover illustration. [MP4 source](Examples/media/ladera-solar.mp4?raw=1)
+On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. With an internet connection, open **Video** to play the MDN demonstration clip. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
@@ -57,7 +59,7 @@ Get the file for your device from [GitHub Releases](https://github.com/xenano-la
 
 | Platform | Installation and first launch | Verification |
 |---|---|---|
-| Windows x64 | Run **Instalar-Dinter-2.0.exe**. Double-click a .dint file or use **Open document**. | Both document modes were exercised in automated Windows viewer tests. |
+| Windows x64 | Run **Dinter-Windows-x64-Setup.exe**. Double-click a .dint file or use **Open document**. | Both document modes were exercised in automated Windows viewer tests. |
 | Android | Open the APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. In Dinter, choose **Open document**. | Tested on Android 16 in airplane mode. A user also confirmed the APK worked on their device. |
 | Linux | On Debian or Ubuntu, use your package installer to install the .deb for amd64 or arm64. From a terminal, use **sudo apt install ./Dinter-Linux-amd64.deb**, replacing the filename if you use ARM64. | The viewer was run from an extracted x64 package in Ubuntu. A full installer test is pending for both architectures. |
 | macOS | Download the ZIP for Apple Silicon or Intel, extract it, and move **Dinter.app** to **Applications**. | Cross-built preview bundles. Launch on macOS and Apple notarisation are pending. |
@@ -80,7 +82,7 @@ Interactive documents use a data model and native controls. The fixed-page mode 
 
 A printed 30-page report can become three views: **Overview**, **Explore the data** and **Methodology**. A reader can filter a shared table and open details when needed. This is an example of reducing what the reader has to read in sequence. The achievable reduction depends on the report.
 
-**Page count, disk size and memory use are separate measures.** The English Ladera Solar file holds three views, six data rows and one embedded illustration in **10,923 bytes**. The MP4 is retrieved separately when the reader plays it. A text-heavy PDF may be smaller than a Dinter document with substantial imagery. Compare equivalent information and media quality, measuring file size and viewer memory use separately.
+**Page count, disk size and memory use are separate measures.** The English Ladera Solar file holds three report views, a video demonstration, six data rows and an embedded illustration. The MP4 is retrieved separately when the reader plays it. A text-heavy PDF may be smaller than a Dinter document with substantial imagery. Compare equivalent information and media quality, measuring file size and viewer memory use separately.
 
 ### Compare the same synthetic dossier
 

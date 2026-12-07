@@ -57,6 +57,7 @@ public sealed partial class MainActivity
             "tabs" => Tabs(block),
             "progress" => Progress(block),
             "video" => Video(block),
+            "audio" => Audio(block),
             _ => Label(block.Title ?? block.Type)
         };
         return Styled(view, block.Style);
@@ -320,6 +321,52 @@ public sealed partial class MainActivity
         return panel;
     }
 
+    private LinearLayout Audio(Block block)
+    {
+        var panel = Column();
+        panel.AddView(Label(block.Title!, 20, true));
+        global::Android.Media.MediaPlayer? player = null;
+        panel.AddView(Action(UiText.Get("PlayAudio"), () =>
+        {
+            try
+            {
+                if (player is null)
+                {
+                    string path = System.IO.Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.wav");
+                    try
+                    {
+                        System.IO.File.WriteAllBytes(path, _publication!.Resources[block.Resource!]);
+                        using var recording = new Java.IO.File(path);
+                        player = global::Android.Media.MediaPlayer.Create(this, Uri.FromFile(recording))
+                            ?? throw new System.IO.IOException("Could not initialise audio.");
+                        _audio.Add((player, path));
+                    }
+                    finally
+                    {
+                        if (player is null) System.IO.File.Delete(path);
+                    }
+                }
+                if (player.IsPlaying) player.SeekTo(0);
+                player.Start();
+            }
+            catch (Exception error) when (error is System.IO.IOException or Java.IO.IOException or UnauthorizedAccessException or
+                Java.Lang.IllegalStateException or InvalidOperationException)
+            {
+                Toast.MakeText(this, UiText.Get("AudioPlaybackFailed"), ToastLength.Short)!.Show();
+            }
+        }));
+        panel.AddView(Action(UiText.Get("StopAudio"), () =>
+        {
+            if (player is { IsPlaying: true })
+            {
+                player.Pause();
+                player.SeekTo(0);
+            }
+        }));
+        panel.AddView(Label(block.Text!, 14, color: Muted));
+        return panel;
+    }
+
     private LinearLayout Video(Block block)
     {
         var panel = Column();
@@ -327,15 +374,33 @@ public sealed partial class MainActivity
         panel.AddView(Label(UiText.Get("PlaybackOnline"), 13, color: Muted));
         var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
         var media = new MediaController(this);
-        var play = Action(UiText.Get("Play"), () =>
+        var play = Action(UiText.Get("Play"), () => { });
+        play.Click += (_, _) =>
         {
+            play.Enabled = false;
+            play.Text = UiText.Get("OpeningVideo");
             video.Visibility = ViewStates.Visible;
             video.SetMediaController(media);
             video.SetVideoURI(Uri.Parse(block.Url!));
+        };
+        video.Prepared += (_, _) =>
+        {
+            play.Visibility = ViewStates.Gone;
             video.Start();
-        });
+        };
+        video.Error += (_, args) =>
+        {
+            args.Handled = true;
+            video.Visibility = ViewStates.Gone;
+            play.Text = UiText.Get("Play");
+            play.Enabled = true;
+            play.Visibility = ViewStates.Visible;
+            Toast.MakeText(this, UiText.Get("VideoPlaybackFailed"), ToastLength.Short)!.Show();
+        };
         panel.AddView(play);
         panel.AddView(video, -1, Dp(220));
+        if (!string.IsNullOrWhiteSpace(block.Text))
+            panel.AddView(Label(block.Text, 14, color: Muted));
         _videos.Add(video);
         return panel;
     }

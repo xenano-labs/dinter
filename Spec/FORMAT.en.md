@@ -10,7 +10,11 @@ PNG and JPEG resources have a maximum dimension of 16,000 pixels per side and a 
 
 A manifest declares pages, blocks and optional datasets. A selector chooses a value, a table can filter by that value, and a metric evaluates matching rows in the reader session. Include a stable ID for any page or block referenced by another component. The package stores the document and its assets. Filter selections and comparisons are session state.
 
-### Input fields
+### Embedded audio
+
+An audio block uses a title, a transcript in text and a resource under recursos/. The resource is a standard PCM WAV with a 44-byte header, 16-bit samples, one or two channels, and a sample rate from 8 to 48 kHz. The recording is included in the .dint and plays offline with a compatible reader. Audio starts when the reader requests playback.
+
+## Input fields
 
 An `input` block requires `id`, `title` and `inputKind`. Use `text`, `multiline`, `number`, `date`, `time`, `email`, `tel`, `url`, `color`, `checkbox`, `switch` or `range`. Use `selector` for a list of predefined options. The reader uses text controls for date, time and colour entry. Android supplies the appropriate keyboard where available.
 

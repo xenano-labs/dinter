@@ -8,8 +8,14 @@ string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dint" : args[0]
 byte[] original = SHA256.HashData(File.ReadAllBytes(sample));
 var document = Package.Open(sample);
 var session = new ReaderSession(document.Definition);
+Need(document.Definition.AllBlocks().Count(block => block.Type == "video") == 1 &&
+    document.Definition.Pages.Single(page => page.Id == "video").Blocks.Any(block => block.Type == "video"),
+    "Video has a dedicated view");
+var audio = document.Definition.Pages[0].Blocks.Single(block => block.Type == "audio");
+Need(audio.Text is { Length: > 0 } && document.Resources[audio.Resource!].AsSpan(8, 4).SequenceEqual("WAVE"u8),
+    "The cover has a transcript and a packaged WAV recording");
 Block ById(string id) => document.Definition.AllBlocks().Single(block => block.Id == id);
-Need(document.Resources.Count == 1 && document.Definition.Pages.Length == 3, "Cover and three views");
+Need(document.Resources.Count == 2 && document.Definition.Pages.Length == 4, "Cover, production, methodology and video");
 Need(session.Visible(ById("sectores")).Count == 6 && session.Measure(ById("energia")) == "776 MWh", "Initial indicators");
 session.Choose(ById("estado"), 2);
 Need(session.Visible(ById("sectores")).Count == 2 && session.Measure(ById("energia")) == "223 MWh", "Filtered total");

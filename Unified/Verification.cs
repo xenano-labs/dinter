@@ -34,7 +34,7 @@ internal static class Verification
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);
 
-    internal static async Task<int> RunAsync(string interactive, string fixedLayout, string html, string folder)
+    internal static async Task<int> RunAsync(string interactive, string fixedLayout, string html, string folder, string? audioExample)
     {
         Directory.CreateDirectory(folder);
         string log = Path.Combine(folder, "resultado.txt");
@@ -84,6 +84,22 @@ internal static class Verification
                 ((MainWindow)fromExplorer.Current!).PublishButton.Visibility == Visibility.Visible,
                 "Apertura directa de HTML desde el modo fijo, con guardado opcional");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(fixedLayout), Hash(html) }), "Archivos en solo lectura");
+
+            if (audioExample is not null)
+            {
+                Require(normal.TryOpen(audioExample), "Open the narrated sample");
+                var narration = Nodes(normal.ContentHost).OfType<DocumentAudio>().Single();
+                var play = Nodes(narration).OfType<Button>().Single(button => Equals(button.Content, "Escuchar audio"));
+                var stop = Nodes(narration).OfType<Button>().Single(button => Equals(button.Content, "Detener audio"));
+                play.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, play));
+                Require(stop.IsEnabled, "Start audio from the embedded WAV");
+                stop.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, stop));
+                Require(!stop.IsEnabled, "Stop the embedded recording");
+                var video = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "video"));
+                video.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, video));
+                Require(Nodes(normal.ContentHost).OfType<DocumentVideo>().Count() == 1, "Video has its own view");
+                Capture(normal.Surface, folder, "video-flor");
+            }
 
             string executable = Environment.ProcessPath!;
             string installed = Installer.CopyViewer(executable, Path.Combine(folder, "instalación aislada"), Setup.ExecutableName);

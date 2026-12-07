@@ -30,6 +30,7 @@ public sealed partial class MainActivity : Activity
     private int _generation;
     private readonly List<Action> _refresh = [];
     private readonly List<VideoView> _videos = [];
+    private readonly List<(global::Android.Media.MediaPlayer Player, string File)> _audio = [];
     private readonly Stack<(string Page, int Scroll)> _history = new();
 
     protected override void OnCreate(Bundle? state)
@@ -287,5 +288,13 @@ public sealed partial class MainActivity : Activity
     {
         foreach (VideoView video in _videos) video.StopPlayback();
         _videos.Clear();
+        foreach (var (player, file) in _audio)
+        {
+            player.Release();
+            player.Dispose();
+            try { File.Delete(file); }
+            catch (IOException) { }
+        }
+        _audio.Clear();
     }
 }

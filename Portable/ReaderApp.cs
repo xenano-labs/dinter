@@ -8,7 +8,7 @@ using Avalonia.Themes.Fluent;
 
 namespace Dinter.Portable;
 
-public sealed class ReaderApp : Application
+public class ReaderApp : Application
 {
     public override void Initialize()
     {
@@ -36,9 +36,11 @@ public sealed class ReaderApp : Application
         Styles.Add(pressed);
     }
 
+    protected virtual ReaderView CreateReaderView() => new();
+
     public override void OnFrameworkInitializationCompleted()
     {
-        var view = new ReaderView();
+        var view = CreateReaderView();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new Window

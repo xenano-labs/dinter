@@ -126,6 +126,12 @@
           }
         },
         {
+          "type": "audio",
+          "title": "Cover audio description",
+          "text": "The illustration shows rows of dark solar panels. On the right, a pale track runs across the hillside. Beyond the panels are green mountains and an orange sun.",
+          "resource": "recursos/cover-description.wav"
+        },
+        {
           "type": "link",
           "title": "Explore production",
           "page": "produccion",

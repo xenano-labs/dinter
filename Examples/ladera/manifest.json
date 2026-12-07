@@ -126,6 +126,12 @@
           }
         },
         {
+          "type": "audio",
+          "title": "Audiodescripción de la portada",
+          "text": "La ilustración muestra varias filas de paneles solares oscuros. A la derecha, un camino claro cruza la ladera. Detrás de los paneles se ven montañas verdes y un sol naranja.",
+          "resource": "recursos/cover-description.wav"
+        },
+        {
           "type": "link",
           "title": "Explorar la producción",
           "page": "produccion",

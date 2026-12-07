@@ -20,6 +20,7 @@ public sealed partial class ReaderView
             "link" when block.Page is { } page => Button(block.Title!, () => Navigate(page)),
             "link" => Button(block.Title!, async () => await OpenLinkAsync(block.Url!)),
             "video" => VideoLink(block),
+            "audio" => AudioLink(block),
             "section" => new Expander { Header = block.Title, IsExpanded = block.Default == 1, Content = Group(block),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch },
             "tabs" => new TabControl { ItemsSource = block.Blocks!.Select(tab => new TabItem { Header = tab.Title, Content = Render(tab) }).ToArray(),
@@ -44,6 +45,51 @@ public sealed partial class ReaderView
         if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme is "https" or "http" &&
             TopLevel.GetTopLevel(this)?.Launcher is { } launcher && !await launcher.LaunchUriAsync(uri))
             Notice(UiText.Get("OpenLinkError"));
+    }
+
+    private StackPanel AudioLink(Block block)
+    {
+        var view = new StackPanel { Spacing = 6 };
+        view.Children.Add(Text(block.Title!, 18, bold: true));
+        byte[] content = _interactive!.Resources[block.Resource!];
+        string? path = null;
+        view.Children.Add(Button(UiText.Get("PlayAudio"), async () =>
+        {
+            if (_playAudio is not null)
+            {
+                StopAudio();
+                _playingAudio = _playAudio(content);
+                if (_playingAudio is null) Notice(UiText.Get("AudioPlaybackFailed"));
+                return;
+            }
+            if (TopLevel.GetTopLevel(this) is not { } top) return;
+            try
+            {
+                if (path is null)
+                {
+                    string file = Path.Combine(Path.GetTempPath(), $"Dinter-{Guid.NewGuid():N}.wav");
+                    File.WriteAllBytes(file, content);
+                    _audioFiles.Add(file);
+                    path = file;
+                }
+                using var item = await top.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+                if (item is null || !await top.Launcher.LaunchFileAsync(item))
+                    Notice(UiText.Get("AudioPlaybackFailed"));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                Notice(UiText.Get("AudioPlaybackFailed"));
+            }
+        }));
+        if (_playAudio is not null) view.Children.Add(Button(UiText.Get("StopAudio"), StopAudio));
+        view.Children.Add(Text(block.Text!));
+        return view;
+    }
+
+    private void StopAudio()
+    {
+        _playingAudio?.Dispose();
+        _playingAudio = null;
     }
 
     private StackPanel VideoLink(Block block)

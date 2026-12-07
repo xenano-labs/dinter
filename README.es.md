@@ -40,7 +40,7 @@ Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-dis
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
-Con conexión, abre **Vídeo** para reproducir el clip de demostración de MDN. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
+En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la ilustración sin conexión. La transcripción está debajo del control. Con conexión, abre **Vídeo** para reproducir el clip de demostración de MDN. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 

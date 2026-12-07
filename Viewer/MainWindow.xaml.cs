@@ -335,6 +335,7 @@ public partial class MainWindow : Window
             "section" => RenderSection(block),
             "image" => RenderImage(block),
             "video" => Card(new DocumentVideo(block), 11),
+            "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" => Action(block.Title!, () => Follow(block)),
             _ => throw new InvalidOperationException($"Bloque no admitido: {block.Type}.")
         };

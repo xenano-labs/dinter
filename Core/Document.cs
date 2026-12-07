@@ -228,6 +228,12 @@ public static class Contract
                         "Una imagen requiere una ruta local PNG o JPEG y una descripción.");
                     resources.Add(block.Resource);
                     break;
+                case "audio":
+                    Need(block.Resource is not null && ResourcePath(block.Resource, audio: true) &&
+                        !string.IsNullOrWhiteSpace(block.Title) && !string.IsNullOrWhiteSpace(block.Text),
+                        "Un audio requiere un WAV local, un título y una transcripción.");
+                    resources.Add(block.Resource);
+                    break;
                 case "video":
                     Need(!string.IsNullOrWhiteSpace(block.Title) && TryVideoUrl(block.Url, out _),
                         "Un vídeo requiere título y una URL HTTPS absoluta a un archivo MP4.");
@@ -354,13 +360,14 @@ public static class Contract
     private static bool ValidId(string? text) => !string.IsNullOrWhiteSpace(text)
         && text.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 
-    internal static bool ResourcePath(string path)
+    internal static bool ResourcePath(string path, bool audio = false)
     {
         string[] parts = path.Split('/');
         return parts.Length >= 2 && parts[0] == "recursos"
             && parts.Skip(1).All(part => part.Length > 0 && part is not "." and not ".." && part.All(character =>
                 char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_'))
-            && Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg";
+            && (audio ? Path.GetExtension(path).Equals(".wav", StringComparison.OrdinalIgnoreCase) :
+                Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg");
     }
 
     internal static void Need([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)

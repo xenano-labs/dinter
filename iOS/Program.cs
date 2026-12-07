@@ -1,4 +1,5 @@
 using Avalonia.iOS;
+using AVFoundation;
 using Dinter.Portable;
 using Foundation;
 using UIKit;
@@ -16,6 +17,21 @@ internal static class Program
 }
 
 [Register(nameof(AppDelegate))]
-public sealed class AppDelegate : AvaloniaAppDelegate<ReaderApp>
+public sealed class AppDelegate : AvaloniaAppDelegate<IosReaderApp>
 {
+}
+
+public sealed class IosReaderApp : ReaderApp
+{
+    protected override ReaderView CreateReaderView() => new(PlayAudio);
+
+    private static IDisposable? PlayAudio(byte[] content)
+    {
+        using var recording = NSData.FromArray(content);
+        var player = AVAudioPlayer.FromData(recording, out _);
+        if (player is null) return null;
+        if (player.Play()) return player;
+        player.Dispose();
+        return null;
+    }
 }

@@ -245,6 +245,7 @@
             "table",
             "metric",
             "image",
+            "audio",
             "video",
             "link"
           ]
@@ -332,7 +333,7 @@
         },
         "resource": {
           "type": "string",
-          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$"
+          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][aA][vV])$"
         }
       },
       "required": [
@@ -449,7 +450,17 @@
             "required": [
               "resource",
               "text"
-            ]
+            ],
+            "properties": { "resource": { "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "audio" } } },
+          "then": {
+            "required": ["title", "text", "resource"],
+            "properties": {
+              "resource": { "pattern": "^recursos/([a-zA-Z0-9._-]+/)*[a-zA-Z0-9._-]+\\.[wW][aA][vV]$" }
+            }
           }
         },
         {

@@ -23,6 +23,9 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly List<Action> _refresh = [];
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
+    private readonly List<string> _audioFiles = [];
+    private readonly Func<byte[], IDisposable?>? _playAudio;
+    private IDisposable? _playingAudio;
     private readonly Bitmap? _brandIcon;
     private readonly Button _open;
     private readonly Button _language;
@@ -34,8 +37,9 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private bool _busy;
     private bool _disposed;
 
-    public ReaderView()
+    public ReaderView(Func<byte[], IDisposable?>? playAudio = null)
     {
+        _playAudio = playAudio;
         var header = new DockPanel { LastChildFill = true };
         _open = Button(UiText.OpenDocument, async () => await PickAsync());
         _open.Classes.Add("primary");
@@ -198,6 +202,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void ResetBody(bool horizontal = false)
     {
+        StopAudio();
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
         _bitmaps.Clear();
@@ -281,6 +286,11 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_disposed) return;
         _disposed = true;
         _brandIcon?.Dispose();
+        foreach (string file in _audioFiles)
+        {
+            try { File.Delete(file); }
+            catch (IOException) { }
+        }
         _fixed?.Dispose();
         ResetBody();
     }

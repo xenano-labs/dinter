@@ -465,4 +465,16 @@
   <data name="VideoPlaybackFailed" xml:space="preserve">
     <value>The video could not be played. Check the connection or try again.</value>
   </data>
+  <data name="InvalidAudio" xml:space="preserve">
+    <value>The recording must be a standard 16-bit PCM WAV file.</value>
+  </data>
+  <data name="PlayAudio" xml:space="preserve">
+    <value>Play audio</value>
+  </data>
+  <data name="StopAudio" xml:space="preserve">
+    <value>Stop audio</value>
+  </data>
+  <data name="AudioPlaybackFailed" xml:space="preserve">
+    <value>The recording could not be played.</value>
+  </data>
 </root>

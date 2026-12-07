@@ -49,6 +49,10 @@ Un .dint es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cu
 
 El manifiesto declara `format: "interactive-document"` y `version: 1`. Requiere un título y al menos una página. Cada página contiene un identificador, un título y bloques en orden de lectura. Los identificadores admiten letras ASCII, números, guion y guion bajo. Los identificadores de página son únicos. Los identificadores de bloque que se declaren son únicos en todo el documento. Se rechazan las versiones o tipos de bloque desconocidos, las propiedades sin definir y los nombres JSON duplicados.
 
+### Audio integrado
+
+Un bloque de tipo audio contiene un título, una transcripción en text y una ruta resource bajo recursos/. El recurso es un WAV PCM estándar con cabecera de 44 bytes, muestras de 16 bits, uno o dos canales y frecuencia de 8 a 48 kHz. La grabación se incluye en el .dint y se reproduce sin conexión en un lector compatible cuando la persona pulsa el control.
+
 ### Datos
 
 `data` es un mapa de conjuntos de datos. Cada conjunto declara `fields` y `rows`. Los campos tienen `id`, `label` y `type` (`text`, `number` o `boolean`), y pueden declarar `unit`. Una fila asigna valores a los identificadores de campo. Un valor omitido o `null` es un dato ausente. Los números deben poder representarse como decimales .NET. El visor presenta los números con el formato regional español.

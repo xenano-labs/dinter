@@ -40,7 +40,7 @@ To reuse your design across reports, create **`.agents/skills/my-dinter-design/S
 2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
 3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
 
-With an internet connection, open **Video** to play the MDN demonstration clip. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
+On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. With an internet connection, open **Video** to play the MDN demonstration clip. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 

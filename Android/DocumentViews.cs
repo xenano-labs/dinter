@@ -57,6 +57,7 @@ public sealed partial class MainActivity
             "tabs" => Tabs(block),
             "progress" => Progress(block),
             "video" => Video(block),
+            "audio" => Audio(block),
             _ => Label(block.Title ?? block.Type)
         };
         return Styled(view, block.Style);
@@ -317,6 +318,52 @@ public sealed partial class MainActivity
         if (block.Value is { } progress)
             bar.Progress = (int)Math.Round(1000 * (progress - block.Minimum!.Value) / (block.Maximum!.Value - block.Minimum.Value));
         panel.AddView(bar);
+        return panel;
+    }
+
+    private LinearLayout Audio(Block block)
+    {
+        var panel = Column();
+        panel.AddView(Label(block.Title!, 20, true));
+        global::Android.Media.MediaPlayer? player = null;
+        panel.AddView(Action(UiText.Get("PlayAudio"), () =>
+        {
+            try
+            {
+                if (player is null)
+                {
+                    string path = System.IO.Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.wav");
+                    try
+                    {
+                        System.IO.File.WriteAllBytes(path, _publication!.Resources[block.Resource!]);
+                        using var recording = new Java.IO.File(path);
+                        player = global::Android.Media.MediaPlayer.Create(this, Uri.FromFile(recording))
+                            ?? throw new System.IO.IOException("Could not initialise audio.");
+                        _audio.Add((player, path));
+                    }
+                    finally
+                    {
+                        if (player is null) System.IO.File.Delete(path);
+                    }
+                }
+                if (player.IsPlaying) player.SeekTo(0);
+                player.Start();
+            }
+            catch (Exception error) when (error is System.IO.IOException or Java.IO.IOException or UnauthorizedAccessException or
+                Java.Lang.IllegalStateException or InvalidOperationException)
+            {
+                Toast.MakeText(this, UiText.Get("AudioPlaybackFailed"), ToastLength.Short)!.Show();
+            }
+        }));
+        panel.AddView(Action(UiText.Get("StopAudio"), () =>
+        {
+            if (player is { IsPlaying: true })
+            {
+                player.Pause();
+                player.SeekTo(0);
+            }
+        }));
+        panel.AddView(Label(block.Text!, 14, color: Muted));
         return panel;
     }
 

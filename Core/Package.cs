@@ -54,7 +54,7 @@ public static class Package
         foreach (ZipArchiveEntry entry in archive.Entries)
         {
             string name = entry.FullName;
-            Contract.Need(name == Manifest || Contract.ResourcePath(name), $"Entrada de paquete no admitida: {name}.");
+            Contract.Need(name == Manifest || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true), $"Entrada de paquete no admitida: {name}.");
             Contract.Need(index.TryAdd(name, entry), $"Entrada repetida: {name}.");
             Contract.Need(entry.Length >= 0 && entry.Length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
             total += entry.Length;
@@ -69,7 +69,7 @@ public static class Package
         foreach (string name in expected)
         {
             byte[] content = Read(index[name], MaxResource);
-            ValidateImage(name, content);
+            ValidateResource(name, content);
             resources.Add(name, content);
         }
         return new PublishedDocument(definition, resources, manifestContent);
@@ -91,7 +91,7 @@ public static class Package
             long length = new FileInfo(file).Length;
             Contract.Need(length <= MaxResource && length <= MaxTotal - total, $"El tamaño de {name} excede el límite.");
             byte[] content = File.ReadAllBytes(file);
-            ValidateImage(name, content);
+            ValidateResource(name, content);
             assets.Add(name, content);
             total += content.Length;
         }
@@ -161,6 +161,12 @@ public static class Package
         stream.ReadExactly(bytes);
         Contract.Need(stream.ReadByte() == -1, $"El tamaño real de {entry.FullName} no es válido.");
         return bytes;
+    }
+
+    private static void ValidateResource(string name, byte[] content)
+    {
+        if (Contract.ResourcePath(name, audio: true)) WaveAudio.Validate(content);
+        else ValidateImage(name, content);
     }
 
     internal static void ValidateImage(string name, byte[] bytes)

@@ -21,21 +21,35 @@ public sealed partial class MainActivity : Activity
     private LinearLayout _content = null!;
     private LinearLayout _navigation = null!;
     private ScrollView _scroll = null!;
-    private PublishedDocument? _publication;
-    private ReaderSession? _session;
-    private Uri? _opened;
-    private string? _page;
-    private int _generation;
+    private LinearLayout _tabHeaders = null!;
+    private HorizontalScrollView _tabScroll = null!;
+    private readonly List<ReaderTab> _tabs = [];
+    private ReaderTab _active = new();
+    private PublishedDocument? _publication => _active.Document;
+    private ReaderSession? _session => _active.Session;
+    private string? _page { get => _active.Page; set => _active.Page = value; }
+    private Stack<(string Page, int Scroll)> _history => _active.History;
+    private bool _destroyed;
     private readonly List<Action> _refresh = [];
     private readonly List<VideoView> _videos = [];
     private readonly List<(global::Android.Media.MediaPlayer Player, string File)> _audio = [];
-    private readonly Stack<(string Page, int Scroll)> _history = new();
+
+    private sealed class ReaderTab
+    {
+        internal Uri? Source { get; set; }
+        internal PublishedDocument? Document { get; set; }
+        internal ReaderSession? Session { get; set; }
+        internal string? Page { get; set; }
+        internal int Scroll { get; set; }
+        internal Stack<(string Page, int Scroll)> History { get; } = new();
+    }
 
     protected override void OnCreate(Bundle? state)
     {
         base.OnCreate(state);
         if (Resources?.Configuration?.Locales?.Get(0)?.ToLanguageTag() is { Length: > 0 } language)
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
+        _tabs.Add(_active);
         BuildShell();
         if (OperatingSystem.IsAndroidVersionAtLeast(35))
         {
@@ -43,9 +57,10 @@ public sealed partial class MainActivity : Activity
             Window?.InsetsController?.SetSystemBarsAppearance(lightStatus, lightStatus);
         }
         ShowWelcome();
-        string? saved = state?.GetString("document");
-        if (saved is not null && Uri.Parse(saved) is { } uri)
-            _ = OpenAsync(uri, state?.GetString("page"));
+        if (state?.GetStringArray("tabSources") is { Length: > 0 } sources)
+            _ = RestoreTabsAsync(sources, state.GetStringArray("tabPages") ?? [], state.GetString("document"));
+        else if (state?.GetString("document") is { } saved && Uri.Parse(saved) is { } uri)
+            _ = OpenAsync(uri, state.GetString("page"));
         else HandleIntent(Intent);
     }
 
@@ -73,13 +88,16 @@ public sealed partial class MainActivity : Activity
     protected override void OnSaveInstanceState(Bundle outState)
     {
         base.OnSaveInstanceState(outState);
-        outState.PutString("document", _opened?.ToString());
+        var open = _tabs.Where(tab => tab.Document is not null && tab.Source is not null).ToArray();
+        outState.PutStringArray("tabSources", open.Select(tab => tab.Source!.ToString()!).ToArray());
+        outState.PutStringArray("tabPages", open.Select(tab => tab.Page ?? "").ToArray());
+        outState.PutString("document", _active.Source?.ToString());
         outState.PutString("page", _page);
     }
 
     protected override void OnDestroy()
     {
-        _generation++;
+        _destroyed = true;
         StopVideos();
         base.OnDestroy();
     }
@@ -105,6 +123,19 @@ public sealed partial class MainActivity : Activity
         header.AddView(language, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
         header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
         root.AddView(header);
+        var tabs = Row();
+        tabs.SetPadding(Dp(12), Dp(5), Dp(12), 0);
+        _tabScroll = new HorizontalScrollView(this);
+        _tabHeaders = Row();
+        _tabScroll.AddView(_tabHeaders);
+        tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
+        string newLabel = UiText.Get("NewDocumentTab");
+        var newTab = Action("+", NewTab);
+        newTab.ContentDescription = newLabel;
+        newTab.TooltipText = newLabel;
+        tabs.AddView(newTab, Dp(48), -2);
+        root.AddView(tabs);
+        ShowTabs();
         _navigation = Column();
         _navigation.SetPadding(Dp(14), Dp(8), Dp(14), 0);
         root.AddView(_navigation);
@@ -135,11 +166,9 @@ public sealed partial class MainActivity : Activity
     {
         if (code == ReaderLanguage.Current.Code) return;
         ReaderLanguage.Current.Code = code;
-        int offset = _scroll.ScrollY;
+        _active.Scroll = _scroll.ScrollY;
         BuildShell();
-        if (_publication is not null && _page is { } id)
-            ShowPage(_publication.Definition.Pages.Single(page => page.Id == id), offset);
-        else ShowWelcome();
+        RenderActive();
     }
 
     private void Pick()
@@ -165,9 +194,104 @@ public sealed partial class MainActivity : Activity
         if (intent?.Action == Intent.ActionView && intent.Data is { Scheme: "content" } uri) _ = OpenAsync(uri);
     }
 
-    private async Task OpenAsync(Uri uri, string? page = null)
+    private async Task RestoreTabsAsync(string[] sources, string[] pages, string? activeSource)
     {
-        int generation = ++_generation;
+        for (int i = 0; i < sources.Length && !_destroyed; i++)
+            if (Uri.Parse(sources[i]) is { Scheme: "content" } uri)
+                await OpenAsync(uri, pages.ElementAtOrDefault(i), select: false);
+        if (_tabs.Find(tab => tab.Source?.ToString() == activeSource) is { } saved) SelectTab(saved);
+    }
+
+    private ReaderTab AddTab()
+    {
+        var tab = new ReaderTab();
+        _tabs.Add(tab);
+        return tab;
+    }
+
+    private void NewTab() => SelectTab(_tabs.Find(tab => tab.Source is null) ?? AddTab());
+
+    private void SelectTab(ReaderTab tab)
+    {
+        if (ReferenceEquals(tab, _active)) return;
+        _active.Scroll = _scroll.ScrollY;
+        _active = tab;
+        RenderActive();
+        ShowTabs();
+    }
+
+    private void CloseTab(ReaderTab tab)
+    {
+        int index = _tabs.IndexOf(tab);
+        if (index < 0) return;
+        _tabs.RemoveAt(index);
+        if (_tabs.Count == 0) AddTab();
+        if (ReferenceEquals(tab, _active)) SelectTab(_tabs[Math.Min(index, _tabs.Count - 1)]);
+        else ShowTabs();
+    }
+
+    private void ShowTabs()
+    {
+        _tabHeaders.RemoveAllViews();
+        foreach (ReaderTab tab in _tabs)
+        {
+            bool selected = ReferenceEquals(tab, _active);
+            string title = tab.Document?.Definition.Title ?? UiText.Get("NewDocumentTab");
+            var tabButton = Action(title, () => SelectTab(tab), primary: selected);
+            tabButton.ContentDescription = title;
+            tabButton.Selected = selected;
+            tabButton.SetMaxWidth(Dp(145));
+            tabButton.SetSingleLine();
+            tabButton.Ellipsize = global::Android.Text.TextUtils.TruncateAt.End;
+            var close = Action("×", () => CloseTab(tab));
+            close.ContentDescription = UiText.Format("CloseNamedTab", title);
+            var pair = Row();
+            pair.AddView(tabButton);
+            pair.AddView(close, Dp(48), -2);
+            _tabHeaders.AddView(pair, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(6) });
+            if (selected) _tabScroll.Post(() =>
+            {
+                if (pair.Parent == _tabHeaders && ReferenceEquals(tab, _active))
+                {
+                    if (pair.Right > _tabScroll.ScrollX + _tabScroll.Width)
+                        _tabScroll.ScrollTo(pair.Right - _tabScroll.Width, 0);
+                    else if (pair.Left < _tabScroll.ScrollX)
+                        _tabScroll.ScrollTo(pair.Left, 0);
+                }
+            });
+        }
+    }
+
+    private void RenderActive()
+    {
+        if (_publication is { } publication)
+        {
+            var pages = publication.Definition.Pages;
+            ShowPage(pages.FirstOrDefault(page => page.Id == _page) ?? pages[0], _active.Scroll);
+        }
+        else
+        {
+            StopVideos();
+            _refresh.Clear();
+            _navigation.RemoveAllViews();
+            _content.RemoveAllViews();
+            ShowWelcome();
+            _scroll.ScrollTo(0, 0);
+        }
+    }
+
+    private async Task OpenAsync(Uri uri, string? page = null, bool select = true)
+    {
+        if (_tabs.Find(tab => tab.Source?.Equals(uri) == true) is { } existing)
+        {
+            if (select) SelectTab(existing);
+            return;
+        }
+
+        ReaderTab target = _active.Source is null ? _active : AddTab();
+        target.Source = uri;
+        if (select) SelectTab(target);
+        else ShowTabs();
         string file = Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}{Contract.Extension}");
         try
         {
@@ -187,18 +311,20 @@ public sealed partial class MainActivity : Activity
                 }
                 return Package.Open(file);
             });
-            if (generation != _generation) return;
-            _opened = uri;
-            _publication = document;
-            _history.Clear();
-            Document definition = document.Definition;
-            _session = new ReaderSession(definition);
-            ShowPage(definition.Pages.FirstOrDefault(entry => entry.Id == page) ?? definition.Pages[0]);
+            if (_destroyed || !_tabs.Contains(target)) return;
+            target.Document = document;
+            target.Session = new ReaderSession(document.Definition);
+            target.Page = page;
+            if (ReferenceEquals(target, _active)) RenderActive();
+            ShowTabs();
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
             or Java.IO.IOException or Java.Lang.SecurityException or ArgumentException or JsonException)
         {
-            if (generation == _generation && !IsFinishing)
+            if (_destroyed || !_tabs.Contains(target)) return;
+            target.Source = null;
+            ShowTabs();
+            if (ReferenceEquals(target, _active) && !IsFinishing)
                 new AlertDialog.Builder(this).SetTitle(UiText.Get("OpenError"))!
                     .SetMessage(error.Message)!.SetPositiveButton(UiText.Get("Close"), (_, _) => { })!.Show();
         }
@@ -231,7 +357,13 @@ public sealed partial class MainActivity : Activity
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
         _content.AddView(Styled(body, page.Style));
-        _scroll.Post(() => _scroll.ScrollTo(0, position));
+        ReaderTab displayed = _active;
+        ScrollView scroll = _scroll;
+        scroll.Post(() =>
+        {
+            if (ReferenceEquals(_active, displayed) && ReferenceEquals(scroll, _scroll) && _page == page.Id)
+                scroll.ScrollTo(0, position);
+        });
     }
 
     private void Navigate(string id)

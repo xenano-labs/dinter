@@ -74,7 +74,7 @@ internal static class Installer
         return window;
     }
 
-    internal static string CopyViewer(string source, string directory, string viewerName = ViewerName)
+    internal static string CopyViewer(string source, string directory, string viewerName = ViewerName, bool overwrite = true)
     {
         Directory.CreateDirectory(directory);
         string target = Path.Combine(directory, viewerName);
@@ -82,7 +82,7 @@ internal static class Installer
         try
         {
             File.Copy(source, pending);
-            try { File.Move(pending, target, true); }
+            try { File.Move(pending, target, overwrite); }
             catch (Exception error) when ((error is IOException or UnauthorizedAccessException) && IsInUse(target, error))
             {
                 throw new ViewerInUseException(error);

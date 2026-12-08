@@ -43,7 +43,8 @@ internal static class Verification
             var interactiveRouter = new DocumentRouter(showWindows: false);
             Require(await interactiveRouter.StartAsync([interactive]) && interactiveRouter.Current is not null,
                 "Apertura inicial de un documento de la beta con el argumento del Explorador");
-            var normal = interactiveRouter.Current!;
+            var workspace = interactiveRouter.Current!;
+            var normal = workspace.ActiveView;
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
             normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
@@ -59,13 +60,26 @@ internal static class Verification
             Capture(normal.Surface, folder, "detalle-volver");
             back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, back));
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Back keeps navigation across language changes");
+            var filter = Nodes(normal.ContentHost).OfType<ComboBox>().Single(box => Equals(box.Tag, "estado"));
+            filter.SelectedIndex = 2;
             var drop = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html });
-            Require(await normal.OpenDroppedDocumentAsync(drop) &&
-                normal.PublishButton.Visibility == Visibility.Visible,
-                "Arrastrar HTML al visor, con guardado opcional");
-            Require(await normal.OpenDocumentAsync(interactive) &&
-                Nodes(normal.ContentHost).OfType<ComboBox>().Any(),
-                "Volver al documento interactivo después de abrir HTML");
+            Require(await normal.OpenDroppedDocumentAsync(drop) && workspace.DocumentCount == 2 &&
+                workspace.ActiveView.PublishButton.Visibility == Visibility.Visible,
+                "Arrastrar HTML abre otra pestaña con guardado opcional");
+            workspace.SwitchTab(-1);
+            Require(ReferenceEquals(workspace.ActiveView, normal) &&
+                filter.SelectedIndex == 2 &&
+                Nodes(normal.ContentHost).OfType<TextBlock>().Any(label => label.Text == "223 MWh"),
+                "Cambiar de pestaña conserva el documento, el filtro y el total");
+            workspace.SwitchTab(1);
+            Require(workspace.ActiveView.PublishButton.Visibility == Visibility.Visible,
+                "Volver a la pestaña HTML conserva su vista");
+            Require(await workspace.OpenDocumentAsync(interactive) && ReferenceEquals(workspace.ActiveView, normal) &&
+                workspace.DocumentCount == 2, "Abrir un documento existente activa su pestaña");
+            workspace.SwitchTab(1);
+            Capture((FrameworkElement)workspace.Content, folder, "pestanas");
+            workspace.CloseActiveTab();
+            Require(workspace.DocumentCount == 1 && ReferenceEquals(workspace.ActiveView, normal), "Cerrar la pestaña HTML conserva la interactiva");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
 
             if (audioExample is not null)
@@ -94,16 +108,26 @@ internal static class Verification
                 Setup.ShouldSetClassDefault(Setup.BetaId) && !Setup.ShouldSetClassDefault("Otro.Visor"),
                 "Arranque del instalador y tratamiento del visor anterior");
             string registry = TestRegistry(installed, folder);
-            var installer = Setup.CreateWindow(executable, _ => { }, _ => true);
+            string chosen = Path.Combine(folder, "carpeta elegida");
+            var installer = Setup.CreateWindow(executable, _ => { }, (source, directory, shortcut) =>
+            {
+                Require(source == executable && directory == chosen && shortcut, "Opciones seleccionadas en el instalador");
+                return new(Path.Combine(directory, Setup.ExecutableName), true);
+            }, (_, _) => chosen, folder, false);
             var installUi = (FrameworkElement)installer.Content;
-            Capture(installUi, folder, "instalador", 590, 190);
+            Capture(installUi, folder, "instalador", 590, 310);
+            var browse = Nodes(installUi).OfType<Button>().Single(button => Equals(button.Content, "Examinar…"));
+            browse.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, browse));
+            var shortcut = Nodes(installUi).OfType<CheckBox>().Single();
+            Require(shortcut.IsChecked == false, "El acceso directo se ofrece como opción");
+            shortcut.IsChecked = true;
             var install = Nodes(installUi).OfType<Button>().Single(button => Equals(button.Content, "Instalar"));
             install.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, install));
             Require(Nodes(installUi).OfType<Button>().Any(button => Equals(button.Content, "Abrir Dinter")),
                 "Confirmación de la instalación");
 
             File.WriteAllText(log, "OK · apertura del documento interactivo y arrastre de HTML, " +
-                "documentos intactos, copia de instalación y comandos. " + registry);
+                "gestión de pestañas, documentos intactos e instalación. " + registry);
             return 0;
         }
         catch (Exception error)
@@ -158,7 +182,20 @@ internal static class Verification
                 beta.GetValue("") as string == "\"C:\\Beta\\VisorDocumentos.exe\" \"%1\"", "El registro de la beta se conserva.");
             using (RegistryKey choice = account.CreateSubKey(choicePath)) choice.SetValue("ProgId", "Otro.Visor");
             Require(!Setup.Register(account, installed, _ => null), "Se conserva la elección explícita del usuario.");
+            string desktop = Directory.CreateDirectory(Path.Combine(folder, "escritorio aislado")).FullName;
+            string selectedDirectory = Path.Combine(folder, "destino elegido");
+            var first = Setup.InstallForUser(account, installed, selectedDirectory, desktop, false, _ => null);
+            string link = Path.Combine(desktop, "Dinter.lnk");
+            Require(File.Exists(first.Executable) && !File.Exists(link) && first.ShortcutError is null &&
+                Setup.ReadInstalledExecutable(account) == first.Executable, "Instalación en carpeta elegida sin acceso directo");
+            var withShortcut = Setup.InstallForUser(account, installed, selectedDirectory, desktop, true, _ => null);
+            Require(withShortcut.ShortcutError is null && Setup.PointsTo(link, withShortcut.Executable),
+                "El acceso directo usa el ejecutable de la carpeta elegida.");
+            var moved = Setup.InstallForUser(account, installed, Path.Combine(folder, "segundo destino"), desktop, true, _ => null);
+            Require(moved.ShortcutError is null && Setup.PointsTo(link, moved.Executable) &&
+                Setup.ReadInstalledExecutable(account) == moved.Executable, "Actualizar la ubicación y el acceso directo.");
             Setup.Unregister(account);
+            Require(!File.Exists(link), "Desinstalar elimina únicamente el acceso directo registrado.");
             Require(extension.GetValue("") as string == Setup.BetaId && canonical?.GetValue("") is null &&
                 account.OpenSubKey(releasePath) is null,
                 "Desinstalación del visor nuevo restaura la asociación anterior.");

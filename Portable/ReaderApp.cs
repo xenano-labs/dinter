@@ -40,7 +40,7 @@ public class ReaderApp : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var view = CreateReaderView();
+        var view = new ReaderWorkspace(CreateReaderView);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new Window
@@ -50,8 +50,12 @@ public class ReaderApp : Application
             using Stream? icon = typeof(ReaderApp).Assembly.GetManifestResourceStream("Dinter.Icon.png");
             if (icon is not null) window.Icon = new WindowIcon(icon);
             window.Closed += (_, _) => view.Dispose();
-            if (desktop.Args?.FirstOrDefault(Contract.IsDocumentPath) is { } path)
-                window.Opened += async (_, _) => await view.OpenPathAsync(path);
+            if (desktop.Args is { Length: > 0 } paths)
+                window.Opened += async (_, _) =>
+                {
+                    foreach (string path in paths.Where(Contract.IsDocumentPath))
+                        await view.OpenPathAsync(path);
+                };
             desktop.MainWindow = window;
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime mobile)
@@ -60,8 +64,9 @@ public class ReaderApp : Application
         if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activation)
             activation.Activated += async (_, args) =>
             {
-                if (args is FileActivatedEventArgs files && files.Files.OfType<Avalonia.Platform.Storage.IStorageFile>().FirstOrDefault() is { } file)
-                    await view.OpenFileAsync(file);
+                if (args is FileActivatedEventArgs files)
+                    foreach (var file in files.Files.OfType<Avalonia.Platform.Storage.IStorageFile>())
+                        await view.OpenFileAsync(file);
             };
         base.OnFrameworkInitializationCompleted();
     }

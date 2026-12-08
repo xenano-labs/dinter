@@ -431,4 +431,34 @@
   <data name="OfflineVideoSize" xml:space="preserve"><value>{0:N0} bytes</value></data>
   <data name="OfflineVideoFailed" xml:space="preserve"><value>Could not save the MP4. Check your connection and the file size declared by the author.</value></data>
   <data name="InvalidDintContainer" xml:space="preserve"><value>Invalid or unsupported Dint container.</value></data>
+  <data name="InstallLocationLabel" xml:space="preserve">
+    <value>Installation folder</value>
+  </data>
+  <data name="ChooseInstallFolder" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="DesktopShortcut" xml:space="preserve">
+    <value>Create a desktop shortcut</value>
+  </data>
+  <data name="DesktopShortcutError" xml:space="preserve">
+    <value>Desktop shortcut: {0}</value>
+  </data>
+  <data name="DesktopUnavailable" xml:space="preserve">
+    <value>Windows could not locate your desktop folder.</value>
+  </data>
+  <data name="InstallDestinationOccupied" xml:space="preserve">
+    <value>This folder already contains a Dinter.exe from another installation. Choose a different folder.</value>
+  </data>
+  <data name="DocumentTabs" xml:space="preserve">
+    <value>Open documents</value>
+  </data>
+  <data name="NewDocumentTab" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="CloseDocumentTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="CloseNamedTab" xml:space="preserve">
+    <value>Close tab {0}</value>
+  </data>
 </root>

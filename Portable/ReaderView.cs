@@ -124,7 +124,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         });
     }
 
-    private async Task PickAsync()
+    internal async Task PickAsync()
     {
         if (_busy || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return;
         var type = new FilePickerFileType(UiText.Get("DinterFile"))

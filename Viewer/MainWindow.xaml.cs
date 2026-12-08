@@ -56,7 +56,7 @@ public partial class MainWindow : Window
     private DocumentTab AddTab()
     {
         var view = new DocumentView { OpenInWorkspace = OpenDocumentAsync };
-        var item = new TabItem { Content = view, Padding = new Thickness(10, 4, 5, 4) };
+        var item = new TabItem { Content = view, Style = (Style)FindResource("DocumentTab") };
         var tab = new DocumentTab(item, view);
         SetTabTitle(item, null);
         _tabs.Add(tab);
@@ -68,9 +68,10 @@ public partial class MainWindow : Window
     private void SetTabTitle(TabItem item, string? file)
     {
         var caption = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxWidth = 210, VerticalAlignment = VerticalAlignment.Center };
+            TextWrapping = TextWrapping.NoWrap, MinWidth = 96, MaxWidth = 210, VerticalAlignment = VerticalAlignment.Center };
         if (file is null)
         {
+            item.ToolTip = null;
             var title = new Binding("[NewDocumentTab]") { Source = ReaderLanguage.Current };
             caption.SetBinding(TextBlock.TextProperty, title);
             item.SetBinding(AutomationProperties.NameProperty, title);
@@ -81,21 +82,16 @@ public partial class MainWindow : Window
             item.ToolTip = file;
             AutomationProperties.SetName(item, file);
         }
-        var close = new Button { Content = "×", Padding = new Thickness(5, 0, 5, 0),
-            Margin = new Thickness(8, 0, 0, 0), MinWidth = 0, MinHeight = 0, ToolTip = UiText.Get("CloseDocumentTab") };
+        var close = new Button { Content = "×", Style = (Style)FindResource("DocumentTabAction"),
+            Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        close.SetBinding(ToolTipProperty, new Binding("[CloseDocumentTab]") { Source = ReaderLanguage.Current });
         close.SetBinding(AutomationProperties.NameProperty,
             new Binding("[CloseDocumentTab]") { Source = ReaderLanguage.Current });
         close.Click += (_, _) => CloseTab(item);
         item.Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { caption, close } };
     }
 
-    private void NewTab_Click(object sender, RoutedEventArgs args) => ActivateBlankTab();
-
-    private void ActivateBlankTab()
-    {
-        if (_tabs.Find(tab => tab.Path is null) is { } blank) Documents.SelectedItem = blank.Item;
-        else AddTab();
-    }
+    private async void NewTab_Click(object sender, RoutedEventArgs args) => await ActiveView.PickDocumentAsync();
 
     internal void CloseActiveTab() => CloseTab(SelectedTab.Item);
 
@@ -120,10 +116,15 @@ public partial class MainWindow : Window
             selected.Dispatcher.InvokeAsync(selected.BringIntoView);
     }
 
-    private void Workspace_KeyDown(object sender, KeyEventArgs args)
+    private async void Workspace_KeyDown(object sender, KeyEventArgs args)
     {
         var modifiers = Keyboard.Modifiers;
-        if (modifiers == ModifierKeys.Control && args.Key == Key.T) ActivateBlankTab();
+        if (modifiers == ModifierKeys.Control && args.Key == Key.T)
+        {
+            args.Handled = true;
+            await ActiveView.PickDocumentAsync();
+            return;
+        }
         else if (modifiers == ModifierKeys.Control && args.Key == Key.W) CloseActiveTab();
         else if (args.Key == Key.Tab && modifiers == ModifierKeys.Control) SwitchTab(1);
         else if (args.Key == Key.Tab && modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) SwitchTab(-1);

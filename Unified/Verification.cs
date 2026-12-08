@@ -78,6 +78,17 @@ internal static class Verification
                 workspace.DocumentCount == 2, "Abrir un documento existente activa su pestaña");
             workspace.SwitchTab(1);
             Capture((FrameworkElement)workspace.Content, folder, "pestanas");
+            var tabs = (TabControl)workspace.Content;
+            var firstTab = (TabItem)tabs.Items[0];
+            var lastTab = (TabItem)tabs.Items[1];
+            var addTab = (Button)tabs.Template.FindName("NewTabButton", tabs);
+            Point firstTabStart = firstTab.TranslatePoint(new Point(), tabs);
+            Point lastTabStart = lastTab.TranslatePoint(new Point(), tabs);
+            Point lastTabEnd = lastTab.TranslatePoint(new Point(lastTab.ActualWidth, 0), tabs);
+            Point addTabStart = addTab.TranslatePoint(new Point(), tabs);
+            Require(Math.Abs(firstTabStart.Y - lastTabStart.Y) < 1 && lastTabStart.X > firstTabStart.X &&
+                addTabStart.X >= lastTabEnd.X && addTabStart.X - lastTabEnd.X < 20,
+                "Pestañas en una sola fila con el botón de apertura junto a la última pestaña.");
             workspace.CloseActiveTab();
             Require(workspace.DocumentCount == 1 && ReferenceEquals(workspace.ActiveView, normal), "Cerrar la pestaña HTML conserva la interactiva");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");

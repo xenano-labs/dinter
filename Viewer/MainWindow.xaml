@@ -6,23 +6,62 @@
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
         Foreground="{StaticResource Ink}" Background="{StaticResource Canvas}" UseLayoutRounding="True"
         PreviewKeyDown="Workspace_KeyDown">
+  <Window.Resources>
+    <Style x:Key="DocumentTab" TargetType="TabItem">
+      <Setter Property="Padding" Value="12,3,5,3"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabItem">
+            <Border x:Name="TabFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0"
+                    CornerRadius="7,7,0,0" Padding="{TemplateBinding Padding}" Margin="0,3,2,0">
+              <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="TabFrame" Property="Background" Value="{StaticResource Soft}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                <Setter TargetName="TabFrame" Property="Background" Value="{StaticResource Paper}"/>
+                <Setter TargetName="TabFrame" Property="BorderBrush" Value="{StaticResource Line}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="TabFrame" Property="BorderBrush" Value="{StaticResource Focus}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="DocumentTabAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="6,3"/>
+    </Style>
+  </Window.Resources>
   <TabControl x:Name="Documents" AutomationProperties.Name="{Binding [DocumentTabs], Source={x:Static ui:ReaderLanguage.Current}}"
               SelectionChanged="Documents_SelectionChanged">
+    <TabControl.ItemsPanel>
+      <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+    </TabControl.ItemsPanel>
     <TabControl.Template>
       <ControlTemplate TargetType="TabControl">
         <DockPanel>
-          <Border DockPanel.Dock="Top" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}"
-                  BorderThickness="0,0,0,1" Padding="12,5,12,1">
-            <DockPanel>
-              <Button x:Name="NewTabButton" DockPanel.Dock="Right" Content="+" Margin="8,0,0,4"
-                      VerticalAlignment="Top" Padding="11,4" Click="NewTab_Click"
-                      ToolTip="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"
-                      AutomationProperties.Name="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"/>
-              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
-                <TabPanel IsItemsHost="True"/>
-              </ScrollViewer>
-            </DockPanel>
-          </Border>
+          <Grid DockPanel.Dock="Top" Background="{StaticResource Canvas}">
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+              <StackPanel Orientation="Horizontal" Margin="10,0,10,0">
+                <ItemsPresenter/>
+                <Button x:Name="NewTabButton" Content="+" Style="{DynamicResource DocumentTabAction}" Margin="3,3,0,0"
+                        VerticalAlignment="Center" FontSize="17" Click="NewTab_Click"
+                        ToolTip="{Binding [OpenInNewTab], Source={x:Static ui:ReaderLanguage.Current}}"
+                        AutomationProperties.Name="{Binding [OpenInNewTab], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
           <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
         </DockPanel>
       </ControlTemplate>

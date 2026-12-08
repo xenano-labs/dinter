@@ -124,17 +124,16 @@ public sealed partial class MainActivity : Activity
         header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
         root.AddView(header);
         var tabs = Row();
-        tabs.SetPadding(Dp(12), Dp(5), Dp(12), 0);
+        tabs.SetBackgroundColor(Color(Surface));
+        tabs.SetPadding(Dp(12), 0, Dp(12), 0);
         _tabScroll = new HorizontalScrollView(this);
         _tabHeaders = Row();
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
-        string newLabel = UiText.Get("NewDocumentTab");
-        var newTab = Action("+", NewTab);
-        newTab.ContentDescription = newLabel;
-        newTab.TooltipText = newLabel;
-        tabs.AddView(newTab, Dp(48), -2);
         root.AddView(tabs);
+        var divider = new View(this);
+        divider.SetBackgroundColor(Color(Line));
+        root.AddView(divider, -1, Dp(1));
         ShowTabs();
         _navigation = Column();
         _navigation.SetPadding(Dp(14), Dp(8), Dp(14), 0);
@@ -209,8 +208,6 @@ public sealed partial class MainActivity : Activity
         return tab;
     }
 
-    private void NewTab() => SelectTab(_tabs.Find(tab => tab.Source is null) ?? AddTab());
-
     private void SelectTab(ReaderTab tab)
     {
         if (ReferenceEquals(tab, _active)) return;
@@ -237,18 +234,25 @@ public sealed partial class MainActivity : Activity
         {
             bool selected = ReferenceEquals(tab, _active);
             string title = tab.Document?.Definition.Title ?? UiText.Get("NewDocumentTab");
-            var tabButton = Action(title, () => SelectTab(tab), primary: selected);
+            var tabButton = TabAction(title, () => SelectTab(tab));
+            tabButton.SetTextColor(Color(selected ? Accent : Muted));
+            if (selected) tabButton.SetTypeface(tabButton.Typeface, global::Android.Graphics.TypefaceStyle.Bold);
             tabButton.ContentDescription = title;
             tabButton.Selected = selected;
             tabButton.SetMaxWidth(Dp(145));
             tabButton.SetSingleLine();
             tabButton.Ellipsize = global::Android.Text.TextUtils.TruncateAt.End;
-            var close = Action("×", () => CloseTab(tab));
+            var close = TabAction("×", () => CloseTab(tab));
             close.ContentDescription = UiText.Format("CloseNamedTab", title);
-            var pair = Row();
-            pair.AddView(tabButton);
-            pair.AddView(close, Dp(48), -2);
-            _tabHeaders.AddView(pair, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(6) });
+            var actions = Row();
+            actions.AddView(tabButton);
+            actions.AddView(close, Dp(48), Dp(48));
+            var pair = Column();
+            pair.AddView(actions);
+            var indicator = new View(this);
+            indicator.SetBackgroundColor(Color(selected ? Accent : Surface));
+            pair.AddView(indicator, -1, Dp(3));
+            _tabHeaders.AddView(pair);
             if (selected) _tabScroll.Post(() =>
             {
                 if (pair.Parent == _tabHeaders && ReferenceEquals(tab, _active))
@@ -260,6 +264,18 @@ public sealed partial class MainActivity : Activity
                 }
             });
         }
+        var open = TabAction("+", Pick);
+        open.ContentDescription = UiText.Get("OpenInNewTab");
+        open.TooltipText = open.ContentDescription;
+        _tabHeaders.AddView(open, Dp(48), Dp(48));
+    }
+
+    private Button TabAction(string title, Action action)
+    {
+        var button = Action(title, action);
+        var pressed = global::Android.Content.Res.ColorStateList.ValueOf(Color(Line));
+        button.Background = new global::Android.Graphics.Drawables.RippleDrawable(pressed, null, Background(Surface, null, 0));
+        return button;
     }
 
     private void RenderActive()

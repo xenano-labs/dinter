@@ -2,31 +2,19 @@
 
 # Create and read Dinter documents with an LLM
 
-Dinter is designed so an assistant or program can **generate a document directly from data**. That is why the authoring workflow uses a JSON manifest and local assets, with no dedicated editor. The schema defines views and controls. The packer validates and creates the file. The viewer reads the published file and runs its native controls offline.
+## Create a .dint with your assistant
 
-## Give the assistant what it needs
+Attach the files you want to use and describe what the reader should be able to do. You can provide images, data, a PDF, a Word document, an Excel spreadsheet, a PowerPoint presentation or a script for reference. The assistant needs to read these files, generate a binary file and return it to you.
 
-To create a document, attach the [v1 JSON Schema](../Spec/manifest.schema.json), a [sample manifest](../Examples/ladera-en/manifest.json), and your report data and images. If the assistant can fetch URLs, share the [integration index](../llms.txt). If it can run commands, give it access to the Dinter packer. The extension and the index help identify the format. The assistant still needs access to the file or a representation it can read.
+> Create `Report.dint` from the attached files. Use the spreadsheet for a sortable table, a status filter and a total that recalculates for the visible rows. Summarise the PDF in a background view and include the cover image. Preserve the source values and units. Prepare the assets, build and validate the file, and return it ready to open in Dinter.
 
-For an integration, expose these three operations. The CLI accepts command names in both English and Spanish.
+If the assistant needs instructions for the format, share the [public specification](../Spec/FORMAT.en.md), the [v1 schema](../Spec/manifest.schema.json) or the [complete example](../Examples/ladera-en/manifest.json). The [dinter-documents skill](../.agents/skills/dinter-documents/SKILL.md) covers the entire authoring workflow, including styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions.
 
-| Operation | Input | Output |
-|---|---|---|
-| **pack / empaquetar** | JSON manifest and accompanying local assets | A .dint file |
-| **validate / validar** | A .dint file | Validation result |
-| **inspect --json / inspeccionar --json** | An interactive v1 .dint file | JSON containing the manifest and resource inventory |
+### What `manifest.json` does
 
-## Ask it to create a .dint
+It is the structured description the viewer reads from inside the document. It describes the pages, data, filters, calculations and references to assets such as images. The assistant generates it from your request and source files, packages it with the assets, and returns a single `.dint` file. Your inputs are the request and the source files.
 
-> Create a Dinter v1 interactive document using the attached data, schema and sample manifest. Organise it into Cover, Production and Methodology. Add a status filter, a sortable table and a total that recalculates for the visible rows. Preserve the source numbers and units. If you can run the CLI, package and validate the result and attach Report.dint. If your environment only supports text, return the JSON manifest and list the local assets it needs.
-
-If the assistant returns **manifest.json** and assets, put them in the same folder using their declared paths, such as **recursos/cover.png**. Choose a new output filename. From a repository checkout with the .NET SDK installed, run the following in Bash or PowerShell 7+.
-
-~~~sh
-dotnet run --project Tool -- pack ./manifest.json ./Report.dint && dotnet run --project Tool -- validate ./Report.dint
-~~~
-
-The `&&` runs validation only after packaging succeeds. In Windows PowerShell 5.1, run the commands separately and validate only after the packer reports that it created the file. The packer needs valid JSON and the referenced resources. Renaming a text response or an HTML file does not create a valid package.
+The assistant can use any packer that implements the specification, including its own implementation. The Dinter CLI is one option. If your assistant can only return text or cannot attach binary files, use an assistant that can deliver the finished `.dint`.
 
 ## Add images and video
 
@@ -72,15 +60,24 @@ See the [format's input controls and style options](../Spec/FORMAT.en.md#input-f
 
 ## Ask it to read a .dint
 
-> The attachment is an interactive Dinter v1 document. If you can run the CLI, inspect it as JSON. Use the manifest data to explain the views, identify the available filters and calculate the total for rows that match the requested status. Distinguish the document values from your calculations and tell me if you need an image that is missing from the JSON.
+> The attachment is an interactive Dinter v1 document. If you have a compatible reader, use the document content directly. You can also analyse JSON extracted from the document. Use the manifest data to explain the views, identify the available filters and calculate the total for rows that match the requested status. Distinguish the document values from your calculations and tell me if you need an image that is missing from the JSON.
 
-If your platform rejects **.dint** attachments or the assistant has no file tools, export the textual representation and attach **Report.json**:
+If the assistant only accepts text, you can attach **Report.json** extracted with any compatible tool. The Dinter CLI is one option.
 
 ~~~sh
 dotnet run --project Tool -- inspect ./Report.dint --json > Report.json
 ~~~
 
 This output includes data, blocks, their relationships and the asset inventory. You can attach relevant images separately. This workflow covers the **interactive v1** format. For a version 2 fixed-page document, use the [specification](../Spec/FORMAT.en.md) and a reader that supports that mode.
+
+## Authoring for integrations
+
+If you automate authoring in software, use the [v1 schema](../Spec/manifest.schema.json) for the manifest and the [specification](../Spec/FORMAT.en.md) for packaging it with its assets. You can use your own packer. If you choose the Dinter CLI, install the .NET SDK and run these commands from the repository root. Choose a fresh output filename and validate the file after successful packaging.
+
+~~~sh
+dotnet run --project Tool -- pack ./manifest.json ./Report.dint
+dotnet run --project Tool -- validate ./Report.dint
+~~~
 
 ## Registration and recognition
 

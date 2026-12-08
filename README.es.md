@@ -16,7 +16,7 @@ Elige un asistente que pueda leer tus adjuntos, generar archivos binarios y devo
 
 La skill guía al asistente durante toda la creación, desde el contenido y el estilo hasta el empaquetado y la validación. Si tu asistente admite skills, actívala. Si lee instrucciones adjuntas, puedes pasarle el archivo `SKILL.md`. El formato se puede implementar con cualquier herramienta compatible. La CLI de Dinter es un empaquetador opcional.
 
-[Instalar Dinter](#instalar-y-abrir-un-documento) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1)
+[Instaladores por plataforma](#instalar-y-abrir-un-documento)
 
 Usa el selector de la cabecera del visor para elegir español, inglés o el idioma del sistema. El texto del documento conserva el idioma de su autor.
 
@@ -36,9 +36,22 @@ Incluye tu paleta, iconos y criterios de presentación en la petición o adjunta
 
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
 
+## Instalar y abrir un documento
+
+Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso.
+
+| Plataforma | Instalación y primer uso |
+|---|---|
+| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
+| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Android-0.1.4-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
+| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-arm64.deb). |
+| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). Las aplicaciones de macOS aún carecen de notarización de Apple. |
+
+Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
+
 ## Pruébalo en dos minutos
 
-1. Si instalas el visor con los enlaces de abajo, descarga el ejemplo en español de [esa misma publicación](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.4). Si compilaste el visor desde esta revisión, descarga [Ladera Solar.dint](Examples/ladera/Ladera-Solar.dint?raw=1). Ambos muestran seis sectores de una planta ficticia.
+1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Ladera-Solar.es.dint). Contiene datos de seis sectores de una planta ficticia.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
@@ -52,19 +65,6 @@ En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la 
 <img src="docs/screenshots/android-reader-es.png" width="240" alt="Android con dos sectores filtrados y un total de 223 MWh">
 
 </details>
-
-## Instalar y abrir un documento
-
-Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso.
-
-| Plataforma | Instalación y primer uso |
-|---|---|
-| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Android-0.1.4-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
-| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-arm64.deb). |
-| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). Las aplicaciones de macOS aún carecen de notarización de Apple. |
-
-Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
 
 ## Lee el informe a tu ritmo
 

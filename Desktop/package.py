@@ -107,10 +107,11 @@ Terminal=false
 Categories=Office;Viewer;
 MimeType={MIME};
 """
-    mime = f"""<?xml version="1.0" encoding="UTF-8"?>
+    mime = rf"""<?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="{MIME}">
     <comment>Documento Dinter</comment><glob pattern="*.dint"/><glob pattern="*.dinter"/>
+    <magic priority="80"><match type="string" value="DINT\r\n\x1A\n" offset="0"/></magic>
   </mime-type>
 </mime-info>
 """

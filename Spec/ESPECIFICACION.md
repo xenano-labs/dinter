@@ -45,7 +45,25 @@ Estos bloques requieren un visor que admita `input`. [Ejemplo en español](../Ex
 
 ### Contenedor
 
-Un .dint es un ZIP con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes PNG y JPEG admiten hasta 16.000 píxeles por lado y 48 millones de píxeles en total.
+La extensión .dint tiene una firma propia y almacena los recursos y el directorio en flujos Brotli independientes (RFC 7932). El mismo contenedor sirve para documentos interactivos y de página fija. Todos los enteros se escriben en orden de bytes de menor a mayor (little-endian). La revisión del contenedor es independiente de la versión del modelo documental.
+
+| Desplazamiento en bytes | Tamaño | Valor |
+|---|---:|---|
+| 0 | 8 | Firma `44 49 4E 54 0D 0A 1A 0A` |
+| 8 | 1 | Revisión del contenedor `1` |
+| 9 | 8 | Desplazamiento absoluto del directorio comprimido |
+| 17 | 4 | Tamaño del directorio descomprimido en bytes |
+| 21 | Variable | Flujos Brotli consecutivos de los recursos, en el orden del directorio |
+| Desplazamiento del directorio | Hasta el final del archivo | Un flujo Brotli que contiene el directorio |
+
+El directorio descomprimido empieza con un número de entradas de cuatro bytes. Cada registro contiene un tamaño de nombre de dos bytes, los bytes del nombre UTF-8 estricto sin terminador, un tamaño descomprimido de cuatro bytes y uno comprimido de cuatro bytes. Los nombres son únicos y distinguen mayúsculas. Cada flujo Brotli debe consumir y producir exactamente las cantidades declaradas. Los flujos de recursos terminan donde empieza el directorio. El directorio decodificado carece de bytes sobrantes.
+
+Los límites generales son 256 MiB en disco, 8 MiB para el directorio decodificado y de 1 a 65.535 entradas y bytes por nombre. Un flujo comprimido puede superar su tamaño descomprimido en hasta 65.536 bytes. Cada modelo aplica sus propios límites y admite solo las entradas previstas. El lector debe rechazar revisiones desconocidas, nombres duplicados y tamaños incoherentes, y tratar los nombres como identificadores lógicos del documento.
+
+Para convertir un documento ya creado usa `dinter repack origen.dint destino.dint`. El contenedor nuevo se abre sin contraseña y no proporciona confidencialidad. Cualquier implementación compatible puede leerlo. El [empaquetador de páginas fijas](../Faithful/pack_fixed.py) en Python usa los paquetes `PyMuPDF` y `Brotli`.
+
+
+Un .dint usa el contenedor binario descrito a continuación, con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes PNG y JPEG admiten hasta 16.000 píxeles por lado y 48 millones de píxeles en total.
 
 El manifiesto declara `format: "interactive-document"` y `version: 1`. Requiere un título y al menos una página. Cada página contiene un identificador, un título y bloques en orden de lectura. Los identificadores admiten letras ASCII, números, guion y guion bajo. Los identificadores de página son únicos. Los identificadores de bloque que se declaren son únicos en todo el documento. Se rechazan las versiones o tipos de bloque desconocidos, las propiedades sin definir y los nombres JSON duplicados.
 

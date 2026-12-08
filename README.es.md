@@ -4,7 +4,7 @@
 
 **Documentos interactivos creados con LLM y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [README en inglés](README.md)
 
-**Dinter** es el lector de documentos interactivos **.dint**.
+**Dinter** es el lector de documentos interactivos **.dint**. El formato usa una firma binaria propia y una especificación pública para que otros lectores y herramientas de creación puedan implementarlo.
 
 Dinter está pensado para que un asistente de IA o un programa **genere el documento directamente a partir de datos**. Por eso el proceso de creación usa un manifiesto JSON con un esquema público y un empaquetador, sin un editor dedicado. El resultado es un solo archivo .dint con vistas, filtros, cálculos, imágenes y secciones plegables. El destinatario lo abre en un visor nativo. Puede explorarlo sin conexión y sin necesitar un LLM.
 
@@ -42,7 +42,7 @@ Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-dis
 
 ## Pruébalo en dos minutos
 
-1. Instala el visor de tu dispositivo con la tabla de abajo y descarga [Ladera Solar.dint](Examples/ladera/Ladera-Solar.dint?raw=1), un informe ficticio con seis sectores de una planta.
+1. Si instalas el visor con los enlaces de abajo, descarga el ejemplo en español de [esa misma publicación](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.4). Si compilaste el visor desde esta revisión, descarga [Ladera Solar.dint](Examples/ladera/Ladera-Solar.dint?raw=1). Ambos muestran seis sectores de una planta ficticia.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
@@ -59,14 +59,17 @@ En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la 
 
 ## Instalar y abrir un documento
 
-Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso. Elige el instalador de la beta de vídeo para tu dispositivo.
+Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso. Esta beta abre el nuevo contenedor Dint y los documentos que ya se habían creado.
 
 | Plataforma | Instalación y primer uso |
 |---|---|
-| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-0.1.3-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
+| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
+| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Android-0.1.4-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
 
-**Linux, macOS, iOS y iPadOS** quedan pendientes de comprobar en dispositivo para esta beta.
+| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-arm64.deb). Las pruebas de instalación siguen pendientes. |
+| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). Quedan pendientes las pruebas en Mac y la notarización. |
+
+**iOS y iPadOS** admiten el formato nuevo en el código fuente. Queda pendiente el instalador firmado para dispositivos.
 
 Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
 
@@ -93,7 +96,7 @@ Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**,
 
 | Idioma | PDF · 30 páginas | Dinter · 3 vistas interactivas |
 |---|---|---|
-| Español | [Descargar PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62.956 bytes | [Descargar Dinter](Examples/marea/es/Marea-Norte.es.dint?raw=1) · 11.719 bytes |
+| Español | [Descargar PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62.956 bytes | [Descargar Dinter](Examples/marea/es/Marea-Norte.es.dint?raw=1) · 12.122 bytes |
 
 Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/generate.py). Los tamaños se midieron en estos archivos. El consumo de memoria del visor queda por medir.
 

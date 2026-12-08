@@ -6,6 +6,14 @@ using Dinter.Faithful;
 
 string sample = args.Length == 0 ? "Examples/ladera/Ladera-Solar.dint" : args[0];
 byte[] original = SHA256.HashData(File.ReadAllBytes(sample));
+byte[] header = File.ReadAllBytes(sample);
+Need(header.AsSpan().StartsWith("DINT\r\n\u001a\n\u0001"u8), "A published Dint has its own signature");
+try
+{
+    using var zipProbe = new ZipArchive(new MemoryStream(header), ZipArchiveMode.Read);
+    throw new InvalidOperationException("The ZIP reader accepted a current Dint file");
+}
+catch (InvalidDataException) { }
 var document = Package.Open(sample);
 var session = new ReaderSession(document.Definition);
 Need(document.Definition.AllBlocks().Count(block => block.Type == "video") == 1 &&
@@ -75,7 +83,11 @@ using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
 }
 buffer.Position = 0;
 using var fixedDocument = new FixedPackage(buffer);
-var hit = fixedDocument.Find("linea de ejemplo").Single();
+using var nativeFixed = new MemoryStream();
+DintContainer.Write(nativeFixed, fixedDocument.Document.Pages.Length + 1, fixedDocument.NativeEntries());
+using var reopenedFixed = new FixedPackage(nativeFixed);
+Need(reopenedFixed.ReadPageImage(1).SequenceEqual(fixedDocument.ReadPageImage(1)), "Fixed pages survive native repackaging");
+var hit = reopenedFixed.Find("linea de ejemplo").Single();
 Need(hit.Page == 1 && hit.Box.SequenceEqual(new[] { 0.1, 0.2, 0.8, 0.3 })
      && fixedDocument.ReadPageImage(1).Length > 8, "Fixed-page search and source coordinates");
 string? priorLocale = Environment.GetEnvironmentVariable("DINTER_LANGUAGE");

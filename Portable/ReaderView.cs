@@ -125,7 +125,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_busy || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return;
         var type = new FilePickerFileType(UiText.Get("DinterFile"))
         {
-            Patterns = [$"*{Contract.Extension}", $"*{Contract.LegacyExtension}"], MimeTypes = ["application/vnd.dinter.document", "application/zip"],
+            Patterns = [$"*{Contract.Extension}", $"*{Contract.LegacyExtension}"], MimeTypes = ["application/vnd.dinter.document"],
             AppleUniformTypeIdentifiers = ["app.dinter.document"]
         };
         try

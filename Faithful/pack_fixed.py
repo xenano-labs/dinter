@@ -4,8 +4,9 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+from struct import pack
 
+import brotli
 import pymupdf
 
 
@@ -67,22 +68,55 @@ def publish(source, destination, title, index_pages):
         raise ValueError('El archivo de destino debe tener la extensión .dint.')
     destination.parent.mkdir(exist_ok=True, parents=True)
     with pymupdf.open(source) as pdf:
+        if not 1 <= len(pdf) <= 2000:
+            raise ValueError("Se admiten de 1 a 2000 páginas.")
         pages = []
-        with ZipFile(destination, "x") as archive:
-            for number, page in enumerate(pdf, 1):
-                name = f"paginas/{number:03d}.png"
-                display = page.get_pixmap(dpi=168, colorspace=pymupdf.csRGB, alpha=False, annots=True)
-                archive.writestr(name, display.tobytes("png"), ZIP_STORED)
-                pages.append({
-                    "image": name, "width": display.width, "height": display.height,
-                    "rows": list(visual_rows(page)),
-                })
-            manifest = {
-                "format": "interactive-document", "version": 2, "mode": "fixed-layout",
-                "title": title, "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                "pages": pages, "index": build_index(pages, index_pages),
-            }
-            archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False), ZIP_DEFLATED)
+        directory = bytearray(pack("<i", len(pdf) + 1))
+        total = 0
+
+        def write_entry(file, name, data):
+            nonlocal total
+            encoded = brotli.compress(data, quality=4)
+            total += len(data)
+            if total > 512 * 1024**2 or file.tell() + len(encoded) > 256 * 1024**2:
+                raise ValueError("El documento supera el tamaño admitido.")
+            file.write(encoded)
+            name = name.encode("utf-8")
+            directory.extend(pack("<H", len(name)) + name + pack("<ii", len(data), len(encoded)))
+
+        file = destination.open("xb")
+        try:
+            with file:
+                file.write(b"DINT\r\n\x1a\n\x01" + bytes(12))
+                for number, page in enumerate(pdf, 1):
+                    name = f"paginas/{number:03d}.png"
+                    display = page.get_pixmap(dpi=168, colorspace=pymupdf.csRGB, alpha=False, annots=True)
+                    image = display.tobytes("png")
+                    if len(image) > 24_000_000 or display.width > 4500 or display.height > 6000:
+                        raise ValueError(f"Página {number} demasiado grande.")
+                    write_entry(file, name, image)
+                    pages.append({
+                        "image": name, "width": display.width, "height": display.height,
+                        "rows": list(visual_rows(page)),
+                    })
+                manifest = {
+                    "format": "interactive-document", "version": 2, "mode": "fixed-layout",
+                    "title": title, "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                    "pages": pages, "index": build_index(pages, index_pages),
+                }
+                manifest_bytes = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+                if len(manifest_bytes) > 12 * 1024**2:
+                    raise ValueError("El manifiesto supera el tamaño admitido.")
+                write_entry(file, "manifest.json", manifest_bytes)
+                offset = file.tell()
+                file.write(brotli.compress(directory, quality=4))
+                if file.tell() > 256 * 1024**2:
+                    raise ValueError("El documento supera el tamaño admitido.")
+                file.seek(9)
+                file.write(pack("<qi", offset, len(directory)))
+        except BaseException:
+            destination.unlink()
+            raise
     print(f"{len(pages)} páginas · {len(manifest['index'])} entradas · {destination.stat().st_size:,} bytes")
 
 

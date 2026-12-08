@@ -4,7 +4,7 @@
 
 **Interactive documents authored by LLMs and software, ready to open offline. · Public beta** &nbsp; [Spanish README](README.es.md)
 
-**Dinter** is the reader for interactive **.dint** documents.
+**Dinter** is the reader for interactive **.dint** documents. The format uses its own binary signature and has a public specification so other readers and authoring tools can implement it.
 
 Dinter is designed so an AI assistant or program can **generate a document directly from data**. That is why authoring uses a JSON manifest with a public schema and a packer, with no dedicated editor. The result is a single .dint file with views, filters, calculations, images and collapsible sections. People can explore it offline in a native viewer without an LLM.
 
@@ -42,7 +42,7 @@ To reuse your design across reports, create **`.agents/skills/my-dinter-design/S
 
 ## Try it in two minutes
 
-1. Install the viewer from the table below and download [Ladera Solar (English).dint](Examples/ladera-en/Ladera-Solar.en.dint?raw=1), a report about six fictional solar plant sectors.
+1. If you're using the installation links below, get the English sample from the [same release](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.4). If you built the viewer from this revision, download [Ladera Solar (English).dint](Examples/ladera-en/Ladera-Solar.en.dint?raw=1). Both show six fictional solar plant sectors.
 2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
 3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
 
@@ -52,14 +52,17 @@ On **Cover**, choose **Play audio** for a short offline description of the illus
 
 ## Install and open a document
 
-The viewers are free for individuals and organisations, regardless of size or volume. Choose an installer from the video beta below.
+The viewers are free for individuals and organisations, regardless of size or volume. This beta opens the current Dint container and documents created with previous versions.
 
 | Platform | Installation and first launch |
 |---|---|
-| [Windows x64 installer (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
-| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-0.1.3-beta.apk) | Open the APK on a 64-bit device running Android 8 or later. It installs as **Dinter Beta** alongside Dinter. In Dinter Beta, choose **Open document** and select the .dint file as downloaded. |
+| [Windows x64 installer (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Windows-x64-Setup.exe) | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
+| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Android-0.1.4-beta.apk) | Open the APK on a 64-bit device running Android 8 or later. It installs as **Dinter Beta** alongside Dinter. In Dinter Beta, choose **Open document** and select the .dint file as downloaded. |
 
-**Linux, macOS, iOS and iPadOS** are pending device verification for this beta.
+| Linux | [Download amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-amd64.deb) or [download arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-arm64.deb). Installation testing on these platforms is pending. |
+| macOS | [Download Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) or [download Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). Device testing and notarisation are pending. |
+
+**iOS and iPadOS** support the new format in the source code. A signed installer for devices is pending.
 
 If your device has no file association yet, start Dinter and use **Open document**. Links and remotely hosted media depend on the device's network connection.
 
@@ -86,7 +89,7 @@ A printed 30-page report can become three views: **Overview**, **Explore the dat
 
 | Language | PDF · 30 pages | Dinter · 3 interactive views |
 |---|---|---|
-| English | [Download PDF](Examples/marea/en/Marea-Norte.en.pdf?raw=1) · 62,376 bytes | [Download Dinter](Examples/marea/en/Marea-Norte.en.dint?raw=1) · 11,599 bytes |
+| English | [Download PDF](Examples/marea/en/Marea-Norte.en.pdf?raw=1) · 62,376 bytes | [Download Dinter](Examples/marea/en/Marea-Norte.en.dint?raw=1) · 11,974 bytes |
 
 Both versions use the same [synthetic data generator](Examples/marea/generate.py). These are measured file sizes for this example. Viewer memory has not been measured.
 

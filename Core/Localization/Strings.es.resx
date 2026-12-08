@@ -484,4 +484,5 @@
   <data name="PlayOfflineVideo" xml:space="preserve"><value>Reproducir MP4 guardado</value></data>
   <data name="OfflineVideoSize" xml:space="preserve"><value>{0:N0} bytes</value></data>
   <data name="OfflineVideoFailed" xml:space="preserve"><value>No se pudo guardar el MP4. Comprueba la conexión y el tamaño declarado por el autor.</value></data>
+  <data name="InvalidDintContainer" xml:space="preserve"><value>Contenedor Dint no válido o no compatible.</value></data>
 </root>

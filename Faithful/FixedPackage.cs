@@ -1,7 +1,6 @@
 using Documentos;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Text.Json;
 
 namespace Dinter.Faithful;
@@ -22,7 +21,7 @@ internal sealed record SearchHit(int Page, string Text, double[] Box)
 internal sealed partial class FixedPackage : IDisposable
 {
     private readonly Stream _stream;
-    private readonly ZipArchive _archive;
+    private readonly DintContainer _archive;
     internal FixedDocument Document { get; }
     private static readonly CompareInfo Spanish = CultureInfo.GetCultureInfo("es-ES").CompareInfo;
     private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
@@ -35,7 +34,7 @@ internal sealed partial class FixedPackage : IDisposable
         try
         {
             if (_stream.Length > Package.MaxArchiveBytes) throw new InvalidDataException("El archivo excede el tamaño admitido.");
-            _archive = new ZipArchive(_stream, ZipArchiveMode.Read, true);
+            _archive = new DintContainer(_stream);
             Document = JsonSerializer.Deserialize<FixedDocument>(Package.ReadRoutingManifest(_archive),
                 new JsonSerializerOptions(JsonSerializerDefaults.Web) { MaxDepth = 48 })
                 ?? throw new InvalidDataException("El documento está vacío.");
@@ -51,6 +50,13 @@ internal sealed partial class FixedPackage : IDisposable
         }
     }
 
+    internal IEnumerable<(string Name, byte[] Bytes)> NativeEntries()
+    {
+        yield return (Package.Manifest, Package.ReadRoutingManifest(_archive));
+        for (int i = 0; i < Document.Pages.Length; i++)
+            yield return (Document.Pages[i].Image, ReadPageImage(i + 1));
+    }
+
     private void Validate()
     {
         if (string.IsNullOrWhiteSpace(Document.Title) || Document.Pages is not { Length: > 0 and <= 2000 } || Document.Index is null)
@@ -62,16 +68,16 @@ internal sealed partial class FixedPackage : IDisposable
             if (page is null || page.Image != $"paginas/{i + 1:000}.png" ||
                 page.Width is < 1 or > 4500 || page.Height is < 1 or > 6000 || page.Rows is null ||
                 page.Rows.Any(row => row is null || row.Text is null || !ValidBox(row.Box)) ||
-                _archive.GetEntry(page.Image) is not { Length: > 0 and <= 24000000 })
+                (!_archive.Entries.TryGetValue(page.Image, out long length) || length is <= 0 or > 24000000))
                 throw new InvalidDataException($"Página {i + 1} incorrecta.");
             expected.Add(page.Image);
         }
         long total = 0;
-        foreach (ZipArchiveEntry entry in _archive.Entries)
+        foreach ((string name, long length) in _archive.Entries)
         {
-            if (!expected.Remove(entry.FullName) || entry.Length > 512L * 1024 * 1024 - total)
+            if (!expected.Remove(name) || length > 512L * 1024 * 1024 - total)
                 throw new InvalidDataException("El paquete contiene entradas inesperadas, duplicadas o demasiado grandes.");
-            total += entry.Length;
+            total += length;
         }
         if (expected.Count != 0) throw new InvalidDataException("Faltan entradas en el paquete.");
         foreach (IndexItem item in Document.Index)
@@ -88,10 +94,7 @@ internal sealed partial class FixedPackage : IDisposable
     internal byte[] ReadPageImage(int pageNumber)
     {
         FixedPage page = Document.Pages[pageNumber - 1];
-        using Stream source = _archive.GetEntry(page.Image)!.Open();
-        var image = new byte[checked((int)_archive.GetEntry(page.Image)!.Length)];
-        source.ReadExactly(image);
-        if (source.ReadByte() != -1) throw new InvalidDataException($"Tamaño incorrecto en la página {pageNumber}.");
+        byte[] image = _archive.ReadEntry(page.Image, 24_000_000);
         var (width, height) = Package.ReadPngDimensions(image);
         if (width != page.Width || height != page.Height)
             throw new InvalidDataException($"Las dimensiones de la página {pageNumber} no coinciden.");

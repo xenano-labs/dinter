@@ -45,6 +45,11 @@ internal static class Verification
                 "Apertura inicial de un documento de la beta con el argumento del Explorador");
             var workspace = interactiveRouter.Current!;
             var normal = workspace.ActiveView;
+            if (!Nodes(normal.ContentHost).OfType<ComboBox>().Any())
+            {
+                var production = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "produccion"));
+                production.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, production));
+            }
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
             normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");

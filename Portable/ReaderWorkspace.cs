@@ -53,10 +53,10 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     internal Task OpenPathAsync(string path)
     {
         string fullPath = Path.GetFullPath(path);
-        'string identity = OperatingSystem.IsWindows()
+        string identity = OperatingSystem.IsWindows()
             ? new Uri(fullPath).AbsoluteUri
             : new UriBuilder(Uri.UriSchemeFile, string.Empty) { Path = fullPath }.Uri.AbsoluteUri;
-        return OpenAsync(identity, Path.GetFileName(fullPath), reader => reader.OpenPathAsync(fullPath));'
+        return OpenAsync(identity, Path.GetFileName(fullPath), reader => reader.OpenPathAsync(fullPath));
     }
 
     private async Task OpenAsync(string identity, string name, Func<ReaderView, Task<bool>> load, Action? discard = null)

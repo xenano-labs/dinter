@@ -1,35 +1,6 @@
----
-timestamp: 2026-12-04
----
-# Documentos interactivos .dint, versión 1
+# Especificación del formato Dinter
 
-## Problema y por qué
-
-Un documento empresarial extenso necesita conservar una versión publicable y permitir que cada destinatario encuentre, filtre y compare la información por su cuenta. Una colección de vistas estáticas obliga al autor a anticipar cada consulta.
-
-## Objetivos
-
-Definir un formato público y versionado, distribuible como un archivo, con un visor nativo de Windows que permita explorar el contenido sin conexión y una herramienta para crear, validar e inspeccionar documentos.
-
-## Fuera de alcance
-
-Edición en el visor, persistencia de ajustes del lector, comprobación criptográfica de autoría y ejecución de scripts o lenguajes de propósito general.
-
-## Usuarios y contexto
-
-El autor prepara datos y estructura de lectura. El destinatario instala el visor una vez y abre archivos independientes. Un generador, incluido un asistente capaz de crear archivos y ejecutar herramientas, puede publicar con el mismo contrato.
-
-## Qué podrá hacer el usuario
-
-Navegar por páginas, buscar en títulos y datos, abrir secciones, usar desplegables, ordenar tablas, leer una fila, seleccionar filas y compararlas. Los indicadores se actualizan cuando cambia el conjunto filtrado. Puede consultar imágenes incluidas y abrir enlaces externos por acción expresa.
-
-## Qué resultado obtiene
-
-El creador obtiene un archivo .dint listo para copiar. El destinatario ve una publicación en cuyo interior puede consultar los datos y obtener resultados derivados de los filtros de su sesión.
-
-## Qué debe respetar
-
-La lógica de interacción reside en el visor. El paquete guarda contenido, datos y declaraciones de controles. El visor abre los bytes en modo de lectura y mantiene la selección en memoria. La modificación externa del archivo es posible y el formato carece de firma.
+Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y mantienen las selecciones de la sesión en memoria. El formato admite documentos interactivos y de página fija.
 
 ## Comportamiento
 
@@ -60,7 +31,7 @@ El directorio descomprimido empieza con un número de entradas de cuatro bytes. 
 
 Los límites generales son 256 MiB en disco, 8 MiB para el directorio decodificado y de 1 a 65.535 entradas y bytes por nombre. Un flujo comprimido puede superar su tamaño descomprimido en hasta 65.536 bytes. Cada modelo aplica sus propios límites y admite solo las entradas previstas. El lector debe rechazar revisiones desconocidas, nombres duplicados y tamaños incoherentes, y tratar los nombres como identificadores lógicos del documento.
 
-Para convertir un documento ya creado usa `dinter repack origen.dint destino.dint`. El contenedor nuevo se abre sin contraseña y no proporciona confidencialidad. Cualquier implementación compatible puede leerlo. El [empaquetador de páginas fijas](../Faithful/pack_fixed.py) en Python usa los paquetes `PyMuPDF` y `Brotli`.
+El contenedor no proporciona confidencialidad. El [empaquetador de páginas fijas](../Faithful/pack_fixed.py) en Python usa los paquetes `PyMuPDF` y `Brotli`.
 
 
 Un .dint usa el contenedor binario descrito a continuación, con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes PNG y JPEG admiten hasta 16.000 píxeles por lado y 48 millones de píxeles en total.
@@ -118,28 +89,3 @@ Para YouTube, usa la URL de Compartir en un bloque `link`. Los visores con repro
 La primera operación crea una publicación nueva. Si el destino existe, debe elegirse otra ruta. La inspección entrega el manifiesto original como JSON y un inventario de recursos. Los comandos devuelven 0 si terminan correctamente, 1 si falla la lectura o validación y 2 ante argumentos incorrectos.
 
 Una instrucción para un asistente con herramientas puede ser «Devuélveme un .dint versión 1 conforme a la especificación y al esquema adjuntos. Crea el manifiesto y sus recursos, empaqueta el archivo con dinter, valídalo y entrégalo». Se incluyen dos ejemplos completos que se pueden volver a empaquetar.
-
-## Criterios de aceptación
-
-- Los dos ejemplos se validan y se abren con el mismo instalable de Windows x64.
-- Cambiar un filtro actualiza la tabla y los indicadores. Orden, búsqueda, comparación, detalle y enlaces internos funcionan en el visor.
-- Las imágenes incluidas se muestran desde los bytes del archivo. Un paquete inválido produce un error de lectura legible.
-- La suma SHA-256 de cada publicación es idéntica antes y después de las interacciones.
-- Una instalación por usuario ofrece apertura de .dint y desinstalación mediante Aplicaciones instaladas.
-
-## Cómo lo demuestra
-
-La prueba del ejecutable usa sus controles WPF, registra los resultados y captura las vistas renderizadas. La herramienta de publicación valida los ejemplos y rechaza paquetes inválidos con código de salida distinto de cero.
-
-## Coste de no construirlo
-
-Los destinatarios seguirían recibiendo un informe estático y necesitarían archivos adicionales o una aplicación de edición para consultar otras vistas.
-
-## La alternativa más barata
-
-Una hoja de cálculo ya permite filtrar y recalcular, y es útil cuando los destinatarios aceptan sus controles y flujo de trabajo de edición. Un visor dedicado aporta navegación y gestión de una publicación de solo lectura.
-
-## Puntos a clarificar
-
-- La extensión de publicación es .dint. El visor también lee los archivos publicados con la extensión anterior .dinter.
-- **Decisión diferida**. Las próximas versiones definirán sus nuevos componentes y reglas de compatibilidad cuando se especifiquen.

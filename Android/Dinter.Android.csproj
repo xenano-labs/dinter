@@ -17,8 +17,8 @@
   <PropertyGroup Condition="'$(DinterAndroidBeta)' == 'true'">
     <ApplicationId>app.dinter.reader.beta</ApplicationId>
     <ApplicationTitle>Dinter Beta</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.4</ApplicationDisplayVersion>
-    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.5</ApplicationDisplayVersion>
+    <ApplicationVersion>5</ApplicationVersion>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
 </Project>

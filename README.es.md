@@ -64,7 +64,7 @@ Los visores son gratuitos para particulares y organizaciones, con cualquier tama
 | Plataforma | Instalación y primer uso |
 |---|---|
 | [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-YouTube-Preview.apk) | Abre el APK de prueba en un dispositivo de 64 bits con Android 8 o posterior. Si Android lo pide, permite instalar desde la aplicación que abrió el APK. En Dinter, elige **Abrir documento**. |
+| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-0.1.3-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
 
 **Linux, macOS, iOS y iPadOS** quedan pendientes de comprobar en dispositivo para esta beta.
 

@@ -12,7 +12,7 @@ using File = System.IO.File;
 namespace Dinter.Mobile;
 
 [Activity(Name = "app.dinter.reader.MainActivity", MainLauncher = true, Exported = true,
-    LaunchMode = global::Android.Content.PM.LaunchMode.SingleTop, Label = "Dinter",
+    LaunchMode = global::Android.Content.PM.LaunchMode.SingleTop,
     Theme = "@style/DinterTheme", Icon = "@drawable/dinter")]
 [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
     DataMimeType = "application/vnd.dinter.document", DataScheme = "content")]

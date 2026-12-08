@@ -57,7 +57,7 @@ The viewers are free for individuals and organisations, regardless of size or vo
 | Platform | Installation and first launch |
 |---|---|
 | [Windows x64 installer (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
-| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-YouTube-Preview.apk) | Open the test APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. Choose **Open document** in Dinter. |
+| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-0.1.3-beta.apk) | Open the APK on a 64-bit device running Android 8 or later. It installs as **Dinter Beta** alongside Dinter. In Dinter Beta, choose **Open document** and select the .dint file as downloaded. |
 
 **Linux, macOS, iOS and iPadOS** are pending device verification for this beta.
 

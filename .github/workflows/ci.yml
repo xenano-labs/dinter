@@ -116,9 +116,9 @@ jobs:
       - working-directory: Android
         run: dotnet workload restore
       - working-directory: Android
-        run: dotnet build -c Release -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
+        run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
       - working-directory: Android
-        run: dotnet build -c Release
+        run: dotnet build -c Release -p:DinterAndroidBeta=true
 
   ios:
     name: iOS simulator

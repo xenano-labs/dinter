@@ -1,6 +1,6 @@
 # Dinter format overview
 
-The reader dispatches by the structure of the package, using the manifest at its root. The [.dint v1 JSON Schema](manifest.schema.json) and the [full project specification in Spanish](ESPECIFICACION.md) document the authoring contract. The tests and [synthetic example](../Examples/ladera/manifest.json) show the expected behaviour.
+The reader dispatches by the structure of the package, using the manifest at its root. The [.dint v1 JSON Schema](manifest.schema.json) and the [full project specification in Spanish](ESPECIFICACION.md) document the authoring contract. See the [example manifest](../Examples/ladera/manifest.json).
 
 ## Binary container
 
@@ -19,7 +19,7 @@ The decoded directory starts with a four-byte entry count. Each record then cont
 
 The container limits are 256 MiB on disk, 8 MiB for the decoded directory, 1 to 65,535 entries, and 1 to 65,535 bytes per name. A compressed stream may exceed its decoded size by at most 65,536 bytes. Each model imposes further limits and only accepts its declared entries. Readers must reject unknown revisions, duplicate names and inconsistent lengths. Treat entry names as logical identifiers and validate them against the document model before accessing any resources.
 
-Use the current CLI to migrate an existing publication with `dinter repack source.dint destination.dint`. Opening and migrating existing packages are separate from authoring a new file, which always uses the binary container. No password is required. This is a documented format and provides no confidentiality guarantee.
+The container does not provide confidentiality.
 
 ## Interactive package (version 1)
 
@@ -57,6 +57,6 @@ Fixed-page archives contain exactly one manifest and the declared page images. T
 
 ## File associations and provenance
 
-New documents use **.dint**. The reference reader can also open previously produced packages for compatibility. The project media-type identifier is **application/vnd.dinter.document**. The media type and file extension help choose a reader. Readers should validate the manifest and package contents. The signature identifies the file format. Authenticity requires a separate verification mechanism.
+The file extension is **.dint**. The project media-type identifier is **application/vnd.dinter.document**. The media type and file extension help choose a reader. Readers should validate the manifest and package contents. The signature identifies the file format. Authenticity requires a separate verification mechanism.
 
 [Documentation licence](LICENSE.md)

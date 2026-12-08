@@ -16,7 +16,7 @@ Choose an assistant that can read your attachments, generate binary files and re
 
 The skill guides the assistant through the full workflow, from content and styling to packaging and validation. Enable it if your assistant supports skills. If your assistant can read attached instructions, you can give it the `SKILL.md` file. Any compatible tool can implement the format. The Dinter CLI is an optional packer.
 
-[Install Dinter](#install-and-open-a-document) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1)
+[Installers by platform](#install-and-open-a-document)
 
 Use the language control in the reader header to switch the interface between English, Spanish and the system language. The document text remains in the language supplied by its author.
 
@@ -36,16 +36,6 @@ Describe your palette, icons and layout rules in the prompt or attach a brand gu
 
 ![Dinter on Windows showing Ladera Solar, with a branded header and an illustration of a solar plant](docs/screenshots/desktop-cover-en.png)
 
-## Try it in two minutes
-
-1. If you're using the installation links below, get the English sample from the [same release](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.4). If you built the viewer from this revision, download [Ladera Solar (English).dint](Examples/ladera-en/Ladera-Solar.en.dint?raw=1). Both show six fictional solar plant sectors.
-2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
-3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
-
-On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. In **Video**, use **Save for offline viewing** to save the MDN clip for later, or choose **Play the YouTube example** to try the online player. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
-
-![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
-
 ## Install and open a document
 
 The viewers are free for individuals and organisations, regardless of size or volume.
@@ -58,6 +48,16 @@ The viewers are free for individuals and organisations, regardless of size or vo
 | macOS | [Download Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) or [download Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). The macOS apps are currently unnotarized. |
 
 If your device has no file association yet, start Dinter and use **Open document**. Links and remotely hosted media depend on the device's network connection.
+
+## Try it in two minutes
+
+1. Download the sample document [Ladera-Solar.en.dint](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Ladera-Solar.en.dint). It contains data from six fictional solar plant sectors.
+2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
+3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
+
+On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. In **Video**, use **Save for offline viewing** to save the MDN clip for later, or choose **Play the YouTube example** to try the online player. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
+
+![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
 ## Read the report at your own pace
 

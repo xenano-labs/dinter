@@ -36,7 +36,7 @@ jobs:
           mkdir -p output/examples
           cp Examples/ladera/Ladera-Solar.dint output/examples/Ladera-Solar.es.dint
           cp Examples/ladera-en/Ladera-Solar.en.dint output/examples/Ladera-Solar.en.dint
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bilingual-examples
           path: output/examples/*.dint
@@ -54,7 +54,7 @@ jobs:
           global-json-file: global.json
       - run: dotnet publish Unified/Unified.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o output/windows
       - run: Copy-Item output/windows/Dinter.exe output/windows/Dinter-Windows-x64-Setup.exe
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-x64
           path: output/windows/Dinter-Windows-x64-Setup.exe
@@ -93,7 +93,7 @@ jobs:
         run: python -m pip install Pillow==11.3.0
       - run: dotnet publish Desktop/Desktop.csproj -c Release -r "${{ matrix.runtime }}" --self-contained -o output/publish
       - run: python Desktop/package.py "${{ matrix.target }}" output/publish "output/${{ matrix.file }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ matrix.runtime }}
           path: output/${{ matrix.file }}

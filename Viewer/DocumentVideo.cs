@@ -34,6 +34,7 @@ internal sealed class DocumentVideo : StackPanel
     private bool _syncing;
     private CancellationTokenSource? _transfer;
     private string? _localVideo;
+    private readonly OfflineVideo? _offline;
 
     internal DocumentVideo(Block block, Func<Uri, CancellationToken, Task<string>>? download = null)
     {
@@ -67,6 +68,39 @@ internal sealed class DocumentVideo : StackPanel
         _controls.Children.Add(mute);
         Children.Add(_controls);
         Children.Add(_status);
+        if (block.OfflineBytes.HasValue)
+        {
+            _offline = new OfflineVideo(block, OfflineVideo.StorageDirectory);
+            var save = new Button { Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            string saveLabel = $"{UiText.Get("SaveOfflineVideo")} ({_offline.Size})";
+            void RefreshLabel() => save.Content = _offline.SavedPath is null ? saveLabel : UiText.Get("PlayOfflineVideo");
+            RefreshLabel();
+            save.Click += async (_, _) =>
+            {
+                if (_offline.SavedPath is not null)
+                {
+                    if (!_playing) await ToggleAsync(download);
+                    return;
+                }
+                using var pending = new CancellationTokenSource();
+                void Cancel(object sender, RoutedEventArgs args) => pending.Cancel();
+                Unloaded += Cancel;
+                save.IsEnabled = false;
+                try { await _offline.SaveAsync(pending.Token); }
+                catch (Exception error) when (error is HttpRequestException or IOException or
+                    InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
+                {
+                    if (!pending.IsCancellationRequested) _status.Text = UiText.Get("OfflineVideoFailed");
+                }
+                finally
+                {
+                    Unloaded -= Cancel;
+                    save.IsEnabled = true;
+                    RefreshLabel();
+                }
+            };
+            Children.Add(save);
+        }
         if (!string.IsNullOrWhiteSpace(block.Text))
             Children.Add(new TextBlock { Text = block.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
 
@@ -152,15 +186,16 @@ internal sealed class DocumentVideo : StackPanel
         _status.Text = UiText.Get("DownloadingVideo");
         try
         {
-            string path = await (download is null
+            string? saved = _offline?.SavedPath;
+            string path = saved ?? await (download is null
                 ? VideoTransfer.DownloadAsync(_source, pending.Token)
                 : download(_source, pending.Token));
             if (pending.IsCancellationRequested)
             {
-                VideoTransfer.Delete(path);
+                if (saved is null) VideoTransfer.Delete(path);
                 return;
             }
-            _localVideo = path;
+            _localVideo = saved is null ? path : null;
             _media.Source = new Uri(path);
             _playing = true;
             _status.Text = UiText.Get("OpeningVideo");

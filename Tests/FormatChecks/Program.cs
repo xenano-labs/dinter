@@ -11,6 +11,11 @@ var session = new ReaderSession(document.Definition);
 Need(document.Definition.AllBlocks().Count(block => block.Type == "video") == 1 &&
     document.Definition.Pages.Single(page => page.Id == "video").Blocks.Any(block => block.Type == "video"),
     "Video has a dedicated view");
+Need(document.Definition.Pages.Single(page => page.Id == "video").Blocks
+    .Any(block => block.Type == "link" && YouTubeVideo.FromLink(block.Url) is not null), "The sample contains a YouTube link");
+Need(document.Definition.AllBlocks().Single(block => block.Type == "video").OfflineBytes == 1128375,
+    "The sample declares the size of the downloadable MDN MP4");
+await VideoChecks.RunAsync();
 var audio = document.Definition.Pages[0].Blocks.Single(block => block.Type == "audio");
 Need(audio.Text is { Length: > 0 } && document.Resources[audio.Resource!].AsSpan(8, 4).SequenceEqual("WAVE"u8),
     "The cover has a transcript and a packaged WAV recording");

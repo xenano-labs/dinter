@@ -18,6 +18,7 @@ public sealed partial class ReaderView
             "group" => Group(block),
             "image" => Picture(block),
             "link" when block.Page is { } page => Button(block.Title!, () => Navigate(page)),
+            "link" when YouTubeVideo.FromLink(block.Url) is { } youtube => YouTubeLink(block, youtube),
             "link" => Button(block.Title!, async () => await OpenLinkAsync(block.Url!)),
             "video" => VideoLink(block),
             "audio" => AudioLink(block),
@@ -98,6 +99,63 @@ public sealed partial class ReaderView
         view.Children.Add(Text(block.Title!, 18, bold: true));
         if (!string.IsNullOrWhiteSpace(block.Text)) view.Children.Add(Text(block.Text));
         view.Children.Add(Button(UiText.Get("OpenVideo"), async () => await OpenLinkAsync(block.Url!)));
+        if (block.OfflineBytes.HasValue)
+        {
+            var video = new OfflineVideo(block, OfflineVideo.StorageDirectory);
+            string saveLabel = $"{UiText.Get("SaveOfflineVideo")} ({video.Size})";
+            var save = new Button { Content = video.SavedPath is null ? saveLabel : UiText.Get("PlayOfflineVideo") };
+            save.Classes.Add("reader");
+            view.Children.Add(save);
+            save.Click += async (_, _) =>
+            {
+                if (video.SavedPath is { } file)
+                {
+                    if (_playLocalVideo is not null)
+                    {
+                        if (!_playLocalVideo(file)) Notice(UiText.Get("VideoPlaybackFailed"));
+                    }
+                    else if (TopLevel.GetTopLevel(this) is { } top)
+                    {
+                        using var item = await top.StorageProvider.TryGetFileFromPathAsync(new Uri(file));
+                        if (item is null || !await top.Launcher.LaunchFileAsync(item))
+                            Notice(UiText.Get("VideoPlaybackFailed"));
+                    }
+                    return;
+                }
+                save.IsEnabled = false;
+                using var pending = new CancellationTokenSource();
+                void Cancel(object? sender, VisualTreeAttachmentEventArgs e) => pending.Cancel();
+                save.DetachedFromVisualTree += Cancel;
+                try
+                {
+                    await video.SaveAsync(pending.Token);
+                    save.Content = UiText.Get("PlayOfflineVideo");
+                }
+                catch (Exception error) when (error is System.Net.Http.HttpRequestException or IOException or
+                    InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
+                {
+                    if (!pending.IsCancellationRequested) Notice(UiText.Get("OfflineVideoFailed"));
+                }
+                finally
+                {
+                    save.DetachedFromVisualTree -= Cancel;
+                    save.IsEnabled = true;
+                }
+            };
+        }
+        return view;
+    }
+
+    private StackPanel YouTubeLink(Block block, YouTubeVideo video)
+    {
+        var view = new StackPanel { Spacing = 6 };
+        view.Children.Add(Text(block.Title!, 18, bold: true));
+        if (_playYouTube is not null)
+            view.Children.Add(Button(UiText.Get("PlayYouTube"), async () =>
+            {
+                if (!await _playYouTube(video, block.Title!)) Notice(UiText.Get("YouTubeUnavailable"));
+            }));
+        view.Children.Add(Button(UiText.Get("OpenYouTube"), async () => await OpenLinkAsync(video.WatchUri.AbsoluteUri)));
         return view;
     }
 

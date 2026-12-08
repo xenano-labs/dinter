@@ -48,6 +48,8 @@ public sealed partial class MainActivity
             "text" => TextContent(block),
             "group" => Group(block),
             "image" => ImageContent(block),
+            "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
+                Action(block.Title!, () => PlayYouTube(block, youtube)),
             "link" => Action(block.Title!, () => Follow(block), primary: block.Page is not null),
             "section" => Section(block),
             "selector" => Selector(block),
@@ -375,13 +377,16 @@ public sealed partial class MainActivity
         var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
         var media = new MediaController(this);
         var play = Action(UiText.Get("Play"), () => { });
+        OfflineVideo? offline = block.OfflineBytes.HasValue
+            ? new OfflineVideo(block, System.IO.Path.Combine(FilesDir!.AbsolutePath, "OfflineVideos")) : null;
         play.Click += (_, _) =>
         {
             play.Enabled = false;
             play.Text = UiText.Get("OpeningVideo");
             video.Visibility = ViewStates.Visible;
             video.SetMediaController(media);
-            video.SetVideoURI(Uri.Parse(block.Url!));
+            if (offline?.SavedPath is { } local) video.SetVideoPath(local);
+            else video.SetVideoURI(Uri.Parse(block.Url!));
         };
         video.Prepared += (_, _) =>
         {
@@ -398,6 +403,32 @@ public sealed partial class MainActivity
             Toast.MakeText(this, UiText.Get("VideoPlaybackFailed"), ToastLength.Short)!.Show();
         };
         panel.AddView(play);
+        if (offline is not null)
+        {
+            string saveLabel = $"{UiText.Get("SaveOfflineVideo")} ({offline.Size})";
+            var save = Action(saveLabel, () => { });
+            save.Visibility = offline.SavedPath is null ? ViewStates.Visible : ViewStates.Gone;
+            if (save.Visibility == ViewStates.Gone) play.Text = UiText.Get("PlayOfflineVideo");
+            save.Click += async (_, _) =>
+            {
+                save.Enabled = false;
+                try
+                {
+                    await offline.SaveAsync(CancellationToken.None);
+                    if (!save.IsAttachedToWindow) return;
+                    save.Visibility = ViewStates.Gone;
+                    play.Text = UiText.Get("PlayOfflineVideo");
+                }
+                catch (Exception error) when (error is System.Net.Http.HttpRequestException or IOException or
+                    InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
+                {
+                    if (save.IsAttachedToWindow)
+                        Toast.MakeText(this, UiText.Get("OfflineVideoFailed"), ToastLength.Long)!.Show();
+                }
+                finally { if (save.IsAttachedToWindow) save.Enabled = true; }
+            };
+            panel.AddView(save);
+        }
         panel.AddView(video, -1, Dp(220));
         if (!string.IsNullOrWhiteSpace(block.Text))
             panel.AddView(Label(block.Text, 14, color: Muted));

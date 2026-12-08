@@ -42,7 +42,8 @@ public sealed record Block(string Type, string? Id = null, string? Title = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Search = false,
     TextSpan[]? Spans = null, double? Minimum = null, double? Maximum = null, double? Value = null,
     string? InputKind = null, string? Placeholder = null, string? Initial = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Clearable = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Clearable = false,
+    long? OfflineBytes = null);
 
 public sealed record PublishedDocument(Document Definition, IReadOnlyDictionary<string, byte[]> Resources, byte[] Manifest);
 
@@ -248,6 +249,10 @@ public static class Contract
                 default:
                     throw new InvalidDataException($"Tipo de bloque incompatible: {block.Type}.");
             }
+            if (block.OfflineBytes is { } bytes)
+                Need(block.Type == "video" && bytes is >= 12 and <= OfflineVideo.MaximumBytes &&
+                    TryVideoUrl(block.Url, out Uri? video) && !YouTubeVideo.IsYouTubeMedia(video),
+                    "offlineBytes requiere un MP4 independiente de YouTube y un tamaño de hasta 128 MiB.");
             if (block.Type is not ("section" or "group" or "tabs"))
                 Need(block.Blocks is null, $"El bloque {block.Type} no admite secciones hijas.");
         }

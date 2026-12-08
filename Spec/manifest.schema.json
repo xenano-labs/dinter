@@ -233,6 +233,7 @@
         "placeholder": { "type": "string", "maxLength": 256 },
         "initial": { "type": "string", "maxLength": 4096 },
         "clearable": { "type": "boolean" },
+        "offlineBytes": { "type": "integer", "minimum": 12, "maximum": 134217728 },
         "type": {
           "enum": [
             "text",
@@ -453,6 +454,10 @@
             ],
             "properties": { "resource": { "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$" } }
           }
+        },
+        {
+          "if": { "required": ["offlineBytes"] },
+          "then": { "properties": { "type": { "const": "video" } } }
         },
         {
           "if": { "properties": { "type": { "const": "audio" } } },

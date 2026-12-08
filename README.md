@@ -2,13 +2,13 @@
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Dinter logo">
 
-**Interactive documents authored by LLMs and software, ready to open offline. · Public beta** &nbsp; [Leer en español](README.es.md)
+**Interactive documents authored by LLMs and software, ready to open offline. · Public beta** &nbsp; [Spanish README](README.es.md)
 
-**Dinter** is the reader for **.dint** interactive documents. The updated reader also opens existing .dinter files. Opening .dint requires a release of the reader that supports this extension.
+**Dinter** is the reader for interactive **.dint** documents.
 
 Dinter is designed so an AI assistant or program can **generate a document directly from data**. That is why authoring uses a JSON manifest with a public schema and a packer, with no dedicated editor. The result is a single .dint file with views, filters, calculations, images and collapsible sections. People can explore it offline in a native viewer without an LLM.
 
-[Download a viewer](https://github.com/xenano-labs/dinter/releases) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1) · [Format specification](Spec/FORMAT.en.md)
+[Install Dinter](#install-and-open-a-document) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1) · [Format overview](Spec/FORMAT.en.md)
 
 Use the language control in the reader header to switch the interface between English, Spanish and the system language. The document text remains in the language supplied by its author.
 
@@ -28,9 +28,15 @@ In Codex, open this repository as a project and ask **`Use $dinter-documents`**.
 
 To reuse your design across reports, create **`.agents/skills/my-dinter-design/SKILL.md`** in the root of the project you open in Codex. Write down your palette, icons and layout rules. Start a new chat in that project and ask **`Use $dinter-documents and $my-dinter-design`**. If your assistant only accepts attachments, share the `SKILL.md`, schema and a sample manifest. [Copy-ready template and full instructions](docs/llm.en.md#create-your-own-design-skill)
 
-[See the field with an icon, help and a clear button on Android](docs/screenshots/android-inputs-es.png) · [See the same report in English on Windows](docs/screenshots/inputs-en.png)
+[See the field with an icon, help and a clear button on Windows](docs/screenshots/inputs-en.png)
 
-**Images and video.** Ask the assistant to package PNG or JPEG images and add a native video block pointing to a direct HTTPS MP4. Images travel inside the document and open offline. Windows and Android have in-document playback when connected. The Linux, macOS and iOS viewers open the video via an external link. [Authoring examples for images and video](docs/llm.en.md#add-images-and-video)
+### Add video to a document
+
+**Add YouTube without hosting files.** In YouTube, select **Share → Copy link**. Give the URL to your assistant and ask it to add a titled `link` block to your `.dint`. Open the link in Dinter, then press **Play** in the official YouTube player. It requires an internet connection. If embedding is unavailable, choose **Open on YouTube**.
+
+**Play an MP4.** Use a `video` block with a direct HTTPS URL to the MP4 file. On Windows and Android, select **Play** to watch it in Dinter. [Authoring examples for images and video](docs/llm.en.md#add-images-and-video)
+
+**Offer an MP4 for offline use.** If you have permission to distribute the file, give the assistant its direct HTTPS URL and its exact size in bytes. Ask it to create a `video` block with `offlineBytes` set to that size (maximum 128 MiB). Dinter shows the size on **Save for offline viewing** before downloading. After saving, choose **Play saved MP4**. YouTube links always use online playback. Include a transcript or packaged audio when the information needs to travel with the document itself.
 
 ![Dinter on Windows showing Ladera Solar, with a branded header and an illustration of a solar plant](docs/screenshots/desktop-cover-en.png)
 
@@ -40,32 +46,22 @@ To reuse your design across reports, create **`.agents/skills/my-dinter-design/S
 2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
 3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
 
-On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. With an internet connection, open **Video** to play the MDN demonstration clip. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
+On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. In **Video**, use **Save for offline viewing** to save the MDN clip for later, or choose **Play the YouTube example** to try the online player. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
 
 ![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
-<details>
-<summary>See the same report on Android and Linux</summary>
-
-| Android | Linux |
-|---|---|
-| <img src="docs/screenshots/android-reader-es.png" width="240" alt="Android showing two filtered sectors and 223 MWh"> | <img src="docs/screenshots/linux-filter.png" width="620" alt="Ubuntu showing the same filter and recalculated indicators"> |
-
-</details>
-
 ## Install and open a document
 
-Get the file for your device from [GitHub Releases](https://github.com/xenano-labs/dinter/releases). The viewers are free for individuals and organisations, regardless of size or volume.
+The viewers are free for individuals and organisations, regardless of size or volume. Choose an installer from the video beta below.
 
-| Platform | Installation and first launch | Verification |
-|---|---|---|
-| Windows x64 | Run **Dinter-Windows-x64-Setup.exe**. Double-click a .dint file or use **Open document**. | Both document modes were exercised in automated Windows viewer tests. |
-| Android | Open the APK on a 64-bit device running Android 8 or later. If Android asks, allow installs from the app that opened the APK. In Dinter, choose **Open document**. | Tested on Android 16 in airplane mode. A user also confirmed the APK worked on their device. |
-| Linux | On Debian or Ubuntu, use your package installer to install the .deb for amd64 or arm64. From a terminal, use **sudo apt install ./Dinter-Linux-amd64.deb**, replacing the filename if you use ARM64. | The viewer was run from an extracted x64 package in Ubuntu. A full installer test is pending for both architectures. |
-| macOS | Download the ZIP for Apple Silicon or Intel, extract it, and move **Dinter.app** to **Applications**. | Cross-built preview bundles. Launch on macOS and Apple notarisation are pending. |
-| iOS and iPadOS | The [iOS project](iOS/README.md) is available for building on a Mac. | The managed code builds. A signed installer and device tests are pending. |
+| Platform | Installation and first launch |
+|---|---|
+| [Windows x64 installer (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Windows-x64-Setup.exe) | Run the setup executable and choose **Open document** in Dinter. Windows may show a SmartScreen warning for the unsigned beta installer. |
+| [Android installer (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.3/Dinter-Android-0.1.3-beta.apk) | Open the APK on a 64-bit device running Android 8 or later. It installs as **Dinter Beta** alongside Dinter. In Dinter Beta, choose **Open document** and select the .dint file as downloaded. |
 
-If your device has no file association yet, start Dinter and use **Open document**. The sample is available in [English](Examples/ladera-en/Ladera-Solar.en.dint?raw=1) and [Spanish](Examples/ladera/Ladera-Solar.dint?raw=1). Links and remotely hosted media depend on the device's network connection.
+**Linux, macOS, iOS and iPadOS** are pending device verification for this beta.
+
+If your device has no file association yet, start Dinter and use **Open document**. Links and remotely hosted media depend on the device's network connection.
 
 ## Read the report at your own pace
 
@@ -91,7 +87,6 @@ A printed 30-page report can become three views: **Overview**, **Explore the dat
 | Language | PDF · 30 pages | Dinter · 3 interactive views |
 |---|---|---|
 | English | [Download PDF](Examples/marea/en/Marea-Norte.en.pdf?raw=1) · 62,376 bytes | [Download Dinter](Examples/marea/en/Marea-Norte.en.dint?raw=1) · 11,599 bytes |
-| Spanish | [Download PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62,956 bytes | [Download Dinter](Examples/marea/es/Marea-Norte.es.dint?raw=1) · 11,719 bytes |
 
 Both versions use the same [synthetic data generator](Examples/marea/generate.py). These are measured file sizes for this example. Viewer memory has not been measured.
 
@@ -103,7 +98,7 @@ On Windows, **Open HTML** imports supported HTML into native controls and lets y
 
 ## Project and licences
 
-- [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
+- [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md#report-a-security-issue)
 - [MPL 2.0](LICENSE) covers the project code, including the machine-readable schema.
 - [CC BY 4.0](Spec/LICENSE.md) covers the format documentation.
 - The [brand policy](TRADEMARKS.md) covers the name, logo and official releases.

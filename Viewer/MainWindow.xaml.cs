@@ -38,7 +38,6 @@ public partial class MainWindow : Window
     private Action? _rebuild;
     private string? _fileName;
     private string? _savedName;
-    internal Func<string, Task<bool>>? RouteFile { get; set; }
 
     public MainWindow() : this(OpenInBrowser) { }
 
@@ -114,7 +113,7 @@ public partial class MainWindow : Window
     {
         if (_busy) return;
         string? path = _chooseSource(CreateOpenDialog(htmlOnly));
-        if (path is not null) await OpenFromUserAsync(path);
+        if (path is not null) await OpenDocumentAsync(path);
     }
 
     private enum FileKind { Unsupported, Dinter, Html }
@@ -139,9 +138,6 @@ public partial class MainWindow : Window
         }
     }
 
-    internal Task<bool> OpenFromUserAsync(string path) =>
-        _busy ? Task.FromResult(false) : RouteFile?.Invoke(path) ?? OpenDocumentAsync(path);
-
     private static string? DroppedPath(IDataObject data) =>
         data.GetData(DataFormats.FileDrop, false) is string[] { Length: 1 } paths
         && KindOf(paths[0]) != FileKind.Unsupported ? paths[0] : null;
@@ -160,7 +156,7 @@ public partial class MainWindow : Window
     }
 
     internal Task<bool> OpenDroppedDocumentAsync(IDataObject data) =>
-        DroppedPath(data) is { } path ? OpenFromUserAsync(path) : Task.FromResult(false);
+        DroppedPath(data) is { } path ? OpenDocumentAsync(path) : Task.FromResult(false);
 
     private async Task<bool> ImportHtmlAsync(string source)
     {

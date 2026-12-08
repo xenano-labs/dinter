@@ -1,6 +1,6 @@
 # Especificación del formato Dinter
 
-Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y mantienen las selecciones de la sesión en memoria. El formato admite documentos interactivos y de página fija.
+Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y mantienen las selecciones de la sesión en memoria.
 
 ## Comportamiento
 
@@ -16,7 +16,7 @@ Estos bloques requieren un visor que admita `input`. [Ejemplo en español](../Ex
 
 ### Contenedor
 
-La extensión .dint tiene una firma propia y almacena los recursos y el directorio en flujos Brotli independientes (RFC 7932). El mismo contenedor sirve para documentos interactivos y de página fija. Todos los enteros se escriben en orden de bytes de menor a mayor (little-endian). La revisión del contenedor es independiente de la versión del modelo documental.
+La extensión .dint tiene una firma propia y almacena los recursos y el directorio en flujos Brotli independientes (RFC 7932). Todos los enteros se escriben en orden de bytes de menor a mayor (little-endian). La revisión del contenedor es independiente de la versión del modelo documental.
 
 | Desplazamiento en bytes | Tamaño | Valor |
 |---|---:|---|
@@ -31,7 +31,7 @@ El directorio descomprimido empieza con un número de entradas de cuatro bytes. 
 
 Los límites generales son 256 MiB en disco, 8 MiB para el directorio decodificado y de 1 a 65.535 entradas y bytes por nombre. Un flujo comprimido puede superar su tamaño descomprimido en hasta 65.536 bytes. Cada modelo aplica sus propios límites y admite solo las entradas previstas. El lector debe rechazar revisiones desconocidas, nombres duplicados y tamaños incoherentes, y tratar los nombres como identificadores lógicos del documento.
 
-El contenedor no proporciona confidencialidad. El [empaquetador de páginas fijas](../Faithful/pack_fixed.py) en Python usa los paquetes `PyMuPDF` y `Brotli`.
+El contenedor no proporciona confidencialidad.
 
 
 Un .dint usa el contenedor binario descrito a continuación, con un único `manifest.json` UTF-8 sin BOM en la raíz y, cuando se usan imágenes, las entradas referenciadas dentro de `recursos/`. Las rutas distinguen mayúsculas y minúsculas, usan barras `/` y rechazan segmentos vacíos, `.` y `..`. El paquete se interpreta en memoria. Se admiten hasta 64 MiB comprimidos y descomprimidos en total, con un máximo de 4 MiB para el manifiesto y 24 MiB por recurso. Las imágenes PNG y JPEG admiten hasta 16.000 píxeles por lado y 48 millones de píxeles en total.

@@ -16,6 +16,10 @@ Es la descripción estructurada que el visor lee dentro del documento. Define la
 
 El asistente puede usar cualquier empaquetador que implemente la especificación, incluida una implementación propia. La CLI de Dinter es una opción. Si tu asistente solo puede responder con texto o no puede entregar archivos binarios, usa uno que sí pueda para recibir el `.dint` terminado.
 
+## Crea un documento interactivo a partir de un PDF
+
+Adjunta el PDF y los datos originales que tengas. Indica qué quieres que el lector pueda buscar, filtrar o comparar. Pide al asistente que convierta las secciones del PDF en vistas navegables y extraiga los valores en tablas estructuradas. Para un PDF escaneado, usa un asistente capaz de reconocer su texto. Pídele que compruebe los valores y las unidades con el original antes de entregar el `.dint`.
+
 ## Añadir imágenes y vídeo
 
 > Usa el PNG o JPEG adjunto como ilustración de portada. Añade una descripción breve y empaqueta la imagen para que se pueda ver sin conexión. En Criterios, añade un bloque de vídeo con la URL HTTPS directa al MP4 que te he dado y un título descriptivo. Mantén legibles el texto y los datos sin conexión.
@@ -69,7 +73,7 @@ Si el asistente solo admite texto, puedes adjuntar **Informe.json**, extraído c
 dotnet run --project Tool -- inspeccionar ./Informe.dint --json > Informe.json
 ~~~
 
-Esta salida expone los datos, los bloques, las relaciones y el inventario de recursos. Las imágenes se pueden adjuntar aparte cuando importan para la consulta. Este flujo corresponde al formato **interactivo v1**. Para un documento de página fija v2, usa la [especificación](../Spec/FORMAT.en.md) y un lector compatible con ese modo.
+Esta salida expone los datos, los bloques, las relaciones y el inventario de recursos. Las imágenes se pueden adjuntar aparte cuando importan para la consulta.
 
 ## Creación para integraciones
 

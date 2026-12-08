@@ -4,7 +4,6 @@ using Android.OS;
 using Android.Views;
 using Android.Widget;
 using Documentos;
-using Dinter.Faithful;
 using System.Text.Json;
 using Uri = Android.Net.Uri;
 using File = System.IO.File;
@@ -23,7 +22,6 @@ public sealed partial class MainActivity : Activity
     private LinearLayout _navigation = null!;
     private ScrollView _scroll = null!;
     private PublishedDocument? _publication;
-    private FixedPackage? _fixed;
     private ReaderSession? _session;
     private Uri? _opened;
     private string? _page;
@@ -82,7 +80,6 @@ public sealed partial class MainActivity : Activity
     protected override void OnDestroy()
     {
         _generation++;
-        _fixed?.Dispose();
         StopVideos();
         base.OnDestroy();
     }
@@ -140,8 +137,7 @@ public sealed partial class MainActivity : Activity
         ReaderLanguage.Current.Code = code;
         int offset = _scroll.ScrollY;
         BuildShell();
-        if (_fixed is not null && int.TryParse(_page, out int number)) ShowFixedPage(number);
-        else if (_publication is not null && _page is { } id)
+        if (_publication is not null && _page is { } id)
             ShowPage(_publication.Definition.Pages.Single(page => page.Id == id), offset);
         else ShowWelcome();
     }
@@ -189,27 +185,15 @@ public sealed partial class MainActivity : Activity
                         await output.WriteAsync(buffer.AsMemory(0, count));
                     }
                 }
-                return ReadDocument(file);
+                return Package.Open(file);
             });
-            if (generation != _generation)
-            {
-                document.Fixed?.Dispose();
-                return;
-            }
+            if (generation != _generation) return;
             _opened = uri;
-            _fixed?.Dispose();
-            _fixed = document.Fixed;
-            _fixedZoom = 1;
-            _publication = document.Interactive;
+            _publication = document;
             _history.Clear();
-            if (_fixed is not null)
-                ShowFixedPage(int.TryParse(page, out int number) ? number : 1);
-            else
-            {
-                Document definition = _publication!.Definition;
-                _session = new ReaderSession(definition);
-                ShowPage(definition.Pages.FirstOrDefault(entry => entry.Id == page) ?? definition.Pages[0]);
-            }
+            Document definition = document.Definition;
+            _session = new ReaderSession(definition);
+            ShowPage(definition.Pages.FirstOrDefault(entry => entry.Id == page) ?? definition.Pages[0]);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
             or Java.IO.IOException or Java.Lang.SecurityException or ArgumentException or JsonException)
@@ -219,13 +203,6 @@ public sealed partial class MainActivity : Activity
                     .SetMessage(error.Message)!.SetPositiveButton(UiText.Get("Close"), (_, _) => { })!.Show();
         }
         finally { File.Delete(file); }
-    }
-
-    private static (PublishedDocument? Interactive, FixedPackage? Fixed) ReadDocument(string file)
-    {
-        if (!Package.IsFixedLayout(file)) return (Package.Open(file), null);
-        return (null, new FixedPackage(new FileStream(file, FileMode.Open, FileAccess.Read,
-            FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose)));
     }
 
     private void ShowPage(Page page, int position = 0)

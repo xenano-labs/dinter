@@ -7,31 +7,9 @@ public static class Package
 {
     public const string Manifest = "manifest.json";
     public const long MaxArchiveBytes = 256L * 1024 * 1024;
-    private const int MaxRoutingManifest = 12 * 1024 * 1024;
     private const int MaxManifest = 4 * 1024 * 1024;
     internal const int MaxResource = 24 * 1024 * 1024;
     private const int MaxTotal = 64 * 1024 * 1024;
-
-    public static bool IsFixedLayout(string path)
-    {
-        using FileStream file = File.OpenRead(path);
-        Contract.Need(file.Length <= MaxArchiveBytes, UiText.Get("FileTooLarge"));
-        using var archive = new DintContainer(file);
-        using var manifest = JsonDocument.Parse(ReadRoutingManifest(archive), new JsonDocumentOptions { MaxDepth = 48 });
-        JsonElement root = manifest.RootElement;
-        return root.ValueKind == JsonValueKind.Object &&
-            root.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.String &&
-            format.GetString() == Contract.Format &&
-            root.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String &&
-            mode.GetString() == "fixed-layout";
-    }
-
-    public static byte[] ReadRoutingManifest(DintContainer archive)
-    {
-        Contract.Need(archive.Entries.TryGetValue(Manifest, out long length) && length is > 0 and <= MaxRoutingManifest,
-            UiText.Get("MissingManifest"));
-        return archive.ReadEntry(Manifest, MaxRoutingManifest);
-    }
 
     public static (uint Width, uint Height) ReadPngDimensions(ReadOnlySpan<byte> png)
     {

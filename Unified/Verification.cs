@@ -9,7 +9,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Documentos.Viewer;
-using Dinter.Faithful;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
@@ -34,26 +33,17 @@ internal static class Verification
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);
 
-    internal static async Task<int> RunAsync(string interactive, string fixedLayout, string html, string folder, string? audioExample)
+    internal static async Task<int> RunAsync(string interactive, string html, string folder, string? audioExample)
     {
         Directory.CreateDirectory(folder);
         string log = Path.Combine(folder, "resultado.txt");
         try
         {
-            string[] before = [Hash(interactive), Hash(fixedLayout), Hash(html)];
-            var fromExplorer = new DocumentRouter(showWindows: false);
-            Require(await fromExplorer.StartAsync([fixedLayout]) && fromExplorer.Current is ReaderWindow { CurrentPage: 1 },
-                "Apertura inicial de maquetación fija con el argumento del Explorador");
-            var faithful = (ReaderWindow)fromExplorer.Current!;
-            var result = faithful.Find("linea de ejemplo").Single();
-            Require(result.Page == faithful.CurrentPage && !faithful.HighlightRectangle.IsEmpty,
-                "Salto desde la búsqueda del ejemplo hasta su fila");
-            Capture(faithful.Surface, folder, "pagina-fija");
-
+            string[] before = [Hash(interactive), Hash(html)];
             var interactiveRouter = new DocumentRouter(showWindows: false);
-            Require(await interactiveRouter.StartAsync([interactive]) && interactiveRouter.Current is MainWindow,
+            Require(await interactiveRouter.StartAsync([interactive]) && interactiveRouter.Current is not null,
                 "Apertura inicial de un documento de la beta con el argumento del Explorador");
-            var normal = (MainWindow)interactiveRouter.Current!;
+            var normal = interactiveRouter.Current!;
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
             normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
@@ -69,21 +59,14 @@ internal static class Verification
             Capture(normal.Surface, folder, "detalle-volver");
             back.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, back));
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Back keeps navigation across language changes");
-            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
-            Require(faithful.CurrentPage == 1 && faithful.Status.Text.Contains("Read only"),
-                "Fixed reader language selector preserves the page");
-            faithful.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "es");
-
-            Require(await faithful.OpenFromUserAsync(interactive) && fromExplorer.Current is MainWindow,
-                "Abrir un documento interactivo desde modo fijo");
-            var switched = (MainWindow)fromExplorer.Current!;
-            var drop = new System.Windows.DataObject(DataFormats.FileDrop, new[] { fixedLayout });
-            Require(await switched.OpenDroppedDocumentAsync(drop) && fromExplorer.Current is ReaderWindow,
-                "Arrastrar el mismo archivo de página fija desde el visor interactivo");
-            Require(await ((ReaderWindow)fromExplorer.Current!).OpenFromUserAsync(html) && fromExplorer.Current is MainWindow &&
-                ((MainWindow)fromExplorer.Current!).PublishButton.Visibility == Visibility.Visible,
-                "Apertura directa de HTML desde el modo fijo, con guardado opcional");
-            Require(before.SequenceEqual(new[] { Hash(interactive), Hash(fixedLayout), Hash(html) }), "Archivos en solo lectura");
+            var drop = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html });
+            Require(await normal.OpenDroppedDocumentAsync(drop) &&
+                normal.PublishButton.Visibility == Visibility.Visible,
+                "Arrastrar HTML al visor, con guardado opcional");
+            Require(await normal.OpenDocumentAsync(interactive) &&
+                Nodes(normal.ContentHost).OfType<ComboBox>().Any(),
+                "Volver al documento interactivo después de abrir HTML");
+            Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
 
             if (audioExample is not null)
             {
@@ -119,8 +102,8 @@ internal static class Verification
             Require(Nodes(installUi).OfType<Button>().Any(button => Equals(button.Content, "Abrir Dinter")),
                 "Confirmación de la instalación");
 
-            File.WriteAllText(log, "OK · inicio con cualquiera de los formatos, cambio de modo en Abrir y arrastre, " +
-                "HTML directo, búsqueda de la fila de prueba, documentos intactos, copia de instalación y comandos. " + registry);
+            File.WriteAllText(log, "OK · apertura del documento interactivo y arrastre de HTML, " +
+                "documentos intactos, copia de instalación y comandos. " + registry);
             return 0;
         }
         catch (Exception error)

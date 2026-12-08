@@ -7,7 +7,6 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Documentos;
-using Dinter.Faithful;
 
 namespace Dinter.Portable;
 
@@ -34,7 +33,6 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private Action? _renderScreen;
     private PublishedDocument? _interactive;
     private ReaderSession? _session;
-    private FixedPackage? _fixed;
     private Page? _page;
     private bool _busy;
     private bool _disposed;
@@ -169,19 +167,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
                     await output.WriteAsync(buffer.AsMemory(0, count));
                 }
             }
-            var result = await Task.Run(() => ReadDocument(local));
-            if (_disposed) { result.Fixed?.Dispose(); return; }
-            _fixed?.Dispose();
-            _fixed = result.Fixed;
-            _interactive = result.Interactive;
+            var publication = await Task.Run(() => Package.Open(local));
+            if (_disposed) return;
+            _interactive = publication;
             _history.Clear();
-            _zoom = 1;
-            if (_fixed is not null) ShowFixedPage(1);
-            else
-            {
-                _session = new ReaderSession(_interactive!.Definition);
-                ShowPage(_interactive.Definition.Pages[0]);
-            }
+            _session = new ReaderSession(publication.Definition);
+            ShowPage(publication.Definition.Pages[0]);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException)
         { Notice(error.Message); }
@@ -192,28 +183,19 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
     }
 
-    private static (PublishedDocument? Interactive, FixedPackage? Fixed) ReadDocument(string path)
-    {
-        if (!Package.IsFixedLayout(path)) return (Package.Open(path), null);
-        return (null, new FixedPackage(new FileStream(path, FileMode.Open, FileAccess.Read,
-            FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose)));
-    }
-
     private void Notice(string text)
     {
         _notice.Text = text;
         _notice.IsVisible = true;
     }
 
-    private void ResetBody(bool horizontal = false)
+    private void ResetBody()
     {
         StopAudio();
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
         _bitmaps.Clear();
         _refresh.Clear();
-        _scroll.HorizontalScrollBarVisibility = horizontal ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto :
-            Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
         _scroll.Offset = default;
         _notice.IsVisible = false;
     }
@@ -249,7 +231,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                     ShowPage(pages[selected]);
                 }
             }));
-        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch(false)));
+        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch()));
     }
 
     private void Navigate(string id)
@@ -258,23 +240,18 @@ public sealed partial class ReaderView : UserControl, IDisposable
         ShowPage(_interactive!.Definition.Pages.Single(page => page.Id == id));
     }
 
-    private void ShowSearch(bool fixedLayout, string initialQuery = "")
+    private void ShowSearch(string initialQuery = "")
     {
         ResetBody();
         var query = new TextBox { Watermark = UiText.Get("SearchPrompt"), Text = initialQuery };
-        _renderScreen = () => ShowSearch(fixedLayout, query.Text ?? "");
-        if (fixedLayout) BuildFixedNavigation(_fixedPage, _fixedFocus);
-        else if (_page is { } page) BuildPageNavigation(page);
+        _renderScreen = () => ShowSearch(query.Text ?? "");
+        if (_page is { } page) BuildPageNavigation(page);
         var results = new StackPanel { Spacing = 6 };
         void Find()
         {
             results.Children.Clear();
-            if (fixedLayout)
-                foreach (SearchHit hit in _fixed!.Find(query.Text ?? ""))
-                    results.Children.Add(Button(hit.ToString(), () => ShowFixedPage(hit.Page, hit.Box)));
-            else
-                foreach (Match hit in _session!.Search(query.Text ?? "").Take(200))
-                    results.Children.Add(Button($"{hit.PageTitle} · {hit.Excerpt}", () => Navigate(hit.PageId)));
+            foreach (Match hit in _session!.Search(query.Text ?? "").Take(200))
+                results.Children.Add(Button($"{hit.PageTitle} · {hit.Excerpt}", () => Navigate(hit.PageId)));
             if (results.Children.Count == 0) results.Children.Add(Text(UiText.Get("NoMatches")));
         }
         query.KeyDown += (_, args) => { if (args.Key == Key.Enter) Find(); };
@@ -296,7 +273,6 @@ public sealed partial class ReaderView : UserControl, IDisposable
             try { File.Delete(file); }
             catch (IOException) { }
         }
-        _fixed?.Dispose();
         ResetBody();
     }
 }

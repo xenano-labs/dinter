@@ -11,6 +11,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Viewer/Viewer.csproj" />
-    <ProjectReference Include="../Faithful/Faithful.csproj" />
   </ItemGroup>
 </Project>

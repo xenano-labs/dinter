@@ -1,5 +1,4 @@
 using Documentos;
-using Dinter.Faithful;
 using System.Text.Json;
 
 try
@@ -12,30 +11,15 @@ try
             break;
         case ["reempacar" or "repack", var source, var destination]:
             if (!Contract.IsDocumentPath(source)) throw new InvalidDataException("Se esperaba un documento Dinter.");
-            if (Package.IsFixedLayout(source))
-            {
-                using var original = new FixedPackage(source);
-                Package.WriteNativeFile(destination, original.Document.Pages.Length + 1, original.NativeEntries(),
-                    path => { using var result = new FixedPackage(path); });
-            }
-            else
-            {
-                var original = Package.Open(source);
-                Package.WriteNativeFile(destination, original.Resources.Count + 1,
-                    original.Resources.Select(pair => (pair.Key, pair.Value)).Prepend((Package.Manifest, original.Manifest)),
-                    path => Package.Open(path));
-            }
+            var original = Package.Open(source);
+            Package.WriteNativeFile(destination, original.Resources.Count + 1,
+                original.Resources.Select(pair => (pair.Key, pair.Value)).Prepend((Package.Manifest, original.Manifest)),
+                path => Package.Open(path));
             Console.Error.WriteLine($"Documento creado: {destination}");
             break;
         case ["validar" or "validate", var file]:
             if (!Contract.IsDocumentPath(file)) throw new InvalidDataException("Se esperaba un documento Dinter.");
-            if (Package.IsFixedLayout(file))
-            {
-                using var fixedDocument = new FixedPackage(file);
-                for (int i = 1; i <= fixedDocument.Document.Pages.Length; i++) fixedDocument.ReadPageImage(i);
-                Console.WriteLine($"Válido: {fixedDocument.Document.Title}");
-            }
-            else Console.WriteLine($"Válido: {Package.Open(file).Definition.Title}");
+            Console.WriteLine($"Válido: {Package.Open(file).Definition.Title}");
             break;
         case ["inspeccionar" or "inspect", var file, .. var options]
             when options.Length == 0 || options.SequenceEqual(["--json"]):

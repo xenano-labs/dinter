@@ -1,72 +1,18 @@
-using System.IO;
-using System.Text.Json;
 using System.Windows;
 using Documentos.Viewer;
-using Dinter.Faithful;
-using Documentos;
 
 namespace Dinter.Unified;
 
 internal sealed class DocumentRouter(bool showWindows = true)
 {
-    internal Window? Current { get; private set; }
+    internal MainWindow? Current { get; private set; }
 
     internal async Task<bool> StartAsync(string[] arguments)
     {
-        if (arguments is [var path]) return await OpenAsync(path);
-        Switch(NewInteractive());
-        return true;
-    }
-
-    internal async Task<bool> OpenAsync(string path)
-    {
-        if (IsFixed(path))
-        {
-            var window = Current as ReaderWindow ?? NewFixed();
-            Switch(window);
-            return window.OpenDocument(path);
-        }
-        var interactive = Current as MainWindow ?? NewInteractive();
-        Switch(interactive);
-        return await interactive.OpenDocumentAsync(path);
-    }
-
-    private MainWindow NewInteractive() => new() { RouteFile = OpenAsync, Title = "Dinter 2.0" };
-
-    private ReaderWindow NewFixed() => new() { RouteFile = OpenAsync };
-
-    private void Switch(Window window)
-    {
-        if (ReferenceEquals(Current, window)) return;
-        Window? previous = Current;
+        var window = new MainWindow { Title = "Dinter 2.0" };
         Current = window;
         Application.Current.MainWindow = window;
-        if (showWindows)
-        {
-            if (previous is { IsVisible: true })
-            {
-                window.WindowStartupLocation = WindowStartupLocation.Manual;
-                window.Left = previous.Left;
-                window.Top = previous.Top;
-                window.Width = previous.ActualWidth;
-                window.Height = previous.ActualHeight;
-                window.WindowState = previous.WindowState;
-            }
-            window.Show();
-        }
-        previous?.Close();
-    }
-
-    internal static bool IsFixed(string path)
-    {
-        if (!Contract.IsDocumentPath(path)) return false;
-        try
-        {
-            return Package.IsFixedLayout(path);
-        }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
-        {
-            return false;
-        }
+        if (showWindows) window.Show();
+        return arguments is not [var path] || await window.OpenDocumentAsync(path);
     }
 }

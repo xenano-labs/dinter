@@ -75,7 +75,7 @@ Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir doc
 | Manual o guía | Explorar capítulos, pestañas, secciones plegables, imágenes y enlaces. |
 | Publicación con páginas fieles al original | Navegar por el índice y saltar a un texto resaltado mientras conserva la maquetación de la página. |
 
-Los documentos interactivos combinan un modelo de datos y controles nativos. El modo de página fija conserva el aspecto de una publicación original y añade índice y búsqueda. Las funciones de cada archivo dependen de cómo se creó y de la versión del visor.
+Los documentos interactivos combinan un modelo de datos y controles nativos. Las funciones de cada archivo dependen de cómo se creó y de la versión del visor.
 
 ### De 30 páginas impresas a tres vistas
 

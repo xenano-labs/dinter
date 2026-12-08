@@ -68,7 +68,7 @@ If your device has no file association yet, start Dinter and use **Open document
 | Guide or reference | Explore chapters, tabs, disclosures, illustrations and links. |
 | Page-preserving publication | Browse the index and jump to a highlighted text match while retaining the original page layout. |
 
-Interactive documents use a data model and native controls. The fixed-page mode retains the appearance of an original publication and adds index and search. Features depend on how a particular file was authored and which viewer opens it.
+Interactive documents use a data model and native controls. Features depend on how a particular file was authored and which viewer opens it.
 
 ### From 30 printed pages to three views
 

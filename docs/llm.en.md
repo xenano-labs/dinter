@@ -16,6 +16,10 @@ It is the structured description the viewer reads from inside the document. It d
 
 The assistant can use any packer that implements the specification, including its own implementation. The Dinter CLI is one option. If your assistant can only return text or cannot attach binary files, use an assistant that can deliver the finished `.dint`.
 
+## Create an interactive document from a PDF
+
+Attach the PDF and any source data you have. Describe what you want the reader to be able to search, filter or compare. Ask the assistant to turn the PDF sections into navigable views and extract the source values into structured tables. For a scanned PDF, use an assistant that can recognise its text. Ask it to check the extracted values and units against the source before delivering the `.dint`.
+
 ## Add images and video
 
 > Use the attached PNG or JPEG as the cover illustration. Include a short description and package the image so it is available offline. In Methodology, add a video block with the direct HTTPS MP4 URL I supplied and a descriptive title. Keep the text and data usable offline.
@@ -68,7 +72,7 @@ If the assistant only accepts text, you can attach **Report.json** extracted wit
 dotnet run --project Tool -- inspect ./Report.dint --json > Report.json
 ~~~
 
-This output includes data, blocks, their relationships and the asset inventory. You can attach relevant images separately. This workflow covers the **interactive v1** format. For a version 2 fixed-page document, use the [specification](../Spec/FORMAT.en.md) and a reader that supports that mode.
+This output includes data, blocks, their relationships and the asset inventory. You can attach relevant images separately.
 
 ## Authoring for integrations
 

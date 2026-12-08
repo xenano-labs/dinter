@@ -15,9 +15,6 @@
   <data name="Back" xml:space="preserve">
     <value>Back</value>
   </data>
-  <data name="BackToPage" xml:space="preserve">
-    <value>Back to page</value>
-  </data>
   <data name="BackToTable" xml:space="preserve">
     <value>Back to table</value>
   </data>
@@ -96,23 +93,11 @@
   <data name="FileTooLarge" xml:space="preserve">
     <value>The file exceeds the 256 MiB limit.</value>
   </data>
-  <data name="FirstMatches" xml:space="preserve">
-    <value>First 200 matches</value>
-  </data>
-  <data name="Fit" xml:space="preserve">
-    <value>Fit</value>
-  </data>
   <data name="FitPage" xml:space="preserve">
     <value>Fit page</value>
   </data>
   <data name="FitWidth" xml:space="preserve">
     <value>Fit width</value>
-  </data>
-  <data name="FixedLayout" xml:space="preserve">
-    <value>Original layout</value>
-  </data>
-  <data name="FixedWelcome" xml:space="preserve">
-    <value>Open or drop a fixed-layout document.</value>
   </data>
   <data name="FormatVersion" xml:space="preserve">
     <value>Format {0}</value>
@@ -132,9 +117,6 @@
   <data name="ImportStyles" xml:space="preserve">
     <value>Supported styles were imported. Remote stylesheets, animations and browser-dependent layouts may differ.</value>
   </data>
-  <data name="Index" xml:space="preserve">
-    <value>Contents</value>
-  </data>
   <data name="Install" xml:space="preserve">
     <value>Install</value>
   </data>
@@ -148,7 +130,7 @@
     <value>Windows could not complete installation. {0}</value>
   </data>
   <data name="InstallSummary" xml:space="preserve">
-    <value>Install the viewer to open interactive and fixed-layout documents from Windows.</value>
+    <value>Install the viewer to open interactive documents from Windows.</value>
   </data>
   <data name="Installed" xml:space="preserve">
     <value>Dinter 2.0 is installed. You can open .dint files from File Explorer.</value>
@@ -189,9 +171,6 @@
   <data name="Next" xml:space="preserve">
     <value>Next</value>
   </data>
-  <data name="NextPage" xml:space="preserve">
-    <value>Next page</value>
-  </data>
   <data name="NoDocumentOpen" xml:space="preserve">
     <value>No document open</value>
   </data>
@@ -206,9 +185,6 @@
   </data>
   <data name="NoMatches" xml:space="preserve">
     <value>No matches.</value>
-  </data>
-  <data name="NoPage" xml:space="preserve">
-    <value>Could not display the page.</value>
   </data>
   <data name="NoRows" xml:space="preserve">
     <value>There are no results for this selection.</value>
@@ -255,26 +231,11 @@
   <data name="OriginalOrder" xml:space="preserve">
     <value>Original order</value>
   </data>
-  <data name="PageDimensions" xml:space="preserve">
-    <value>The page dimensions do not match.</value>
-  </data>
-  <data name="PageFormat" xml:space="preserve">
-    <value>Page {0} of {1}</value>
-  </data>
   <data name="PageNumber" xml:space="preserve">
     <value>Go to page</value>
   </data>
   <data name="PageRange" xml:space="preserve">
     <value>{0} of {1}</value>
-  </data>
-  <data name="PageSearch" xml:space="preserve">
-    <value>Page {0}</value>
-  </data>
-  <data name="PageShort" xml:space="preserve">
-    <value>p. {0}</value>
-  </data>
-  <data name="PageTitle" xml:space="preserve">
-    <value>Page {0}</value>
   </data>
   <data name="Pause" xml:space="preserve">
     <value>Pause</value>
@@ -299,9 +260,6 @@
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Previous</value>
-  </data>
-  <data name="PreviousPage" xml:space="preserve">
-    <value>Previous page</value>
   </data>
   <data name="Progress" xml:space="preserve">
     <value>Progress</value>
@@ -414,18 +372,6 @@
   <data name="VisibleRows" xml:space="preserve">
     <value>Visible rows</value>
   </data>
-  <data name="ZoomIn" xml:space="preserve">
-    <value>Zoom in</value>
-  </data>
-  <data name="ZoomOut" xml:space="preserve">
-    <value>Zoom out</value>
-  </data>
-  <data name="FixedWindowTitle" xml:space="preserve">
-    <value>Dinter · Original layout</value>
-  </data>
-  <data name="FixedWindowTitle2" xml:space="preserve">
-    <value>Dinter 2.0 · Original layout</value>
-  </data>
   <data name="SupportedFiles" xml:space="preserve">
     <value>Supported files</value>
   </data>
@@ -433,7 +379,7 @@
     <value>HTML document</value>
   </data>
   <data name="ViewerDescription" xml:space="preserve">
-    <value>Viewer for interactive and fixed-layout documents.</value>
+    <value>Viewer for interactive documents.</value>
   </data>
   <data name="SaveDuplicate" xml:space="preserve">
     <value>A document with this name already exists. Choose a different name.</value>

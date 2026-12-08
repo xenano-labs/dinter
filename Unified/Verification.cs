@@ -45,6 +45,11 @@ internal static class Verification
                 "Apertura inicial de un documento de la beta con el argumento del Explorador");
             var workspace = interactiveRouter.Current!;
             var normal = workspace.ActiveView;
+            if (!Nodes(normal.ContentHost).OfType<ComboBox>().Any())
+            {
+                var production = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "produccion"));
+                production.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, production));
+            }
             Require(Nodes(normal.ContentHost).OfType<ComboBox>().Any(), "Controles interactivos visibles");
             Capture(normal.Surface, folder, "interactivo");
             normal.LanguagePicker.SetCurrentValue(Selector.SelectedValueProperty, "en");
@@ -91,6 +96,17 @@ internal static class Verification
                 "Pestañas en una sola fila con el botón de apertura junto a la última pestaña.");
             workspace.CloseActiveTab();
             Require(workspace.DocumentCount == 1 && ReferenceEquals(workspace.ActiveView, normal), "Cerrar la pestaña HTML conserva la interactiva");
+            addTab.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addTab));
+            var empty = workspace.ActiveView;
+            Require(workspace.DocumentCount == 2 && !ReferenceEquals(empty, normal) &&
+                empty.PublishButton.Visibility != Visibility.Visible,
+                "El botón + selecciona una pestaña vacía sin abrir el selector");
+            Require(await empty.OpenDroppedDocumentAsync(drop) && workspace.DocumentCount == 2 &&
+                ReferenceEquals(workspace.ActiveView, empty) && empty.PublishButton.Visibility == Visibility.Visible,
+                "Arrastrar un archivo a una pestaña vacía utiliza esa misma pestaña");
+            workspace.CloseActiveTab();
+            Require(ReferenceEquals(workspace.ActiveView, normal) && filter.SelectedIndex == 2,
+                "Cerrar la nueva pestaña conserva el documento y el filtro anteriores");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
 
             if (audioExample is not null)

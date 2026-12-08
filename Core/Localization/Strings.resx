@@ -461,7 +461,4 @@
   <data name="CloseNamedTab" xml:space="preserve">
     <value>Close tab {0}</value>
   </data>
-  <data name="OpenInNewTab" xml:space="preserve">
-    <value>Open in a new tab</value>
-  </data>
 </root>

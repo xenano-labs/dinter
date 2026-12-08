@@ -29,7 +29,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     internal ReaderWorkspace(Func<ReaderView> createReader)
     {
         _createReader = createReader;
-        _newTab = TabButton("+", UiText.Get("OpenInNewTab"), async () => await _active.View.PickAsync());
+        _newTab = TabButton("+", UiText.Get("NewDocumentTab"), () => AddTab());
         _newTab.FontSize = 17;
         _newTab.Margin = new Thickness(3, 0, 0, 0);
         var strip = new StackPanel
@@ -125,7 +125,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     private void ShowTabs()
     {
         _headers.Children.Clear();
-        SetLabel(_newTab, UiText.Get("OpenInNewTab"));
+        SetLabel(_newTab, UiText.Get("NewDocumentTab"));
         foreach (Tab tab in _tabs)
         {
             string title = tab.Name ?? UiText.Get("NewDocumentTab");
@@ -165,16 +165,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         ToolTip.SetTip(button, description);
     }
 
-    private async void WorkspaceKeyDown(object? sender, KeyEventArgs args)
+    private void WorkspaceKeyDown(object? sender, KeyEventArgs args)
     {
         bool shortcut = args.KeyModifiers == KeyModifiers.Control ||
             (OperatingSystem.IsMacOS() && args.KeyModifiers == KeyModifiers.Meta);
-        if (shortcut && args.Key == Key.T)
-        {
-            args.Handled = true;
-            await _active.View.PickAsync();
-            return;
-        }
+        if (shortcut && args.Key == Key.T) AddTab();
         else if (shortcut && args.Key == Key.W) Close(_active);
         else if (args.Key == Key.Tab && (args.KeyModifiers == KeyModifiers.Control ||
             args.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)))

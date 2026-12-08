@@ -91,7 +91,7 @@ public partial class MainWindow : Window
         item.Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { caption, close } };
     }
 
-    private async void NewTab_Click(object sender, RoutedEventArgs args) => await ActiveView.PickDocumentAsync();
+    private void NewTab_Click(object sender, RoutedEventArgs args) => AddTab();
 
     internal void CloseActiveTab() => CloseTab(SelectedTab.Item);
 
@@ -116,15 +116,10 @@ public partial class MainWindow : Window
             selected.Dispatcher.InvokeAsync(selected.BringIntoView);
     }
 
-    private async void Workspace_KeyDown(object sender, KeyEventArgs args)
+    private void Workspace_KeyDown(object sender, KeyEventArgs args)
     {
         var modifiers = Keyboard.Modifiers;
-        if (modifiers == ModifierKeys.Control && args.Key == Key.T)
-        {
-            args.Handled = true;
-            await ActiveView.PickDocumentAsync();
-            return;
-        }
+        if (modifiers == ModifierKeys.Control && args.Key == Key.T) AddTab();
         else if (modifiers == ModifierKeys.Control && args.Key == Key.W) CloseActiveTab();
         else if (args.Key == Key.Tab && modifiers == ModifierKeys.Control) SwitchTab(1);
         else if (args.Key == Key.Tab && modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) SwitchTab(-1);

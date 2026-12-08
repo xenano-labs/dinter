@@ -4,29 +4,25 @@
 
 **Interactive documents authored by LLMs and software, ready to open offline. · Public beta** &nbsp; [Spanish README](README.es.md)
 
-**Dinter** is the reader for interactive **.dint** documents. The format uses its own binary signature and has a public specification so other readers and authoring tools can implement it.
+## Create a .dint with your assistant
 
-Dinter is designed so an AI assistant or program can **generate a document directly from data**. That is why authoring uses a JSON manifest with a public schema and a packer, with no dedicated editor. The result is a single .dint file with views, filters, calculations, images and collapsible sections. People can explore it offline in a native viewer without an LLM.
+Attach your source files — images, data, a PDF, Word, Excel, PowerPoint or a script for reference — and describe the result you want. Ask the assistant to **return the complete, validated `.dint` file**, ready to open in Dinter.
 
-[Install Dinter](#install-and-open-a-document) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1) · [Format overview](Spec/FORMAT.en.md)
+> Create an interactive Dinter document from my files. Use the spreadsheet to build a table with filters and a total that recalculates. Use the attached image on the cover. Return `Report.dint` ready to open.
+
+Choose an assistant that can read your attachments, generate binary files and return them to you. If it needs to learn the format, share the [public specification](Spec/FORMAT.en.md). The assistant creates `manifest.json`, which describes the content and interactions, and packages it with the assets inside the `.dint`. You provide the request and the source files.
+
+[dinter-documents skill](.agents/skills/dinter-documents/SKILL.md) · [Authoring and reading guide](docs/llm.en.md) · [Integration index](llms.txt)
+
+The skill guides the assistant through the full workflow, from content and styling to packaging and validation. Enable it if your assistant supports skills. If your assistant can read attached instructions, you can give it the `SKILL.md` file. Any compatible tool can implement the format. The Dinter CLI is an optional packer.
+
+[Install Dinter](#install-and-open-a-document) · [Download the sample document](Examples/ladera-en/Ladera-Solar.en.dint?raw=1)
 
 Use the language control in the reader header to switch the interface between English, Spanish and the system language. The document text remains in the language supplied by its author.
 
-## Use Dinter with an LLM
-
-1. **Give it the format.** Share the [v1 JSON Schema](Spec/manifest.schema.json), a [sample manifest](Examples/ladera-en/manifest.json) and your data.
-2. **Ask it to create the document.** If it can use the CLI, have it package and validate the .dint before attaching it. If it only returns text, ask for the JSON manifest and the assets you need to supply.
-3. **To read a document, give it the file or its JSON.** An assistant with file access and the CLI can inspect interactive Dinter v1 files. If the platform rejects the attachment, give it the exported JSON.
-
-**Does the extension need to be registered?** No. You can create, share and open .dint files without registration. File association is handled by each operating system. Registering a media type with IANA is a separate step and does not teach an assistant to read the format.
-
-**[LLM authoring and reading guide](docs/llm.en.md)** · [Integration index](llms.txt)
-
 ### Give your documents a consistent design
 
-In Codex, open this repository as a project and ask **`Use $dinter-documents`**. The skill helps the agent design the reading experience and combine forms, filters, metrics, comparisons and media. For example, it can pair a field with an icon, inline help and a clear button with a total that recalculates as the reader types. [View the manifest](Examples/inputs/manifest.en.json) · [Download the sample for a viewer that supports `input`](Examples/inputs/Inputs.en.dint?raw=1)
-
-To reuse your design across reports, create **`.agents/skills/my-dinter-design/SKILL.md`** in the root of the project you open in Codex. Write down your palette, icons and layout rules. Start a new chat in that project and ask **`Use $dinter-documents and $my-dinter-design`**. If your assistant only accepts attachments, share the `SKILL.md`, schema and a sample manifest. [Copy-ready template and full instructions](docs/llm.en.md#create-your-own-design-skill)
+Describe your palette, icons and layout rules in the prompt or attach a brand guide. Use the [design template](docs/llm.en.md#create-your-own-design-skill) to reuse the same instructions.
 
 [See the field with an icon, help and a clear button on Windows](docs/screenshots/inputs-en.png)
 

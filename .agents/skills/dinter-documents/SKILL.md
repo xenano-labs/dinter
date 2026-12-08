@@ -14,7 +14,7 @@ The examples describe the repository revision that ships this skill. If the user
 1. Use a UTF-8 manifest with `format: "interactive-document"` and `version: 1`. Build views around the reader's tasks. Reuse typed datasets, stable IDs and the controls declared in the schema. For a dashboard, start from the sample's shared selector, table and recalculating metric. Check at least one filter with a known result.
 2. Package local PNG or JPEG files under `recursos/` and reference them in `image` blocks with a text description. For in-document video where supported, use a `video` block with a title and a direct HTTPS URL with no username or password whose path ends in `.mp4`. Images travel with the file. For offline narration, use an audio block with a transcript and a packaged PCM WAV, following the [audio specification](../../../Spec/FORMAT.en.md#embedded-audio). The MP4 needs connectivity, Windows limits playback to 128 MiB, and Linux, macOS and iOS offer an external link. Use a `link` block for a video platform page.
 3. If converting from HTML or another format, reproduce the relevant layout and interactions using the schema's native equivalents. Record any meaningful behavior that could not be represented. Use the [format overview](../../../Spec/FORMAT.en.md) to choose between interactive v1 and fixed-page v2. Fixed-page v2 is intended for preserving page layout with indexed navigation and search.
-4. Package to a fresh filename with the CLI, then validate only if packaging succeeded. Inspect the result and verify the requested views, interactions and asset references before delivering it.
+4. Package to a fresh filename with any packer that implements the format. The Dinter CLI is one option. Validate the package and verify the requested views, interactions and asset references. Return the finished `.dint` to the user. Prepare the manifest and assets yourself from the request and source files.
 
 ## Compose the experience around the reader's task
 
@@ -32,14 +32,14 @@ The examples describe the repository revision that ships this skill. If the user
 
 Use the [styled input example in English](../../../Examples/inputs/manifest.en.json) or [Spanish](../../../Examples/inputs/manifest.es.json), the [format reference](../../../Spec/FORMAT.en.md#input-fields) and the [design skill template](../../../docs/llm.en.md#create-your-own-design-skill).
 
-From the Dinter repository root with its .NET SDK installed, substitute the actual manifest and output paths. The following works in Bash and PowerShell 7 or later.
+If using the Dinter CLI from the repository with its .NET SDK installed, substitute the actual manifest and output paths. The following works in Bash and PowerShell 7 or later.
 
 ```sh
 dotnet run --project Tool -- pack ./manifest.json ./Report.dint && dotnet run --project Tool -- validate ./Report.dint
 dotnet run --project Tool -- inspect ./Report.dint --json
 ```
 
-Run the inspection command only after successful packaging and validation. If a standalone Dinter CLI is available, use `dinter` in place of `dotnet run --project Tool --`. Attach the validated `.dint` when the environment can deliver files. For text-only output, return the manifest and the exact list of required local resources, with their intended paths.
+Run the inspection command only after successful packaging and validation. If a standalone Dinter CLI is available, use `dinter` in place of `dotnet run --project Tool --`. Attach the validated `.dint` when the environment can deliver files. If the environment can only return text, explain that it cannot deliver the finished file. Offer the manifest and exact resource paths only as intermediate material.
 
 ## Read a .dint
 

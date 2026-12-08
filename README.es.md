@@ -4,29 +4,25 @@
 
 **Documentos interactivos creados con LLM y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [README en inglés](README.md)
 
-**Dinter** es el lector de documentos interactivos **.dint**. El formato usa una firma binaria propia y una especificación pública para que otros lectores y herramientas de creación puedan implementarlo.
+## Crea un .dint con tu asistente
 
-Dinter está pensado para que un asistente de IA o un programa **genere el documento directamente a partir de datos**. Por eso el proceso de creación usa un manifiesto JSON con un esquema público y un empaquetador, sin un editor dedicado. El resultado es un solo archivo .dint con vistas, filtros, cálculos, imágenes y secciones plegables. El destinatario lo abre en un visor nativo. Puede explorarlo sin conexión y sin necesitar un LLM.
+Adjunta los archivos de origen —imágenes, datos, PDF, Word, Excel, PowerPoint o un script como referencia— y describe el resultado que quieres. Pide al asistente que **te devuelva el archivo `.dint` completo y validado**, listo para abrir en Dinter.
 
-[Instalar Dinter](#instalar-y-abrir-un-documento) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1) · [Especificación del formato](Spec/ESPECIFICACION.md)
+> Crea un documento interactivo Dinter con mis archivos. Usa la hoja de cálculo para crear una tabla con filtros y un total que se recalcule. Usa la imagen adjunta en la portada. Devuélveme el archivo `Informe.dint` listo para abrir.
+
+Elige un asistente que pueda leer tus adjuntos, generar archivos binarios y devolvértelos. Si necesita conocer el formato, comparte la [especificación pública](Spec/ESPECIFICACION.md). El asistente crea el `manifest.json`, que describe el contenido y las interacciones, y lo empaqueta junto con los recursos dentro del `.dint`. Tú solo preparas la petición y los archivos de origen.
+
+[Skill dinter-documents](.agents/skills/dinter-documents/SKILL.md) · [Guía de creación y lectura](docs/llm.es.md)
+
+La skill guía al asistente durante toda la creación, desde el contenido y el estilo hasta el empaquetado y la validación. Si tu asistente admite skills, actívala. Si lee instrucciones adjuntas, puedes pasarle el archivo `SKILL.md`. El formato se puede implementar con cualquier herramienta compatible. La CLI de Dinter es un empaquetador opcional.
+
+[Instalar Dinter](#instalar-y-abrir-un-documento) · [Descargar el ejemplo](Examples/ladera/Ladera-Solar.dint?raw=1)
 
 Usa el selector de la cabecera del visor para elegir español, inglés o el idioma del sistema. El texto del documento conserva el idioma de su autor.
 
-## Usar Dinter con un LLM
-
-1. **Dale el formato.** Comparte el [esquema JSON v1](Spec/manifest.schema.json), un [manifiesto de ejemplo](Examples/ladera/manifest.json) y tus datos.
-2. **Pídele que cree el documento.** Si puede usar la CLI, debe empaquetar y validar el .dint antes de adjuntarlo. Si solo devuelve texto, pídele el manifiesto JSON y los recursos que haga falta preparar.
-3. **Para que lea un documento, dale el archivo o su JSON.** Si el asistente puede abrir archivos y ejecutar la CLI, puede inspeccionar un Dinter interactivo v1. Si la plataforma rechaza el adjunto, puedes darle el JSON exportado.
-
-**¿Hay que registrar la extensión?** No. Puedes crear, compartir y abrir .dint sin registro. La asociación con el visor se hace en cada sistema. Registrar un tipo MIME ante IANA es un paso distinto y no hace que un asistente aprenda a leer el formato.
-
-**[Guía de creación y lectura con LLM](docs/llm.es.md)**
-
 ### Da a tus documentos un diseño propio
 
-En Codex, abre este repositorio como proyecto y pide **`Usa $dinter-documents`**. La skill ayuda al agente a diseñar la experiencia de lectura y combinar formularios, filtros, métricas, comparativas y multimedia. Por ejemplo, puede reunir en una tarjeta un campo con icono, ayuda y un botón para borrar, junto al total que se recalcula al escribir. [Ver el manifiesto](Examples/inputs/manifest.es.json) · [Descargar el ejemplo para un visor compatible con `input`](Examples/inputs/Inputs.es.dint?raw=1)
-
-Si quieres repetir tu diseño en futuros informes, crea **`.agents/skills/mi-diseno-dinter/SKILL.md`** en la carpeta raíz del proyecto que abras en Codex. Escribe ahí tu paleta, los iconos que usas y las reglas de presentación. Abre un chat nuevo en ese proyecto y pide **`Usa $dinter-documents y $mi-diseno-dinter`**. Si tu asistente solo acepta adjuntos, comparte el `SKILL.md`, el esquema y un manifiesto de ejemplo. [Plantilla para copiar y pasos completos](docs/llm.es.md#crear-tu-propia-skill-de-diseño)
+Incluye tu paleta, iconos y criterios de presentación en la petición o adjunta una guía de marca. Para reutilizar las mismas instrucciones, usa la [plantilla de diseño](docs/llm.es.md#crear-tu-propia-skill-de-diseño).
 
 [Ver el campo con icono, ayuda y borrado en Android](docs/screenshots/android-inputs-es.png) · [Ver el mismo informe en Windows](docs/screenshots/inputs-es.png)
 

@@ -42,16 +42,16 @@ Los visores son gratuitos para particulares y organizaciones, con cualquier tama
 
 | Plataforma | Instalación y primer uso |
 |---|---|
-| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Android-0.1.4-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
-| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-Linux-arm64.deb). |
-| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Dinter-macOS-Intel.zip). Las aplicaciones de macOS aún carecen de notarización de Apple. |
+| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
+| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-Android-0.1.5-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
+| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-Linux-arm64.deb). |
+| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Dinter-macOS-Intel.zip). Las aplicaciones de macOS aún carecen de notarización de Apple. |
 
 Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
 
 ## Pruébalo en dos minutos
 
-1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.4/Ladera-Solar.es.dint). Contiene datos de seis sectores de una planta ficticia.
+1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.5/Ladera-Solar.es.dint). Contiene datos de seis sectores de una planta ficticia.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 

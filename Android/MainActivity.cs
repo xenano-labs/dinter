@@ -213,12 +213,10 @@ public sealed partial class MainActivity : Activity
 
     private void SelectTab(ReaderTab tab)
     {
-        if (!ReferenceEquals(tab, _active))
-        {
-            _active.Scroll = _scroll.ScrollY;
-            _active = tab;
-            RenderActive();
-        }
+        if (ReferenceEquals(tab, _active)) return;
+        _active.Scroll = _scroll.ScrollY;
+        _active = tab;
+        RenderActive();
         ShowTabs();
     }
 
@@ -256,9 +254,9 @@ public sealed partial class MainActivity : Activity
                 if (pair.Parent == _tabHeaders && ReferenceEquals(tab, _active))
                 {
                     if (pair.Right > _tabScroll.ScrollX + _tabScroll.Width)
-                        _tabScroll.SmoothScrollTo(pair.Right - _tabScroll.Width, 0);
+                        _tabScroll.ScrollTo(pair.Right - _tabScroll.Width, 0);
                     else if (pair.Left < _tabScroll.ScrollX)
-                        _tabScroll.SmoothScrollTo(pair.Left, 0);
+                        _tabScroll.ScrollTo(pair.Left, 0);
                 }
             });
         }

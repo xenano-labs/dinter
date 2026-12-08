@@ -461,7 +461,4 @@
   <data name="CloseNamedTab" xml:space="preserve">
     <value>Cerrar pestaña {0}</value>
   </data>
-  <data name="OpenInNewTab" xml:space="preserve">
-    <value>Abrir en una pestaña nueva</value>
-  </data>
 </root>

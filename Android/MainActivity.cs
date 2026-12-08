@@ -264,10 +264,10 @@ public sealed partial class MainActivity : Activity
                 }
             });
         }
-        var open = TabAction("+", Pick);
-        open.ContentDescription = UiText.Get("OpenInNewTab");
-        open.TooltipText = open.ContentDescription;
-        _tabHeaders.AddView(open, Dp(48), Dp(48));
+        var newTab = TabAction("+", () => SelectTab(AddTab()));
+        newTab.ContentDescription = UiText.Get("NewDocumentTab");
+        if (OperatingSystem.IsAndroidVersionAtLeast(26)) newTab.TooltipText = newTab.ContentDescription;
+        _tabHeaders.AddView(newTab, Dp(48), Dp(48));
     }
 
     private Button TabAction(string title, Action action)

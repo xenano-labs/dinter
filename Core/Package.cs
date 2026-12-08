@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.IO.Compression;
 using System.Text.Json;
 
 namespace Documentos;
@@ -17,7 +16,7 @@ public static class Package
     {
         using FileStream file = File.OpenRead(path);
         Contract.Need(file.Length <= MaxArchiveBytes, UiText.Get("FileTooLarge"));
-        using var archive = new ZipArchive(file, ZipArchiveMode.Read);
+        using var archive = new DintContainer(file);
         using var manifest = JsonDocument.Parse(ReadRoutingManifest(archive), new JsonDocumentOptions { MaxDepth = 48 });
         JsonElement root = manifest.RootElement;
         return root.ValueKind == JsonValueKind.Object &&
@@ -27,11 +26,11 @@ public static class Package
             mode.GetString() == "fixed-layout";
     }
 
-    public static byte[] ReadRoutingManifest(ZipArchive archive)
+    public static byte[] ReadRoutingManifest(DintContainer archive)
     {
-        ZipArchiveEntry? entry = archive.GetEntry(Manifest);
-        Contract.Need(entry is { Length: > 0 and <= MaxRoutingManifest }, UiText.Get("MissingManifest"));
-        return Read(entry, MaxRoutingManifest);
+        Contract.Need(archive.Entries.TryGetValue(Manifest, out long length) && length is > 0 and <= MaxRoutingManifest,
+            UiText.Get("MissingManifest"));
+        return archive.ReadEntry(Manifest, MaxRoutingManifest);
     }
 
     public static (uint Width, uint Height) ReadPngDimensions(ReadOnlySpan<byte> png)
@@ -48,19 +47,16 @@ public static class Package
             $"El archivo debe tener la extensión {Contract.Extension} o {Contract.LegacyExtension}.");
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         Contract.Need(file.Length <= MaxTotal, "El archivo supera el límite de 64 MiB.");
-        using var archive = new ZipArchive(file, ZipArchiveMode.Read);
-        var index = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
+        using var archive = new DintContainer(file);
+        IReadOnlyDictionary<string, long> index = archive.Entries;
         long total = 0;
-        foreach (ZipArchiveEntry entry in archive.Entries)
+        foreach ((string name, long length) in index)
         {
-            string name = entry.FullName;
             Contract.Need(name == Manifest || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true), $"Entrada de paquete no admitida: {name}.");
-            Contract.Need(index.TryAdd(name, entry), $"Entrada repetida: {name}.");
-            Contract.Need(entry.Length >= 0 && entry.Length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
-            total += entry.Length;
+            Contract.Need(length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
+            total += length;
         }
-        Contract.Need(index.TryGetValue(Manifest, out ZipArchiveEntry? manifest), "El paquete carece de manifest.json.");
-        byte[] manifestContent = Read(manifest, MaxManifest);
+        byte[] manifestContent = archive.ReadEntry(Manifest, MaxManifest);
         Document definition = Contract.Deserialize(manifestContent);
         HashSet<string> expected = Contract.Validate(definition);
         Contract.Need(index.Count == expected.Count + 1 && expected.All(index.ContainsKey),
@@ -68,7 +64,7 @@ public static class Package
         var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (string name in expected)
         {
-            byte[] content = Read(index[name], MaxResource);
+            byte[] content = archive.ReadEntry(name, MaxResource);
             ValidateResource(name, content);
             resources.Add(name, content);
         }
@@ -107,20 +103,28 @@ public static class Package
         Publish(buffer.ToArray(), assets, destination);
     }
 
-    private static void Publish(byte[] manifest, IReadOnlyDictionary<string, byte[]> assets, string destination)
+    private static void Publish(byte[] manifest, IReadOnlyDictionary<string, byte[]> assets, string destination) =>
+        WriteNativeFile(destination, assets.Count + 1, Entries(manifest, assets), path => Open(path));
+
+    private static IEnumerable<(string Name, byte[] Bytes)> Entries(byte[] manifest,
+        IReadOnlyDictionary<string, byte[]> assets)
     {
+        yield return (Manifest, manifest);
+        foreach (var asset in assets.OrderBy(asset => asset.Key, StringComparer.Ordinal))
+            yield return (asset.Key, asset.Value);
+    }
+
+    public static void WriteNativeFile(string destination, int count,
+        IEnumerable<(string Name, byte[] Bytes)> entries, Action<string> validate)
+    {
+        RequireExtension(destination);
         string target = Path.GetFullPath(destination);
         string temp = Path.Combine(Path.GetDirectoryName(target)!, $".{Guid.NewGuid():N}{Contract.Extension}");
         try
         {
             using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            using (var archive = new ZipArchive(file, ZipArchiveMode.Create))
-            {
-                Add(archive, Manifest, manifest);
-                foreach ((string name, byte[] bytes) in assets.OrderBy(asset => asset.Key, StringComparer.Ordinal))
-                    Add(archive, name, bytes);
-            }
-            Open(temp);
+                DintContainer.Write(file, count, entries);
+            validate(temp);
             File.Move(temp, target);
         }
         finally
@@ -143,24 +147,6 @@ public static class Package
                 $"El recurso {relative} contiene un enlace de sistema de archivos.");
         }
         return current;
-    }
-
-    private static void Add(ZipArchive archive, string name, byte[] content)
-    {
-        ZipArchiveEntry entry = archive.CreateEntry(name, CompressionLevel.Optimal);
-        entry.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        using Stream stream = entry.Open();
-        stream.Write(content);
-    }
-
-    private static byte[] Read(ZipArchiveEntry entry, int maximum)
-    {
-        Contract.Need(entry.Length <= maximum, $"La entrada {entry.FullName} supera el límite admitido.");
-        using Stream stream = entry.Open();
-        byte[] bytes = new byte[checked((int)entry.Length)];
-        stream.ReadExactly(bytes);
-        Contract.Need(stream.ReadByte() == -1, $"El tamaño real de {entry.FullName} no es válido.");
-        return bytes;
     }
 
     private static void ValidateResource(string name, byte[] content)

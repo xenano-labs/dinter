@@ -5,62 +5,27 @@
         Title="Dinter" Icon="Assets/Dinter.png" Width="1230" Height="870" MinWidth="870" MinHeight="620"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
         Foreground="{StaticResource Ink}" Background="{StaticResource Canvas}" UseLayoutRounding="True"
-        AllowDrop="True" PreviewDragEnter="Document_DragOver" PreviewDragOver="Document_DragOver"
-        PreviewDrop="Document_Drop">
-  <Grid x:Name="Surface" Background="{StaticResource Canvas}">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="64"/>
-      <RowDefinition Height="*"/>
-      <RowDefinition Height="32"/>
-    </Grid.RowDefinitions>
-    <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-      <DockPanel Margin="20,0">
-        <Button x:Name="OpenButton" Content="{Binding [OpenDocument], Source={x:Static ui:ReaderLanguage.Current}}" Style="{StaticResource Primary}" DockPanel.Dock="Right"
-                VerticalAlignment="Center" Click="Open_Click"/>
-        <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
-                VerticalAlignment="Center" Click="ImportHtml_Click"/>
-        <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
-                VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>
-        <ComboBox x:Name="LanguagePicker" DockPanel.Dock="Right" MinWidth="130" VerticalAlignment="Center" Margin="0,0,9,0"
-                  ToolTip="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}" AutomationProperties.Name="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}"
-                  ItemsSource="{Binding Options, Source={x:Static ui:ReaderLanguage.Current}}" DisplayMemberPath="Label"
-                  SelectedValuePath="Code" SelectedValue="{Binding Code, Source={x:Static ui:ReaderLanguage.Current}, Mode=TwoWay}"/>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Image Source="Assets/Dinter.png" Width="34" Height="34" Margin="0,0,12,0"/>
-          <TextBlock Text="Dinter" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
-        </StackPanel>
-      </DockPanel>
-    </Border>
-    <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="194"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Border Background="#FBFCFE" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="14,22,14,15">
-            <TextBlock x:Name="SidebarTitle" Foreground="{StaticResource Muted}" FontSize="12"
-                       FontWeight="SemiBold" Margin="10,0,10,9"/>
-            <StackPanel x:Name="Navigation"/>
-          </StackPanel>
-        </ScrollViewer>
-      </Border>
-      <ScrollViewer Grid.Column="1" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24,22,25,20" MaxWidth="1460">
-          <Border x:Name="Banner" Background="#F8E8EB" CornerRadius="8" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
-            <TextBlock x:Name="ErrorText" Foreground="#892936"/>
+        PreviewKeyDown="Workspace_KeyDown">
+  <TabControl x:Name="Documents" AutomationProperties.Name="{Binding [DocumentTabs], Source={x:Static ui:ReaderLanguage.Current}}"
+              SelectionChanged="Documents_SelectionChanged">
+    <TabControl.Template>
+      <ControlTemplate TargetType="TabControl">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}"
+                  BorderThickness="0,0,0,1" Padding="12,5,12,1">
+            <DockPanel>
+              <Button x:Name="NewTabButton" DockPanel.Dock="Right" Content="+" Margin="8,0,0,4"
+                      VerticalAlignment="Top" Padding="11,4" Click="NewTab_Click"
+                      ToolTip="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"
+                      AutomationProperties.Name="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                <TabPanel IsItemsHost="True"/>
+              </ScrollViewer>
+            </DockPanel>
           </Border>
-          <Expander x:Name="ConversionNotes" Header="{Binding [ConversionNotes], Source={x:Static ui:ReaderLanguage.Current}}" Visibility="Collapsed" Margin="0,0,0,11">
-            <TextBlock x:Name="ConversionText" TextWrapping="Wrap" Margin="12,4,12,10"/>
-          </Expander>
-          <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch"/>
-        </StackPanel>
-      </ScrollViewer>
-    </Grid>
-    <Border Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
-      <DockPanel Margin="18,0">
-        <Button Content="{Binding [Licences], Source={x:Static ui:ReaderLanguage.Current}}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
-                Padding="5,2" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>
-        <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" FontSize="11"
-                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-      </DockPanel>
-    </Border>
-  </Grid>
+          <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+        </DockPanel>
+      </ControlTemplate>
+    </TabControl.Template>
+  </TabControl>
 </Window>

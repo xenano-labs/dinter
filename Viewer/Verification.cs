@@ -23,10 +23,10 @@ internal static class Verification
             string saveAs = Path.Combine(output, "importado.dint");
             string? selected = null;
             int savePrompts = 0;
-            var window = new MainWindow(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
-            string[] filters = MainWindow.CreateOpenDialog().Filter.Split('|');
+            var window = new DocumentView(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
+            string[] filters = DocumentView.CreateOpenDialog().Filter.Split('|');
             Require(filters[1] == "*.dint;*.dinter;*.html;*.htm" &&
-                MainWindow.CreateOpenDialog(htmlOnly: true).Filter.Split('|')[1] == "*.html;*.htm",
+                DocumentView.CreateOpenDialog(htmlOnly: true).Filter.Split('|')[1] == "*.html;*.htm",
                 "Filtros de los selectores de archivos");
             Require(window.AllowDrop && !await window.OpenDroppedDocumentAsync(FileDrop("ignorar.txt")) &&
                 !await window.OpenDroppedDocumentAsync(FileDrop(first, second)), "Arrastre de archivos compatibles de uno en uno");
@@ -138,7 +138,7 @@ internal static class Verification
                 selected = htmlExample;
                 string exampleHash = Hash(htmlExample);
                 var existing = Directory.GetFiles(Path.GetDirectoryName(htmlExample)!, "*.dint").Order().ToArray();
-                var fromWelcome = new MainWindow(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
+                var fromWelcome = new DocumentView(outgoing.Add, _ => selected, _ => { savePrompts++; return saveAs; });
                 Click(ButtonNamed(fromWelcome.ContentHost, "Elegir documento"));
                 await WaitUntilAsync(() => fromWelcome.OpenButton.IsEnabled);
                 Require(TextIs(fromWelcome.ContentHost, "Observación de una flor") &&
@@ -232,7 +232,7 @@ internal static class Verification
 
     private static System.Windows.DataObject FileDrop(params string[] paths) => new(DataFormats.FileDrop, paths);
 
-    private static DocumentVideo VerifyVideoPresent(MainWindow window)
+    private static DocumentVideo VerifyVideoPresent(DocumentView window)
     {
         var video = Nodes(window.ContentHost).OfType<DocumentVideo>().Single();
         var media = Nodes(video).OfType<MediaElement>().Single();
@@ -287,7 +287,7 @@ internal static class Verification
             Task.FromResult(respond(request));
     }
 
-    private static async Task VerifyCommonControlsAsync(MainWindow window, string output)
+    private static async Task VerifyCommonControlsAsync(DocumentView window, string output)
     {
         string source = Path.Combine(output, "Controles-Dinter.html");
         string exported = Path.ChangeExtension(source, ".dint");
@@ -367,11 +367,11 @@ internal static class Verification
         throw new TimeoutException("La acción del visor no terminó.");
     }
 
-    private static string[] RowTitles(MainWindow window, string name) =>
+    private static string[] RowTitles(DocumentView window, string name) =>
         Nodes(Tagged<StackPanel>(window.ContentHost, name)).OfType<Grid>()
             .Where(grid => grid.Tag is VisibleRow).Select(grid => grid.Children.OfType<TextBlock>().First().Text).ToArray();
 
-    private static void Capture(MainWindow window, string output, string name, int width, int height)
+    private static void Capture(DocumentView window, string output, string name, int width, int height)
         => Capture(window.Surface, output, name, width, height);
 
     private static void Capture(FrameworkElement content, string output, string name, int width, int height)

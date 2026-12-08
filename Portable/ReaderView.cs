@@ -36,6 +36,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private Page? _page;
     private bool _busy;
     private bool _disposed;
+    internal Func<IStorageFile, Task>? OpenInWorkspace { get; set; }
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
         Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null)
@@ -78,6 +79,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         root.Children.Add(_scroll);
         Content = root;
         ShowWelcome();
+        ReaderLanguage.Current.PropertyChanged += LanguageChanged;
     }
 
     private void LocalizeHeader()
@@ -97,8 +99,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void SetLanguage(string code)
     {
-        if (code == ReaderLanguage.Current.Code) return;
         ReaderLanguage.Current.Code = code;
+    }
+
+    private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(ReaderLanguage.Code)) return;
         LocalizeHeader();
         var offset = _scroll.Offset;
         _renderScreen?.Invoke();
@@ -132,25 +138,29 @@ public sealed partial class ReaderView : UserControl, IDisposable
             {
                 Title = UiText.Get("OpenDocument"), FileTypeFilter = [type, FilePickerFileTypes.All], AllowMultiple = false
             });
-            if (files.FirstOrDefault() is { } file) await OpenFileAsync(file);
+            if (files.FirstOrDefault() is { } file)
+            {
+                if (OpenInWorkspace is { } open) await open(file);
+                else await OpenFileAsync(file);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         { Notice(error.Message); }
     }
 
-    public async Task OpenFileAsync(IStorageFile file)
+    internal async Task<bool> OpenFileAsync(IStorageFile file)
     {
-        using (file) await OpenAsync(file.Name, file.OpenReadAsync);
+        using (file) return await OpenAsync(file.Name, file.OpenReadAsync);
     }
 
-    public Task OpenPathAsync(string path) => OpenAsync(Path.GetFileName(path),
+    internal Task<bool> OpenPathAsync(string path) => OpenAsync(Path.GetFileName(path),
         () => Task.FromResult<Stream>(File.OpenRead(path)));
 
-    private async Task OpenAsync(string name, Func<Task<Stream>> getStream)
+    private async Task<bool> OpenAsync(string name, Func<Task<Stream>> getStream)
     {
-        if (_busy || _disposed) return;
+        if (_busy || _disposed) return false;
         if (!Contract.IsDocumentPath(name))
-        { Notice(UiText.Get("ChooseDinter")); return; }
+        { Notice(UiText.Get("ChooseDinter")); return false; }
         _busy = true;
         _notice.IsVisible = false;
         var local = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}{Contract.Extension}");
@@ -168,14 +178,15 @@ public sealed partial class ReaderView : UserControl, IDisposable
                 }
             }
             var publication = await Task.Run(() => Package.Open(local));
-            if (_disposed) return;
+            if (_disposed) return false;
             _interactive = publication;
             _history.Clear();
             _session = new ReaderSession(publication.Definition);
             ShowPage(publication.Definition.Pages[0]);
+            return true;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException)
-        { Notice(error.Message); }
+        { Notice(error.Message); return false; }
         finally
         {
             File.Delete(local);
@@ -263,10 +274,14 @@ public sealed partial class ReaderView : UserControl, IDisposable
         query.Focus();
     }
 
+    internal void SuspendPlayback() => StopAudio();
+
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
+        OpenInWorkspace = null;
+        ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         _brandIcon?.Dispose();
         foreach (string file in _audioFiles)
         {

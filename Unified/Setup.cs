@@ -25,9 +25,10 @@ internal static class Setup
     private const string ProgramKey = @"Software\Dinter\Release";
     private const string Capabilities = ProgramKey + @"\Capabilities";
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DinterRelease";
-    internal static string InstallDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    private const string ShortcutValue = "DesktopShortcut";
+    private const string ShortcutTargetValue = "DesktopShortcutTarget";
+    private static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Programs", "Dinter");
-    private static string InstalledFile => Path.Combine(InstallDirectory, ExecutableName);
 
     [DllImport("shell32.dll")]
     private static extern void SHChangeNotify(int eventId, uint flags, nint first, nint second);
@@ -44,13 +45,31 @@ internal static class Setup
         name.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase) ||
         name.StartsWith(prefix + " (", StringComparison.OrdinalIgnoreCase);
 
-    internal static bool IsInstalledExecutable(string executable) =>
-        string.Equals(Path.GetFullPath(executable), Path.GetFullPath(InstalledFile), StringComparison.OrdinalIgnoreCase);
+    internal static string? ReadInstalledExecutable(RegistryKey account)
+    {
+        using RegistryKey? registration = account.OpenSubKey(UninstallKey);
+        return registration?.GetValue("InstallLocation") is string directory && Path.IsPathFullyQualified(directory)
+            ? Path.Combine(directory, ExecutableName)
+            : null;
+    }
 
-    internal static Window CreateWindow(string source, Action<string>? launch = null, Func<string, bool>? install = null)
+    internal static bool IsInstalledExecutable(string executable) =>
+        ReadInstalledExecutable(Registry.CurrentUser) is { } installed && SamePath(executable, installed);
+
+    private static bool SamePath(string first, string second) =>
+        string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), StringComparison.OrdinalIgnoreCase);
+
+    internal sealed record Installation(string Executable, bool IsDefault, string? ShortcutError = null);
+
+    internal static Window CreateWindow(string source, Action<string>? launch = null,
+        Func<string, string, bool, Installation>? install = null, Func<Window, string, string?>? chooseFolder = null,
+        string? initialDirectory = null, bool? initialShortcut = null)
     {
         install ??= Install;
         launch ??= Start;
+        chooseFolder ??= ChooseFolder;
+        initialDirectory ??= Path.GetDirectoryName(ReadInstalledExecutable(Registry.CurrentUser)) ?? DefaultDirectory;
+        initialShortcut ??= ReadShortcut(Registry.CurrentUser) is { } shortcut && File.Exists(shortcut.Path);
         var window = new Window
         {
             Title = UiText.Get("InstallDinter2"), Width = 590, SizeToContent = SizeToContent.Height,
@@ -66,6 +85,28 @@ internal static class Setup
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18)
         };
         panel.Children.Add(message);
+        var options = new StackPanel { Margin = new Thickness(0, 0, 0, 18) };
+        var folder = new TextBox { Text = initialDirectory, ToolTip = initialDirectory, IsReadOnly = true, Margin = new Thickness(0, 0, 8, 0),
+            VerticalContentAlignment = VerticalAlignment.Center };
+        var folderLabel = new Label { Content = UiText.Get("InstallLocationLabel"), Target = folder,
+            Padding = new Thickness(0, 0, 0, 4) };
+        options.Children.Add(folderLabel);
+        var location = new DockPanel();
+        var browse = new Button { Content = UiText.Get("ChooseInstallFolder") };
+        browse.Click += (_, _) =>
+        {
+            if (chooseFolder(window, folder.Text) is not { } selectedDirectory) return;
+            folder.Text = selectedDirectory;
+            folder.ToolTip = selectedDirectory;
+        };
+        DockPanel.SetDock(browse, Dock.Right);
+        location.Children.Add(browse);
+        location.Children.Add(folder);
+        options.Children.Add(location);
+        var desktop = new CheckBox { Content = UiText.Get("DesktopShortcut"), IsChecked = initialShortcut,
+            Margin = new Thickness(0, 12, 0, 0) };
+        options.Children.Add(desktop);
+        panel.Children.Add(options);
         var actions = new WrapPanel();
         panel.Children.Add(actions);
         Button AddButton(string label, Action click, bool primary = false)
@@ -81,17 +122,21 @@ internal static class Setup
         {
             try
             {
-                bool selected = install(source);
+                Installation result = install(source, folder.Text, desktop.IsChecked == true);
+                bool selected = result.IsDefault;
+                options.Visibility = Visibility.Collapsed;
                 actions.Children.Clear();
                 message.Text = selected
                     ? UiText.Get("Installed")
                     : UiText.Get("InstalledSetDefault");
+                if (result.ShortcutError is { } warning)
+                    message.Text += Environment.NewLine + UiText.Format("DesktopShortcutError", warning);
                 if (!selected)
                     AddButton(UiText.Get("SetDefault"), () =>
                         launch("ms-settings:defaultapps?registeredAppUser=" + Uri.EscapeDataString(AppName)), true);
-                AddButton(UiText.Get("OpenDinter"), () => { launch(InstalledFile); window.Close(); }, selected);
+                AddButton(UiText.Get("OpenDinter"), () => { launch(result.Executable); window.Close(); }, selected);
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException)
             {
                 message.Text = error is Installer.ViewerInUseException ? error.Message :
                     UiText.Format("InstallError", error.Message);
@@ -106,12 +151,121 @@ internal static class Setup
     internal static bool ShouldSetClassDefault(string? existing) =>
         string.IsNullOrEmpty(existing) || existing == BetaId || existing == DocumentId;
 
-    private static bool Install(string installer)
+    private static string? ChooseFolder(Window owner, string current)
     {
-        string installed = Installer.CopyViewer(installer, InstallDirectory, ExecutableName);
-        bool result = Register(Registry.CurrentUser, installed, SystemDefault);
+        var dialog = new OpenFolderDialog { Title = UiText.Get("InstallLocationLabel") };
+        if (Directory.Exists(current)) dialog.InitialDirectory = current;
+        else if (Path.GetDirectoryName(current) is { } parent && Directory.Exists(parent))
+            dialog.InitialDirectory = parent;
+        return dialog.ShowDialog(owner) == true ? dialog.FolderName : null;
+    }
+
+    private static Installation Install(string installer, string directory, bool createShortcut)
+    {
+        var result = InstallForUser(Registry.CurrentUser, installer, directory,
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), createShortcut, SystemDefault);
         Notify();
         return result;
+    }
+
+    internal static Installation InstallForUser(RegistryKey account, string installer, string directory,
+        string desktop, bool createShortcut, Func<string, string?> systemDefault)
+    {
+        directory = Path.GetFullPath(directory);
+        string target = Path.Combine(directory, ExecutableName);
+        string? previous = ReadInstalledExecutable(account);
+        var previousShortcut = ReadShortcut(account);
+        bool updating = previous is not null && SamePath(target, previous);
+        if (!updating && File.Exists(target))
+            throw new IOException(UiText.Get("InstallDestinationOccupied"));
+
+        string installed = Installer.CopyViewer(installer, directory, ExecutableName, overwrite: updating);
+        bool isDefault = Register(account, installed, systemDefault);
+        try
+        {
+            if (createShortcut)
+            {
+                if (string.IsNullOrEmpty(desktop)) throw new IOException(UiText.Get("DesktopUnavailable"));
+                string link = Path.Combine(desktop, "Dinter.lnk");
+                bool replace = previousShortcut is { } old && SamePath(link, old.Path) && PointsTo(link, old.Target);
+                SaveShortcut(link, installed, replace);
+                using RegistryKey uninstall = account.OpenSubKey(UninstallKey, writable: true)!;
+                uninstall.SetValue(ShortcutValue, link);
+                uninstall.SetValue(ShortcutTargetValue, installed);
+                if (previousShortcut is { } previousLink && !SamePath(link, previousLink.Path))
+                    RemoveShortcut(previousLink);
+            }
+            else
+            {
+                RemoveShortcut(previousShortcut);
+                using RegistryKey uninstall = account.OpenSubKey(UninstallKey, writable: true)!;
+                uninstall.DeleteValue(ShortcutValue, throwOnMissingValue: false);
+                uninstall.DeleteValue(ShortcutTargetValue, throwOnMissingValue: false);
+            }
+            return new(installed, isDefault);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or COMException
+            or System.Security.SecurityException)
+        {
+            return new(installed, isDefault, error.Message);
+        }
+    }
+
+    private static (string Path, string Target)? ReadShortcut(RegistryKey account)
+    {
+        using RegistryKey? registration = account.OpenSubKey(UninstallKey);
+        return registration?.GetValue(ShortcutValue) is string path && Path.IsPathFullyQualified(path)
+            && string.Equals(Path.GetFileName(path), "Dinter.lnk", StringComparison.OrdinalIgnoreCase)
+            && registration.GetValue(ShortcutTargetValue) is string target && Path.IsPathFullyQualified(target)
+            ? (path, target)
+            : null;
+    }
+
+    internal static bool PointsTo(string path, string executable)
+    {
+        if (!File.Exists(path)) return false;
+        return WithShortcut(path, link =>
+        {
+            string target = link.TargetPath;
+            return Path.IsPathFullyQualified(target) && SamePath(target, executable);
+        });
+    }
+
+    private static void SaveShortcut(string path, string executable, bool replace)
+    {
+        string temporary = Path.Combine(Path.GetDirectoryName(path)!, $"{Guid.NewGuid():N}.lnk");
+        try
+        {
+            WithShortcut(temporary, link =>
+            {
+                link.TargetPath = executable;
+                link.WorkingDirectory = Path.GetDirectoryName(executable)!;
+                link.IconLocation = $"{executable},0";
+                link.Save();
+                return true;
+            });
+            File.Move(temporary, path, replace);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    private static T WithShortcut<T>(string path, Func<dynamic, T> operation)
+    {
+        Type shellType = Type.GetTypeFromProgID("WScript.Shell", throwOnError: true)!;
+        dynamic shell = Activator.CreateInstance(shellType)!;
+        try
+        {
+            object link = shell.CreateShortcut(path);
+            try { return operation(link); }
+            finally { Marshal.ReleaseComObject(link); }
+        }
+        finally { Marshal.ReleaseComObject(shell); }
+    }
+
+    private static void RemoveShortcut((string Path, string Target)? shortcut)
+    {
+        if (shortcut is { } link && PointsTo(link.Path, link.Target))
+            File.Delete(link.Path);
     }
 
     private static string? SystemDefault(string suffix)
@@ -180,12 +334,13 @@ internal static class Setup
             MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
+            string installed = Environment.ProcessPath!;
             Unregister(Registry.CurrentUser);
             Notify();
-            DeleteAfterExit();
+            DeleteAfterExit(installed);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
-            System.Security.SecurityException or System.ComponentModel.Win32Exception)
+            System.Security.SecurityException or System.ComponentModel.Win32Exception or COMException)
         {
             MessageBox.Show(UiText.Format("UninstallError", error.Message), "Dinter 2.0");
         }
@@ -193,6 +348,7 @@ internal static class Setup
 
     internal static void Unregister(RegistryKey account)
     {
+        RemoveShortcut(ReadShortcut(account));
         using RegistryKey? uninstall = account.OpenSubKey(UninstallKey);
         foreach (string suffix in Extensions)
         {
@@ -216,14 +372,12 @@ internal static class Setup
         account.DeleteSubKeyTree(UninstallKey, false);
     }
 
-    private static void DeleteAfterExit()
+    private static void DeleteAfterExit(string installed)
     {
-        string file = InstalledFile.Replace("'", "''");
-        string directory = InstallDirectory.Replace("'", "''");
+        string file = installed.Replace("'", "''");
         string script = $"""
             Wait-Process -Id {Environment.ProcessId} -Timeout 45 -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath '{file}' -ErrorAction Stop
-            [IO.Directory]::Delete('{directory}', $false)
             """;
         string host = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
         var start = new ProcessStartInfo(host)

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$Reader,
+    [Parameter(Mandatory)][Alias('Reader')][string]$Application,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9.-]{3,50}$')][string]$Identity,
     [Parameter(Mandatory)][string]$Publisher,
@@ -26,7 +26,7 @@ if ([IO.Path]::GetExtension($destination) -ne '.msix') { throw 'The output must 
 $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($destination))
 $staging = [IO.Directory]::CreateTempSubdirectory('dinter-msix-')
 try {
-    Copy-Item -LiteralPath $Reader -Destination (Join-Path $staging.FullName 'Dinter.exe')
+    Copy-Item -LiteralPath $Application -Destination (Join-Path $staging.FullName 'Dinter.exe')
     [xml]$manifest = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'AppxManifest.xml')
     $manifest.Package.Identity.SetAttribute('Name', $Identity)
     $manifest.Package.Identity.SetAttribute('Publisher', $Publisher)

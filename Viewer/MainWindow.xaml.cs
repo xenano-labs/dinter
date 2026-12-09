@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     }
 
     private readonly List<DocumentTab> _tabs = [];
+    private readonly AuthoringConnection _authoring = new();
 
     public MainWindow()
     {
@@ -55,7 +56,7 @@ public partial class MainWindow : Window
 
     private DocumentTab AddTab()
     {
-        var view = new DocumentView { OpenInWorkspace = OpenDocumentAsync };
+        var view = new DocumentView(_authoring) { OpenInWorkspace = OpenDocumentAsync };
         var item = new TabItem { Content = view, Style = (Style)FindResource("DocumentTab") };
         var tab = new DocumentTab(item, view);
         SetTabTitle(item, null);

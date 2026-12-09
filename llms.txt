@@ -1,13 +1,16 @@
 # Dinter
 
-> A declarative document format for documents authored and read with AI assistants or software. Interactive v1 files package a UTF-8 manifest and local resources. Native viewers open them offline.
+> Dinter creates, edits and reads interactive .dint documents. The Windows application connects to a local Ollama model for authoring and offers an offline reader. The interactive v1 format packages a UTF-8 manifest and local resources.
 
 ## Create and read interactive documents
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
+- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): rules shared by the Windows editor and external assistants.
+- [HTML conversion example](Examples/authoring/guia.html): public sample with an index and internal anchors.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.
 - [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro, recálculo, un PNG empaquetado y un bloque de vídeo que apunta a un MP4 por HTTPS.
 - [Tool implementation](Tool/Program.cs): pack, validate and inspect commands.
+- [Build and verification](docs/release.md): installer, portable and reader packages.

@@ -3,12 +3,18 @@ import io
 import plistlib
 import stat
 import tarfile
+from xml.etree import ElementTree
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = "0.1.0"
+ROOT = Path(__file__).resolve().parents[1]
+PROPERTIES = ElementTree.parse(ROOT / "Directory.Build.props").getroot()
+VERSION = PROPERTIES.findtext("./PropertyGroup/DinterVersion")
+BUILD = PROPERTIES.findtext("./PropertyGroup/DinterBuildNumber")
+if not VERSION or not BUILD:
+    raise ValueError("DinterVersion and DinterBuildNumber are required.")
 MIME = "application/vnd.dinter.document"
-ICONS = Path(__file__).resolve().parents[1] / "Viewer" / "Assets"
+ICONS = ROOT / "Viewer" / "Assets"
 
 
 def bundle_metadata():
@@ -20,7 +26,7 @@ def bundle_metadata():
         "CFBundleIconFile": "Dinter.icns",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": VERSION,
-        "CFBundleVersion": "1",
+        "CFBundleVersion": BUILD,
         "LSMinimumSystemVersion": "14.0",
         "NSHighResolutionCapable": True,
         "CFBundleDocumentTypes": [{
@@ -95,12 +101,13 @@ Priority: optional
 Maintainer: Dinter
 Depends: libc6, libgcc-s1, libstdc++6, libx11-6, libice6, libsm6, libfontconfig1, libx11-xcb1, libxcb1, libxext6, libxi6, libxrandr2, libxcursor1, libxkbcommon0, zlib1g, libicu72 | libicu74 | libicu76 | libicu77 | libicu78 | libicu79
 Description: Visor de documentos interactivos Dinter
- Abre documentos .dint y sus recursos locales sin conexión.
+ Lee los documentos creados en Dinter y abre sus recursos locales sin conexión.
 """
     desktop = f"""[Desktop Entry]
 Type=Application
 Name=Dinter
 Comment=Visor de documentos interactivos
+Comment[en]=Read interactive Dinter documents
 Exec=dinter %f
 Icon=dinter
 Terminal=false
@@ -135,6 +142,7 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if not (options.publish / "Dinter").is_file():
         parser.error("Falta el ejecutable publicado de Dinter.")
+    options.output.parent.mkdir(parents=True, exist_ok=True)
     if options.target == "mac":
         package_mac(options.publish, options.output)
     else:

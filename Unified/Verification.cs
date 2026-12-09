@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -9,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Documentos.Viewer;
+using Documentos;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
@@ -108,6 +110,7 @@ internal static class Verification
             Require(ReferenceEquals(workspace.ActiveView, normal) && filter.SelectedIndex == 2,
                 "Cerrar la nueva pestaña conserva el documento y el filtro anteriores");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
+            await VerifyAuthoringAsync(interactive, html, folder);
 
             if (audioExample is not null)
             {
@@ -153,14 +156,93 @@ internal static class Verification
             Require(Nodes(installUi).OfType<Button>().Any(button => Equals(button.Content, "Abrir Dinter")),
                 "Confirmación de la instalación");
 
-            File.WriteAllText(log, "OK · apertura del documento interactivo y arrastre de HTML, " +
-                "gestión de pestañas, documentos intactos e instalación. " + registry);
+            File.WriteAllText(log, "OK · lector sin IA, conexión del editor, autoría, revisión y guardado, " +
+                "apertura y arrastre de HTML, gestión de pestañas, documentos intactos e instalación. " + registry);
             return 0;
         }
         catch (Exception error)
         {
             File.WriteAllText(log, error.ToString());
             return 1;
+        }
+    }
+
+    private static async Task VerifyAuthoringAsync(string sample, string html, string folder)
+    {
+        var connection = new AuthoringConnection();
+        using var reader = new DocumentView(connection);
+        Require(Equals(reader.EditButton.Content, "Conectar IA") && reader.TryOpen(sample), "Lectura normal sin proveedor");
+        var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");
+        var provider = new AuthoringStub();
+        try { await connection.ConnectAsync(choice, new AuthoringStub(available: false), CancellationToken.None); }
+        catch (HttpRequestException) { }
+        Require(connection.Provider is null && Equals(reader.EditButton.Content, "Conectar IA"),
+            "Una conexión fallida conserva el lector");
+        await connection.ConnectAsync(choice, provider, CancellationToken.None);
+        Require(Equals(reader.EditButton.Content, "Editor con IA"), "La conexión habilita la autoría");
+
+        var editor = new AuthoringWindow(html, connection);
+        string image = Path.Combine(folder, "muestra-solar.png");
+        File.WriteAllBytes(image, Package.Open(sample).Resources.First(
+            item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);
+        editor.AddAttachments([image]);
+        Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
+            "Importación de HTML prepara la primera consulta");
+        await editor.SendAsync();
+        Require(editor.EditorStatus.Text.StartsWith("Borrador validado", StringComparison.Ordinal) && provider.SawSource,
+            "El modelo simulado recibe los enlaces del HTML y devuelve un borrador válido");
+        editor.ItemTitle.Text = "Guía de mantenimiento · revisión";
+        string output = Path.Combine(folder, "guia-editada.dint");
+        editor.SaveTo(output, replace: File.Exists(output));
+        var saved = Package.Open(output);
+        Require(saved.Definition.Title == editor.ItemTitle.Text && saved.Resources.Count == 1 &&
+            saved.Definition.Pages[0].Blocks.Count(block => block.Type == "link") == 2,
+            "Guardar conserva la edición y la imagen empaquetada");
+        editor.Modes.SelectedItem = editor.PreviewMode;
+        var view = (DocumentView)editor.PreviewHost.Content;
+        Capture((FrameworkElement)editor.Content, folder, "editor-es");
+        var link = Nodes(view.ContentHost).OfType<Button>().Single(button => Equals(button.Content, "Inspección de la planta"));
+        link.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, link));
+        Capture((FrameworkElement)editor.Content, folder, "editor-preview-es");
+        Require(Nodes(view.ContentHost).OfType<Image>().Any(picture => picture.Source?.Width > 0),
+            "El enlace interno llega a una página con la imagen local");
+        var reopened = new AuthoringWindow(output, connection);
+        Require(reopened.ItemTitle.Text == saved.Definition.Title, "Reabrir el borrador guardado para editarlo");
+        reopened.Close();
+        connection.Invalidate(provider);
+        Require(!editor.Send.IsEnabled && editor.SaveDraft.IsEnabled && Equals(reader.EditButton.Content, "Conectar IA"),
+            "La desconexión conserva el guardado y devuelve el lector a su estado inicial");
+        editor.Close();
+    }
+
+    private sealed class AuthoringStub(bool available = true) : IAuthoringProvider
+    {
+        public bool SawSource { get; private set; }
+
+        public Task ConnectAsync(CancellationToken token) => available ? Task.CompletedTask :
+            Task.FromException(new HttpRequestException("Proveedor de prueba no disponible."));
+
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token)
+        {
+            SawSource = turn.Context.GetProperty("source").GetProperty("Text").GetString()!
+                .Contains("href=\"#inspeccion\"", StringComparison.Ordinal);
+            Require(turn.Images.Count == 0, "La incrustación local no envía la imagen al modelo");
+            string resource = turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
+            var document = new Document(Contract.Format, Contract.Version, "Guía de mantenimiento solar",
+            [
+                new Documentos.Page("inicio", "Índice",
+                    [new Block("link", Title: "Inspección de la planta", Page: "inspeccion"),
+                        new Block("link", Title: "Registro de incidencias", Page: "registro")]),
+                new Documentos.Page("inspeccion", "Inspección de la planta",
+                    [new Block("text", Text: "Revisa el estado de los paneles y anota cualquier daño visible."),
+                        new Block("text", Text: "• Comprueba el estado de la superficie.\n• Revisa si hay objetos que proyecten sombra."),
+                        new Block("image", Text: "Planta solar de ejemplo", Resource: resource)]),
+                new Documentos.Page("registro", "Registro de incidencias",
+                    [new Block("text", Text: "Registra la fecha, el sector y el hallazgo en la ficha de mantenimiento."),
+                        new Block("section", Title: "Ejemplo de registro",
+                            Blocks: [new Block("text", Text: "Sector Sur 1. Sombra al final de la tarde. Revisar la vegetación.")])])
+            ]);
+            return Task.FromResult(new AuthoringReply("He preparado el índice y la imagen local.", document));
         }
     }
 

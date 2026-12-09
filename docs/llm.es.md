@@ -2,7 +2,13 @@
 
 # Crear y leer documentos Dinter con un LLM
 
-## Crea un .dint con tu asistente
+## Crea desde el editor de Windows
+
+Abre un HTML o empieza en una pestaña vacía. Pulsa **Conectar IA** e indica un modelo instalado en Ollama. El editor envía al modelo la skill y el esquema incluidos. Revisa el resultado en **Contenido** y **Vista previa**, y pulsa **Guardar .dint** para validarlo y empaquetarlo. [Prueba el ejemplo HTML](../Examples/authoring/guia.html)
+
+El editor acepta adjuntos HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Los bytes de las imágenes se comparten con el modelo cuando habilitas esa opción. Las imágenes empaquetadas en un documento se pueden ver sin conexión.
+
+## Crea un .dint con un asistente externo
 
 Adjunta los archivos que quieres usar y describe qué debe poder hacer el destinatario. Pueden ser imágenes, datos, un PDF, un documento de Word, una hoja de Excel, una presentación de PowerPoint o un script como referencia. El asistente debe poder leer esos archivos, generar un archivo binario y entregártelo.
 

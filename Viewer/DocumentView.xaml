@@ -10,12 +10,14 @@
       <RowDefinition Height="*"/>
       <RowDefinition Height="32"/>
     </Grid.RowDefinitions>
-    <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+    <Border x:Name="DocumentToolbar" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
       <DockPanel Margin="20,0">
         <Button x:Name="OpenButton" Content="{Binding [OpenDocument], Source={x:Static ui:ReaderLanguage.Current}}" Style="{StaticResource Primary}" DockPanel.Dock="Right"
                 VerticalAlignment="Center" Click="Open_Click"/>
         <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Click="ImportHtml_Click"/>
+        <Button x:Name="EditButton" DockPanel.Dock="Right" Margin="0,0,9,0"
+                VerticalAlignment="Center" Click="Editor_Click"/>
         <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>
         <ComboBox x:Name="LanguagePicker" DockPanel.Dock="Right" MinWidth="130" VerticalAlignment="Center" Margin="0,0,9,0"
@@ -51,7 +53,7 @@
         </StackPanel>
       </ScrollViewer>
     </Grid>
-    <Border Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+    <Border x:Name="DocumentFooter" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
       <DockPanel Margin="18,0">
         <Button Content="{Binding [Licences], Source={x:Static ui:ReaderLanguage.Current}}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
                 Padding="5,2" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>

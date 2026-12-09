@@ -72,13 +72,16 @@ public static class Package
         Publish(manifest, assets, destination);
     }
 
-    public static void Pack(Document definition, IReadOnlyDictionary<string, byte[]> assets, string destination)
+    public static void Pack(Document definition, IReadOnlyDictionary<string, byte[]> assets, string destination) =>
+        Pack(definition, assets, destination, replace: false);
+
+    internal static void Pack(Document definition, IReadOnlyDictionary<string, byte[]> assets, string destination, bool replace)
     {
         RequireExtension(destination);
         using var buffer = new MemoryStream();
         Contract.WriteJson(buffer, definition);
         Contract.Need(buffer.Length <= MaxManifest, "La definición supera el límite de 4 MiB.");
-        Publish(buffer.ToArray(), assets, destination);
+        WriteNativeFile(destination, assets.Count + 1, Entries(buffer.ToArray(), assets), path => Open(path), replace);
     }
 
     private static void Publish(byte[] manifest, IReadOnlyDictionary<string, byte[]> assets, string destination) =>
@@ -93,7 +96,11 @@ public static class Package
     }
 
     public static void WriteNativeFile(string destination, int count,
-        IEnumerable<(string Name, byte[] Bytes)> entries, Action<string> validate)
+        IEnumerable<(string Name, byte[] Bytes)> entries, Action<string> validate) =>
+        WriteNativeFile(destination, count, entries, validate, replace: false);
+
+    private static void WriteNativeFile(string destination, int count,
+        IEnumerable<(string Name, byte[] Bytes)> entries, Action<string> validate, bool replace)
     {
         RequireExtension(destination);
         string target = Path.GetFullPath(destination);
@@ -103,7 +110,7 @@ public static class Package
             using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 DintContainer.Write(file, count, entries);
             validate(temp);
-            File.Move(temp, target);
+            File.Move(temp, target, replace);
         }
         finally
         {
@@ -127,7 +134,7 @@ public static class Package
         return current;
     }
 
-    private static void ValidateResource(string name, byte[] content)
+    internal static void ValidateResource(string name, byte[] content)
     {
         if (Contract.ResourcePath(name, audio: true)) WaveAudio.Validate(content);
         else ValidateImage(name, content);

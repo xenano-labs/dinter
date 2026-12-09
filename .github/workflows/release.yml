@@ -1,4 +1,4 @@
-name: Publish desktop preview
+name: Prepare Dinter release
 
 on:
   push:
@@ -17,10 +17,19 @@ jobs:
           persist-credentials: false
       - name: Require a release commit from main
         run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
+      - name: Match the product version
+        run: |
+          version="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
+          [[ "$GITHUB_REF_NAME" == "v$version" || "$GITHUB_REF_NAME" == "v$version-beta."* ]]
 
   build:
     needs: reviewed-source
     uses: ./.github/workflows/ci.yml
+    secrets:
+      DINTER_ANDROID_KEYSTORE_BASE64: ${{ secrets.DINTER_ANDROID_KEYSTORE_BASE64 }}
+      DINTER_ANDROID_KEY_ALIAS: ${{ secrets.DINTER_ANDROID_KEY_ALIAS }}
+      DINTER_ANDROID_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_STORE_PASSWORD }}
+      DINTER_ANDROID_KEY_PASSWORD: ${{ secrets.DINTER_ANDROID_KEY_PASSWORD }}
 
   release:
     needs: build
@@ -30,12 +39,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          path: release
-          merge-multiple: true
+          path: artifacts
       - name: Record asset hashes
         run: |
+          mkdir release
+          find artifacts -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.zip' -o -name '*.dint' -o -name '*.apk' \) -not -path 'artifacts/windows-verification/*' -exec cp --no-clobber -- {} release/ \;
           cd release
-          sha256sum -- *.exe *.deb *.zip *.dint > SHA256SUMS.txt
+          shopt -s nullglob
+          assets=(*.exe *.deb *.zip *.dint *.apk)
+          sha256sum -- "${assets[@]}" > SHA256SUMS.txt
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}

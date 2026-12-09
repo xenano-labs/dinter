@@ -1,4 +1,5 @@
 using System.Windows;
+using Documentos;
 using Documentos.Viewer;
 
 namespace Dinter.Unified;
@@ -9,7 +10,7 @@ internal sealed class DocumentRouter(bool showWindows = true)
 
     internal async Task<bool> StartAsync(string[] arguments)
     {
-        var window = new MainWindow { Title = "Dinter 2.0" };
+        var window = new MainWindow { Title = DinterProduct.DisplayName };
         Current = window;
         Application.Current.MainWindow = window;
         if (showWindows) window.Show();

@@ -34,6 +34,13 @@ internal static class AuthoringChecks
                 imported.AllBlocks().Any(block => block.Text == "Texto de la segunda sección."),
                 "HTML authoring keeps native links, heading and container destinations, and packaged images");
             Require(HtmlImport.Read(source).Definition.Pages.Length == 1, "Offline import keeps its original flow");
+            try
+            {
+                draft.ApplyHtmlConversion(imported with { Pages = [imported.Pages[2]] });
+                throw new InvalidOperationException("Accepted an import proposal that lost the index and image");
+            }
+            catch (InvalidDataException) { }
+            Require(ReferenceEquals(draft.Definition, imported), "An incomplete AI conversion keeps the imported draft");
             var attachment = AuthoringAttachment.Read(png);
             draft.Attach(attachment);
             var context = draft.BuildContext(shareImages: false, out var images);

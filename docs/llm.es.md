@@ -8,6 +8,8 @@ Abre un HTML o empieza en una pestaña vacía. Pulsa **Conectar IA** e indica un
 
 El editor acepta adjuntos HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Los bytes de las imágenes se comparten con el modelo cuando habilitas esa opción. Las imágenes empaquetadas en un documento se pueden ver sin conexión.
 
+Al abrir un HTML en el editor, los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. La solicitud de conversión que aparece al abrir el archivo conserva el borrador importado si la respuesta pierde páginas, destinos de enlaces o recursos. Puedes guardar ese borrador o pedir un cambio más concreto.
+
 ## Crea un .dint con un asistente externo
 
 Adjunta los archivos que quieres usar y describe qué debe poder hacer el destinatario. Pueden ser imágenes, datos, un PDF, un documento de Word, una hoja de Excel, una presentación de PowerPoint o un script como referencia. El asistente debe poder leer esos archivos, generar un archivo binario y entregártelo.

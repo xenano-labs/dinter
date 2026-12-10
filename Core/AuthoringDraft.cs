@@ -96,6 +96,22 @@ public sealed class AuthoringDraft
         Definition = document;
     }
 
+    public void ApplyHtmlConversion(Document document)
+    {
+        var resources = AssetsFor(document);
+        if (Source is not null && Definition is { } original)
+        {
+            var pages = document.Pages.Select(page => page.Id).ToHashSet(StringComparer.Ordinal);
+            var targets = document.AllBlocks().Where(block => block.Type == "link" && block.Page is not null)
+                .Select(block => block.Page!).ToHashSet(StringComparer.Ordinal);
+            if (original.Pages.Any(page => !pages.Contains(page.Id)) || original.AllBlocks().Any(block =>
+                (block.Type == "link" && block.Page is { } target && !targets.Contains(target)) ||
+                (block.Resource is { } resource && !resources.ContainsKey(resource))))
+                throw new InvalidDataException(UiText.Get("AuthoringImportPreserved"));
+        }
+        Definition = document;
+    }
+
     public void Save(string path, bool replace = false) => Package.Pack(
         Definition ?? throw new InvalidOperationException("Todavía no hay un documento para guardar."),
         AssetsFor(Definition), path, replace);

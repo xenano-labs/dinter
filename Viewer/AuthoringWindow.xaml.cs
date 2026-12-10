@@ -165,7 +165,10 @@ public partial class AuthoringWindow : Window
             _request.Token.ThrowIfCancellationRequested();
             if (reply.Document is not null)
             {
-                _draft.Apply(reply.Document);
+                if (_history.Count == 0 && message == UiText.Get("AuthoringInitialPrompt"))
+                    _draft.ApplyHtmlConversion(reply.Document);
+                else
+                    _draft.Apply(reply.Document);
                 _dirty = true;
                 _authored = true;
                 Refresh(null);

@@ -8,6 +8,8 @@ Open an HTML document or start with an empty tab, then select **Connect AI** and
 
 The editor accepts HTML, TXT, Markdown, CSV, JSON, PNG and JPEG attachments. Image bytes are shared with the model when you enable that option. Documents saved with embedded images remain readable offline.
 
+When you open HTML in the editor, links to supported headings and sections become links to Dinter pages. The conversion prompt shown when you open the file keeps the imported draft if the response drops pages, link destinations or resources. You can save that draft or request a more specific change.
+
 ## Create a .dint with an external assistant
 
 Attach the files you want to use and describe what the reader should be able to do. You can provide images, data, a PDF, a Word document, an Excel spreadsheet, a PowerPoint presentation or a script for reference. The assistant needs to read these files, generate a binary file and return it to you.

@@ -585,7 +585,10 @@
     <value>Imported HTML: {0}</value>
   </data>
   <data name="AuthoringInitialPrompt" xml:space="preserve">
-    <value>Convert this HTML into a navigable Dinter document. Preserve the content, internal links and available images.</value>
+    <value>Improve this Dinter draft using the source HTML. Preserve the content, page identifiers, internal links and available images.</value>
+  </data>
+  <data name="AuthoringImportPreserved" xml:space="preserve">
+    <value>The proposal lost pages, link destinations or resources from the HTML. The imported draft was kept. You can review it, save it or request a more specific change.</value>
   </data>
   <data name="AuthoringSaveTitle" xml:space="preserve">
     <value>Save Dinter document</value>

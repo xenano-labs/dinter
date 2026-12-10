@@ -585,7 +585,10 @@
     <value>HTML importado: {0}</value>
   </data>
   <data name="AuthoringInitialPrompt" xml:space="preserve">
-    <value>Convierte este HTML en un Dinter navegable. Conserva el contenido, los enlaces internos y las imágenes disponibles.</value>
+    <value>Mejora este borrador de Dinter a partir del HTML. Conserva el contenido, los identificadores de página, los enlaces internos y las imágenes disponibles.</value>
+  </data>
+  <data name="AuthoringImportPreserved" xml:space="preserve">
+    <value>La propuesta perdió páginas, destinos de enlaces o recursos del HTML. Se conservó el borrador importado. Puedes revisarlo, guardarlo o pedir un cambio más concreto.</value>
   </data>
   <data name="AuthoringSaveTitle" xml:space="preserve">
     <value>Guardar documento Dinter</value>

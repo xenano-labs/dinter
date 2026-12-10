@@ -731,7 +731,7 @@
     <value>Tu cuenta no ofrece modelos compatibles con el editor.</value>
   </data>
   <data name="AuthoringCredentialError" xml:space="preserve">
-    <value>No se pudo acceder al Administrador de credenciales de Windows.</value>
+    <value>No se pudo acceder al almacén seguro de credenciales del sistema.</value>
   </data>
   <data name="AuthoringApiKeyRequired" xml:space="preserve">
     <value>Introduce la clave de API del proveedor.</value>

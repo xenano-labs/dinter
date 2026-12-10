@@ -731,7 +731,7 @@
     <value>Your account offers no models compatible with the editor.</value>
   </data>
   <data name="AuthoringCredentialError" xml:space="preserve">
-    <value>Windows Credential Manager could not be accessed.</value>
+    <value>Could not access the system’s secure credential store.</value>
   </data>
   <data name="AuthoringApiKeyRequired" xml:space="preserve">
     <value>Enter the provider's API key.</value>

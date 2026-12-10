@@ -4,15 +4,21 @@
 
 ## Crea desde el editor de Windows
 
-Abre un HTML o empieza en una pestaña vacía. Pulsa **Conectar IA** y elige Ollama, OpenAI, Anthropic o Google Gemini. **Automático** elige un modelo del catálogo del proveedor al conectar. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama. Puedes cambiar de modelo desde esa lista.
+1. Abre una pestaña vacía con **+**. Pulsa **Conectar IA**, o **Editor con IA** si ya tienes un proveedor conectado.
+2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Adjunta los datos o las imágenes que quieras usar y pulsa **Enviar**.
+3. Edita el borrador en **Contenido** y prueba sus interacciones en **Vista previa**. Pulsa **Guardar .dint** para validarlo y empaquetarlo.
+
+### Conexión y adjuntos
+
+Elige Ollama, OpenAI, Anthropic o Google Gemini. **Automático** elige un modelo del catálogo del proveedor al conectar. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama. Puedes cambiar de modelo desde esa lista.
 
 Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálogo de conexión. Al conectar, Dinter la guarda en el Administrador de credenciales para tu usuario de Windows en este equipo. Deja el campo en blanco para reutilizarla o pulsa **Olvidar clave** para borrarla. La conexión solo consulta el catálogo y la información del modelo.
 
-Escribe una petición y pulsa **Enviar**. Si abriste un HTML, puedes enviar la petición de conversión que aparece al abrirlo. El editor envía al modelo elegido la skill, el esquema y el contexto del documento. Revisa el resultado en **Contenido** y **Vista previa**, y pulsa **Guardar .dint** para validarlo y empaquetarlo. [Prueba el ejemplo HTML](../Examples/authoring/guia.html)
+Al pulsar **Enviar**, el editor comparte con el modelo la petición, la skill, el esquema y el contexto del documento, incluidos los adjuntos de texto. Puedes adjuntar HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Marca **Enviar imágenes adjuntas al modelo** para compartir también los bytes de las imágenes con un modelo que pueda analizarlas. Las imágenes insertadas desde archivos locales viajan dentro del `.dint` y se pueden ver sin conexión.
 
-El editor acepta adjuntos HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Los bytes de las imágenes se comparten con el modelo cuando habilitas esa opción. Las imágenes empaquetadas en un documento se pueden ver sin conexión.
+### Reutiliza contenido HTML
 
-Al abrir un HTML en el editor, los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. La petición de conversión que aparece al abrir el archivo conserva el borrador importado si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos. Puedes guardar ese borrador o pedir un cambio más concreto.
+Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** para usar la petición de conversión prellenada. Los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. Si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos, el editor conserva el borrador importado. Puedes guardarlo o pedir un cambio más concreto. [Ejemplo de importación HTML](../Examples/authoring/guia.html)
 
 ## Crea un .dint con un asistente externo
 

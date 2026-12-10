@@ -4,15 +4,21 @@
 
 ## Author in the Windows editor
 
-Open an HTML document or start with an empty tab. Select **Connect AI**, then choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
+1. Open an empty tab with **+**. Select **Connect AI**, or **AI editor** if a provider is already connected.
+2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Attach the data or images you want to use, then select **Send**.
+3. Edit the draft in **Content** and try its interactions in **Preview**. Select **Save .dint** to validate and package it.
+
+### Connection and attachments
+
+Choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
 
 For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. Dinter stores it in Windows Credential Manager for the current Windows user on this computer when you connect. You can leave the field empty to reuse it or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
 
-Write a request and select **Send**. When you open an HTML file, you can send the prefilled conversion request. The editor sends the built-in skill, schema and document context to the selected model. Review the result in **Content** and **Preview**, then select **Save .dint** to validate and package it. [Try the HTML sample](../Examples/authoring/guia.html)
+When you select **Send**, the editor shares your request, the built-in skill, the schema and the document context, including text attachments. You can attach HTML, TXT, Markdown, CSV, JSON, PNG and JPEG. Select **Send attached images to the model** to share image bytes with a model that can analyse them. Images inserted from local files travel inside the `.dint` and can be viewed offline.
 
-The editor accepts HTML, TXT, Markdown, CSV, JSON, PNG and JPEG attachments. Image bytes are shared with the model when you enable that option. Documents saved with embedded images remain readable offline.
+### Reuse existing HTML
 
-When you open HTML in the editor, links to supported headings and sections become links to Dinter pages. The prefilled conversion request keeps the imported draft if the response drops pages, internal or external link destinations, or resources. You can save that draft or request a more specific change.
+If you already have content in HTML, open it in the editor and select **Send** to use the prefilled conversion request. Links to supported headings and sections become links to Dinter pages. If the response drops pages, internal or external link destinations, or resources, the editor keeps the imported draft. You can save it or request a more specific change. [HTML import example](../Examples/authoring/guia.html)
 
 ## Create a .dint with an external assistant
 

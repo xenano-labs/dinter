@@ -2,28 +2,30 @@
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Dinter logo">
 
-**Create, review and share interactive .dint documents.** &nbsp; [Leer en español](README.es.md)
+**.dint, the new format for a new era.** &nbsp; [Leer en español](README.es.md)
 
-Dinter opens interactive documents offline. On Windows, connect Ollama, OpenAI, Anthropic or Google Gemini to convert HTML, draft in chat and review the result before saving.
+Dinter lets you create and share interactive documents from scratch. Build reports readers can filter, with metrics that recalculate from the visible rows. Create searchable catalogues with side-by-side comparisons, or guides with navigation and expandable sections. Pages, data, controls and local assets travel together in a `.dint` file that readers can open and explore offline.
 
-## Create and edit on Windows
+## Create your first interactive document
 
-1. Open a file with **Open HTML** or start from an empty tab. Try the [sample solar maintenance guide](Examples/authoring/guia.html).
-2. Select **Connect AI** and choose a provider. Leave **Automatic** selected or refresh the catalogue to pick a model. Ollama lists installed local models. For an online provider, enter its API key. Windows Credential Manager stores it after a successful connection. Attach HTML, TXT, Markdown, CSV, JSON, PNG or JPEG files for context or to include images.
-3. Review pages, text and link destinations in **Content**. Try controls and links in **Preview**, or edit the full JSON in **Manifest**.
-4. Select **Save .dint**. Dinter validates the document and packages the resources it uses. You can read the saved file without a provider.
+1. In Dinter for Windows, open an empty tab with **+**. Select **Connect AI** and choose a provider. If you are already connected, open **AI editor**.
+2. Describe what you want to create and what readers should be able to do. For example, ask for a production report with a sortable table, a status filter and a total that recalculates when the table is filtered. Attach the data or images you want to include, then select **Send**.
+3. Adjust the draft in **Content** and try the interactions in **Preview**. You can edit the full definition in **Manifest**.
+4. Select **Save .dint** to validate and package the document. Share the file so recipients can explore it in Dinter without connecting an AI provider.
 
-The editor ships with the [authoring skill](.agents/skills/dinter-documents/SKILL.md) and [Dint schema](Spec/manifest.schema.json). Sending a request shares the draft and text attachments with your model. Select **Send attached images to the model** when you want a vision-capable model to analyse the attachments. PNG and JPEG files inserted into the document travel with it. For remote images, attach a local copy.
+The [authoring guide](docs/llm.en.md) explains how to connect Ollama, OpenAI, Anthropic or Google Gemini and how to use attachments. The editor includes the [authoring skill](.agents/skills/dinter-documents/SKILL.md) and the [Dint schema](Spec/manifest.schema.json).
 
-Without a provider you can open and search .dint files, use filters, play packaged resources and import HTML with the local converter. If the connection drops while you edit, you can still save the draft.
+## Try it in two minutes
 
-[Authoring and CLI guide](docs/llm.en.md) · [Format specification](Spec/FORMAT.en.md)
+1. Download the interactive report [Ladera-Solar.en.dint](Examples/ladera-en/Ladera-Solar.en.dint). It contains data from six fictional solar plant sectors.
+2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
+3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
 
-![Previewing a sample solar guide in the Dinter Windows editor](docs/screenshots/editor-preview-es.png)
+![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
 ## Create with external assistants or from code
 
-Supply the skill and schema to an assistant that can handle your files, or use the CLI to package your own manifest. Any compatible Dinter edition can read the resulting document. [Creation and reading guide](docs/llm.en.md)
+Supply the skill and schema to an assistant that can handle your files, or use the CLI to package your own manifest. Any compatible Dinter edition can read the resulting document. [Creation and reading guide](docs/llm.en.md) · [Format specification](Spec/FORMAT.en.md)
 
 ### Give your documents a consistent design
 
@@ -53,15 +55,9 @@ Describe your palette, icons and layout rules in the prompt or attach a brand gu
 
 Find available assets under [GitHub Releases](https://github.com/xenano-labs/dinter/releases) and see [build and verification instructions](docs/release.md). To install on Windows, run the installer, choose a folder and open Dinter. The portable ZIP contains an executable you can run after extraction.
 
-## Try it in two minutes
-
-1. Download the sample document [Ladera-Solar.en.dint](Examples/ladera-en/Ladera-Solar.en.dint). It contains data from six fictional solar plant sectors.
-2. Open it in Dinter, go to **Production** and select **Under review** under **Status**. The report changes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**.
-3. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated. You can try these steps offline.
+## Explore audio and video in the example
 
 On **Cover**, choose **Play audio** for a short offline description of the illustration with a transcript. In **Video**, use **Save for offline viewing** to save the MDN clip for later, or choose **Play the YouTube example** to try the online player. [MP4 source](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
-
-![The filtered report shows 223 MWh, two matching sectors and comparison controls](docs/screenshots/desktop-filter-en.png)
 
 ## Read the report at your own pace
 
@@ -94,7 +90,7 @@ Both versions use the same [synthetic data generator](Examples/marea/generate.py
 
 ## Import from HTML
 
-On Windows, **Open HTML** imports supported HTML into native controls and lets you save a .dint file. Custom JavaScript and unsupported HTML behaviour need to be expressed using Dinter's controls.
+To reuse content you already have in HTML, select **Open HTML** in Windows and save it as a `.dint` file. Dinter converts supported content into native controls. You can rebuild interactions that rely on JavaScript using Dinter's controls. [HTML import example](Examples/authoring/guia.html)
 
 ## Project and licences
 

@@ -223,11 +223,14 @@ jobs:
         shell: bash
         run: |
           xcodebuild -version
-          dotnet build -c Debug -r iossimulator-arm64 -p:EnableCodeSigning=false
+          dotnet build -c Debug -r iossimulator-arm64 -p:EnableCodeSigning=true -p:CodesignKey=-
           app="$(find bin/Debug -name '*.app' -type d -prune -print -quit)"
           test -n "$app"
           version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
+          codesign --verify --deep --strict "$app"
+          mkdir -p ../output/ios-verification
+          ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
           printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
       - name: Install and launch in the simulator
         shell: bash
@@ -236,29 +239,40 @@ jobs:
         run: |
           evidence="$PWD/output/ios-verification"
           mkdir -p "$evidence"
-          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; runtimes=json.load(sys.stdin)["devices"]; print(next(d["udid"] for r, ds in runtimes.items() if r.endswith("iOS-27-2") for d in ds if d["name"].startswith("iPhone")))')"
+          device="$(xcrun simctl list devices available -j | jq -er '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"] | map(select(.name == "iPhone 17")) | first.udid')"
           echo "Booting $device"
           xcrun simctl boot "$device"
           trap 'xcrun simctl shutdown "$device" || true' EXIT
           xcrun simctl bootstatus "$device" -b
           echo 'Installing Dinter'
           xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
-          launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader)"
-          echo "$launch"
-          pid="${launch##*: }"
-          sleep 3
-          if ! kill -0 "$pid"; then
+          for attempt in 1 2 3; do
+            if launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader 2>&1)"; then
+              echo "$launch"
+              pid="${launch##*: }"
+              sleep 3
+              if kill -0 "$pid"; then
+                xcrun simctl io "$device" screenshot "$evidence/inicio.png"
+                exit 0
+              fi
+              echo 'Dinter exited after launch.'
+            else
+              echo "$launch"
+              # Work around CoreSimulator occasionally losing the process handle (dotnet/macios#26516).
+              if [[ "$launch" == *'NSPOSIXErrorDomain, code=3'* && "$attempt" -lt 3 ]]; then
+                sleep 5
+                continue
+              fi
+            fi
             tail -100 "$evidence/stdout.txt" "$evidence/stderr.txt" || true
-            xcrun simctl spawn "$device" log show --last 3m --style compact \
+            gtimeout 25s xcrun simctl spawn "$device" log show --last 3m --style compact \
               --predicate 'process == "Dinter.iOS" OR eventMessage CONTAINS[c] "app.dinter.reader"' > "$evidence/simulator.log" || true
             tail -100 "$evidence/simulator.log"
             exit 1
-          fi
-          xcrun simctl io "$device" screenshot "$evidence/inicio.png"
-          ditto -c -k --sequesterRsrc --keepParent "$DINTER_IOS_BUNDLE" "$evidence/Dinter-iOS-simulator.zip"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: always() && steps.ios-bundle.outcome == 'success'
         with:
           name: ios-verification
           path: output/ios-verification/
-          if-no-files-found: ignore
+          if-no-files-found: error

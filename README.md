@@ -10,6 +10,20 @@ Imagine a story that changes course with each choice, a lesson where exploring i
 
 Dinter gives you the richness of a website without writing code or using an IDE. Share the result as a single attachment, with no servers to deploy or hosting to pay for. Readers can explore the content included in the file offline.
 
+## Installation by platform
+
+Direct downloads for the Dinter [Beta 0.1.7 reader](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7).
+
+| Platform | Download |
+|---|---|
+| Windows x64 | [EXE installer](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Windows-x64-Setup.exe) |
+| Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-amd64.deb) · [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-arm64.deb) |
+| macOS | [Apple Silicon ZIP](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Apple-Silicon.zip) · [Intel ZIP](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Intel.zip) |
+| 64-bit Android 8 and later | [Beta APK](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |
+| iOS and iPadOS | [Build and sign on a Mac](iOS/README.md) |
+
+The Dinter 2.1 assisted editor is available from source. The [build guide](docs/release.md) explains how to generate its Windows EXE installer and portable ZIP.
+
 ## Create your first interactive document
 
 1. In Dinter for Windows, open an empty tab with **+**. Select **Connect AI** and choose a provider. If you are already connected, open **AI editor**.
@@ -46,18 +60,6 @@ Describe your palette, icons and layout rules in the prompt or attach a brand gu
 **Offer an MP4 for offline use.** If you have permission to distribute the file, give the assistant its direct HTTPS URL and its exact size in bytes. Ask it to create a `video` block with `offlineBytes` set to that size (maximum 128 MiB). Dinter shows the size on **Save for offline viewing** before downloading. After saving, choose **Play saved MP4**. YouTube links always use online playback. Include a transcript or packaged audio when the information needs to travel with the document itself.
 
 ![Dinter on Windows showing Ladera Solar, with a branded header and an illustration of a solar plant](docs/screenshots/desktop-cover-en.png)
-
-## Installation by platform
-
-| Platform | Edition | Package |
-|---|---|---|
-| Windows x64 | Assisted editor and offline reader | EXE installer or portable ZIP. Both include .NET. |
-| Linux amd64 and arm64 | Reader | DEB package. |
-| macOS Intel and Apple Silicon | Reader | ZIP with app bundle. |
-| 64-bit Android 8 and later | Reader | Signed beta APK when distributed for that channel. |
-| iOS and iPadOS | Reader | Native project to build and sign on a Mac. |
-
-Find available assets under [GitHub Releases](https://github.com/xenano-labs/dinter/releases) and see [build and verification instructions](docs/release.md). To install on Windows, run the installer, choose a folder and open Dinter. The portable ZIP contains an executable you can run after extraction.
 
 ## Explore audio and video in the example
 

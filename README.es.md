@@ -16,13 +16,13 @@ Dinter 2.1 permite crear, editar y guardar documentos en Windows, Linux, macOS, 
 
 | Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Editor 2.1, instalador EXE y ZIP portátil](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404458247) |
+| Windows x64 | [Descargar el instalador EXE de Dinter 2.1.0](https://github.com/xenano-labs/dinter/releases/download/windows-2.1.0-preview/Dinter-Windows-x64-Setup-2.1.0.exe) |
 | Linux | Editor 2.1, [DEB amd64](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404538373) y [DEB arm64](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16405716392) |
 | macOS | Editor 2.1, [Intel](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404368422) y [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404733281). La prueba de arranque en Apple Silicon está pendiente. |
 | Android de 64 bits, Android 8 o posterior | [Editor 2.1 de prueba, APK con instalación separada](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404198615) |
 | iOS y iPadOS | [Compilación y firma en un Mac](iOS/README.md). La distribución en dispositivos requiere firma de Apple. |
 
-Las descargas de prueba requieren iniciar sesión en GitHub y caducan el 10 de marzo de 2027. También puedes seguir la [guía de compilación](docs/release.md). La [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) corresponde al lector anterior.
+Las descargas de prueba de GitHub Actions requieren iniciar sesión y caducan el 10 de marzo de 2027. También puedes seguir la [guía de compilación](docs/release.md). La [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) corresponde al lector anterior.
 
 ## Crea tu primer documento interactivo
 

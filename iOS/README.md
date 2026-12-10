@@ -4,7 +4,7 @@ Lector de archivos `.dint` para iPhone y iPad. Abre desde Archivos los documento
 
 ## Compilar en un Mac
 
-Instala el SDK de .NET 11 y Xcode 27 compatible con la carga de trabajo de iOS. CI usa la imagen de Xcode 27 para Apple Silicon. Ejecuta los comandos desde esta carpeta.
+Instala el SDK de .NET 11 y Xcode 27.2. El conjunto de cargas de trabajo se fija en [global.json](global.json). Si tienes varias versiones de Xcode, selecciona 27.2 para la compilación. CI usa la imagen de Xcode 27 para Apple Silicon. Ejecuta los comandos desde esta carpeta.
 
 ```sh
 dotnet workload restore Dinter.iOS.csproj

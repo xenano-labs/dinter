@@ -205,6 +205,8 @@ jobs:
     name: iOS simulator
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true'
     runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

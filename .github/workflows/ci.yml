@@ -223,8 +223,8 @@ jobs:
         shell: bash
         run: |
           xcodebuild -version
-          dotnet build -c Debug -r iossimulator-arm64 -p:EnableCodeSigning=true -p:CodesignKey=-
-          app="$(find bin/Debug -name '*.app' -type d -prune -print -quit)"
+          dotnet build -c Release -r iossimulator-arm64 -p:EnableCodeSigning=true -p:CodesignKey=-
+          app="$(find bin/Release -name '*.app' -type d -prune -print -quit)"
           test -n "$app"
           version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
@@ -246,16 +246,20 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           echo 'Installing Dinter'
           xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
+          xcrun swiftc -o "$RUNNER_TEMP/verify-dinter-reader" scripts/Verify-iOS-Screenshot.swift
           for attempt in 1 2 3; do
             if launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader 2>&1)"; then
               echo "$launch"
               pid="${launch##*: }"
-              sleep 3
-              if kill -0 "$pid"; then
+              for frame in 1 2 3 4 5; do
+                sleep 5
+                if ! kill -0 "$pid"; then
+                  echo 'Dinter exited after launch.'
+                  break
+                fi
                 xcrun simctl io "$device" screenshot "$evidence/inicio.png"
-                exit 0
-              fi
-              echo 'Dinter exited after launch.'
+                if "$RUNNER_TEMP/verify-dinter-reader" "$evidence/inicio.png"; then exit 0; fi
+              done
             else
               echo "$launch"
               # Work around CoreSimulator occasionally losing the process handle (dotnet/macios#26516).

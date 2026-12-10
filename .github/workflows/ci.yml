@@ -100,7 +100,7 @@ jobs:
             target: arm64
             file: Dinter-Linux-arm64.deb
           - runtime: osx-arm64
-            runner: macos-26
+            runner: ubuntu-24.04
             target: mac
             file: Dinter-macOS-Apple-Silicon.zip
           - runtime: osx-x64
@@ -143,6 +143,20 @@ jobs:
           name: desktop-${{ matrix.runtime }}
           path: output/${{ matrix.file }}
           if-no-files-found: error
+
+  apple-silicon:
+    name: Verify the Apple Silicon installer
+    needs: desktop
+    runs-on: macos-26
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: desktop-osx-arm64
+      - name: Unpack and verify the macOS editor
+        run: |
+          ditto -x -k Dinter-macOS-Apple-Silicon.zip "$RUNNER_TEMP/dinter"
+          "$RUNNER_TEMP/dinter/Dinter.app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/Dinter-editor-verification.dint"
+          test -s "$RUNNER_TEMP/Dinter-editor-verification.dint"
 
   android:
     name: Android compile # Required status check on main.
@@ -253,7 +267,13 @@ jobs:
           mkdir -p ../output/ios-verification
           ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
           printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-simulator-verification
+          path: output/ios-verification/Dinter-iOS-simulator.zip
+          if-no-files-found: error
       - name: Install and launch in the simulator
+        timeout-minutes: 10
         shell: bash
         env:
           DINTER_IOS_BUNDLE: ${{ steps.ios-bundle.outputs.app }}
@@ -264,7 +284,7 @@ jobs:
           echo "Booting $device"
           xcrun simctl boot "$device"
           trap 'xcrun simctl shutdown "$device" || true' EXIT
-          xcrun simctl bootstatus "$device" -b
+          gtimeout 240s xcrun simctl bootstatus "$device" -b
           echo 'Installing Dinter'
           xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
           xcrun swiftc -o "$RUNNER_TEMP/verify-dinter-reader" scripts/Verify-iOS-Screenshot.swift
@@ -314,5 +334,7 @@ jobs:
         if: always() && steps.ios-bundle.outcome == 'success'
         with:
           name: ios-verification
-          path: output/ios-verification/
+          path: |
+            output/ios-verification/
+            !output/ios-verification/Dinter-iOS-simulator.zip
           if-no-files-found: error

@@ -122,7 +122,7 @@ jobs:
       - run: dotnet publish Desktop/Desktop.csproj -c Release -r "${{ matrix.runtime }}" --self-contained -o output/publish
       - run: python Desktop/package.py "${{ matrix.target }}" output/publish "output/${{ matrix.file }}"
       - name: Install and verify the Linux editor
-        if: runner.os == 'Linux'
+        if: matrix.target != 'mac'
         env:
           DINTER_PACKAGE: ${{ matrix.file }}
         run: |

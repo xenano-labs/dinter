@@ -230,7 +230,7 @@ internal static class Verification
             string resource = turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
             var document = new Document(Contract.Format, Contract.Version, "Guía de mantenimiento solar",
             [
-                new Documentos.Page("inicio", "Índice",
+                new Documentos.Page("contenido", "Índice",
                     [new Block("link", Title: "Inspección de la planta", Page: "inspeccion"),
                         new Block("link", Title: "Registro de incidencias", Page: "registro")]),
                 new Documentos.Page("inspeccion", "Inspección de la planta",

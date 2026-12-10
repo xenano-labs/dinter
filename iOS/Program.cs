@@ -33,6 +33,7 @@ public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
         AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
+        if (Program.VerifyEditor) Console.WriteLine("Avalonia initialization complete.");
         return true;
     }
 
@@ -50,15 +51,22 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
 
     public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
-        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content } reader) return;
+        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content } reader)
+        {
+            if (Program.VerifyEditor) Console.Error.WriteLine("Dinter's workspace was unavailable when UIKit connected the scene.");
+            return;
+        }
         var view = new AvaloniaView { Content = content };
         var controller = new DefaultAvaloniaViewController { View = view };
-        view.InitWithController(controller);
         _view = view;
         Window = new UIWindow(windowScene) { RootViewController = controller };
+        view.InitWithController(controller);
         Window.MakeKeyAndVisible();
         if (Program.VerifyEditor)
-            Avalonia.Threading.Dispatcher.UIThread.Post(reader.VerifyEditorInSimulator);
+        {
+            Console.WriteLine("UIKit connected Dinter's window.");
+            UIApplication.SharedApplication.BeginInvokeOnMainThread(reader.VerifyEditorInSimulator);
+        }
         _ = OpenDocumentsAsync(connectionOptions.UrlContexts);
     }
 

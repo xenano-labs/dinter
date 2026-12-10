@@ -48,7 +48,7 @@ public sealed class AuthoringDraft
         }
 
         var source = AuthoringAttachment.Read(path);
-        var imported = HtmlImport.Read(path);
+        var imported = HtmlImport.ReadForAuthoring(path);
         Load(imported.Definition, imported.Resources, source, imported.Notices);
     }
 

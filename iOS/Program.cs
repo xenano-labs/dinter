@@ -25,20 +25,12 @@ internal static class Program
 [Register(nameof(AppDelegate))]
 public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
 {
-    private sealed class ReaderLifetime : ISingleViewApplicationLifetime
-    {
-        public Control? MainView { get; set; }
-    }
-
-    private readonly ReaderLifetime _lifetime = new();
-    internal Control? MainView => _lifetime.MainView;
-
     public event EventHandler<ActivatedEventArgs>? Activated;
     public event EventHandler<ActivatedEventArgs>? Deactivated;
 
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
-        AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithLifetime(_lifetime);
+        AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
         return true;
     }
 
@@ -56,7 +48,7 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
 
     public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
-        if (scene is not UIWindowScene windowScene || App is not { MainView: { } content }) return;
+        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content }) return;
         var view = new AvaloniaView { Content = content };
         var controller = new DefaultAvaloniaViewController { View = view };
         view.InitWithController(controller);
@@ -74,7 +66,11 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
 
     public override void DidDisconnect(UIScene scene)
     {
-        if (_view is not null) _view.Content = null;
+        if (_view is not null)
+        {
+            _view.Content = null;
+            _view.Dispose();
+        }
         _view = null;
         Window = null;
     }
@@ -95,6 +91,7 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
 
 public sealed class IosReaderApp : ReaderApp
 {
+    internal Control? MainView => WorkspaceView;
     internal Task OpenFromSceneAsync(string path) => OpenDocumentInSingleViewAsync(path);
 
     protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);

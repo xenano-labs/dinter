@@ -19,12 +19,21 @@ internal static class AuthoringChecks
             File.WriteAllText(source, """
                 <!doctype html><meta charset="utf-8"><title>Manual de pruebas</title>
                 <h1>Manual de pruebas</h1><a href="#tema">Sección</a>
+                <a href="#segunda">Segunda sección</a>
                 <script>NeverSendThis()</script>
                 <h2 id="tema" onclick="NeverSendThis()">Tema</h2>
                 <img src="figura.png" alt="Figura original">
+                <div id="segunda"><h2>Segunda sección</h2><p>Texto de la segunda sección.</p></div>
                 """);
             var draft = new AuthoringDraft();
             draft.Open(source);
+            var imported = draft.Definition!;
+            Require(imported.Pages.Select(page => page.Id).SequenceEqual(["contenido", "tema", "segunda"]) &&
+                imported.Pages[0].Blocks.Any(block => block.Type == "link" && block.Page == "tema") &&
+                imported.Pages[1].Blocks.Any(block => block.Type == "image") &&
+                imported.AllBlocks().Any(block => block.Text == "Texto de la segunda sección."),
+                "HTML authoring keeps native links, heading and container destinations, and packaged images");
+            Require(HtmlImport.Read(source).Definition.Pages.Length == 1, "Offline import keeps its original flow");
             var attachment = AuthoringAttachment.Read(png);
             draft.Attach(attachment);
             var context = draft.BuildContext(shareImages: false, out var images);

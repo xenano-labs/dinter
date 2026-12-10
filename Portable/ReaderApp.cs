@@ -10,6 +10,8 @@ namespace Dinter.Portable;
 
 public class ReaderApp : Application
 {
+    private ReaderWorkspace? _workspace;
+
     public override void Initialize()
     {
         RequestedThemeVariant = ThemeVariant.Light;
@@ -38,14 +40,13 @@ public class ReaderApp : Application
 
     protected virtual ReaderView CreateReaderView() => new();
 
-    protected Task OpenDocumentInSingleViewAsync(string path) =>
-        ApplicationLifetime is ISingleViewApplicationLifetime { MainView: ReaderWorkspace workspace }
-            ? workspace.OpenPathAsync(path)
-            : Task.CompletedTask;
+    protected Control? WorkspaceView => _workspace;
+
+    protected Task OpenDocumentInSingleViewAsync(string path) => _workspace?.OpenPathAsync(path) ?? Task.CompletedTask;
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var view = new ReaderWorkspace(CreateReaderView);
+        var view = _workspace = new ReaderWorkspace(CreateReaderView);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new Window

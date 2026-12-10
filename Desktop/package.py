@@ -4,7 +4,7 @@ import plistlib
 import stat
 import tarfile
 from xml.etree import ElementTree
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +72,17 @@ def package_mac(publish, destination):
 def tarball(files):
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=6) as archive:
+        directories = set()
         for name, data, mode in files:
+            for parent in reversed(PurePosixPath(name).parents):
+                if parent == PurePosixPath(".") or parent in directories:
+                    continue
+                directory = tarfile.TarInfo(f"./{parent}")
+                directory.type = tarfile.DIRTYPE
+                directory.mode = 0o755
+                directory.uname = directory.gname = "root"
+                archive.addfile(directory)
+                directories.add(parent)
             member = tarfile.TarInfo(f"./{name}")
             member.mode = mode
             member.size = len(data)
@@ -101,17 +111,17 @@ Priority: optional
 Maintainer: Dinter
 Depends: libc6, libgcc-s1, libstdc++6, libx11-6, libice6, libsm6, libfontconfig1, libx11-xcb1, libxcb1, libxext6, libxi6, libxrandr2, libxcursor1, libxkbcommon0, zlib1g, libsecret-tools, libicu72 | libicu74 | libicu76 | libicu77 | libicu78 | libicu79
 Description: Editor y lector de documentos interactivos Dinter
- Lee los documentos creados en Dinter y abre sus recursos locales sin conexión.
+ Crea y edita documentos en Dinter y abre sus recursos locales sin conexión.
 """
     desktop = f"""[Desktop Entry]
 Type=Application
 Name=Dinter
-Comment=Visor de documentos interactivos
-Comment[en]=Read interactive Dinter documents
+Comment=Editor de documentos interactivos
+Comment[en]=Edit interactive Dinter documents
 Exec=dinter %f
 Icon=dinter
 Terminal=false
-Categories=Office;Viewer;
+Categories=Office;
 MimeType={MIME};
 """
     mime = rf"""<?xml version="1.0" encoding="UTF-8"?>

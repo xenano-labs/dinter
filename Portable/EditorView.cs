@@ -456,7 +456,7 @@ internal sealed class EditorView : UserControl, IDisposable
     private static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
     private static TextBox Field(Panel panel, string label, string value, bool multiline = false)
     {
-        string caption = UiText.Get(label);
+        string caption = UiText.Get(label).TrimStart('_');
         panel.Children.Add(Label(caption));
         var box = new TextBox { Text = value, AcceptsReturn = multiline,
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multiline ? 110 : 36,
@@ -468,7 +468,7 @@ internal sealed class EditorView : UserControl, IDisposable
 
     private static ComboBox Select(Panel panel, string label, string[] items, int selected)
     {
-        string caption = UiText.Get(label);
+        string caption = UiText.Get(label).TrimStart('_');
         panel.Children.Add(Label(caption));
         var box = new ComboBox { ItemsSource = items, SelectedIndex = selected, HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(box, caption);

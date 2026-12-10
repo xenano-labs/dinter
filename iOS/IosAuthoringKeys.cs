@@ -14,7 +14,8 @@ internal sealed class IosAuthoringKeys : IAuthoringKeyStore
         if (status == SecStatusCode.ItemNotFound) return Task.FromResult<string?>(null);
         Check(status);
         using var data = record?.ValueData;
-        return Task.FromResult(data?.ToString(NSStringEncoding.UTF8));
+        using var value = data?.ToString(NSStringEncoding.UTF8);
+        return Task.FromResult<string?>(value?.ToString());
     }
 
     public Task SaveAsync(CloudAuthoringService service, string secret, CancellationToken token)

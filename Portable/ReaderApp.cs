@@ -61,8 +61,10 @@ public class ReaderApp : Application
             if (icon is not null) window.Icon = new WindowIcon(icon);
             window.Closed += (_, _) => view.Dispose();
             if (desktop.Args is ["--verify-editor", var destination])
-                window.Opened += (_, _) =>
+                window.Opened += async (_, _) =>
                 {
+                    // Closing during Window.Show() would stop the lifetime before its dispatcher starts.
+                    await Task.Delay(150);
                     try { VerifyEditor(destination); desktop.Shutdown(); }
                     catch (Exception error) { Console.Error.WriteLine(error); desktop.Shutdown(1); }
                 };

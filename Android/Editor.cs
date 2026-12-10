@@ -467,7 +467,7 @@ public sealed partial class MainActivity
 
     private EditText EditField(LinearLayout panel, string label, string text, bool multiline = false, bool secret = false)
     {
-        string caption = UiText.Get(label);
+        string caption = UiText.Get(label).TrimStart('_');
         panel.AddView(Label(caption, 14, true));
         var box = new EditText(this)
         {
@@ -485,7 +485,7 @@ public sealed partial class MainActivity
 
     private Spinner EditorSelect(LinearLayout panel, string name, string[] items)
     {
-        string caption = UiText.Get(name);
+        string caption = UiText.Get(name).TrimStart('_');
         panel.AddView(Label(caption, 14, true));
         var selector = new Spinner(this) { ContentDescription = caption };
         SetEditorItems(selector, items);

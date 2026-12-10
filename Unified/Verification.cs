@@ -201,7 +201,14 @@ internal static class Verification
         await connection.ConnectAsync(choice, provider, CancellationToken.None);
         Require(Equals(reader.EditButton.Content, "Editor con IA"), "La conexión habilita la autoría");
 
-        var editor = new AuthoringWindow(html, connection);
+        var workspace = new MainWindow(connection);
+        Require(await workspace.OpenDocumentAsync(html), "Abrir HTML en el lector del espacio de trabajo");
+        var source = workspace.ActiveView;
+        var tabs = (TabControl)workspace.Content;
+        source.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, source.EditButton));
+        Require(tabs.Items.Count == 2 && tabs.SelectedContent is AuthoringView &&
+            ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "Editor con IA abre una pestaña en la misma ventana");
+        var editor = (AuthoringView)tabs.SelectedContent;
         string image = Path.Combine(folder, "muestra-solar.png");
         File.WriteAllBytes(image, Package.Open(sample).Resources.First(
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);
@@ -221,6 +228,11 @@ internal static class Verification
         editor.Modes.SelectedItem = editor.ContentMode;
         Require(ReferenceEquals(editor.Modes.SelectedItem, editor.ContentMode), "El cambio de pestaña continúa al corregir el manifiesto");
         editor.ItemTitle.Text = "Guía de mantenimiento · revisión";
+        workspace.SwitchTab(-1);
+        Require(ReferenceEquals(workspace.ActiveView, source), "Cambiar al lector conserva su pestaña");
+        workspace.SwitchTab(1);
+        Require(ReferenceEquals(tabs.SelectedContent, editor) && editor.ItemTitle.Text == "Guía de mantenimiento · revisión",
+            "Volver al editor conserva el borrador y la edición pendiente");
         string output = Path.Combine(folder, "guia-editada.dint");
         editor.SaveTo(output, replace: File.Exists(output));
         var saved = Package.Open(output);
@@ -229,7 +241,8 @@ internal static class Verification
             "Guardar conserva la edición y la imagen empaquetada");
         editor.Modes.SelectedItem = editor.PreviewMode;
         var view = (DocumentView)editor.PreviewHost.Content;
-        Capture((FrameworkElement)editor.Content, folder, "editor-es");
+        Capture(tabs, folder, "editor-pestana-es");
+        Capture(editor, folder, "editor-es");
         var dragData = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html });
         var drop = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs), BindingFlags.Instance | BindingFlags.NonPublic,
             binder: null, args: [dragData, DragDropKeyStates.None, DragDropEffects.Copy, view, new Point()], culture: null)!;
@@ -239,16 +252,21 @@ internal static class Verification
             "Soltar HTML sobre la vista previa lo adjunta al borrador");
         var link = Nodes(view.ContentHost).OfType<Button>().Single(button => Equals(button.Content, "Inspección de la planta"));
         link.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, link));
-        Capture((FrameworkElement)editor.Content, folder, "editor-preview-es");
+        Capture(editor, folder, "editor-preview-es");
         Require(Nodes(view.ContentHost).OfType<Image>().Any(picture => picture.Source?.Width > 0),
             "El enlace interno llega a una página con la imagen local");
-        var reopened = new AuthoringWindow(output, connection);
-        Require(reopened.ItemTitle.Text == saved.Definition.Title, "Reabrir el borrador guardado para editarlo");
-        reopened.Close();
+        Require(await workspace.OpenDocumentAsync(output) && tabs.Items.Count == 3 && tabs.SelectedContent is DocumentView,
+            "Abrir otro documento con el editor seleccionado usa una pestaña de lectura");
+        var savedReader = workspace.ActiveView;
+        savedReader.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, savedReader.EditButton));
+        Require(tabs.SelectedContent is AuthoringView reopened && reopened.ItemTitle.Text == saved.Definition.Title,
+            "Reabrir el borrador guardado en otra pestaña de edición");
+        workspace.CloseActiveTab();
+        Require(tabs.Items.Count == 3 && ReferenceEquals(workspace.ActiveView, savedReader), "Cerrar la pestaña devuelve el foco al lector");
         connection.Invalidate(provider);
         Require(!editor.Send.IsEnabled && editor.SaveDraft.IsEnabled && Equals(reader.EditButton.Content, "Conectar IA"),
             "La desconexión conserva el guardado y devuelve el lector a su estado inicial");
-        editor.Close();
+        workspace.Close();
     }
 
     private sealed class AuthoringStub(bool available = true) : IAuthoringProvider

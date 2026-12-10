@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace Documentos.Viewer;
 
-public partial class AuthoringWindow : Window
+public partial class AuthoringView : UserControl, IDisposable
 {
     private sealed record Node(int Page, int[] Path);
     private readonly AuthoringDraft _draft = new();
@@ -26,7 +26,7 @@ public partial class AuthoringWindow : Window
     private string? _draftPath;
     private bool _updating, _busy, _dirty, _authored;
 
-    internal AuthoringWindow(string? path, AuthoringConnection connection)
+    internal AuthoringView(string? path, AuthoringConnection connection)
     {
         _authoring = connection;
         InitializeComponent();
@@ -40,29 +40,24 @@ public partial class AuthoringWindow : Window
     private bool Pending => ManifestText.Text != _manifest || ItemTitle.Text != _title ||
         ItemText.Text != _text || LinkTarget.Text != _target;
 
-    protected override void OnClosing(CancelEventArgs e)
-    {
-        if (!ConfirmDiscard()) e.Cancel = true;
-        else _request?.Cancel();
-        base.OnClosing(e);
-    }
-
-    protected override void OnClosed(EventArgs e)
+    public void Dispose()
     {
         _authoring.Changed -= ConnectionChanged;
+        _request?.Cancel();
         _preview?.Dispose();
-        base.OnClosed(e);
     }
 
-    private bool ConfirmDiscard() => !(_dirty || Pending) ||
-        MessageBox.Show(this, UiText.Get("AuthoringDiscard"), UiText.Get("EditorTitle"),
+    internal bool ConfirmDiscard(Window? owner) => !(_dirty || Pending) ||
+        MessageBox.Show(owner, UiText.Get("AuthoringDiscard"), UiText.Get("EditorTitle"),
             MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
-    private void Open_Click(object sender, RoutedEventArgs e)
+    private void Open_Click(object sender, RoutedEventArgs e) => PickDraft();
+
+    internal void PickDraft()
     {
-        if (!ConfirmDiscard()) return;
+        if (_busy || !ConfirmDiscard(Window.GetWindow(this))) return;
         var picker = DocumentView.CreateOpenDialog();
-        if (picker.ShowDialog(this) == true) Run(() => Open(picker.FileName));
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) Run(() => Open(picker.FileName));
     }
 
     internal void Open(string path)
@@ -98,9 +93,10 @@ public partial class AuthoringWindow : Window
             AddExtension = true,
             OverwritePrompt = false
         };
-        if (picker.ShowDialog(this) != true) return;
+        var owner = Window.GetWindow(this);
+        if (picker.ShowDialog(owner) != true) return;
         bool replace = File.Exists(picker.FileName);
-        if (replace && MessageBox.Show(this, UiText.Get("AuthoringReplace"), UiText.Get("AuthoringSaveTitle"),
+        if (replace && MessageBox.Show(owner, UiText.Get("AuthoringReplace"), UiText.Get("AuthoringSaveTitle"),
             MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         SaveTo(picker.FileName, replace);
     });
@@ -123,7 +119,7 @@ public partial class AuthoringWindow : Window
     }
 
     private void ChangeProvider_Click(object sender, RoutedEventArgs e) =>
-        new AuthoringConnectionWindow(_authoring) { Owner = this }.ShowDialog();
+        new AuthoringConnectionWindow(_authoring) { Owner = Window.GetWindow(this) }.ShowDialog();
 
     private IAuthoringProvider ProviderForTurn()
     {
@@ -216,7 +212,7 @@ public partial class AuthoringWindow : Window
             Title = UiText.Get("AuthoringAttachTitle"), CheckFileExists = true, Multiselect = true,
             Filter = UiText.Get("AuthoringSupportedFiles") + " (*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg)|*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg"
         };
-        if (picker.ShowDialog(this) == true) AddAttachments(picker.FileNames);
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) AddAttachments(picker.FileNames);
     }
 
     private void Files_DragOver(object sender, DragEventArgs e)

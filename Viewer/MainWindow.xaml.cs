@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -9,30 +10,45 @@ namespace Documentos.Viewer;
 
 public partial class MainWindow : Window
 {
-    private sealed class DocumentTab(TabItem item, DocumentView view)
+    private sealed class WorkspaceTab(TabItem item)
     {
         internal TabItem Item { get; } = item;
-        internal DocumentView View { get; } = view;
+        internal DocumentView? Reader => Item.Content as DocumentView;
+        internal AuthoringView? Editor => Item.Content as AuthoringView;
         internal string? Path { get; set; }
     }
 
-    private readonly List<DocumentTab> _tabs = [];
-    private readonly AuthoringConnection _authoring = new();
+    private readonly List<WorkspaceTab> _tabs = [];
+    private readonly AuthoringConnection _authoring;
 
-    public MainWindow()
+    public MainWindow() : this(new AuthoringConnection()) { }
+
+    internal MainWindow(AuthoringConnection authoring)
     {
+        _authoring = authoring;
         InitializeComponent();
-        CommandBindings.Add(new CommandBinding(ApplicationCommands.Open,
-            async (_, _) => await ActiveView.PickDocumentAsync()));
-        AddTab();
-        Closed += (_, _) =>
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, async (_, _) =>
         {
-            foreach (var tab in _tabs) tab.View.Dispose();
-        };
+            if (SelectedTab.Editor is { } editor) editor.PickDraft();
+            else if (SelectedTab.Reader is { } reader) await reader.PickDocumentAsync();
+        }));
+        AddTab();
     }
 
-    private DocumentTab SelectedTab => _tabs[Documents.SelectedIndex];
-    internal DocumentView ActiveView => SelectedTab.View;
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (!e.Cancel && _tabs.Any(tab => tab.Editor is { } editor && !editor.ConfirmDiscard(this))) e.Cancel = true;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        foreach (var tab in _tabs) (tab.Item.Content as IDisposable)?.Dispose();
+        base.OnClosed(e);
+    }
+
+    private WorkspaceTab SelectedTab => _tabs[Documents.SelectedIndex];
+    internal DocumentView ActiveView => SelectedTab.Reader!;
     internal int DocumentCount => _tabs.Count;
 
     internal async Task<bool> OpenDocumentAsync(string path)
@@ -41,39 +57,49 @@ public partial class MainWindow : Window
         if (_tabs.Find(tab => string.Equals(tab.Path, fullPath, StringComparison.OrdinalIgnoreCase)) is { } open)
         {
             Documents.SelectedItem = open.Item;
-            return !open.View.IsBusy;
+            return !open.Reader!.IsBusy;
         }
 
-        DocumentTab target = SelectedTab.Path is null ? SelectedTab : AddTab();
+        WorkspaceTab target = SelectedTab.Reader is not null && SelectedTab.Path is null ? SelectedTab : AddTab();
         target.Path = fullPath;
         SetTabTitle(target.Item, Path.GetFileName(fullPath));
-        if (await target.View.OpenDocumentAsync(fullPath)) return true;
+        if (await target.Reader!.OpenDocumentAsync(fullPath)) return true;
 
         target.Path = null;
         SetTabTitle(target.Item, null);
         return false;
     }
 
-    private DocumentTab AddTab()
+    private WorkspaceTab AddTab()
     {
-        var view = new DocumentView(_authoring) { OpenInWorkspace = OpenDocumentAsync };
-        var item = new TabItem { Content = view, Style = (Style)FindResource("DocumentTab") };
-        var tab = new DocumentTab(item, view);
-        SetTabTitle(item, null);
+        var view = new DocumentView(_authoring)
+        {
+            OpenInWorkspace = OpenDocumentAsync,
+            EditInWorkspace = path => AddTab(new AuthoringView(path, _authoring),
+                path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor")
+        };
+        return AddTab(view, null, "NewDocumentTab");
+    }
+
+    private WorkspaceTab AddTab(FrameworkElement content, string? caption, string emptyTitle)
+    {
+        var item = new TabItem { Content = content, Style = (Style)FindResource("DocumentTab") };
+        var tab = new WorkspaceTab(item);
+        SetTabTitle(item, caption, emptyTitle);
         _tabs.Add(tab);
         Documents.Items.Add(item);
         Documents.SelectedItem = item;
         return tab;
     }
 
-    private void SetTabTitle(TabItem item, string? file)
+    private void SetTabTitle(TabItem item, string? file, string emptyTitle = "NewDocumentTab")
     {
         var caption = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap, MinWidth = 96, MaxWidth = 210, VerticalAlignment = VerticalAlignment.Center };
         if (file is null)
         {
             item.ToolTip = null;
-            var title = new Binding("[NewDocumentTab]") { Source = ReaderLanguage.Current };
+            var title = new Binding($"[{emptyTitle}]") { Source = ReaderLanguage.Current };
             caption.SetBinding(TextBlock.TextProperty, title);
             item.SetBinding(AutomationProperties.NameProperty, title);
         }
@@ -99,9 +125,10 @@ public partial class MainWindow : Window
     private void CloseTab(TabItem item)
     {
         int index = Documents.Items.IndexOf(item);
-        DocumentTab tab = _tabs[index];
+        WorkspaceTab tab = _tabs[index];
+        if (tab.Editor is { } editor && !editor.ConfirmDiscard(this)) return;
         bool selected = ReferenceEquals(item, Documents.SelectedItem);
-        tab.View.Dispose();
+        (tab.Item.Content as IDisposable)?.Dispose();
         _tabs.RemoveAt(index);
         Documents.Items.RemoveAt(index);
         if (_tabs.Count == 0) AddTab();

@@ -575,6 +575,9 @@
   <data name="AuthoringConnectCancelled" xml:space="preserve">
     <value>La conexión se canceló o agotó el tiempo de espera.</value>
   </data>
+  <data name="AuthoringNamedTab" xml:space="preserve">
+    <value>Editar {0}</value>
+  </data>
   <data name="AuthoringDiscard" xml:space="preserve">
     <value>Hay cambios sin guardar. ¿Quieres descartarlos?</value>
   </data>

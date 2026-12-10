@@ -26,7 +26,7 @@ Las descargas de prueba de GitHub Actions requieren iniciar sesión y caducan el
 
 ## Crea tu primer documento interactivo
 
-1. Abre una pestaña vacía con **+**. En Windows, pulsa **Conectar IA** y, si ya está conectado, abre **Editor con IA**. En Linux, macOS, Android, iOS y iPadOS, abre **Editor con IA** para editar sin conexión o pulsa **Conectar IA** dentro del editor para elegir un proveedor.
+1. Abre una pestaña vacía con **+**. En Windows, pulsa **Conectar IA** o, si ya está conectado, **Editor con IA**. El editor se abre en una pestaña nueva. En Linux, macOS, Android, iOS y iPadOS, abre **Editor con IA** para editar sin conexión o pulsa **Conectar IA** dentro del editor para elegir un proveedor.
 2. Describe qué quieres crear y qué podrá hacer el lector. Por ejemplo, pide un informe de producción con una tabla ordenable, un filtro por estado y un total que se recalcule al filtrar. Adjunta los datos o las imágenes que quieras incorporar y pulsa **Enviar**.
 3. Ajusta el borrador en **Contenido** y prueba las interacciones en **Vista previa**. Puedes editar la definición completa en **Manifiesto**.
 4. Pulsa **Guardar .dint** para validar y empaquetar el documento. Comparte el archivo para que sus destinatarios lo exploren en Dinter sin necesidad de conectar un proveedor de IA.

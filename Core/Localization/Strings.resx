@@ -575,6 +575,9 @@
   <data name="AuthoringConnectCancelled" xml:space="preserve">
     <value>The connection was cancelled or timed out.</value>
   </data>
+  <data name="AuthoringNamedTab" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
   <data name="AuthoringDiscard" xml:space="preserve">
     <value>Discard your unsaved changes?</value>
   </data>

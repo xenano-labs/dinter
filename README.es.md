@@ -4,7 +4,9 @@
 
 **.dint, el nuevo formato para la nueva era.** &nbsp; [Read in English](README.md)
 
-Dinter te permite crear y compartir documentos interactivos desde cero. Diseña informes que el lector pueda filtrar, con indicadores que se recalculan a partir de las filas visibles. Crea catálogos con búsqueda y comparación, o guías con navegación y secciones desplegables. Las páginas, los datos, los controles y los recursos locales viajan juntos en un archivo `.dint` que se puede abrir y explorar sin conexión.
+Dinter abre una nueva manera de comunicar. Crea un documento interactivo con la riqueza de un sitio web y compártelo en un solo archivo `.dint`. Imagina qué quieres contar y cómo te gustaría que cada persona lo descubriera. Puedes combinar vídeo y audio con contenido que el lector explora a su ritmo, tomando decisiones y siguiendo su propio recorrido.
+
+Dale forma en el editor sin programar ni usar un IDE. Cuando esté listo, enviarlo es tan sencillo como adjuntar un archivo. Para compartirlo no necesitas servidores, despliegues ni pagar alojamiento. Quien lo recibe puede abrirlo en Dinter y explorar sin conexión el contenido que viaja con el archivo.
 
 ## Crea tu primer documento interactivo
 

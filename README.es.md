@@ -2,28 +2,30 @@
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Logo de Dinter">
 
-**Crea, revisa y comparte documentos interactivos .dint.** &nbsp; [Read in English](README.md)
+**.dint, el nuevo formato para la nueva era.** &nbsp; [Read in English](README.md)
 
-Dinter abre documentos interactivos sin conexión. En Windows, conecta Ollama, OpenAI, Anthropic o Google Gemini para convertir HTML, crear desde el chat y revisar el resultado antes de guardarlo.
+Dinter te permite crear y compartir documentos interactivos desde cero. Diseña informes que el lector pueda filtrar, con indicadores que se recalculan a partir de las filas visibles. Crea catálogos con búsqueda y comparación, o guías con navegación y secciones desplegables. Las páginas, los datos, los controles y los recursos locales viajan juntos en un archivo `.dint` que se puede abrir y explorar sin conexión.
 
-## Crea y edita en Windows
+## Crea tu primer documento interactivo
 
-1. Abre un HTML desde **Abrir HTML** o empieza con una pestaña vacía. Puedes probar con la [guía de mantenimiento solar](Examples/authoring/guia.html).
-2. Pulsa **Conectar IA** y elige proveedor. Deja **Automático** o actualiza el catálogo para elegir un modelo. Ollama lista los modelos locales instalados. Si eliges un proveedor en la nube, indica su clave de API. Al conectar, Windows la guarda en su Administrador de credenciales. Adjunta HTML, TXT, Markdown, CSV, JSON, PNG o JPEG para dar contexto o incorporar imágenes.
-3. En **Contenido**, revisa páginas, texto y destinos. Comprueba los controles y enlaces en **Vista previa**, o edita el JSON completo en **Manifiesto**.
-4. Pulsa **Guardar .dint**. Dinter valida el documento e incluye los recursos usados. El lector puede abrir el archivo guardado sin proveedor.
+1. En Dinter para Windows, abre una pestaña vacía con **+**. Pulsa **Conectar IA** y elige un proveedor. Si ya está conectado, abre **Editor con IA**.
+2. Describe qué quieres crear y qué podrá hacer el lector. Por ejemplo, pide un informe de producción con una tabla ordenable, un filtro por estado y un total que se recalcule al filtrar. Adjunta los datos o las imágenes que quieras incorporar y pulsa **Enviar**.
+3. Ajusta el borrador en **Contenido** y prueba las interacciones en **Vista previa**. Puedes editar la definición completa en **Manifiesto**.
+4. Pulsa **Guardar .dint** para validar y empaquetar el documento. Comparte el archivo para que sus destinatarios lo exploren en Dinter sin necesidad de conectar un proveedor de IA.
 
-La [skill de autoría](.agents/skills/dinter-documents/SKILL.md) y el [esquema .dint](Spec/manifest.schema.json) se distribuyen dentro del editor. Al enviar, el modelo recibe la consulta, el borrador y los textos adjuntos. Marca **Enviar imágenes adjuntas al modelo** cuando quieras que un modelo con visión analice las imágenes. Los PNG y JPEG que insertes en el documento viajan con él. Para una imagen remota, adjunta su copia local.
+La [guía de autoría](docs/llm.es.md) explica cómo conectar Ollama, OpenAI, Anthropic o Google Gemini y cómo usar los adjuntos. El editor incorpora la [skill de autoría](.agents/skills/dinter-documents/SKILL.md) y el [esquema .dint](Spec/manifest.schema.json).
 
-Sin proveedor puedes abrir y buscar en .dint, cambiar filtros, reproducir recursos empaquetados e importar HTML con la conversión local. Si pierdes conexión mientras editas, puedes guardar el borrador.
+## Pruébalo en dos minutos
 
-[Guía de autoría y CLI](docs/llm.es.md) · [Especificación del formato](Spec/ESPECIFICACION.md)
+1. Descarga el informe interactivo [Ladera-Solar.es.dint](Examples/ladera/Ladera-Solar.dint). Contiene datos de seis sectores de una planta ficticia.
+2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
+3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
-![Vista previa de una guía solar en el editor de Dinter para Windows](docs/screenshots/editor-preview-es.png)
+![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
 ## Crea con asistentes externos o desde código
 
-Entrega la skill y el esquema a un asistente capaz de manejar tus archivos o usa la CLI para empaquetar un manifiesto propio. Los paquetes se pueden leer en cualquier edición compatible de Dinter. [Guía de creación y lectura](docs/llm.es.md)
+Entrega la skill y el esquema a un asistente capaz de manejar tus archivos o usa la CLI para empaquetar un manifiesto propio. Los paquetes se pueden leer en cualquier edición compatible de Dinter. [Guía de creación y lectura](docs/llm.es.md) · [Especificación del formato](Spec/ESPECIFICACION.md)
 
 ### Da a tus documentos un diseño propio
 
@@ -53,15 +55,9 @@ Incluye tu paleta, iconos y criterios de presentación en la petición o adjunta
 
 Consulta los artefactos disponibles en [Versiones de GitHub](https://github.com/xenano-labs/dinter/releases) y el procedimiento para [generar y verificar paquetes](docs/release.md). Para instalar Dinter en Windows, ejecuta el instalador, elige la carpeta y abre la aplicación. El ZIP portátil contiene un ejecutable que puedes usar directamente tras extraerlo.
 
-## Pruébalo en dos minutos
-
-1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](Examples/ladera/Ladera-Solar.dint). Contiene datos de seis sectores de una planta ficticia.
-2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
-3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
+## Explora el audio y el vídeo del ejemplo
 
 En **Portada**, pulsa **Escuchar audio** para oír una breve descripción de la ilustración sin conexión. La transcripción está debajo del control. En **Vídeo**, usa **Guardar para ver sin conexión** para guardar el clip de MDN, o pulsa **Reproducir el vídeo de ejemplo de YouTube** para probar el reproductor en línea. [Archivo MP4](https://developer.mozilla.org/shared-assets/videos/flower.mp4)
-
-![Informe filtrado con 223 MWh, dos sectores visibles y controles de comparación](docs/screenshots/desktop-filter.png)
 
 <details>
 <summary>Ver el informe en Android</summary>
@@ -101,7 +97,7 @@ Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/
 
 ## Importar desde HTML
 
-En Windows, **Abrir HTML** importa el HTML compatible a controles nativos y permite guardarlo como .dint. El JavaScript propio y los comportamientos HTML sin equivalencia deben expresarse mediante controles de Dinter.
+Para reutilizar contenido que ya tienes en HTML, usa **Abrir HTML** en Windows y guárdalo como `.dint`. La conversión incorpora el contenido compatible mediante controles de Dinter. Las interacciones que dependen de JavaScript se pueden reconstruir con los controles disponibles. [Ejemplo de importación HTML](Examples/authoring/guia.html)
 
 ## Proyecto y licencias
 

@@ -2,7 +2,7 @@
 
 ## Español
 
-- **Windows** incorpora un editor de documentos .dint. Conecta un modelo local de Ollama para crear desde el chat o transformar HTML. Revisa la estructura, edita páginas y bloques, prueba la vista previa y guarda un paquete validado.
+- **Windows** incorpora un editor para crear documentos interactivos .dint desde cero con Ollama, OpenAI, Anthropic o Google Gemini. Edita páginas y bloques, prueba las interacciones en la vista previa y guarda un paquete validado.
 - La skill de autoría y el esquema se incluyen en el editor. Los archivos HTML y los adjuntos de texto aportan contexto. Puedes insertar imágenes PNG y JPEG y decidir si también quieres enviarlas al modelo.
 - El lector, la búsqueda y la importación HTML local funcionan sin proveedor. Si se desconecta durante la edición, el borrador abierto se puede guardar.
 - Los lectores de Linux, macOS, Android e iOS siguen leyendo el mismo formato interactivo v1. El formato admite tanto los documentos existentes como los nuevos.
@@ -10,7 +10,7 @@
 
 ## English
 
-- **Windows** includes a .dint editor. Connect a local Ollama model to draft from chat or convert HTML. Review the structure, edit pages and blocks, try the preview and save a validated package.
+- **Windows** includes an editor for creating interactive .dint documents from scratch with Ollama, OpenAI, Anthropic or Google Gemini. Edit pages and blocks, try the interactions in preview and save a validated package.
 - The authoring skill and schema ship with the editor. HTML and text attachments provide context. Insert PNG and JPEG files and choose whether to send them to the model.
 - The reader, search and local HTML importer work without a provider. You can save the current draft if the provider disconnects during editing.
 - Linux, macOS, Android and iOS readers use the same interactive v1 format for existing and new documents.

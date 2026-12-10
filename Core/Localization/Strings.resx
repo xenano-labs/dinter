@@ -123,20 +123,20 @@
   <data name="InstallDinter" xml:space="preserve">
     <value>Install Dinter</value>
   </data>
-  <data name="InstallDinter2" xml:space="preserve">
-    <value>Install Dinter 2.0</value>
+  <data name="InstallDinterVersion" xml:space="preserve">
+    <value>Install {0}</value>
   </data>
   <data name="InstallError" xml:space="preserve">
     <value>Windows could not complete installation. {0}</value>
   </data>
   <data name="InstallSummary" xml:space="preserve">
-    <value>Install the viewer to open interactive documents from Windows.</value>
+    <value>Open .dint files offline. Connect a provider within Dinter to import HTML with AI, edit and save.</value>
   </data>
   <data name="Installed" xml:space="preserve">
-    <value>Dinter 2.0 is installed. You can open .dint files from File Explorer.</value>
+    <value>Dinter is installed. Open your .dint files from File Explorer or connect a provider to use the editor.</value>
   </data>
   <data name="InstalledSetDefault" xml:space="preserve">
-    <value>Dinter 2.0 is installed. Set it as the default application to open .dint files by double-clicking.</value>
+    <value>Dinter is installed. Set it as the default application to open .dint files by double-clicking.</value>
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Licences</value>
@@ -200,6 +200,12 @@
   </data>
   <data name="OpenError" xml:space="preserve">
     <value>Could not open the document</value>
+  </data>
+  <data name="AuthoringConnect" xml:space="preserve">
+    <value>Connect AI</value>
+  </data>
+  <data name="AuthoringEditor" xml:space="preserve">
+    <value>AI editor</value>
   </data>
   <data name="OpenHtml" xml:space="preserve">
     <value>Open HTML</value>
@@ -346,7 +352,7 @@
     <value>Third-party licences</value>
   </data>
   <data name="UninstallDinter" xml:space="preserve">
-    <value>Remove Dinter 2.0 from your Windows account?</value>
+    <value>Remove Dinter from your Windows account?</value>
   </data>
   <data name="UninstallError" xml:space="preserve">
     <value>Windows could not remove Dinter. {0}</value>
@@ -377,6 +383,9 @@
   </data>
   <data name="HtmlFile" xml:space="preserve">
     <value>HTML document</value>
+  </data>
+  <data name="WindowsProductDescription" xml:space="preserve">
+    <value>Dinter interactive document editor and reader</value>
   </data>
   <data name="ViewerDescription" xml:space="preserve">
     <value>Viewer for interactive documents.</value>
@@ -460,5 +469,281 @@
   </data>
   <data name="CloseNamedTab" xml:space="preserve">
     <value>Close tab {0}</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Dinter editor</value>
+  </data>
+  <data name="AuthoringOpen" xml:space="preserve">
+    <value>Open HTML or .dint</value>
+  </data>
+  <data name="AuthoringSave" xml:space="preserve">
+    <value>Save .dint</value>
+  </data>
+  <data name="AuthoringAssistant" xml:space="preserve">
+    <value>Authoring assistant</value>
+  </data>
+  <data name="AuthoringChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="AuthoringAttach" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="AuthoringRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AuthoringFiles" xml:space="preserve">
+    <value>Attachments</value>
+  </data>
+  <data name="AuthoringShareImages" xml:space="preserve">
+    <value>Send attached images to the model</value>
+  </data>
+  <data name="AuthoringPrivacy" xml:space="preserve">
+    <value>Sending shares the request, draft and text attachments with the selected provider.</value>
+  </data>
+  <data name="AuthoringMessageLabel" xml:space="preserve">
+    <value>_Message</value>
+  </data>
+  <data name="AuthoringMessageName" xml:space="preserve">
+    <value>Message for the assistant</value>
+  </data>
+  <data name="AuthoringSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="AuthoringCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AuthoringContent" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="AuthoringStructure" xml:space="preserve">
+    <value>Document structure</value>
+  </data>
+  <data name="AuthoringTitleLabel" xml:space="preserve">
+    <value>_Title</value>
+  </data>
+  <data name="AuthoringTextLabel" xml:space="preserve">
+    <value>_Text</value>
+  </data>
+  <data name="AuthoringTargetLabel" xml:space="preserve">
+    <value>_Destination</value>
+  </data>
+  <data name="AuthoringApply" xml:space="preserve">
+    <value>Apply changes</value>
+  </data>
+  <data name="AuthoringAddPage" xml:space="preserve">
+    <value>Add page</value>
+  </data>
+  <data name="AuthoringAddText" xml:space="preserve">
+    <value>Add text</value>
+  </data>
+  <data name="AuthoringInsertImage" xml:space="preserve">
+    <value>Insert attached image</value>
+  </data>
+  <data name="AuthoringDeleteBlock" xml:space="preserve">
+    <value>Delete block</value>
+  </data>
+  <data name="AuthoringPreview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="AuthoringManifest" xml:space="preserve">
+    <value>Manifest</value>
+  </data>
+  <data name="AuthoringApplyManifest" xml:space="preserve">
+    <value>Apply manifest</value>
+  </data>
+  <data name="AuthoringManifestName" xml:space="preserve">
+    <value>JSON manifest</value>
+  </data>
+  <data name="AuthoringConnectTitle" xml:space="preserve">
+    <value>Connect the assistant</value>
+  </data>
+  <data name="AuthoringEndpointLabel" xml:space="preserve">
+    <value>_Local address</value>
+  </data>
+  <data name="AuthoringModelLabel" xml:space="preserve">
+    <value>_Model</value>
+  </data>
+  <data name="AuthoringConnectButton" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="AuthoringLocalModelHint" xml:space="preserve">
+    <value>Dinter lists the models installed in Ollama.</value>
+  </data>
+  <data name="AuthoringConnecting" xml:space="preserve">
+    <value>Checking the provider connection…</value>
+  </data>
+  <data name="AuthoringConnectCancelled" xml:space="preserve">
+    <value>The connection was cancelled or timed out.</value>
+  </data>
+  <data name="AuthoringDiscard" xml:space="preserve">
+    <value>Discard your unsaved changes?</value>
+  </data>
+  <data name="AuthoringOpened" xml:space="preserve">
+    <value>Document opened for editing.</value>
+  </data>
+  <data name="AuthoringImported" xml:space="preserve">
+    <value>Imported HTML: {0}</value>
+  </data>
+  <data name="AuthoringInitialPrompt" xml:space="preserve">
+    <value>Improve this Dinter draft using the source HTML. Preserve the content, page identifiers, internal and external links, and available images.</value>
+  </data>
+  <data name="AuthoringImportPreserved" xml:space="preserve">
+    <value>The proposal lost pages, link destinations or resources from the HTML. The imported draft was kept. You can review it, save it or request a more specific change.</value>
+  </data>
+  <data name="AuthoringSaveTitle" xml:space="preserve">
+    <value>Save Dinter document</value>
+  </data>
+  <data name="AuthoringReplace" xml:space="preserve">
+    <value>Replace the existing file?</value>
+  </data>
+  <data name="AuthoringSaved" xml:space="preserve">
+    <value>Document validated and saved: {0}</value>
+  </data>
+  <data name="AuthoringDisconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="AuthoringConnected" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="AuthoringConnectBeforeSending" xml:space="preserve">
+    <value>Connect a provider to continue with the assistant.</value>
+  </data>
+  <data name="AuthoringQueryLimit" xml:space="preserve">
+    <value>The request exceeds 20,000 characters.</value>
+  </data>
+  <data name="AuthoringYou" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="AuthoringWaiting" xml:space="preserve">
+    <value>Waiting for the provider.</value>
+  </data>
+  <data name="AuthoringAssistantName" xml:space="preserve">
+    <value>Assistant</value>
+  </data>
+  <data name="AuthoringAnswerReceived" xml:space="preserve">
+    <value>Reply received.</value>
+  </data>
+  <data name="AuthoringDraftReady" xml:space="preserve">
+    <value>Draft validated. Review it in Content or Preview.</value>
+  </data>
+  <data name="AuthoringSendCancelled" xml:space="preserve">
+    <value>The request was cancelled or timed out. You can resend it.</value>
+  </data>
+  <data name="AuthoringReconnect" xml:space="preserve">
+    <value>{0} Your draft is still available. Reconnect to continue with the assistant.</value>
+  </data>
+  <data name="AuthoringAttachTitle" xml:space="preserve">
+    <value>Attach files to the draft</value>
+  </data>
+  <data name="AuthoringSupportedFiles" xml:space="preserve">
+    <value>Supported files</value>
+  </data>
+  <data name="AuthoringAttached" xml:space="preserve">
+    <value>Files attached: {0}</value>
+  </data>
+  <data name="AuthoringDocument" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="AuthoringBegin" xml:space="preserve">
+    <value>Start with HTML or the assistant</value>
+  </data>
+  <data name="AuthoringSelectedBlock" xml:space="preserve">
+    <value>Selected block</value>
+  </data>
+  <data name="AuthoringSelectedPage" xml:space="preserve">
+    <value>Selected page</value>
+  </data>
+  <data name="AuthoringAppliedManifest" xml:space="preserve">
+    <value>Manifest validated and applied.</value>
+  </data>
+  <data name="AuthoringApplied" xml:space="preserve">
+    <value>Changes applied to your draft.</value>
+  </data>
+  <data name="AuthoringNewDocument" xml:space="preserve">
+    <value>Untitled document</value>
+  </data>
+  <data name="AuthoringNewPage" xml:space="preserve">
+    <value>New page</value>
+  </data>
+  <data name="AuthoringPageBody" xml:space="preserve">
+    <value>Enter the page content.</value>
+  </data>
+  <data name="AuthoringNewText" xml:space="preserve">
+    <value>New text</value>
+  </data>
+  <data name="AuthoringSelectImage" xml:space="preserve">
+    <value>Select an attached image in the list.</value>
+  </data>
+  <data name="AuthoringModelRequired" xml:space="preserve">
+    <value>Choose an authoring model.</value>
+  </data>
+  <data name="AuthoringModelUnsupported" xml:space="preserve">
+    <value>Choose an available model that can generate replies.</value>
+  </data>
+  <data name="AuthoringLocalEndpoint" xml:space="preserve">
+    <value>Use a local provider address with a port and no path.</value>
+  </data>
+  <data name="AuthoringOllamaTruncated" xml:space="preserve">
+    <value>Ollama reached its generation limit. Try less content or a model with a larger context window.</value>
+  </data>
+  <data name="AuthoringOllamaContextLimit" xml:space="preserve">
+    <value>The full request exceeds the Ollama model's available context. Reduce the content or choose a model with a larger context window.</value>
+  </data>
+  <data name="AuthoringProviderLabel" xml:space="preserve">
+    <value>_Provider</value>
+  </data>
+  <data name="AuthoringApiKeyLabel" xml:space="preserve">
+    <value>API _key</value>
+  </data>
+  <data name="AuthoringForgetKey" xml:space="preserve">
+    <value>Forget key</value>
+  </data>
+  <data name="AuthoringLoadModels" xml:space="preserve">
+    <value>Refresh models</value>
+  </data>
+  <data name="AuthoringAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="AuthoringCloudHint" xml:space="preserve">
+    <value>Connect to discover compatible models available to your account.</value>
+  </data>
+  <data name="AuthoringStoreKeyHint" xml:space="preserve">
+    <value>Dinter saves the key in Windows Credential Manager when you connect.</value>
+  </data>
+  <data name="AuthoringStoredKey" xml:space="preserve">
+    <value>Leave this field empty to use the key stored in Windows.</value>
+  </data>
+  <data name="AuthoringLoadingModels" xml:space="preserve">
+    <value>Loading available models…</value>
+  </data>
+  <data name="AuthoringModelsLoaded" xml:space="preserve">
+    <value>Available models: {0}. Pick one or leave Automatic selected.</value>
+  </data>
+  <data name="AuthoringNoOllamaModels" xml:space="preserve">
+    <value>Ollama has no local models installed. Install a model and refresh the list.</value>
+  </data>
+  <data name="AuthoringNoCloudModels" xml:space="preserve">
+    <value>Your account offers no models compatible with the editor.</value>
+  </data>
+  <data name="AuthoringCredentialError" xml:space="preserve">
+    <value>Windows Credential Manager could not be accessed.</value>
+  </data>
+  <data name="AuthoringApiKeyRequired" xml:space="preserve">
+    <value>Enter the provider's API key.</value>
+  </data>
+  <data name="AuthoringApiKeyInvalid" xml:space="preserve">
+    <value>The API key contains unsupported characters or exceeds the supported length.</value>
+  </data>
+  <data name="AuthoringCatalogInvalid" xml:space="preserve">
+    <value>The provider returned an incomplete or invalid model catalogue.</value>
+  </data>
+  <data name="AuthoringHttpError" xml:space="preserve">
+    <value>The provider returned HTTP {0}.</value>
+  </data>
+  <data name="AuthoringNoResponse" xml:space="preserve">
+    <value>The model returned no text for the draft.</value>
+  </data>
+  <data name="AuthoringIncompleteResponse" xml:space="preserve">
+    <value>The model did not complete its response. You can try again or choose another model.</value>
   </data>
 </root>

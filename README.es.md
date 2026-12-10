@@ -2,23 +2,28 @@
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Logo de Dinter">
 
-**Documentos interactivos creados con LLM y programas, listos para abrir sin conexión. · Beta pública** &nbsp; [README en inglés](README.md)
+**Crea, revisa y comparte documentos interactivos .dint.** &nbsp; [Read in English](README.md)
 
-## Crea un .dint con tu asistente
+Dinter abre documentos interactivos sin conexión. En Windows, conecta Ollama, OpenAI, Anthropic o Google Gemini para convertir HTML, crear desde el chat y revisar el resultado antes de guardarlo.
 
-Adjunta los archivos de origen —imágenes, datos, PDF, Word, Excel, PowerPoint o un script como referencia— y describe el resultado que quieres. Pide al asistente que **te devuelva el archivo `.dint` completo y validado**, listo para abrir en Dinter.
+## Crea y edita en Windows
 
-> Crea un documento interactivo Dinter con mis archivos. Usa la hoja de cálculo para crear una tabla con filtros y un total que se recalcule. Usa la imagen adjunta en la portada. Devuélveme el archivo `Informe.dint` listo para abrir.
+1. Abre un HTML desde **Abrir HTML** o empieza con una pestaña vacía. Puedes probar con la [guía de mantenimiento solar](Examples/authoring/guia.html).
+2. Pulsa **Conectar IA** y elige proveedor. Deja **Automático** o actualiza el catálogo para elegir un modelo. Ollama lista los modelos locales instalados. Si eliges un proveedor en la nube, indica su clave de API. Al conectar, Windows la guarda en su Administrador de credenciales. Adjunta HTML, TXT, Markdown, CSV, JSON, PNG o JPEG para dar contexto o incorporar imágenes.
+3. En **Contenido**, revisa páginas, texto y destinos. Comprueba los controles y enlaces en **Vista previa**, o edita el JSON completo en **Manifiesto**.
+4. Pulsa **Guardar .dint**. Dinter valida el documento e incluye los recursos usados. El lector puede abrir el archivo guardado sin proveedor.
 
-Elige un asistente que pueda leer tus adjuntos, generar archivos binarios y devolvértelos. Si necesita conocer el formato, comparte la [especificación pública](Spec/ESPECIFICACION.md). El asistente crea el `manifest.json`, que describe el contenido y las interacciones, y lo empaqueta junto con los recursos dentro del `.dint`. Tú solo preparas la petición y los archivos de origen.
+La [skill de autoría](.agents/skills/dinter-documents/SKILL.md) y el [esquema .dint](Spec/manifest.schema.json) se distribuyen dentro del editor. Al enviar, el modelo recibe la consulta, el borrador y los textos adjuntos. Marca **Enviar imágenes adjuntas al modelo** cuando quieras que un modelo con visión analice las imágenes. Los PNG y JPEG que insertes en el documento viajan con él. Para una imagen remota, adjunta su copia local.
 
-[Skill dinter-documents](.agents/skills/dinter-documents/SKILL.md) · [Guía de creación y lectura](docs/llm.es.md)
+Sin proveedor puedes abrir y buscar en .dint, cambiar filtros, reproducir recursos empaquetados e importar HTML con la conversión local. Si pierdes conexión mientras editas, puedes guardar el borrador.
 
-La skill guía al asistente durante toda la creación, desde el contenido y el estilo hasta el empaquetado y la validación. Si tu asistente admite skills, actívala. Si lee instrucciones adjuntas, puedes pasarle el archivo `SKILL.md`. El formato se puede implementar con cualquier herramienta compatible. La CLI de Dinter es un empaquetador opcional.
+[Guía de autoría y CLI](docs/llm.es.md) · [Especificación del formato](Spec/ESPECIFICACION.md)
 
-[Instaladores por plataforma](#instalar-y-abrir-un-documento)
+![Vista previa de una guía solar en el editor de Dinter para Windows](docs/screenshots/editor-preview-es.png)
 
-Usa el selector de la cabecera del visor para elegir español, inglés o el idioma del sistema. El texto del documento conserva el idioma de su autor.
+## Crea con asistentes externos o desde código
+
+Entrega la skill y el esquema a un asistente capaz de manejar tus archivos o usa la CLI para empaquetar un manifiesto propio. Los paquetes se pueden leer en cualquier edición compatible de Dinter. [Guía de creación y lectura](docs/llm.es.md)
 
 ### Da a tus documentos un diseño propio
 
@@ -36,22 +41,21 @@ Incluye tu paleta, iconos y criterios de presentación en la petición o adjunta
 
 ![Dinter en Windows con la portada y la cabecera de Ladera Solar y una ilustración fotovoltaica](docs/screenshots/desktop-cover.png)
 
-## Instalar y abrir un documento
+## Instalación por plataforma
 
-Los visores son gratuitos para particulares y organizaciones, con cualquier tamaño o volumen de uso.
+| Plataforma | Edición | Paquete |
+|---|---|---|
+| Windows x64 | Editor asistido y lector sin conexión | Instalador EXE o ZIP portátil. Ambos incluyen .NET. |
+| Linux amd64 y arm64 | Lector | Paquete DEB. |
+| macOS Intel y Apple Silicon | Lector | ZIP con la aplicación. |
+| Android de 64 bits, Android 8 o posterior | Lector | APK beta firmado cuando se distribuye para ese canal. |
+| iOS y iPadOS | Lector | Proyecto nativo para compilar y firmar en un Mac. |
 
-| Plataforma | Instalación y primer uso |
-|---|---|
-| [Instalador de Windows x64 (.exe)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Windows-x64-Setup.exe) | Ejecuta el instalador y elige **Abrir documento** en Dinter. Windows puede mostrar un aviso de SmartScreen porque el instalador beta es un ejecutable sin firma. |
-| [Instalador de Android (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) | Abre el APK en un dispositivo de 64 bits con Android 8 o posterior. Se instala como **Dinter Beta** junto a Dinter. En Dinter Beta, elige **Abrir documento** y selecciona el archivo .dint tal como lo descargaste. |
-| Linux | [Descargar amd64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-amd64.deb) o [descargar arm64 (.deb)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-arm64.deb). |
-| macOS | [Descargar para Apple Silicon (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Apple-Silicon.zip) o [descargar para Intel (.zip)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Intel.zip). Las aplicaciones de macOS aún carecen de notarización de Apple. |
-
-Si tu sistema aún no ha asociado la extensión, inicia Dinter y usa **Abrir documento**. Los enlaces y el contenido multimedia remoto dependen de la conexión del dispositivo.
+Consulta los artefactos disponibles en [Versiones de GitHub](https://github.com/xenano-labs/dinter/releases) y el procedimiento para [generar y verificar paquetes](docs/release.md). Para instalar Dinter en Windows, ejecuta el instalador, elige la carpeta y abre la aplicación. El ZIP portátil contiene un ejecutable que puedes usar directamente tras extraerlo.
 
 ## Pruébalo en dos minutos
 
-1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Ladera-Solar.es.dint). Contiene datos de seis sectores de una planta ficticia.
+1. Descarga el documento de ejemplo [Ladera-Solar.es.dint](Examples/ladera/Ladera-Solar.dint). Contiene datos de seis sectores de una planta ficticia.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 

@@ -19,7 +19,6 @@ internal static class Setup
     internal const string DocumentId = "Dinter.Documento.2";
     private static readonly string[] Extensions = [Contract.Extension, Contract.LegacyExtension];
     private const string AppName = "Dinter";
-    private const string Version = "2.0.0";
     private const string Classes = @"Software\Classes";
     private const string Registered = @"Software\RegisteredApplications";
     private const string ProgramKey = @"Software\Dinter\Release";
@@ -72,13 +71,13 @@ internal static class Setup
         initialShortcut ??= ReadShortcut(Registry.CurrentUser) is { } shortcut && File.Exists(shortcut.Path);
         var window = new Window
         {
-            Title = UiText.Get("InstallDinter2"), Width = 590, SizeToContent = SizeToContent.Height,
+            Title = UiText.Format("InstallDinterVersion", DinterProduct.DisplayName), Width = 590, SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Background = (Brush)Application.Current.FindResource("Canvas"), FontFamily = new FontFamily("Segoe UI"),
             FontSize = 14, Icon = new BitmapImage(new Uri("pack://application:,,,/VisorDocumentos;component/Assets/Dinter.png"))
         };
         var panel = new StackPanel { Margin = new Thickness(27) };
-        panel.Children.Add(new TextBlock { Text = "Dinter 2.0", Style = (Style)Application.Current.FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = DinterProduct.DisplayName, Style = (Style)Application.Current.FindResource("Heading") });
         var message = new TextBlock
         {
             Text = UiText.Get("InstallSummary"),
@@ -286,16 +285,16 @@ internal static class Setup
         using (RegistryKey command = program.CreateSubKey(@"shell\open\command")) command.SetValue("", OpenCommand(installed));
 
         using RegistryKey app = account.CreateSubKey(Capabilities);
-        app.SetValue("ApplicationName", "Dinter 2.0");
-        app.SetValue("ApplicationDescription", UiText.Get("ViewerDescription"));
+        app.SetValue("ApplicationName", DinterProduct.DisplayName);
+        app.SetValue("ApplicationDescription", UiText.Get("WindowsProductDescription"));
         using (RegistryKey fileAssociations = app.CreateSubKey("FileAssociations"))
             foreach (string suffix in Extensions) fileAssociations.SetValue(suffix, DocumentId);
         using (RegistryKey registered = account.CreateSubKey(Registered))
             registered.SetValue(AppName, Capabilities);
 
         using RegistryKey uninstall = account.CreateSubKey(UninstallKey);
-        uninstall.SetValue("DisplayName", "Dinter 2.0");
-        uninstall.SetValue("DisplayVersion", Version);
+        uninstall.SetValue("DisplayName", DinterProduct.DisplayName);
+        uninstall.SetValue("DisplayVersion", DinterProduct.Version);
         uninstall.SetValue("DisplayIcon", installed);
         uninstall.SetValue("InstallLocation", Path.GetDirectoryName(installed)!);
         uninstall.SetValue("UninstallString", $"\"{installed}\" --desinstalar");
@@ -330,7 +329,7 @@ internal static class Setup
 
     internal static void ConfirmUninstall()
     {
-        if (MessageBox.Show(UiText.Get("UninstallDinter"), "Dinter 2.0",
+        if (MessageBox.Show(UiText.Get("UninstallDinter"), DinterProduct.DisplayName,
             MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
@@ -342,7 +341,7 @@ internal static class Setup
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
             System.Security.SecurityException or System.ComponentModel.Win32Exception or COMException)
         {
-            MessageBox.Show(UiText.Format("UninstallError", error.Message), "Dinter 2.0");
+            MessageBox.Show(UiText.Format("UninstallError", error.Message), DinterProduct.DisplayName);
         }
     }
 

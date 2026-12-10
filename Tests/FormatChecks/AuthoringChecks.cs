@@ -1,0 +1,284 @@
+using System.Net;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Documentos;
+
+internal static class AuthoringChecks
+{
+    public static async Task RunAsync(PublishedDocument sample)
+    {
+        var providers = typeof(IAuthoringProvider).Assembly.GetExportedTypes()
+            .Where(type => !type.IsInterface && typeof(IAuthoringProvider).IsAssignableFrom(type));
+        Require(providers.ToHashSet().SetEquals([typeof(OllamaAuthoringProvider), typeof(CloudAuthoringProvider)]),
+            "The distribution includes only its advertised providers");
+        string directory = Directory.CreateTempSubdirectory("dinter-authoring-").FullName;
+        try
+        {
+            string source = Path.Combine(directory, "manual.html");
+            string png = Path.Combine(directory, "figura.png");
+            File.WriteAllBytes(png, sample.Resources.First(item => item.Key.EndsWith(".png", StringComparison.Ordinal)).Value);
+            File.WriteAllText(source, """
+                <!doctype html><meta charset="utf-8"><title>Manual de pruebas</title>
+                <body style="background: #101010; color: #F5F6F1">
+                <h1>Manual de pruebas</h1>
+                <ol start="4"><li>Primera</li><li><a href="#tema">Sección</a></li></ol>
+                <ul><li><a href="#segunda">Segunda sección</a></li></ul>
+                <a href="https://example.test/guia">Referencia</a>
+                <script>NeverSendThis()</script>
+                <h2 id="tema" onclick="NeverSendThis()">Tema</h2>
+                <img src="figura.png" alt="Figura original">
+                <div id="segunda"><h2>Segunda sección</h2><p>Texto de la segunda sección.</p></div>
+                """);
+            var draft = new AuthoringDraft();
+            draft.Open(source);
+            var imported = draft.Definition!;
+            Require(imported.Pages.Select(page => page.Id).SequenceEqual(["contenido", "tema", "segunda"]) &&
+                imported.Pages[0].Blocks.Any(block => block.Type == "link" && block.Page == "tema") &&
+                imported.Pages[1].Blocks.Any(block => block.Type == "image") &&
+                imported.AllBlocks().Any(block => block.Text == "Texto de la segunda sección."),
+                "HTML authoring keeps native links, heading and container destinations, and packaged images");
+            Require(HtmlImport.Read(source).Definition.Pages.Length == 1, "Offline import keeps its original flow");
+            Require(imported.Pages[1].Style?.Background == "#101010" && imported.Pages[2].Style?.Background == "#101010" &&
+                imported.Pages[1].Blocks.Any(block => block.Style?.Foreground == "#F5F6F1"),
+                "Extracted pages preserve the background behind inherited light text");
+            Require(imported.Pages[0].Blocks.Any(block => block.Text == "4. Primera") &&
+                imported.Pages[0].Blocks.Any(block => block.Title == "5. Sección" && block.Page == "tema") &&
+                imported.Pages[0].Blocks.Any(block => block.Title == "• Segunda sección" && block.Page == "segunda"),
+                "Ordered and unordered items keep their markers when using native links");
+            try
+            {
+                draft.ApplyHtmlConversion(imported with { Pages = [imported.Pages[2]] });
+                throw new InvalidOperationException("Accepted an import proposal that lost the index and image");
+            }
+            catch (InvalidDataException) { }
+            Require(ReferenceEquals(draft.Definition, imported), "An incomplete AI conversion keeps the imported draft");
+            var lostLink = imported.Pages[0] with { Blocks = imported.Pages[0].Blocks.Where(block => block.Url is null).ToArray() };
+            try
+            {
+                draft.ApplyHtmlConversion(imported with { Pages = [lostLink, .. imported.Pages.Skip(1)] });
+                throw new InvalidOperationException("Accepted an import proposal that lost an external link");
+            }
+            catch (InvalidDataException) { }
+            Require(ReferenceEquals(draft.Definition, imported), "A lost external destination preserves the imported draft");
+            VerifyPageIdCollisions(directory);
+            var attachment = AuthoringAttachment.Read(png);
+            draft.Attach(attachment);
+            var context = draft.BuildContext(shareImages: false, out var images);
+            Require(images.Length == 0 && !context.GetRawText().Contains("NeverSendThis", StringComparison.Ordinal),
+                "Scripts and unapproved image bytes stay out of provider context");
+            Require(context.GetProperty("source").GetProperty("Text").GetString()!.Contains("href=\"#tema\"", StringComparison.Ordinal),
+                "The provider sees the index destination");
+            Require(draft.BuildContext(shareImages: true, out images).GetProperty("schema").GetProperty("$defs")
+                .TryGetProperty("block", out _) && images.Single() == attachment, "The skill uses the shipped schema and opt-in images");
+
+            var original = draft.Definition!;
+            var authored = original with
+            {
+                Title = "Manual convertido",
+                Pages = [
+                    new Page("inicio", "Índice", [new Block("link", Title: "Tema", Page: "tema")]),
+                    new Page("tema", "Tema", [new Block("image", Text: "Figura", Resource: attachment.Resource)])
+                ]
+            };
+            string reply = JsonSerializer.Serialize(new
+            {
+                message = "Índice preparado.",
+                manifest = JsonSerializer.Deserialize<JsonElement>(AuthoringDraft.Manifest(authored))
+            });
+            var turn = new AuthoringTurn("Convierte el manual.", context, [], Guid.NewGuid().ToString("N"), []);
+
+            int chatRequests = 0;
+            using (var ollama = new HttpClient(new Stub(async request =>
+            {
+                if (request.RequestUri!.AbsolutePath == "/api/tags")
+                    return Json(new { models = new object[] { new { name = "test-model" }, new { name = "other:cloud" },
+                        new { name = "remote-alias", remote_host = "https://ollama.com" }, new { name = "local-embed" }, new { name = "test-model" } } });
+                if (request.RequestUri!.AbsolutePath == "/api/show")
+                    return Json(new
+                    {
+                        capabilities = new[] { "completion", "thinking" },
+                        model_info = new Dictionary<string, object>
+                        {
+                            ["general.architecture"] = "test",
+                            ["test.context_length"] = 12_288
+                        }
+                    });
+                Require(request.RequestUri!.AbsolutePath == "/api/chat", "Ollama native chat route");
+                chatRequests++;
+                using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+                Require(body.RootElement.GetProperty("model").GetString() == "test-model", "The chosen Ollama model is used");
+                Require(body.RootElement.GetProperty("options").GetProperty("num_ctx").GetInt32() is >= 8192 and <= 12_288 &&
+                    !body.RootElement.GetProperty("think").GetBoolean(), "Authoring reserves enough context without a separate reasoning response");
+                Require(!body.RootElement.GetProperty("truncate").GetBoolean() && !body.RootElement.GetProperty("shift").GetBoolean(),
+                    "Ollama cannot silently drop source text or shift out history");
+                var definitions = body.RootElement.GetProperty("format").GetProperty("$defs");
+                var pageShape = definitions.GetProperty("page");
+                Require(!pageShape.GetProperty("additionalProperties").GetBoolean() &&
+                    !pageShape.GetProperty("properties").TryGetProperty("default", out _) &&
+                    definitions.GetProperty("block").GetProperty("properties").GetProperty("default")
+                        .GetProperty("type").ValueEquals("integer"),
+                    "Ollama receives the page grammar and constrains defaults in all blocks to integers");
+                Require(body.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!.Contains("Dinter documents", StringComparison.Ordinal),
+                    "The built-in skill is sent to Ollama as system instructions");
+                Require(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!.Contains("Sección", StringComparison.Ordinal),
+                    "The model sees the source text without unnecessary escapes");
+                return Json(new { message = new { content = reply } });
+            })))
+            {
+                var provider = new OllamaAuthoringProvider("http://127.0.0.1:11434", "test-model", ollama);
+                var installed = await OllamaAuthoringProvider.ListModelsAsync("http://127.0.0.1:11434", CancellationToken.None, ollama);
+                Require(installed.Select(model => model.Id).SequenceEqual(["test-model", "local-embed"]),
+                    "Ollama lists installed models once and excludes cloud models, including aliases");
+                await provider.ConnectAsync(CancellationToken.None);
+                try
+                {
+                    var tooLarge = JsonSerializer.SerializeToElement(new { source = new string('a', 150_000) });
+                    await provider.GenerateAsync(turn with { Context = tooLarge }, CancellationToken.None);
+                    throw new InvalidOperationException("An oversized authoring request reached Ollama");
+                }
+                catch (InvalidDataException) { }
+                Require(chatRequests == 0, "Oversized Ollama input is rejected before sending it");
+                draft.Apply((await provider.GenerateAsync(turn, CancellationToken.None)).Document!);
+            }
+
+            await VerifyCloudAsync(turn with { Images = images, History = [new("user", "Hola"), new("assistant", "Bienvenido")] }, reply);
+
+            try
+            {
+                draft.Apply(authored with { Pages = [authored.Pages[0]] });
+                throw new InvalidOperationException("Accepted an invalid destination");
+            }
+            catch (InvalidDataException) { }
+            Require(draft.Definition!.Pages.Length == 2, "A rejected proposal preserves the existing draft");
+
+            string output = Path.Combine(directory, "editado.dint");
+            draft.Save(output);
+            var saved = Package.Open(output);
+            Require(saved.Definition.Title == authored.Title && saved.Resources.Count == 1 &&
+                saved.Resources[attachment.Resource!].SequenceEqual(attachment.Image!), "Save and reopen embed the referenced image");
+            draft.Apply(authored with { Title = "Título revisado" });
+            draft.Save(output, replace: true);
+            Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void VerifyPageIdCollisions(string directory)
+    {
+        string source = Path.Combine(directory, "collisions.html");
+        string[] ids = ["--", "---2", "甲乙", "丙丁", "戊己"];
+        string anchors = string.Concat(ids.Select(id => $"<a href='#{id}'>Go</a>"));
+        string topics = string.Concat(ids.Select(id => $"<h2 id='{id}'>{id}</h2><p>Topic.</p>"));
+        File.WriteAllText(source, $"<meta charset='utf-8'>{anchors}{topics}");
+        var draft = new AuthoringDraft();
+        draft.Open(source);
+        var pages = draft.Definition!.Pages;
+        Require(pages.Select(page => page.Id).SequenceEqual(["contenido", "--", "---2", "---3", "---4", "---5"]) &&
+            pages.All(page => page.Style?.Background is null), "Colliding IDs skip reserved suffixes and unstyled pages keep their default background");
+        Contract.Validate(draft.Definition);
+    }
+
+    private static async Task VerifyCloudAsync(AuthoringTurn turn, string reply)
+    {
+        const string key = "fixture-not-a-real-key";
+        foreach (var service in Enum.GetValues<CloudAuthoringService>())
+        {
+            var (host, generationPath, expected) = service switch
+            {
+                CloudAuthoringService.OpenAI => ("api.openai.com", "/v1/responses", "gpt-5.7-mini"),
+                CloudAuthoringService.Anthropic => ("api.anthropic.com", "/v1/messages", "claude-sonnet-5"),
+                _ => ("generativelanguage.googleapis.com", "/v1beta/models/gemini-3.1-flash:generateContent", "gemini-3.1-flash")
+            };
+            int catalogRequests = 0;
+            int generations = 0;
+            bool reject = false;
+            using var client = new HttpClient(new Stub(async request =>
+            {
+                var uri = request.RequestUri!;
+                Require(uri.Scheme == "https" && uri.Host == host && !uri.Query.Contains(key, StringComparison.Ordinal),
+                    "Cloud requests send credentials only to the configured HTTPS host");
+                if (service == CloudAuthoringService.Gemini)
+                    Require(request.Headers.GetValues("x-goog-api-key").Single() == key, "Gemini uses the API key header");
+                else Require(request.Headers.Authorization?.Parameter == key, "Cloud authenticates with the bearer header");
+                if (request.Method == HttpMethod.Get)
+                {
+                    Require(request.Content is null && uri.AbsolutePath.EndsWith("/models", StringComparison.Ordinal),
+                        "Connecting reads the catalogue without sending draft data");
+                    catalogRequests++;
+                    if (reject)
+                    {
+                        var denied = Json(new { error = new { message = key } });
+                        denied.StatusCode = HttpStatusCode.Unauthorized;
+                        return denied;
+                    }
+                    return service switch
+                    {
+                        CloudAuthoringService.OpenAI => Json(new { data = new[] { new { id = "gpt-image-2" },
+                            new { id = "gpt-5.7-mini-preview" }, new { id = expected }, new { id = "gpt-5.7-pro" } } }),
+                        CloudAuthoringService.Anthropic when catalogRequests == 1 => Json(new { data = new[] { new { id = "claude-opus-5" } },
+                            has_more = true, last_id = "after/id" }),
+                        CloudAuthoringService.Anthropic when uri.Query.Contains("after_id=after%2Fid", StringComparison.Ordinal) =>
+                            Json(new { data = new[] { new { id = expected } }, has_more = false }),
+                        CloudAuthoringService.Gemini when catalogRequests == 1 => Json(new { models = new[]
+                            { new { name = "models/gemini-embedding", supportedGenerationMethods = new[] { "embedContent" } } }, nextPageToken = "page+2" }),
+                        CloudAuthoringService.Gemini when uri.Query.Contains("pageToken=page%2B2", StringComparison.Ordinal) => Json(new { models = new[]
+                            { new { name = "models/" + expected, supportedGenerationMethods = new[] { "generateContent" } } } }),
+                        _ => throw new InvalidOperationException("Expected the encoded pagination cursor")
+                    };
+                }
+
+                generations++;
+                Require(uri.AbsolutePath == generationPath, "The chosen provider's generation route is used");
+                using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+                string payload = JsonSerializer.Serialize(body.RootElement, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                Require(payload.Contains("Dinter documents", StringComparison.Ordinal) && payload.Contains("Bienvenido", StringComparison.Ordinal) &&
+                    payload.Contains(Convert.ToBase64String(turn.Images[0].Image!), StringComparison.Ordinal) && !payload.Contains(key, StringComparison.Ordinal),
+                    "Generation forwards the skill, history and approved image without including the API key in context");
+                if (service != CloudAuthoringService.Gemini)
+                    Require(body.RootElement.GetProperty("model").ValueEquals(expected), "Generation uses the recommended model");
+                return service switch
+                {
+                    CloudAuthoringService.OpenAI => Json(new { status = "completed", output = new[] {
+                        new { type = "message", content = new[] { new { type = "output_text", text = reply } } } } }),
+                    CloudAuthoringService.Anthropic => Json(new { stop_reason = "end_turn", content = new[] { new { type = "text", text = reply } } }),
+                    _ => Json(new { candidates = new[] { new { finishReason = "STOP", content = new { parts = new[] {
+                        new { thought = true, text = "Ignore this reasoning trace" }, new { thought = false, text = reply } } } } } })
+                };
+            }));
+            var connector = new CloudAuthoringProvider(service, key, client: client);
+            var models = await connector.ListModelsAsync(CancellationToken.None);
+            Require(models[0].Id == expected, "Automatic selection prefers a stable suitable model from the account catalogue");
+            var selected = connector.WithModel(models[0].Id);
+            await selected.ConnectAsync(CancellationToken.None);
+            Require(generations == 0 && catalogRequests == (service == CloudAuthoringService.OpenAI ? 1 : 2),
+                "Selecting a model reuses the loaded catalogue and does not generate content");
+            Require((await selected.GenerateAsync(turn, CancellationToken.None)).Document?.Title == "Manual convertido",
+                "The editor can validate each provider's draft");
+            reject = true;
+            try
+            {
+                await connector.ListModelsAsync(CancellationToken.None);
+                throw new InvalidOperationException("An invalid key was accepted");
+            }
+            catch (HttpRequestException error)
+            {
+                Require(error.StatusCode == HttpStatusCode.Unauthorized && !error.Message.Contains(key, StringComparison.Ordinal),
+                    "Cloud errors do not echo secrets in the editor");
+            }
+        }
+    }
+
+    private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK)
+        { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
+
+    private static void Require(bool expected, string message)
+    {
+        if (!expected) throw new InvalidOperationException(message);
+    }
+
+    private sealed class Stub(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => send(request);
+    }
+}

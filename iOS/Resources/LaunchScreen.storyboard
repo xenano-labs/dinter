@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" targetRuntime="iOS.CocoaTouch" launchScreen="YES" useAutolayout="YES" initialViewController="start">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17701" targetRuntime="iOS.CocoaTouch" launchScreen="YES" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="start">
+  <dependencies>
+    <deployment identifier="iOS"/>
+    <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17703"/>
+  </dependencies>
   <scenes><scene sceneID="scene"><objects>
     <viewController id="start" sceneMemberID="viewController">
       <view key="view" contentMode="scaleToFill" id="root">
         <rect key="frame" x="0" y="0" width="390" height="844"/>
+        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
         <color key="backgroundColor" red="0.96" green="0.97" blue="0.96" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
       </view>
     </viewController>

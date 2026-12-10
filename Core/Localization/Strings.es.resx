@@ -123,20 +123,20 @@
   <data name="InstallDinter" xml:space="preserve">
     <value>Instalar Dinter</value>
   </data>
-  <data name="InstallDinter2" xml:space="preserve">
-    <value>Instalar Dinter 2.0</value>
+  <data name="InstallDinterVersion" xml:space="preserve">
+    <value>Instalar {0}</value>
   </data>
   <data name="InstallError" xml:space="preserve">
     <value>Windows no pudo completar la instalación. {0}</value>
   </data>
   <data name="InstallSummary" xml:space="preserve">
-    <value>Instala el visor para abrir documentos interactivos desde Windows.</value>
+    <value>Abre documentos .dint sin conexión. Conecta un proveedor desde Dinter para importar HTML con IA, editar y guardar.</value>
   </data>
   <data name="Installed" xml:space="preserve">
-    <value>Dinter 2.0 está instalado. Puedes abrir tus archivos .dint desde el Explorador.</value>
+    <value>Dinter está instalado. Abre tus .dint desde el Explorador o conecta un proveedor para usar el editor.</value>
   </data>
   <data name="InstalledSetDefault" xml:space="preserve">
-    <value>Dinter 2.0 está instalado. Para abrir tus .dint con doble clic, selecciónalo como aplicación predeterminada.</value>
+    <value>Dinter está instalado. Selecciónalo como aplicación predeterminada para abrir tus .dint con doble clic.</value>
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Licencias</value>
@@ -200,6 +200,12 @@
   </data>
   <data name="OpenError" xml:space="preserve">
     <value>No se pudo abrir el documento</value>
+  </data>
+  <data name="AuthoringConnect" xml:space="preserve">
+    <value>Conectar IA</value>
+  </data>
+  <data name="AuthoringEditor" xml:space="preserve">
+    <value>Editor con IA</value>
   </data>
   <data name="OpenHtml" xml:space="preserve">
     <value>Abrir HTML</value>
@@ -346,7 +352,7 @@
     <value>Licencias de terceros</value>
   </data>
   <data name="UninstallDinter" xml:space="preserve">
-    <value>¿Quieres quitar Dinter 2.0 de tu cuenta de Windows?</value>
+    <value>¿Quieres quitar Dinter de tu cuenta de Windows?</value>
   </data>
   <data name="UninstallError" xml:space="preserve">
     <value>Windows no pudo quitar Dinter. {0}</value>
@@ -377,6 +383,9 @@
   </data>
   <data name="HtmlFile" xml:space="preserve">
     <value>Documento HTML</value>
+  </data>
+  <data name="WindowsProductDescription" xml:space="preserve">
+    <value>Editor y lector de documentos interactivos Dinter</value>
   </data>
   <data name="ViewerDescription" xml:space="preserve">
     <value>Visor de documentos interactivos.</value>
@@ -460,5 +469,281 @@
   </data>
   <data name="CloseNamedTab" xml:space="preserve">
     <value>Cerrar pestaña {0}</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Editor de Dinter</value>
+  </data>
+  <data name="AuthoringOpen" xml:space="preserve">
+    <value>Abrir HTML o .dint</value>
+  </data>
+  <data name="AuthoringSave" xml:space="preserve">
+    <value>Guardar .dint</value>
+  </data>
+  <data name="AuthoringAssistant" xml:space="preserve">
+    <value>Asistente de autoría</value>
+  </data>
+  <data name="AuthoringChange" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="AuthoringAttach" xml:space="preserve">
+    <value>Adjuntar archivos</value>
+  </data>
+  <data name="AuthoringRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="AuthoringFiles" xml:space="preserve">
+    <value>Archivos adjuntos</value>
+  </data>
+  <data name="AuthoringShareImages" xml:space="preserve">
+    <value>Enviar imágenes adjuntas al modelo</value>
+  </data>
+  <data name="AuthoringPrivacy" xml:space="preserve">
+    <value>Enviar comparte la consulta, el borrador y los textos adjuntos con el proveedor seleccionado.</value>
+  </data>
+  <data name="AuthoringMessageLabel" xml:space="preserve">
+    <value>_Mensaje</value>
+  </data>
+  <data name="AuthoringMessageName" xml:space="preserve">
+    <value>Mensaje para el asistente</value>
+  </data>
+  <data name="AuthoringSend" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AuthoringCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="AuthoringContent" xml:space="preserve">
+    <value>Contenido</value>
+  </data>
+  <data name="AuthoringStructure" xml:space="preserve">
+    <value>Estructura del documento</value>
+  </data>
+  <data name="AuthoringTitleLabel" xml:space="preserve">
+    <value>_Título</value>
+  </data>
+  <data name="AuthoringTextLabel" xml:space="preserve">
+    <value>_Texto</value>
+  </data>
+  <data name="AuthoringTargetLabel" xml:space="preserve">
+    <value>_Destino</value>
+  </data>
+  <data name="AuthoringApply" xml:space="preserve">
+    <value>Aplicar cambios</value>
+  </data>
+  <data name="AuthoringAddPage" xml:space="preserve">
+    <value>Añadir página</value>
+  </data>
+  <data name="AuthoringAddText" xml:space="preserve">
+    <value>Añadir texto</value>
+  </data>
+  <data name="AuthoringInsertImage" xml:space="preserve">
+    <value>Insertar imagen adjunta</value>
+  </data>
+  <data name="AuthoringDeleteBlock" xml:space="preserve">
+    <value>Eliminar bloque</value>
+  </data>
+  <data name="AuthoringPreview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="AuthoringManifest" xml:space="preserve">
+    <value>Manifiesto</value>
+  </data>
+  <data name="AuthoringApplyManifest" xml:space="preserve">
+    <value>Aplicar manifiesto</value>
+  </data>
+  <data name="AuthoringManifestName" xml:space="preserve">
+    <value>Manifiesto JSON</value>
+  </data>
+  <data name="AuthoringConnectTitle" xml:space="preserve">
+    <value>Conectar al asistente</value>
+  </data>
+  <data name="AuthoringEndpointLabel" xml:space="preserve">
+    <value>_Dirección local</value>
+  </data>
+  <data name="AuthoringModelLabel" xml:space="preserve">
+    <value>_Modelo</value>
+  </data>
+  <data name="AuthoringConnectButton" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="AuthoringLocalModelHint" xml:space="preserve">
+    <value>Dinter consulta los modelos instalados en Ollama.</value>
+  </data>
+  <data name="AuthoringConnecting" xml:space="preserve">
+    <value>Comprobando la conexión con el proveedor…</value>
+  </data>
+  <data name="AuthoringConnectCancelled" xml:space="preserve">
+    <value>La conexión se canceló o agotó el tiempo de espera.</value>
+  </data>
+  <data name="AuthoringDiscard" xml:space="preserve">
+    <value>Hay cambios sin guardar. ¿Quieres descartarlos?</value>
+  </data>
+  <data name="AuthoringOpened" xml:space="preserve">
+    <value>Documento abierto para edición.</value>
+  </data>
+  <data name="AuthoringImported" xml:space="preserve">
+    <value>HTML importado: {0}</value>
+  </data>
+  <data name="AuthoringInitialPrompt" xml:space="preserve">
+    <value>Mejora este borrador de Dinter a partir del HTML. Conserva el contenido, los identificadores de página, los enlaces internos y externos y las imágenes disponibles.</value>
+  </data>
+  <data name="AuthoringImportPreserved" xml:space="preserve">
+    <value>La propuesta perdió páginas, destinos de enlaces o recursos del HTML. Se conservó el borrador importado. Puedes revisarlo, guardarlo o pedir un cambio más concreto.</value>
+  </data>
+  <data name="AuthoringSaveTitle" xml:space="preserve">
+    <value>Guardar documento Dinter</value>
+  </data>
+  <data name="AuthoringReplace" xml:space="preserve">
+    <value>¿Quieres reemplazar el archivo existente?</value>
+  </data>
+  <data name="AuthoringSaved" xml:space="preserve">
+    <value>Documento validado y guardado: {0}</value>
+  </data>
+  <data name="AuthoringDisconnected" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="AuthoringConnected" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="AuthoringConnectBeforeSending" xml:space="preserve">
+    <value>Conecta un proveedor para continuar con el asistente.</value>
+  </data>
+  <data name="AuthoringQueryLimit" xml:space="preserve">
+    <value>La consulta supera los 20.000 caracteres.</value>
+  </data>
+  <data name="AuthoringYou" xml:space="preserve">
+    <value>Tú</value>
+  </data>
+  <data name="AuthoringWaiting" xml:space="preserve">
+    <value>Esperando la respuesta del proveedor.</value>
+  </data>
+  <data name="AuthoringAssistantName" xml:space="preserve">
+    <value>Asistente</value>
+  </data>
+  <data name="AuthoringAnswerReceived" xml:space="preserve">
+    <value>Respuesta recibida.</value>
+  </data>
+  <data name="AuthoringDraftReady" xml:space="preserve">
+    <value>Borrador validado. Revísalo en Contenido o Vista previa.</value>
+  </data>
+  <data name="AuthoringSendCancelled" xml:space="preserve">
+    <value>Consulta cancelada o caducada. Puedes volver a enviarla.</value>
+  </data>
+  <data name="AuthoringReconnect" xml:space="preserve">
+    <value>{0} El borrador sigue disponible. Vuelve a conectar para continuar con el asistente.</value>
+  </data>
+  <data name="AuthoringAttachTitle" xml:space="preserve">
+    <value>Adjuntar archivos al borrador</value>
+  </data>
+  <data name="AuthoringSupportedFiles" xml:space="preserve">
+    <value>Archivos compatibles</value>
+  </data>
+  <data name="AuthoringAttached" xml:space="preserve">
+    <value>Archivos adjuntados: {0}</value>
+  </data>
+  <data name="AuthoringDocument" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="AuthoringBegin" xml:space="preserve">
+    <value>Empieza con HTML o con el asistente</value>
+  </data>
+  <data name="AuthoringSelectedBlock" xml:space="preserve">
+    <value>Bloque seleccionado</value>
+  </data>
+  <data name="AuthoringSelectedPage" xml:space="preserve">
+    <value>Página seleccionada</value>
+  </data>
+  <data name="AuthoringAppliedManifest" xml:space="preserve">
+    <value>Manifiesto validado y aplicado.</value>
+  </data>
+  <data name="AuthoringApplied" xml:space="preserve">
+    <value>Cambios aplicados al borrador.</value>
+  </data>
+  <data name="AuthoringNewDocument" xml:space="preserve">
+    <value>Documento nuevo</value>
+  </data>
+  <data name="AuthoringNewPage" xml:space="preserve">
+    <value>Página nueva</value>
+  </data>
+  <data name="AuthoringPageBody" xml:space="preserve">
+    <value>Escribe el contenido de la página.</value>
+  </data>
+  <data name="AuthoringNewText" xml:space="preserve">
+    <value>Texto nuevo</value>
+  </data>
+  <data name="AuthoringSelectImage" xml:space="preserve">
+    <value>Selecciona una imagen adjunta en la lista.</value>
+  </data>
+  <data name="AuthoringModelRequired" xml:space="preserve">
+    <value>Selecciona un modelo de autoría.</value>
+  </data>
+  <data name="AuthoringModelUnsupported" xml:space="preserve">
+    <value>Selecciona un modelo disponible que pueda generar respuestas.</value>
+  </data>
+  <data name="AuthoringLocalEndpoint" xml:space="preserve">
+    <value>Usa una dirección local del proveedor, con puerto y sin ruta.</value>
+  </data>
+  <data name="AuthoringOllamaTruncated" xml:space="preserve">
+    <value>Ollama alcanzó el límite de generación. Prueba con menos contenido o con un modelo que admita más contexto.</value>
+  </data>
+  <data name="AuthoringOllamaContextLimit" xml:space="preserve">
+    <value>La consulta completa supera el contexto disponible del modelo de Ollama. Reduce el contenido o elige un modelo con más contexto.</value>
+  </data>
+  <data name="AuthoringProviderLabel" xml:space="preserve">
+    <value>_Proveedor</value>
+  </data>
+  <data name="AuthoringApiKeyLabel" xml:space="preserve">
+    <value>_Clave de API</value>
+  </data>
+  <data name="AuthoringForgetKey" xml:space="preserve">
+    <value>Olvidar clave</value>
+  </data>
+  <data name="AuthoringLoadModels" xml:space="preserve">
+    <value>Actualizar modelos</value>
+  </data>
+  <data name="AuthoringAutomatic" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="AuthoringCloudHint" xml:space="preserve">
+    <value>Conecta para consultar los modelos compatibles de tu cuenta.</value>
+  </data>
+  <data name="AuthoringStoreKeyHint" xml:space="preserve">
+    <value>Dinter guardará la clave en el Administrador de credenciales de Windows al conectar.</value>
+  </data>
+  <data name="AuthoringStoredKey" xml:space="preserve">
+    <value>Deja el campo en blanco para usar la clave guardada en Windows.</value>
+  </data>
+  <data name="AuthoringLoadingModels" xml:space="preserve">
+    <value>Consultando los modelos disponibles…</value>
+  </data>
+  <data name="AuthoringModelsLoaded" xml:space="preserve">
+    <value>Modelos disponibles: {0}. Selecciona uno o deja «Automático».</value>
+  </data>
+  <data name="AuthoringNoOllamaModels" xml:space="preserve">
+    <value>Ollama no tiene modelos locales instalados. Instala un modelo y actualiza la lista.</value>
+  </data>
+  <data name="AuthoringNoCloudModels" xml:space="preserve">
+    <value>Tu cuenta no ofrece modelos compatibles con el editor.</value>
+  </data>
+  <data name="AuthoringCredentialError" xml:space="preserve">
+    <value>No se pudo acceder al Administrador de credenciales de Windows.</value>
+  </data>
+  <data name="AuthoringApiKeyRequired" xml:space="preserve">
+    <value>Introduce la clave de API del proveedor.</value>
+  </data>
+  <data name="AuthoringApiKeyInvalid" xml:space="preserve">
+    <value>La clave de API contiene caracteres no válidos o supera la longitud admitida.</value>
+  </data>
+  <data name="AuthoringCatalogInvalid" xml:space="preserve">
+    <value>El proveedor devolvió un catálogo de modelos incompleto o inválido.</value>
+  </data>
+  <data name="AuthoringHttpError" xml:space="preserve">
+    <value>El proveedor respondió con HTTP {0}.</value>
+  </data>
+  <data name="AuthoringNoResponse" xml:space="preserve">
+    <value>El modelo no devolvió texto para el borrador.</value>
+  </data>
+  <data name="AuthoringIncompleteResponse" xml:space="preserve">
+    <value>El modelo no completó la respuesta. Puedes volver a solicitar el borrador o cambiar de modelo.</value>
   </data>
 </root>

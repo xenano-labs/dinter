@@ -1,0 +1,519 @@
+using System.ComponentModel;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace Documentos.Viewer;
+
+public partial class AuthoringWindow : Window
+{
+    private sealed record Node(int Page, int[] Path);
+    private readonly AuthoringDraft _draft = new();
+    private readonly List<AuthoringMessage> _history = [];
+    private readonly AuthoringConnection _authoring;
+    private IAuthoringProvider? _provider;
+    private string _conversation = Guid.NewGuid().ToString("N");
+    private CancellationTokenSource? _request;
+    private DocumentView? _preview;
+    private TreeViewItem? _selected;
+    private string _manifest = "", _title = "", _text = "", _target = "";
+    private string? _draftPath;
+    private bool _updating, _busy, _dirty, _authored;
+
+    internal AuthoringWindow(string? path, AuthoringConnection connection)
+    {
+        _authoring = connection;
+        InitializeComponent();
+        _authoring.Changed += ConnectionChanged;
+        ConnectionChanged(this, EventArgs.Empty);
+        Refresh(null);
+        if (path is not null) Run(() => Open(path));
+    }
+
+    private Node? Selection => _selected?.Tag as Node;
+    private bool Pending => ManifestText.Text != _manifest || ItemTitle.Text != _title ||
+        ItemText.Text != _text || LinkTarget.Text != _target;
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!ConfirmDiscard()) e.Cancel = true;
+        else _request?.Cancel();
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _authoring.Changed -= ConnectionChanged;
+        _preview?.Dispose();
+        base.OnClosed(e);
+    }
+
+    private bool ConfirmDiscard() => !(_dirty || Pending) ||
+        MessageBox.Show(this, UiText.Get("AuthoringDiscard"), UiText.Get("EditorTitle"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfirmDiscard()) return;
+        var picker = DocumentView.CreateOpenDialog();
+        if (picker.ShowDialog(this) == true) Run(() => Open(picker.FileName));
+    }
+
+    internal void Open(string path)
+    {
+        _draft.Open(path);
+        _draftPath = Contract.IsDocumentPath(path) ? path : null;
+        _conversation = Guid.NewGuid().ToString("N");
+        _history.Clear();
+        ChatMessages.Children.Clear();
+        _dirty = _draftPath is null;
+        _authored = false;
+        _updating = true;
+        Modes.SelectedItem = ContentMode;
+        _updating = false;
+        Refresh(null);
+        SetStatus(_draft.Source is null ? UiText.Get("AuthoringOpened") : UiText.Format("AuthoringImported", _draft.Source.Name));
+        if (_draft.Source is not null) Prompt.Text =
+            UiText.Get("AuthoringInitialPrompt");
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        CommitEdits();
+        if (_draft.Definition is not { } document) return;
+        string name = new string(document.Title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c).ToArray());
+        var picker = new SaveFileDialog
+        {
+            Title = UiText.Get("AuthoringSaveTitle"),
+            FileName = _draftPath is not null ? Path.GetFileNameWithoutExtension(_draftPath) : name[..Math.Min(name.Length, 120)].Trim(),
+            InitialDirectory = _draftPath is null ? null : Path.GetDirectoryName(_draftPath),
+            Filter = "Documento Dinter (*.dint)|*.dint",
+            DefaultExt = ".dint",
+            AddExtension = true,
+            OverwritePrompt = false
+        };
+        if (picker.ShowDialog(this) != true) return;
+        bool replace = File.Exists(picker.FileName);
+        if (replace && MessageBox.Show(this, UiText.Get("AuthoringReplace"), UiText.Get("AuthoringSaveTitle"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        SaveTo(picker.FileName, replace);
+    });
+
+    internal void SaveTo(string path, bool replace = false)
+    {
+        CommitEdits();
+        _draft.Save(path, replace);
+        _draftPath = path;
+        _dirty = false;
+        SetStatus(UiText.Format("AuthoringSaved", Path.GetFileName(path)));
+    }
+
+    private void ConnectionChanged(object? sender, EventArgs e)
+    {
+        ProviderLabel.Text = _authoring.Choice is { } choice && _authoring.Provider is not null
+            ? UiText.Format("AuthoringConnected", choice.Name, choice.Model) : UiText.Get("AuthoringDisconnected");
+        ChangeProvider.Content = _authoring.Provider is null ? UiText.Get("AuthoringConnectButton") : UiText.Get("AuthoringChange");
+        SetBusy(_busy);
+    }
+
+    private void ChangeProvider_Click(object sender, RoutedEventArgs e) =>
+        new AuthoringConnectionWindow(_authoring) { Owner = this }.ShowDialog();
+
+    private IAuthoringProvider ProviderForTurn()
+    {
+        var provider = _authoring.Provider
+            ?? throw new InvalidDataException(UiText.Get("AuthoringConnectBeforeSending"));
+        if (!ReferenceEquals(_provider, provider))
+        {
+            _provider = provider;
+            _conversation = Guid.NewGuid().ToString("N");
+        }
+        return provider;
+    }
+
+    private async void Send_Click(object sender, RoutedEventArgs e) => await SendAsync();
+    private void Cancel_Click(object sender, RoutedEventArgs e) => _request?.Cancel();
+
+    private async void Prompt_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || !Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) return;
+        e.Handled = true;
+        await SendAsync();
+    }
+
+    internal async Task SendAsync()
+    {
+        string message = Prompt.Text.Trim();
+        if (_busy || message.Length == 0) return;
+        try
+        {
+            if (message.Length > 20_000) throw new InvalidDataException(UiText.Get("AuthoringQueryLimit"));
+            CommitEdits();
+            var provider = ProviderForTurn();
+            var context = _draft.BuildContext(ShareImages.IsChecked == true, out var images);
+            var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray());
+            _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+            SetBusy(true);
+            AddMessage(UiText.Get("AuthoringYou"), message);
+            SetStatus(UiText.Get("AuthoringWaiting"));
+            var reply = await provider.GenerateAsync(turn, _request.Token);
+            _request.Token.ThrowIfCancellationRequested();
+            if (reply.Document is not null)
+            {
+                if (_history.Count == 0 && message == UiText.Get("AuthoringInitialPrompt"))
+                    _draft.ApplyHtmlConversion(reply.Document);
+                else
+                    _draft.Apply(reply.Document);
+                _dirty = true;
+                _authored = true;
+                Refresh(null);
+            }
+            _history.Add(new("user", message));
+            _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
+            Prompt.Clear();
+            AddMessage(UiText.Get("AuthoringAssistantName"), reply.Message);
+            SetStatus(reply.Document is null ? UiText.Get("AuthoringAnswerReceived") : UiText.Get("AuthoringDraftReady"));
+        }
+        catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringSendCancelled")); }
+        catch (HttpRequestException error) when (_provider is not null &&
+            error.StatusCode is null or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            _authoring.Invalidate(_provider);
+            SetStatus(UiText.Format("AuthoringReconnect", error.Message), error: true);
+        }
+        catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); }
+        finally
+        {
+            _request?.Dispose();
+            _request = null;
+            SetBusy(false);
+        }
+    }
+
+    private void AddMessage(string author, string message)
+    {
+        var body = new StackPanel();
+        body.Children.Add(new TextBlock { Text = author, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 3) });
+        body.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, FontSize = 14 });
+        ChatMessages.Children.Add(new Border
+        {
+            Background = (Brush)FindResource("Soft"), CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(10), Margin = new Thickness(0, 0, 5, 7), Child = body
+        });
+        ChatScroll.ScrollToEnd();
+    }
+
+    private void Attach_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog
+        {
+            Title = UiText.Get("AuthoringAttachTitle"), CheckFileExists = true, Multiselect = true,
+            Filter = UiText.Get("AuthoringSupportedFiles") + " (*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg)|*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg"
+        };
+        if (picker.ShowDialog(this) == true) AddAttachments(picker.FileNames);
+    }
+
+    private void Files_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Effects = !_busy ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Files_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        if (!_busy && e.Data.GetData(DataFormats.FileDrop) is string[] paths) AddAttachments(paths);
+        e.Handled = true;
+    }
+
+    internal void AddAttachments(string[] paths) => Run(() =>
+    {
+        var attachments = paths.Select(AuthoringAttachment.Read).ToArray();
+        foreach (var attachment in attachments) _draft.Attach(attachment);
+        UpdateAttachments();
+        SetStatus(UiText.Format("AuthoringAttached", attachments.Length));
+    });
+
+    private void Remove_Click(object sender, RoutedEventArgs e)
+    {
+        if (Attachments.SelectedItem is not AuthoringAttachment attachment) return;
+        _draft.Detach(attachment);
+        UpdateAttachments();
+    }
+
+    private void UpdateAttachments()
+    {
+        Attachments.ItemsSource = _draft.Attachments.ToArray();
+        ShareImages.IsEnabled = _draft.Attachments.Any(a => a.Image is not null);
+    }
+
+    private void Modes_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updating || ManifestText is null || !ReferenceEquals(e.Source, Modes)) return;
+        if (Run(() =>
+        {
+            CommitEdits();
+            if (Modes.SelectedItem == PreviewMode) UpdatePreview();
+        })) return;
+
+        _updating = true;
+        try { Modes.SelectedItem = e.RemovedItems.Count > 0 ? e.RemovedItems[0] : ContentMode; }
+        finally { _updating = false; }
+    }
+
+    private void UpdatePreview()
+    {
+        if (_draft.Definition is not { } document) return;
+        _preview ??= new DocumentView();
+        _preview.ShowAuthoringPreview(document, _draft.AssetsFor(document));
+        PreviewHost.Content = _preview;
+    }
+
+    private void Refresh(Node? focus)
+    {
+        _updating = true;
+        try
+        {
+            _selected = null;
+            Structure.Items.Clear();
+            ImportedNotes.Text = _authored ? "" : string.Join(Environment.NewLine, _draft.ImportNotes);
+            UpdateAttachments();
+            if (_draft.Definition is { } document)
+            {
+                var root = TreeEntry(UiText.Get("AuthoringDocument"), new(-1, []));
+                root.IsExpanded = true;
+                Structure.Items.Add(root);
+                for (int i = 0; i < document.Pages.Length; i++)
+                {
+                    var page = document.Pages[i];
+                    var entry = TreeEntry(page.Title, new(i, []));
+                    root.Items.Add(entry);
+                    AddTreeBlocks(entry, page.Blocks, i, []);
+                }
+                _selected = focus is null ? root : FindNode(root, focus) ?? root;
+                for (var parent = ItemsControl.ItemsControlFromItemContainer(_selected) as TreeViewItem;
+                    parent is not null; parent = ItemsControl.ItemsControlFromItemContainer(parent) as TreeViewItem)
+                    parent.IsExpanded = true;
+                _selected.IsSelected = true;
+                _manifest = AuthoringDraft.Manifest(document);
+            }
+            else _manifest = "";
+            ManifestText.Text = _manifest;
+            LoadFields();
+            if (Modes.SelectedItem == PreviewMode) UpdatePreview();
+            SetBusy(_busy);
+        }
+        finally { _updating = false; }
+    }
+
+    private static TreeViewItem TreeEntry(string label, Node key) =>
+        new() { Header = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, Tag = key };
+
+    private static TreeViewItem? FindNode(TreeViewItem root, Node target)
+    {
+        var key = (Node)root.Tag;
+        if (key.Page == target.Page && key.Path.SequenceEqual(target.Path)) return root;
+        foreach (TreeViewItem child in root.Items)
+            if (FindNode(child, target) is { } found) return found;
+        return null;
+    }
+
+    private static void AddTreeBlocks(TreeViewItem parent, Block[] blocks, int page, int[] ancestor)
+    {
+        for (int i = 0; i < blocks.Length; i++)
+        {
+            var block = blocks[i];
+            int[] path = [..ancestor, i];
+            string label = BlockLabel(block);
+            var child = TreeEntry(label, new(page, path));
+            parent.Items.Add(child);
+            if (block.Blocks is { } nested) AddTreeBlocks(child, nested, page, path);
+        }
+    }
+
+    private static string BlockLabel(Block block)
+    {
+        string label = block.Title ?? block.Text?.Split('\n')[0] ?? block.Type;
+        return label.Length > 60 ? label[..57] + "…" : label;
+    }
+
+    private void Structure_Changed(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        if (_updating) return;
+        if (!Run(() => CommitEdits(refreshTree: false)))
+        {
+            _updating = true;
+            if (_selected is not null) _selected.IsSelected = true;
+            _updating = false;
+            return;
+        }
+        _selected = e.NewValue as TreeViewItem;
+        LoadFields();
+    }
+
+    private void LoadFields()
+    {
+        var document = _draft.Definition;
+        var selection = Selection;
+        Fields.Visibility = selection is null ? Visibility.Collapsed : Visibility.Visible;
+        var block = document is not null && selection is { Path.Length: > 0 } ? GetBlock(document, selection) : null;
+        var page = selection is { Page: >= 0 } ? document?.Pages[selection.Page] : null;
+        _title = block is not null ? block.Title ?? "" : page?.Title ?? document?.Title ?? "";
+        _text = block?.Text ?? (selection is { Page: -1 } ? document?.Description ?? "" : "");
+        _target = block?.Page ?? block?.Url ?? "";
+        ItemTitle.Text = _title;
+        ItemText.Text = _text;
+        LinkTarget.Text = _target;
+        ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
+            block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
+        LinkFields.Visibility = block?.Type == "link" ? Visibility.Visible : Visibility.Collapsed;
+        SelectionLabel.Text = selection is null ? UiText.Get("AuthoringBegin") :
+            block is not null ? UiText.Get("AuthoringSelectedBlock") : page is not null ? UiText.Get("AuthoringSelectedPage") : UiText.Get("AuthoringDocument");
+        AddTextButton.IsEnabled = InsertImage.IsEnabled = page is not null;
+        DeleteBlock.IsEnabled = block is not null;
+    }
+
+    private static Block GetBlock(Document document, Node node)
+    {
+        var children = document.Pages[node.Page].Blocks;
+        for (int depth = 0; depth < node.Path.Length - 1; depth++) children = children[node.Path[depth]].Blocks!;
+        return children[node.Path[^1]];
+    }
+
+    private static Block[] ChangeBlocks(Block[] blocks, ReadOnlySpan<int> path, Func<Block, Block?> change)
+    {
+        int index = path[0];
+        Block? updated = path.Length == 1 ? change(blocks[index]) :
+            blocks[index] with { Blocks = ChangeBlocks(blocks[index].Blocks!, path[1..], change) };
+        if (updated is null) return [..blocks.AsSpan(0, index), ..blocks.AsSpan(index + 1)];
+        Block[] copy = [..blocks];
+        copy[index] = updated;
+        return copy;
+    }
+
+    private static Document ChangePage(Document document, int index, Func<Page, Page> change)
+    {
+        Page[] pages = [..document.Pages];
+        pages[index] = change(pages[index]);
+        return document with { Pages = pages };
+    }
+
+    private void CommitEdits(bool refreshTree = true)
+    {
+        if (ManifestText.Text != _manifest)
+        {
+            Apply(AuthoringDraft.ParseManifest(ManifestText.Text), null);
+            SetStatus(UiText.Get("AuthoringAppliedManifest"));
+            return;
+        }
+        if (!Pending || _draft.Definition is not { } document || Selection is not { } node) return;
+        string? title = string.IsNullOrWhiteSpace(ItemTitle.Text) ? null : ItemTitle.Text.Trim();
+        var updated = node.Page == -1 ? document with { Title = title ?? "", Description = ItemText.Text } :
+            ChangePage(document, node.Page, page => node.Path.Length == 0 ? page with { Title = title ?? "" } :
+                page with { Blocks = ChangeBlocks(page.Blocks, node.Path, block => UpdateBlock(document, block, title)) });
+        _draft.Apply(updated);
+        _dirty = true;
+        if (refreshTree) Refresh(node);
+        else
+        {
+            var header = (TextBlock)_selected!.Header;
+            header.Text = node.Page == -1 ? UiText.Get("AuthoringDocument") : node.Path.Length == 0 ? updated.Pages[node.Page].Title :
+                BlockLabel(GetBlock(updated, node));
+            _manifest = AuthoringDraft.Manifest(updated);
+            ManifestText.Text = _manifest;
+        }
+        SetStatus(UiText.Get("AuthoringApplied"));
+    }
+
+    private Block UpdateBlock(Document document, Block block, string? title)
+    {
+        if (block.Type == "link")
+        {
+            string target = LinkTarget.Text.Trim();
+            return document.Pages.Any(page => page.Id == target)
+                ? block with { Title = title, Page = target, Url = null }
+                : block with { Title = title, Page = null, Url = target };
+        }
+        string? text = ItemText.Text == _text ? block.Text : ItemText.Text;
+        if (block.Type == "text" && block.Title == block.Text && ItemText.Text == _text)
+            text = title ?? block.Text;
+        return block with { Title = title, Text = text, Spans = text == block.Text ? block.Spans : null };
+    }
+
+    private void Apply(Document document, Node? focus)
+    {
+        _draft.Apply(document);
+        _dirty = true;
+        Refresh(focus);
+    }
+
+    private void ApplyFields_Click(object sender, RoutedEventArgs e) => Run(() => CommitEdits());
+    private void ApplyManifest_Click(object sender, RoutedEventArgs e) => Run(() => CommitEdits());
+
+    private void AddPage_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        CommitEdits();
+        var document = _draft.Definition ?? new Document(Contract.Format, Contract.Version, UiText.Get("AuthoringNewDocument"), []);
+        var page = new Page($"pagina-{Guid.NewGuid():N}", UiText.Get("AuthoringNewPage"), [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
+        Apply(document with { Pages = [..document.Pages, page] }, new(document.Pages.Length, []));
+    });
+
+    private void AddText_Click(object sender, RoutedEventArgs e) => Run(() => AppendBlock(new Block("text", Text: UiText.Get("AuthoringNewText"))));
+    private void InsertImage_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        if (Attachments.SelectedItem is not AuthoringAttachment { Resource: { } resource } attachment)
+            throw new InvalidDataException(UiText.Get("AuthoringSelectImage"));
+        AppendBlock(new Block("image", Text: Path.GetFileNameWithoutExtension(attachment.Name), Resource: resource));
+    });
+
+    private void AppendBlock(Block block)
+    {
+        CommitEdits();
+        if (Selection is not { Page: >= 0 } node || _draft.Definition is not { } document) return;
+        int index = document.Pages[node.Page].Blocks.Length;
+        Apply(ChangePage(document, node.Page, page => page with { Blocks = [..page.Blocks, block] }), new(node.Page, [index]));
+    }
+
+    private void DeleteBlock_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        CommitEdits();
+        if (Selection is not { Path.Length: > 0 } node || _draft.Definition is not { } document) return;
+        Apply(ChangePage(document, node.Page, page => page with { Blocks = ChangeBlocks(page.Blocks, node.Path, _ => null) }),
+            new(node.Page, node.Path[..^1]));
+    });
+
+    private bool Run(Action action)
+    {
+        try { action(); return true; }
+        catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); return false; }
+    }
+
+    private static bool IsEditorError(Exception error) => error is IOException or InvalidDataException or
+        UnauthorizedAccessException or ArgumentException or HttpRequestException or JsonException or KeyNotFoundException or
+        InvalidOperationException or Win32Exception;
+
+    private void SetStatus(string status, bool error = false)
+    {
+        EditorStatus.Text = status;
+        EditorStatus.Foreground = error ? Brushes.DarkRed : (Brush)FindResource("Muted");
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        foreach (var control in new UIElement[] { AttachFiles, RemoveFile, Attachments, Prompt, OpenDraft, Modes })
+            control.IsEnabled = !busy;
+        Send.IsEnabled = !busy && _authoring.Provider is not null;
+        ChangeProvider.IsEnabled = !busy;
+        ShareImages.IsEnabled = !busy && _draft.Attachments.Any(a => a.Image is not null);
+        CancelRequest.IsEnabled = busy;
+        SaveDraft.IsEnabled = !busy && _draft.Definition is not null;
+    }
+}

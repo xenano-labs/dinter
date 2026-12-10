@@ -9,6 +9,8 @@ Use the [v1 JSON Schema](../../../Spec/manifest.schema.json) and a working manif
 
 The examples describe the repository revision that ships this skill. If the user targets a different Dinter release, check its [format overview](../../../Spec/FORMAT.en.md) and use the schema and tools for that release.
 
+The Windows editor embeds this skill and the schema from the same source revision. In the editor, propose the manifest using only the supplied source and asset references. Dinter renders the preview, validates the manifest and writes the package when the user saves. With an external assistant, prepare and return the validated package yourself.
+
 ## Create an interactive .dint
 
 1. Use a UTF-8 manifest with `format: "interactive-document"` and `version: 1`. Build views around the reader's tasks. Reuse typed datasets, stable IDs and the controls declared in the schema. For a dashboard, start from the sample's shared selector, table and recalculating metric. Check at least one filter with a known result.

@@ -4,11 +4,23 @@
 <dict>
   <key>CFBundleDisplayName</key><string>Dinter</string>
   <key>CFBundleIdentifier</key><string>app.dinter.reader</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
   <key>LSRequiresIPhoneOS</key><true/>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key><false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key><string>Dinter</string>
+          <key>UISceneDelegateClassName</key><string>DinterSceneDelegate</string>
+        </dict>
+      </array>
+    </dict>
+  </dict>
   <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
   <key>XSAppIconAssets</key><string>Resources/Assets.xcassets/AppIcon.appiconset</string>
   <key>LSSupportsOpeningDocumentsInPlace</key><true/>

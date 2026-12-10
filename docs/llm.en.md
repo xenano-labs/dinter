@@ -2,7 +2,19 @@
 
 # Create and read Dinter documents with an LLM
 
-## Create a .dint with your assistant
+## Author in the Windows editor
+
+Open an HTML document or start with an empty tab. Select **Connect AI**, then choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
+
+For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. Dinter stores it in Windows Credential Manager for the current Windows user on this computer when you connect. You can leave the field empty to reuse it or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
+
+Write a request and select **Send**. When you open an HTML file, you can send the prefilled conversion request. The editor sends the built-in skill, schema and document context to the selected model. Review the result in **Content** and **Preview**, then select **Save .dint** to validate and package it. [Try the HTML sample](../Examples/authoring/guia.html)
+
+The editor accepts HTML, TXT, Markdown, CSV, JSON, PNG and JPEG attachments. Image bytes are shared with the model when you enable that option. Documents saved with embedded images remain readable offline.
+
+When you open HTML in the editor, links to supported headings and sections become links to Dinter pages. The prefilled conversion request keeps the imported draft if the response drops pages, internal or external link destinations, or resources. You can save that draft or request a more specific change.
+
+## Create a .dint with an external assistant
 
 Attach the files you want to use and describe what the reader should be able to do. You can provide images, data, a PDF, a Word document, an Excel spreadsheet, a PowerPoint presentation or a script for reference. The assistant needs to read these files, generate a binary file and return it to you.
 

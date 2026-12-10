@@ -32,7 +32,8 @@ User interface text lives in the .resx catalogues under **Core/Localization**. A
 | Component | Command or entry point |
 |---|---|
 | Core, CLI and format checks | **dotnet run --project Tests/FormatChecks** |
-| Windows viewer and HTML import | **dotnet build Unified/Unified.csproj -c Release** on Windows |
+| Windows editor, reader and HTML import | **dotnet build Unified/Unified.csproj -c Release** on Windows |
+| Windows installer and portable ZIP | **./scripts/Build-Windows.ps1 -Verify** on Windows with PowerShell 7.3 or later (`pwsh`) |
 | Linux and macOS viewer | **dotnet run --project Desktop** on a supported desktop |
 | Android | Change to **Android**, run **dotnet workload restore**, then **dotnet build -c Release**, with the Android SDK and a compatible JDK installed. |
 | iOS | Follow the [iOS instructions](iOS/README.md) on a Mac with a matching Xcode installation. |

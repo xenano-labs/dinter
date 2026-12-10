@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>Dinter</AssemblyName>
-    <Version>0.1.0</Version>
+    <Description>Read interactive Dinter documents on Linux and macOS.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="11.3.7" />

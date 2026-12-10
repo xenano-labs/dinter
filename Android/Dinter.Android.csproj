@@ -6,8 +6,8 @@
     <RootNamespace>Dinter.Mobile</RootNamespace>
     <ApplicationId>app.dinter.reader</ApplicationId>
     <ApplicationTitle>Dinter</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.1</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>$(DinterVersion)</ApplicationDisplayVersion>
+    <ApplicationVersion>$(DinterBuildNumber)</ApplicationVersion>
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
@@ -17,8 +17,10 @@
   <PropertyGroup Condition="'$(DinterAndroidBeta)' == 'true'">
     <ApplicationId>app.dinter.reader.beta</ApplicationId>
     <ApplicationTitle>Dinter Beta</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.7</ApplicationDisplayVersion>
-    <ApplicationVersion>7</ApplicationVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DinterAndroidPreview)' == 'true'">
+    <ApplicationId>app.dinter.reader.preview</ApplicationId>
+    <ApplicationTitle>Dinter Preview</ApplicationTitle>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
 </Project>

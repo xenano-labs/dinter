@@ -1,0 +1,226 @@
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Documentos;
+
+public sealed record AuthoringMessage(string Role, string Content);
+public sealed record AuthoringTurn(string Message, JsonElement Context,
+    IReadOnlyList<AuthoringAttachment> Images, string ConversationId, IReadOnlyList<AuthoringMessage> History);
+
+public interface IAuthoringProvider
+{
+    Task ConnectAsync(CancellationToken cancellationToken);
+    Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken);
+}
+
+public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null);
+
+internal static class AuthoringPrompt
+{
+    private static readonly JsonSerializerOptions ModelText = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    internal static readonly string Instructions = AuthoringRules.Instructions + """
+
+        Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
+        Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
+        bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
+        """;
+
+    internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
+}
+
+public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null) : IAuthoringProvider
+{
+    private static readonly JsonElement ReplyFormat = BuildReplyFormat();
+
+    private static JsonElement BuildReplyFormat()
+    {
+        // Ollama checks the JSON shape. The Dinter contract checks conditional rules and links.
+        var manifest = JsonNode.Parse(AuthoringRules.Schema.GetRawText())!.AsObject();
+        var definitions = manifest["$defs"]!.AsObject();
+        manifest.Remove("$defs");
+        manifest.Remove("$schema");
+        manifest.Remove("title");
+        foreach (var definition in definitions) UseGrammarKeywords(definition.Value!);
+        UseGrammarKeywords(manifest);
+        return JsonSerializer.SerializeToElement(new JsonObject
+        {
+            ["type"] = "object",
+            ["required"] = new JsonArray("message", "manifest"),
+            ["additionalProperties"] = false,
+            ["$defs"] = definitions,
+            ["properties"] = new JsonObject
+            {
+                ["message"] = new JsonObject { ["type"] = "string" },
+                ["manifest"] = new JsonObject
+                {
+                    ["anyOf"] = new JsonArray(new JsonObject { ["type"] = "null" }, manifest)
+                }
+            }
+        });
+    }
+
+    private static void UseGrammarKeywords(JsonNode schema)
+    {
+        if (schema is not JsonObject node) return;
+        foreach (string key in new[] { "allOf", "propertyNames", "uniqueItems", "maxLength", "minimum", "maximum" })
+            node.Remove(key);
+        if (node["properties"] is JsonObject properties)
+            foreach (var property in properties) UseGrammarKeywords(property.Value!);
+        if (node["items"] is { } items) UseGrammarKeywords(items);
+        if (node["additionalProperties"] is { } values) UseGrammarKeywords(values);
+    }
+
+    private readonly Uri _endpoint = AuthoringHttp.LocalEndpoint(endpoint);
+    private readonly HttpClient _client = client ?? AuthoringHttp.Client;
+    private int _modelContextLimit = 32_768;
+    private bool _supportsThinking;
+
+    public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token, HttpClient? client = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthoringHttp.LocalEndpoint(endpoint), "/api/tags"));
+        using var response = await AuthoringHttp.SendAsync(client ?? AuthoringHttp.Client, request, token);
+        return response.RootElement.GetProperty("models").EnumerateArray()
+            .Where(item => !IsRemote(item))
+            .Select(model => AuthoringHttp.GetString(model, "name"))
+            .Where(name => !string.IsNullOrWhiteSpace(name) && !name.EndsWith(":cloud", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(name => name.Contains("embed", StringComparison.OrdinalIgnoreCase))
+            .ThenBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Select(name => new AuthoringModel(name, name)).ToArray();
+    }
+
+    private static bool IsRemote(JsonElement item) => new[] { "remote_model", "remote_host" }.Any(field =>
+        item.TryGetProperty(field, out var value) && value.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(value.GetString()));
+
+    public async Task ConnectAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_endpoint, "/api/show"))
+        {
+            Content = JsonContent.Create(new { model = model.Trim() })
+        };
+        using var response = await AuthoringHttp.SendAsync(_client, request, cancellationToken);
+        if (model.EndsWith(":cloud", StringComparison.OrdinalIgnoreCase) || IsRemote(response.RootElement) ||
+            !response.RootElement.TryGetProperty("capabilities", out var capabilities) ||
+            capabilities.ValueKind != JsonValueKind.Array || !capabilities.EnumerateArray().Any(c => c.ValueEquals("completion")))
+            throw new AuthoringModelUnsupportedException();
+        _supportsThinking = capabilities.EnumerateArray().Any(c => c.ValueEquals("thinking"));
+        if (response.RootElement.TryGetProperty("model_info", out var info) &&
+            info.TryGetProperty("general.architecture", out var architecture) && architecture.ValueKind == JsonValueKind.String &&
+            info.TryGetProperty($"{architecture.GetString()}.context_length", out var maxContext) &&
+            maxContext.ValueKind == JsonValueKind.Number && maxContext.TryGetInt32(out int tokens) && tokens > 0)
+            _modelContextLimit = Math.Min(tokens, 32_768);
+    }
+
+    public async Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
+        string instructions = AuthoringPrompt.Instructions;
+        string input = AuthoringPrompt.Input(turn);
+        int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
+            turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));
+        int estimatedInput = bytes / 3 + turn.Images.Count * 1024 + 256;
+        int reservedOutput = Math.Min(4096, _modelContextLimit / 2);
+        int desiredContext = estimatedInput + reservedOutput;
+        if (desiredContext > _modelContextLimit)
+            throw new InvalidDataException(UiText.Get("AuthoringOllamaContextLimit"));
+        int context = Math.Min(_modelContextLimit, Math.Max(8192, (desiredContext + 1023) / 1024 * 1024));
+
+        var messages = new List<object> { new { role = "system", content = instructions } };
+        messages.AddRange(turn.History.Select(m => new { role = m.Role, content = m.Content }));
+        messages.Add(new
+        {
+            role = "user",
+            content = input,
+            images = turn.Images.Select(a => Convert.ToBase64String(a.Image!)).ToArray()
+        });
+        var payload = new Dictionary<string, object>
+        {
+            ["model"] = model.Trim(),
+            ["messages"] = messages,
+            ["stream"] = false,
+            ["truncate"] = false,
+            ["shift"] = false,
+            ["format"] = ReplyFormat,
+            ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, Math.Min(context / 2, context - estimatedInput)) }
+        };
+        if (_supportsThinking) payload["think"] = false;
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_endpoint, "/api/chat"))
+        {
+            Content = JsonContent.Create(payload)
+        };
+        using var response = await AuthoringHttp.SendAsync(_client, request, cancellationToken);
+        if (response.RootElement.TryGetProperty("done_reason", out var reason) &&
+            reason.ValueKind == JsonValueKind.String && reason.ValueEquals("length"))
+            throw new InvalidDataException(UiText.Get("AuthoringOllamaTruncated"));
+        return AuthoringDraft.ParseReply(AuthoringHttp.GetString(response.RootElement.GetProperty("message"), "content"));
+    }
+}
+
+public sealed class AuthoringModelUnsupportedException() : IOException(UiText.Get("AuthoringModelUnsupported"));
+
+internal static class AuthoringHttp
+{
+    private const int MaxReplyBytes = 8 * 1024 * 1024;
+    public static readonly HttpClient Client = new(new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseProxy = false
+    }) { Timeout = Timeout.InfiniteTimeSpan };
+
+    public static Uri LocalEndpoint(string value)
+    {
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) || !uri.IsLoopback ||
+            uri.Scheme is not ("http" or "https") || uri.UserInfo.Length != 0 ||
+            uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+            throw new InvalidDataException(UiText.Get("AuthoringLocalEndpoint"));
+        return uri;
+    }
+
+    public static string GetString(JsonElement value, string property) =>
+        value.ValueKind == JsonValueKind.Object && value.TryGetProperty(property, out var child) &&
+        child.ValueKind == JsonValueKind.String ? child.GetString()! :
+        throw new InvalidDataException($"El proveedor no devolvió el campo {property}.");
+
+    public static string Error(JsonElement value, string fallback)
+    {
+        if (value.ValueKind != JsonValueKind.Object || !value.TryGetProperty("error", out var error)) return fallback;
+        if (error.ValueKind == JsonValueKind.String) return error.GetString()!;
+        return error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var message) &&
+            message.ValueKind == JsonValueKind.String ? message.GetString()! : fallback;
+    }
+
+    public static async Task<JsonDocument> SendAsync(HttpClient client, HttpRequestMessage request, CancellationToken token,
+        bool showRemoteError = true)
+    {
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        using var stream = await response.Content.ReadAsStreamAsync(token);
+        using var data = new MemoryStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = await stream.ReadAsync(buffer, token)) != 0)
+        {
+            if (data.Length + read > MaxReplyBytes) throw new InvalidDataException("La respuesta supera el límite de Dinter.");
+            data.Write(buffer, 0, read);
+        }
+        if (!response.IsSuccessStatusCode)
+        {
+            string message = UiText.Format("AuthoringHttpError", (int)response.StatusCode);
+            if (showRemoteError)
+            {
+                try { using var error = JsonDocument.Parse(data.ToArray()); message = Error(error.RootElement, message); }
+                catch (JsonException) { }
+            }
+            throw new HttpRequestException(message, null, response.StatusCode);
+        }
+        try { return JsonDocument.Parse(data.ToArray()); }
+        catch (JsonException error) { throw new InvalidDataException("El proveedor no devolvió JSON válido.", error); }
+    }
+}

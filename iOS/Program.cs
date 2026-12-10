@@ -1,3 +1,6 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.iOS;
 using AVFoundation;
 using AVKit;
@@ -20,12 +23,77 @@ internal static class Program
 }
 
 [Register(nameof(AppDelegate))]
-public sealed class AppDelegate : AvaloniaAppDelegate<IosReaderApp>
+public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
 {
+    public event EventHandler<ActivatedEventArgs>? Activated;
+    public event EventHandler<ActivatedEventArgs>? Deactivated;
+
+    public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
+    {
+        AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
+        return true;
+    }
+
+    internal void OnForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
+    internal void OnBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
+}
+
+[Register(nameof(DinterSceneDelegate))]
+public sealed class DinterSceneDelegate : UIWindowSceneDelegate
+{
+    private AvaloniaView? _view;
+    private static AppDelegate? App => UIApplication.SharedApplication.Delegate as AppDelegate;
+
+    public override UIWindow? Window { get; set; }
+
+    public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
+    {
+        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content }) return;
+        var view = new AvaloniaView { Content = content };
+        var controller = new DefaultAvaloniaViewController { View = view };
+        view.InitWithController(controller);
+        _view = view;
+        Window = new UIWindow(windowScene) { RootViewController = controller };
+        Window.MakeKeyAndVisible();
+        _ = OpenDocumentsAsync(connectionOptions.UrlContexts);
+    }
+
+    public override void OpenUrlContexts(UIScene scene, NSSet<UIOpenUrlContext> urlContexts) =>
+        _ = OpenDocumentsAsync(urlContexts);
+
+    public override void WillEnterForeground(UIScene scene) => App?.OnForeground();
+    public override void DidEnterBackground(UIScene scene) => App?.OnBackground();
+
+    public override void DidDisconnect(UIScene scene)
+    {
+        if (_view is not null)
+        {
+            _view.Content = null;
+            _view.Dispose();
+        }
+        _view = null;
+        Window = null;
+    }
+
+    private static async Task OpenDocumentsAsync(NSSet<UIOpenUrlContext> contexts)
+    {
+        if (Application.Current is not IosReaderApp reader) return;
+        foreach (var item in contexts)
+        {
+            var url = item.Url;
+            if (!url.IsFileUrl || url.Path is not { } path || !Contract.IsDocumentPath(path)) continue;
+            bool scoped = url.StartAccessingSecurityScopedResource();
+            try { await reader.OpenFromSceneAsync(path); }
+            finally { if (scoped) url.StopAccessingSecurityScopedResource(); }
+        }
+    }
 }
 
 public sealed class IosReaderApp : ReaderApp
 {
+    internal Control? MainView => WorkspaceView;
+    internal Task OpenFromSceneAsync(string path) => OpenDocumentInSingleViewAsync(path);
+
     protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);
 
     private static UIViewController? Presenter()

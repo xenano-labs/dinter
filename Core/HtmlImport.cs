@@ -16,7 +16,11 @@ public static partial class HtmlImport
 {
     private const int MaxDepth = 64;
 
-    public static ImportedHtml Read(string source)
+    public static ImportedHtml Read(string source) => Read(source, preserveNavigation: false);
+
+    internal static ImportedHtml ReadForAuthoring(string source) => Read(source, preserveNavigation: true);
+
+    private static ImportedHtml Read(string source, bool preserveNavigation)
     {
         var input = new FileInfo(source);
         Contract.Need(input.Length <= 4 * 1024 * 1024, UiText.Get("HtmlTooLarge"));
@@ -26,6 +30,7 @@ public static partial class HtmlImport
         var styles = new HtmlStyles(html, input.DirectoryName!);
         var conversion = new Conversion(input.DirectoryName!, styles);
         conversion.DiscoverTabs(html);
+        if (preserveNavigation) conversion.DiscoverPages(html);
         if (html.QuerySelector("style,link[rel~=stylesheet],[style]") is not null)
             conversion.Notices.Add(UiText.Get("ImportStyles"));
         if (html.QuerySelector("script,[onclick],[onload],form,input,button,select,iframe,canvas,audio,object,embed,svg") is not null)
@@ -36,10 +41,9 @@ public static partial class HtmlImport
         if (title.Length == 0) title = Path.GetFileNameWithoutExtension(source);
         Block[] blocks = html.Body is null ? [] : conversion.Blocks(html.Body).ToArray();
         Contract.Need(blocks.Length != 0, UiText.Get("NoImportableElements"));
-        string? background = styles.For(html.Body)?.Background ?? styles.For(html.DocumentElement)?.Background;
         var document = new Document(Contract.Format, Contract.Version, title,
-            [new Page("contenido", title, blocks, background is null ? null : new BlockStyle(Background: background),
-                HideTitle: html.Body?.QuerySelector("h1") is not null)],
+            conversion.FinishPages(new Page("contenido", title, blocks, conversion.PageBackground(html.Body ?? html.DocumentElement),
+                HideTitle: html.Body?.QuerySelector("h1") is not null)),
             conversion.Data.Count == 0 ? null : conversion.Data);
         return new ImportedHtml(document, conversion.Assets, conversion.Notices.Order(StringComparer.Ordinal).ToArray());
     }
@@ -64,6 +68,64 @@ public static partial class HtmlImport
         private int _imageBytes;
         private readonly HashSet<IElement> _tabPanels = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<IElement, (IElement Tab, IElement Panel)[]> _tabLists = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<string, IElement> _targets = new(StringComparer.Ordinal);
+        private readonly Dictionary<IElement, string> _pageIds = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<IElement, Page> _pages = new(ReferenceEqualityComparer.Instance);
+
+        internal void DiscoverPages(IDocument document)
+        {
+            var anchors = document.QuerySelectorAll("a[href^='#']");
+            if (anchors.Length == 0) return;
+            var elements = new Dictionary<string, IElement>(StringComparer.Ordinal);
+            foreach (IElement element in document.QuerySelectorAll("[id]"))
+                if (!string.IsNullOrEmpty(element.Id)) elements.TryAdd(element.Id, element);
+            var ids = new HashSet<string>(StringComparer.Ordinal) { "contenido" };
+            var nextSuffix = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (IElement anchor in anchors)
+            {
+                string fragment = Uri.UnescapeDataString(anchor.GetAttribute("href")!.Trim()[1..]);
+                if (_targets.ContainsKey(fragment) || !elements.TryGetValue(fragment, out var target) ||
+                    target.ParentElement is null || target.Closest("[hidden], [role=tabpanel], details, table, ul, ol") is not null ||
+                    !(HeadingLevel(target) < 7 || target.LocalName is "section" or "article" or "div")) continue;
+                string baseId = new(fragment.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-').ToArray());
+                string id = baseId;
+                if (!ids.Add(id))
+                {
+                    int suffix = nextSuffix.GetValueOrDefault(baseId, 2);
+                    do { id = $"{baseId}-{suffix++}"; } while (!ids.Add(id));
+                    nextSuffix[baseId] = suffix;
+                }
+                _targets.Add(fragment, target);
+                _pageIds.Add(target, id);
+            }
+        }
+
+        internal BlockStyle? PageBackground(IElement? element)
+        {
+            for (; element is not null; element = element.ParentElement)
+                if (styles.For(element)?.Background is { } color) return new BlockStyle(Background: color);
+            return null;
+        }
+
+        internal Page[] FinishPages(Page index)
+        {
+            if (_targets.Count == 0) return [index];
+            var pages = new[] { index }.Concat(_targets.Values.Where(_pages.ContainsKey).Select(target => _pages[target])).ToArray();
+            var ids = pages.Select(page => page.Id).ToHashSet(StringComparer.Ordinal);
+            Block Resolve(Block block)
+            {
+                if (block.Page is { } id && !ids.Contains(id))
+                {
+                    Notices.Add(UiText.Get("SkippedLink"));
+                    return new Block("text", Text: block.Title, Style: block.Style);
+                }
+                return block.Blocks is { } children ? block with { Blocks = children.Select(Resolve).ToArray() } : block;
+            }
+            return pages.Select(page => page with { Blocks = page.Blocks.Select(Resolve).ToArray() }).ToArray();
+        }
+
+        private static int HeadingLevel(IElement element) => element.LocalName is "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
+            ? element.LocalName[1] - '0' : 7;
 
         internal void DiscoverTabs(IDocument document)
         {
@@ -83,7 +145,34 @@ public static partial class HtmlImport
         internal IEnumerable<Block> Blocks(IElement parent, int depth = 0)
         {
             Contract.Need(depth <= MaxDepth, UiText.Get("HtmlStructureTooLarge"));
-            return parent.ChildNodes.SelectMany(node => Convert(node, depth));
+            INode[] nodes = parent.ChildNodes.ToArray();
+            return Flow(nodes, 0, nodes.Length, depth);
+        }
+
+        private IEnumerable<Block> Flow(INode[] nodes, int start, int end, int depth)
+        {
+            for (int i = start; i < end; i++)
+            {
+                if (nodes[i] is not IElement element || !_pageIds.TryGetValue(element, out string? id))
+                {
+                    foreach (Block block in Convert(nodes[i], depth)) yield return block;
+                    continue;
+                }
+
+                int level = HeadingLevel(element);
+                int next = i + 1;
+                if (level < 7)
+                    while (next < end && (nodes[next] is not IElement sibling ||
+                        (HeadingLevel(sibling) > level && !(HeadingLevel(sibling) == 7 && _pageIds.ContainsKey(sibling))))) next++;
+                Block[] content = Convert(element, depth).Concat(Flow(nodes, i + 1, next, depth)).ToArray();
+                i = next - 1;
+                if (content.Length == 0) continue;
+                string title = level < 7 ? Plain(element) : Clean(element.QuerySelector("h1,h2,h3,h4,h5,h6")?.TextContent ?? "");
+                if (title.Length == 0) title = element.Id ?? id;
+                var background = PageBackground(level < 7 ? element.ParentElement : element);
+                _pages[element] = new Page(id, title, content, background, HideTitle: true);
+                yield return new Block("link", Title: title, Page: id);
+            }
         }
 
         private IEnumerable<Block> Convert(INode node, int depth)
@@ -143,6 +232,8 @@ public static partial class HtmlImport
                 case "ul": case "ol":
                     bool ordered = element.LocalName == "ol";
                     var items = element.Children.Where(e => e.LocalName == "li").ToArray();
+                    if (_targets.Count > 0 && element.QuerySelectorAll("a[href^='#']").Any(anchor => PageLink(anchor) is not null))
+                        return LinkedList(element, items, ordered, depth);
                     var list = string.Join("\n", items.Select((item, index) =>
                         (ordered ? $"{index + 1}. " : "• ") + Plain(item)));
                     return list.Length == 0 ? [] :
@@ -157,6 +248,28 @@ public static partial class HtmlImport
                     return heading.Length == 0 ? [] : [new Block("text", Title: heading, Text: heading)];
                 default:
                     return Blocks(element, depth);
+            }
+        }
+
+        private IEnumerable<Block> LinkedList(IElement list, IElement[] items, bool ordered, int depth)
+        {
+            bool reversed = ordered && list.HasAttribute("reversed");
+            long number = int.TryParse(list.GetAttribute("start"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int start)
+                ? start : reversed ? items.Length : 1;
+            foreach (IElement item in items)
+            {
+                if (int.TryParse(item.GetAttribute("value"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)) number = value;
+                string marker = ordered ? FormattableString.Invariant($"{number}. ") : "• ";
+                number += reversed ? -1 : 1;
+                Block[] content = Blocks(item, depth).ToArray();
+                if (content.Length == 0) continue;
+                if (content[0] is { Type: "link", Title: { } title } link)
+                    content[0] = link with { Title = marker + title };
+                else if (content[0] is { Type: "text", Title: null, Text: { } text } prose)
+                    content[0] = prose with { Text = marker + text, Spans = prose.Spans is { } spans ? [new TextSpan(marker), .. spans] : null };
+                else
+                    yield return new Block("text", Text: marker.TrimEnd());
+                foreach (Block block in content) yield return block;
             }
         }
 
@@ -235,6 +348,7 @@ public static partial class HtmlImport
 
         private Block? Link(IElement anchor)
         {
+            if (PageLink(anchor) is { } pageLink) return pageLink;
             string target = anchor.GetAttribute("href")?.Trim() ?? "";
             if (Contract.TryWebLink(target, out var url))
             {
@@ -243,6 +357,14 @@ public static partial class HtmlImport
             }
             if (target.Length > 0) Notices.Add(UiText.Get("SkippedLink"));
             return null;
+        }
+
+        private Block? PageLink(IElement anchor)
+        {
+            string href = anchor.GetAttribute("href")?.Trim() ?? "";
+            if (!href.StartsWith('#') || !_targets.TryGetValue(Uri.UnescapeDataString(href[1..]), out var target)) return null;
+            string title = Plain(anchor);
+            return new Block("link", Title: title.Length == 0 ? target.Id : title, Page: _pageIds[target], Style: styles.For(anchor));
         }
 
         private Block[] Table(IElement element)

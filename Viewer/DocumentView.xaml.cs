@@ -28,6 +28,7 @@ public partial class DocumentView : UserControl, IDisposable
     private readonly Action<string> _openExternalLink;
     private readonly Func<OpenFileDialog, string?> _chooseSource;
     private readonly Func<string, string?> _choosePublishDestination;
+    private readonly AuthoringConnection _authoring;
     private Document? _document;
     private IReadOnlyDictionary<string, byte[]> _resources = new Dictionary<string, byte[]>();
     private ImportedHtml? _html;
@@ -40,16 +41,22 @@ public partial class DocumentView : UserControl, IDisposable
     private Action? _rebuild;
     private string? _fileName;
     private string? _savedName;
+    private string? _documentPath;
 
     public DocumentView() : this(OpenInBrowser) { }
 
+    internal DocumentView(AuthoringConnection connection) : this(OpenInBrowser, authoring: connection) { }
+
     internal DocumentView(Action<string> openExternalLink, Func<OpenFileDialog, string?>? chooseSource = null,
-        Func<string, string?>? choosePublishDestination = null)
+        Func<string, string?>? choosePublishDestination = null, AuthoringConnection? authoring = null)
     {
         _openExternalLink = openExternalLink;
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
+        _authoring = authoring ?? new AuthoringConnection();
         InitializeComponent();
+        _authoring.Changed += AuthoringChanged;
+        RefreshAuthoringAction();
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
@@ -59,6 +66,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
+        _authoring.Changed -= AuthoringChanged;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
     }
@@ -66,6 +74,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
         if (args.PropertyName != nameof(ReaderLanguage.Code)) return;
+        RefreshAuthoringAction();
         if (_document is null) { ShowWelcome(); return; }
         BuildNavigation();
         RefreshStatus();
@@ -115,6 +124,27 @@ public partial class DocumentView : UserControl, IDisposable
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
 
     private async void ImportHtml_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync(htmlOnly: true);
+
+    private void AuthoringChanged(object? sender, EventArgs e) => RefreshAuthoringAction();
+
+    private void RefreshAuthoringAction() =>
+        EditButton.Content = UiText.Get(_authoring.Provider is null ? "AuthoringConnect" : "AuthoringEditor");
+
+    private void Editor_Click(object sender, RoutedEventArgs args)
+    {
+        var owner = Window.GetWindow(this);
+        if (_authoring.Provider is null &&
+            new AuthoringConnectionWindow(_authoring) { Owner = owner }.ShowDialog() != true)
+            return;
+        new AuthoringWindow(_documentPath, _authoring) { Owner = owner }.ShowDialog();
+    }
+
+    internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources)
+    {
+        DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
+        Surface.RowDefinitions[0].Height = Surface.RowDefinitions[2].Height = new GridLength(0);
+        ShowDocument(document, resources, document.Title + Contract.Extension);
+    }
 
     internal async Task PickDocumentAsync(bool htmlOnly = false)
     {
@@ -191,6 +221,7 @@ public partial class DocumentView : UserControl, IDisposable
         _resources = resources;
         _html = html;
         _htmlSource = html is null ? null : path;
+        _documentPath = path;
         _session = new ReaderSession(document);
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
@@ -234,7 +265,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        OpenButton.IsEnabled = ImportButton.IsEnabled = PublishButton.IsEnabled = !busy;
+        OpenButton.IsEnabled = ImportButton.IsEnabled = PublishButton.IsEnabled = EditButton.IsEnabled = !busy;
     }
 
     private string? ChoosePublishDestination(string source)

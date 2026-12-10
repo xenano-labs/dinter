@@ -1,10 +1,10 @@
 # Dinter para iOS
 
-Visor de archivos `.dint` para iPhone y iPad. Usa el mismo lector que la edición de macOS y Linux. Incluye la declaración del tipo de documento para abrirlo desde Archivos y el selector **Abrir documento** dentro de la aplicación.
+Lector de archivos `.dint` para iPhone y iPad. Abre desde Archivos los documentos creados en el editor de Dinter o con herramientas externas. Comparte el lector con macOS y Linux y usa la versión de producto definida en [Directory.Build.props](../Directory.Build.props).
 
 ## Compilar en un Mac
 
-Instala el SDK de .NET 11 y la versión de Xcode compatible con la carga de trabajo de iOS. Ejecuta los comandos desde esta carpeta.
+Instala el SDK de .NET 11 y Xcode 27.2. El conjunto de cargas de trabajo se fija en [global.json](global.json). Si tienes varias versiones de Xcode, selecciona 27.2 para la compilación. CI usa la imagen de Xcode 27 para Apple Silicon. Ejecuta los comandos desde esta carpeta.
 
 ```sh
 dotnet workload restore Dinter.iOS.csproj

@@ -6,6 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      DINTER_ANDROID_KEYSTORE_BASE64:
+        required: false
+      DINTER_ANDROID_KEY_ALIAS:
+        required: false
+      DINTER_ANDROID_STORE_PASSWORD:
+        required: false
+      DINTER_ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -43,7 +52,7 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: Windows x64
+    name: Windows x64 # Required status check on main.
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -52,13 +61,28 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
-      - run: dotnet publish Unified/Unified.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o output/windows
-      - run: Copy-Item output/windows/Dinter.exe output/windows/Dinter-Windows-x64-Setup.exe
+      - run: ./scripts/Build-Windows.ps1 -Output output/windows -Verify
+      - name: Verify the MSIX preview package
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'dinter-portable-msix'
+          Expand-Archive -LiteralPath 'output/windows/Dinter-Windows-x64-portable.zip' -DestinationPath $stage
+          [xml]$settings = Get-Content -Raw -LiteralPath 'Directory.Build.props'
+          $version = $settings.Project.PropertyGroup.DinterVersion + '.0'
+          ./Desktop/WindowsStore/pack.ps1 -Application (Join-Path $stage 'Dinter.exe') -Output 'output/windows/verification/Dinter-Windows-x64-preview.msix' -Identity Dinter.Preview -Publisher 'CN=Dinter Preview' -PublisherDisplayName 'Dinter Preview' -PackageVersion $version
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-x64
-          path: output/windows/Dinter-Windows-x64-Setup.exe
+          path: |
+            output/windows/Dinter-Windows-x64-Setup.exe
+            output/windows/Dinter-Windows-x64-portable.zip
           if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-verification
+          path: output/windows/verification
+          if-no-files-found: ignore
 
   desktop:
     name: Desktop ${{ matrix.runtime }}
@@ -100,7 +124,7 @@ jobs:
           if-no-files-found: error
 
   android:
-    name: Android compile
+    name: Android compile # Required status check on main.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -117,13 +141,73 @@ jobs:
         run: dotnet workload restore
       - working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
-      - working-directory: Android
-        run: dotnet build -c Release -p:DinterAndroidBeta=true
+      - name: Build and verify an installable preview APK
+        working-directory: Android
+        shell: bash
+        run: |
+          publish="$RUNNER_TEMP/android-preview"
+          dotnet publish -c Release -p:DinterAndroidPreview=true -p:AndroidPackageFormats=apk -o "$publish"
+          apk="$publish/app.dinter.reader.preview-Signed.apk"
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$signer" verify "$apk"
+          badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
+          grep -F "package: name='app.dinter.reader.preview'" <<< "$badging"
+          mkdir -p ../output/android-preview
+          cp -- "$apk" ../output/android-preview/Dinter-Android-preview.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-verification
+          path: output/android-preview/Dinter-Android-preview.apk
+          if-no-files-found: error
+      - name: Sign the tagged beta APK with its existing key
+        if: github.ref_type == 'tag'
+        id: android-signing
+        working-directory: Android
+        env:
+          DINTER_ANDROID_KEYSTORE_BASE64: ${{ secrets.DINTER_ANDROID_KEYSTORE_BASE64 }}
+          DINTER_ANDROID_KEY_ALIAS: ${{ secrets.DINTER_ANDROID_KEY_ALIAS }}
+          DINTER_ANDROID_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_STORE_PASSWORD }}
+          DINTER_ANDROID_KEY_PASSWORD: ${{ secrets.DINTER_ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -z "$DINTER_ANDROID_KEYSTORE_BASE64" && -z "$DINTER_ANDROID_KEY_ALIAS" &&
+                -z "$DINTER_ANDROID_STORE_PASSWORD" && -z "$DINTER_ANDROID_KEY_PASSWORD" ]]; then
+            echo 'Android release signing is not configured. This run will not publish an APK.'
+            exit 0
+          fi
+          : "${DINTER_ANDROID_KEYSTORE_BASE64:?Missing Android signing keystore}"
+          : "${DINTER_ANDROID_KEY_ALIAS:?Missing Android signing alias}"
+          : "${DINTER_ANDROID_STORE_PASSWORD:?Missing Android store password}"
+          : "${DINTER_ANDROID_KEY_PASSWORD:?Missing Android key password}"
+          key="$(mktemp "$RUNNER_TEMP/dinter-android.XXXXXX")"
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s' "$DINTER_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
+          publish="$RUNNER_TEMP/android-signed"
+          dotnet publish -c Release -p:DinterAndroidBeta=true -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true \
+            "-p:AndroidSigningKeyStore=$key" "-p:AndroidSigningKeyAlias=$DINTER_ANDROID_KEY_ALIAS" \
+            -p:AndroidSigningStorePass=env:DINTER_ANDROID_STORE_PASSWORD -p:AndroidSigningKeyPass=env:DINTER_ANDROID_KEY_PASSWORD -o "$publish"
+          shopt -s nullglob
+          files=("$publish"/*-Signed.apk)
+          [[ ${#files[@]} -eq 1 ]]
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$signer" verify "${files[0]}"
+          mkdir -p ../output/android
+          cp -- "${files[0]}" ../output/android/Dinter-Android-beta.apk
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+      - if: steps.android-signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-beta-signed
+          path: output/android/Dinter-Android-beta.apk
+          if-no-files-found: error
 
   ios:
     name: iOS simulator
-    if: vars.DINTER_NATIVE_IOS == 'true'
-    runs-on: macos-latest
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -133,5 +217,66 @@ jobs:
           global-json-file: iOS/global.json
       - working-directory: iOS
         run: dotnet workload restore
-      - working-directory: iOS
-        run: dotnet build -c Debug -r iossimulator-arm64
+      - name: Build the simulator bundle
+        id: ios-bundle
+        working-directory: iOS
+        shell: bash
+        run: |
+          xcodebuild -version
+          dotnet build -c Release -r iossimulator-arm64 -p:EnableCodeSigning=true -p:CodesignKey=-
+          app="$(find bin/Release -name '*.app' -type d -prune -print -quit)"
+          test -n "$app"
+          version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
+          codesign --verify --deep --strict "$app"
+          mkdir -p ../output/ios-verification
+          ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
+          printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
+      - name: Install and launch in the simulator
+        shell: bash
+        env:
+          DINTER_IOS_BUNDLE: ${{ steps.ios-bundle.outputs.app }}
+        run: |
+          evidence="$PWD/output/ios-verification"
+          mkdir -p "$evidence"
+          device="$(xcrun simctl list devices available -j | jq -er '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"] | map(select(.name == "iPhone 17")) | first.udid')"
+          echo "Booting $device"
+          xcrun simctl boot "$device"
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          echo 'Installing Dinter'
+          xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
+          xcrun swiftc -o "$RUNNER_TEMP/verify-dinter-reader" scripts/Verify-iOS-Screenshot.swift
+          for attempt in 1 2 3; do
+            if launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader 2>&1)"; then
+              echo "$launch"
+              pid="${launch##*: }"
+              for frame in 1 2 3 4 5; do
+                sleep 5
+                if ! kill -0 "$pid"; then
+                  echo 'Dinter exited after launch.'
+                  break
+                fi
+                xcrun simctl io "$device" screenshot "$evidence/inicio.png"
+                if "$RUNNER_TEMP/verify-dinter-reader" "$evidence/inicio.png"; then exit 0; fi
+              done
+            else
+              echo "$launch"
+              # Work around CoreSimulator occasionally losing the process handle (dotnet/macios#26516).
+              if [[ "$launch" == *'NSPOSIXErrorDomain, code=3'* && "$attempt" -lt 3 ]]; then
+                sleep 5
+                continue
+              fi
+            fi
+            tail -100 "$evidence/stdout.txt" "$evidence/stderr.txt" || true
+            gtimeout 25s xcrun simctl spawn "$device" log show --last 3m --style compact \
+              --predicate 'process == "Dinter.iOS" OR eventMessage CONTAINS[c] "app.dinter.reader"' > "$evidence/simulator.log" || true
+            tail -100 "$evidence/simulator.log"
+            exit 1
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && steps.ios-bundle.outcome == 'success'
+        with:
+          name: ios-verification
+          path: output/ios-verification/
+          if-no-files-found: error

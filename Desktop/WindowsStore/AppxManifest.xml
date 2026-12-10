@@ -15,7 +15,7 @@
   <Resources><Resource Language="en"/><Resource Language="es"/></Resources>
   <Applications>
     <Application Id="Dinter" Executable="Dinter.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Dinter" Description="Interactive document reader"
+      <uap:VisualElements DisplayName="Dinter" Description="Interactive document editor and reader"
                           Square150x150Logo="Assets\Square150.png" Square44x44Logo="Assets\Square44.png"
                           BackgroundColor="transparent"/>
       <Extensions>

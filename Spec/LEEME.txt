@@ -1,8 +1,13 @@
 Dinter · formato .dint, versión 1
 
-1. Ejecuta Instalar-Visualizador.exe en Windows x64 y pulsa Instalar.
+1. Ejecuta Dinter-Windows-x64-Setup.exe en Windows x64 y pulsa Instalar.
 2. Abre un archivo .dint. También se admiten los ejemplos antiguos .dinter.
 3. Usa el menú lateral, los desplegables, la búsqueda y la comparación.
+
+En Windows, pulsa Conectar IA y elige un modelo local de Ollama para
+abrir el editor. Puedes empezar con HTML o con una consulta en el chat,
+revisar las páginas, probar la vista previa y guardar un .dint validado.
+La skill y el esquema se incluyen con el editor.
 
 Para ver una página guardada como .html o .htm, selecciónala desde
 Abrir documento o Abrir HTML, o arrástrala a la ventana de Dinter.

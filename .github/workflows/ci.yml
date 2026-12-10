@@ -62,6 +62,14 @@ jobs:
         with:
           global-json-file: global.json
       - run: ./scripts/Build-Windows.ps1 -Output output/windows -Verify
+      - name: Verify the MSIX preview package
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'dinter-portable-msix'
+          Expand-Archive -LiteralPath 'output/windows/Dinter-Windows-x64-portable.zip' -DestinationPath $stage
+          [xml]$settings = Get-Content -Raw -LiteralPath 'Directory.Build.props'
+          $version = $settings.Project.PropertyGroup.DinterVersion + '.0'
+          ./Desktop/WindowsStore/pack.ps1 -Application (Join-Path $stage 'Dinter.exe') -Output 'output/windows/verification/Dinter-Windows-x64-preview.msix' -Identity Dinter.Preview -Publisher 'CN=Dinter Preview' -PublisherDisplayName 'Dinter Preview' -PackageVersion $version
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-x64
@@ -133,8 +141,24 @@ jobs:
         run: dotnet workload restore
       - working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
-      - working-directory: Android
-        run: dotnet build -c Release -p:DinterAndroidBeta=true
+      - name: Build and verify an installable preview APK
+        working-directory: Android
+        shell: bash
+        run: |
+          publish="$RUNNER_TEMP/android-preview"
+          dotnet publish -c Release -p:DinterAndroidPreview=true -p:AndroidPackageFormats=apk -o "$publish"
+          apk="$publish/app.dinter.reader.preview-Signed.apk"
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$signer" verify "$apk"
+          badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
+          grep -F "package: name='app.dinter.reader.preview'" <<< "$badging"
+          mkdir -p ../output/android-preview
+          cp -- "$apk" ../output/android-preview/Dinter-Android-preview.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-verification
+          path: output/android-preview/Dinter-Android-preview.apk
+          if-no-files-found: error
       - name: Sign the tagged beta APK with its existing key
         if: github.ref_type == 'tag'
         id: android-signing
@@ -179,7 +203,7 @@ jobs:
 
   ios:
     name: iOS simulator
-    if: vars.DINTER_NATIVE_IOS == 'true'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -190,5 +214,19 @@ jobs:
           global-json-file: iOS/global.json
       - working-directory: iOS
         run: dotnet workload restore
-      - working-directory: iOS
-        run: dotnet build -c Debug -r iossimulator-arm64
+      - name: Build and verify the simulator bundle
+        working-directory: iOS
+        shell: bash
+        run: |
+          dotnet build -c Debug -r iossimulator-arm64 -p:EnableCodeSigning=false
+          app="$(find bin/Debug -name '*.app' -type d -prune -print -quit)"
+          test -n "$app"
+          version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
+          mkdir -p ../output/ios-verification
+          ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-verification
+          path: output/ios-verification/Dinter-iOS-simulator.zip
+          if-no-files-found: error

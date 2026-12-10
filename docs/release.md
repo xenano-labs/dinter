@@ -48,6 +48,10 @@ Las compilaciones de etiquetas adjuntan el APK beta si el repositorio tiene conf
 
 ## Release assets · Archivos de publicación
 
+CI also builds a Windows MSIX with a preview identity, an installable Android preview APK with its own application ID, and an iOS simulator app on pull requests. These verification artifacts are kept outside the public release. The Store and device distribution builds use their own identities and signing configuration.
+
+CI también construye un MSIX de Windows con identidad de prueba, un APK de Android instalable con identificador propio y una aplicación de simulador iOS en los pull requests. Estos artefactos de verificación quedan fuera de la release pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
+
 The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the public assets and checksums. Verification output is available in CI separately.
 
 El [workflow de publicación](../.github/workflows/release.yml) comprueba que la etiqueta corresponde a la versión del producto y sale de `main`, ejecuta CI y prepara un borrador de release con los archivos de distribución y sus sumas. Los informes de verificación quedan aparte en CI.

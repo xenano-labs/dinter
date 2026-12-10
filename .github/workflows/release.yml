@@ -43,7 +43,7 @@ jobs:
       - name: Record asset hashes
         run: |
           mkdir release
-          find artifacts -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.zip' -o -name '*.dint' -o -name '*.apk' \) -not -path 'artifacts/windows-verification/*' -exec cp --no-clobber -- {} release/ \;
+          find artifacts -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.zip' -o -name '*.dint' -o -name '*.apk' \) -not -path 'artifacts/*-verification/*' -exec cp --no-clobber -- {} release/ \;
           cd release
           shopt -s nullglob
           assets=(*.exe *.deb *.zip *.dint *.apk)

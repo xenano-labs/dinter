@@ -18,5 +18,9 @@
     <ApplicationId>app.dinter.reader.beta</ApplicationId>
     <ApplicationTitle>Dinter Beta</ApplicationTitle>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(DinterAndroidPreview)' == 'true'">
+    <ApplicationId>app.dinter.reader.preview</ApplicationId>
+    <ApplicationTitle>Dinter Preview</ApplicationTitle>
+  </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
 </Project>

@@ -15,9 +15,21 @@ if (@($PackageVersion.Split('.') | Where-Object { [int]$_ -gt 65535 }).Count -gt
 }
 if (!$MakeAppx) {
     $sdk = Join-Path (Get-Item Env:'ProgramFiles(x86)').Value 'Windows Kits/10/bin'
-    $MakeAppx = Get-ChildItem -LiteralPath $sdk -Directory | Where-Object Name -Match '^\d+\.\d+\.\d+\.\d+$' |
-        Sort-Object { [Version]$_.Name } -Descending | ForEach-Object { Join-Path $_.FullName 'x64/makeappx.exe' } |
-        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (Test-Path -LiteralPath $sdk -PathType Container) {
+        $MakeAppx = Get-ChildItem -LiteralPath $sdk -Directory | Where-Object Name -Match '^\d+\.\d+\.\d+\.\d+$' |
+            Sort-Object { [Version]$_.Name } -Descending | ForEach-Object { Join-Path $_.FullName 'x64/makeappx.exe' } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    }
+}
+if (!$MakeAppx) {
+    $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget/packages' }
+    $buildTools = Join-Path $cache 'microsoft.windows.sdk.buildtools'
+    if (Test-Path -LiteralPath $buildTools -PathType Container) {
+        $MakeAppx = Get-ChildItem -LiteralPath $buildTools -Recurse -Filter 'makeappx.exe' -File |
+            Where-Object { $_.Directory.Name -eq 'x64' } |
+            Sort-Object { $_.VersionInfo.FileVersionRaw } -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
 }
 if (!$MakeAppx) { throw 'MakeAppx.exe was not found. Install the Windows SDK or pass -MakeAppx.' }
 
@@ -48,6 +60,26 @@ try {
 
     & $MakeAppx pack /d $staging.FullName /p $destination /o
     if ($LASTEXITCODE -ne 0) { throw "MakeAppx failed with exit code $LASTEXITCODE." }
+    $package = [IO.Compression.ZipFile]::OpenRead($destination)
+    try {
+        $entry = $package.GetEntry('Dinter.exe')
+        if ($null -eq $entry) { throw 'The packaged application is missing.' }
+        $bytes = $entry.Open()
+        try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) }
+        finally { $bytes.Dispose() }
+        if ($hash -ne (Get-FileHash -LiteralPath $Application -Algorithm SHA256).Hash) {
+            throw 'The packaged application differs from the verified executable.'
+        }
+        $entry = $package.GetEntry('AppxManifest.xml')
+        if ($null -eq $entry) { throw 'The packaged manifest is missing.' }
+        $reader = [IO.StreamReader]::new($entry.Open())
+        try { [xml]$packed = $reader.ReadToEnd() }
+        finally { $reader.Dispose() }
+        $actual = $packed.Package.Identity
+        if ($actual.Name -ne $Identity -or $actual.Publisher -ne $Publisher -or $actual.Version -ne $PackageVersion) {
+            throw 'The packaged manifest does not match the requested identity and version.'
+        }
+    } finally { $package.Dispose() }
 } finally {
     $stagingPath = (Resolve-Path -LiteralPath $staging.FullName).Path
     $temporaryRoot = [IO.Path]::TrimEndingDirectorySeparator((Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path)

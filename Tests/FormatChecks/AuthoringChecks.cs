@@ -54,12 +54,24 @@ internal static class AuthoringChecks
             using (var ollama = new HttpClient(new Stub(async request =>
             {
                 if (request.RequestUri!.AbsolutePath == "/api/show")
-                    return Json(new { capabilities = new[] { "completion" } });
+                    return Json(new
+                    {
+                        capabilities = new[] { "completion", "thinking" },
+                        model_info = new Dictionary<string, object>
+                        {
+                            ["general.architecture"] = "test",
+                            ["test.context_length"] = 12_288
+                        }
+                    });
                 Require(request.RequestUri!.AbsolutePath == "/api/chat", "Ollama native chat route");
                 using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
                 Require(body.RootElement.GetProperty("model").GetString() == "test-model", "The chosen Ollama model is used");
+                Require(body.RootElement.GetProperty("options").GetProperty("num_ctx").GetInt32() is >= 8192 and <= 12_288 &&
+                    !body.RootElement.GetProperty("think").GetBoolean(), "Authoring reserves enough context without a separate reasoning response");
                 Require(body.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!.Contains("Dinter documents", StringComparison.Ordinal),
                     "The built-in skill is sent to Ollama as system instructions");
+                Require(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!.Contains("Sección", StringComparison.Ordinal),
+                    "The model sees the source text without unnecessary escapes");
                 return Json(new { message = new { content = reply } });
             })))
             {

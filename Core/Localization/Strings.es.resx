@@ -680,4 +680,7 @@
   <data name="AuthoringLocalEndpoint" xml:space="preserve">
     <value>Usa una dirección local del proveedor, con puerto y sin ruta.</value>
   </data>
+  <data name="AuthoringOllamaTruncated" xml:space="preserve">
+    <value>Ollama agotó el contexto del modelo. Prueba con menos contenido o con un modelo que admita un contexto mayor.</value>
+  </data>
 </root>

@@ -16,13 +16,13 @@ Dinter 2.1 can create, edit and save documents on Windows, Linux, macOS, Android
 
 | Platform | Edition and download |
 |---|---|
-| Windows x64 | EXE installer and portable ZIP |
-| Linux | amd64 and arm64 DEB packages |
-| macOS | Apple Silicon and Intel apps |
-| 64-bit Android 8 and later | Preview APK that installs separately |
-| iOS and iPadOS | [Build and sign on a Mac](iOS/README.md) |
+| Windows x64 | [2.1 editor, EXE installer and portable ZIP](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404458247) |
+| Linux | 2.1 editor, [amd64 DEB](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404538373) and [arm64 DEB](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16405716392) |
+| macOS | 2.1 editor, [Intel](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404368422) and [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404733281). The Apple Silicon launch test is pending. |
+| 64-bit Android 8 and later | [2.1 preview editor, APK that installs separately](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404198615) |
+| iOS and iPadOS | [Build and sign on a Mac](iOS/README.md). Device distribution requires Apple signing. |
 
-Preview packages are built in [GitHub Actions](https://github.com/xenano-labs/dinter/actions/workflows/ci.yml). You can also follow the [build guide](docs/release.md). [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) contains the previous reader.
+Preview downloads require a GitHub sign-in and expire on 10 March 2027. You can also follow the [build guide](docs/release.md). [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) contains the previous reader.
 
 ## Create your first interactive document
 

@@ -42,9 +42,9 @@ Usa `linux-arm64` con el destino `arm64` para el DEB ARM, u `osx-x64` con el des
 
 ## Mobile readers · Lectores móviles
 
-Android publishes under its existing application ID. Use the existing beta signing identity to upgrade a beta installation. For iOS, see the [build and signing instructions](../iOS/README.md).
+Android publishes under its existing application ID. Use the existing beta signing identity to upgrade a beta installation. The Android preview uses a separate application ID. For iOS and iPadOS, see the [build and signing instructions](../iOS/README.md).
 
-Android conserva su identificador de aplicación. Usa la identidad de firma de la beta existente para actualizar una instalación beta. Para iOS, consulta [la compilación y firma](../iOS/README.md).
+Android conserva su identificador de aplicación. Usa la identidad de firma de la beta existente para actualizar una instalación beta. La edición de prueba de Android usa un identificador separado. Para iOS y iPadOS, consulta [la compilación y firma](../iOS/README.md).
 
 Tagged CI builds publish the Android beta APK when the repository has all four signing secrets for the existing key: `DINTER_ANDROID_KEYSTORE_BASE64`, `DINTER_ANDROID_KEY_ALIAS`, `DINTER_ANDROID_STORE_PASSWORD` and `DINTER_ANDROID_KEY_PASSWORD`. The build verifies the APK signature before attaching it.
 
@@ -52,9 +52,9 @@ Las compilaciones de etiquetas adjuntan el APK beta si el repositorio tiene conf
 
 ## Release assets · Archivos de publicación
 
-CI also builds a Windows MSIX with a preview identity, an installable Android preview APK with its own application ID, and an iOS simulator app on pull requests. These verification artifacts are kept outside the public release. The Store and device distribution builds use their own identities and signing configuration.
+CI installs each Linux DEB and runs the editor from each unpacked macOS app. It verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity, an installable Android preview APK with its own application ID, and an iOS simulator app on pull requests. The simulator verifies the same editor workflow. These verification artifacts are kept outside the public release. The Store and device distribution builds use their own identities and signing configuration.
 
-CI también construye un MSIX de Windows con identidad de prueba, un APK de Android instalable con identificador propio y una aplicación de simulador iOS en los pull requests. Estos artefactos de verificación quedan fuera de la release pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
+CI instala cada DEB de Linux y ejecuta el editor de cada aplicación de macOS tras extraerla. Comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba, un APK de Android instalable con identificador propio y una aplicación de simulador iOS en los pull requests. El simulador verifica el mismo flujo de edición. Estos artefactos de verificación quedan fuera de la publicación pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
 
 The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the public assets and checksums. Verification output is available in CI separately.
 

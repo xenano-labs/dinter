@@ -2,9 +2,9 @@
 
 # Create and read Dinter documents with an LLM
 
-## Author in the Windows editor
+## Author in the Dinter editor
 
-1. Open an empty tab with **+**. Select **Connect AI**, or **AI editor** if a provider is already connected.
+1. Open an empty tab with **+**. On Windows, select **Connect AI** or **AI editor** if a provider is already connected. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** and connect a provider there when you need AI assistance.
 2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Attach the data or images you want to use, then select **Send**.
 3. Edit the draft in **Content** and try its interactions in **Preview**. Select **Save .dint** to validate and package it.
 
@@ -12,7 +12,9 @@
 
 Choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
 
-For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. Dinter stores it in Windows Credential Manager for the current Windows user on this computer when you connect. You can leave the field empty to reuse it or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
+For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. After connecting, Dinter keeps it locally in Windows Credential Manager, the Apple Keychain, Android Keystore-protected storage or Linux Secret Service. On Linux, the desktop keyring must be available. Leave the field empty to reuse the key or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
+
+On Linux, macOS, Android, iOS and iPadOS, you can also point Dinter at a trusted HTTPS Ollama server on another machine. The catalogue shows models installed on that server.
 
 When you select **Send**, the editor shares your request, the built-in skill, the schema and the document context, including text attachments. You can attach HTML, TXT, Markdown, CSV, JSON, PNG and JPEG. Select **Send attached images to the model** to share image bytes with a model that can analyse them. Images inserted from local files travel inside the `.dint` and can be viewed offline.
 

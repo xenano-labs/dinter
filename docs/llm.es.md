@@ -2,9 +2,9 @@
 
 # Crear y leer documentos Dinter con un LLM
 
-## Crea desde el editor de Windows
+## Crea desde el editor de Dinter
 
-1. Abre una pestaña vacía con **+**. Pulsa **Conectar IA**, o **Editor con IA** si ya tienes un proveedor conectado.
+1. Abre una pestaña vacía con **+**. En Windows, pulsa **Conectar IA** o **Editor con IA** si ya tienes un proveedor conectado. En Linux, macOS, Android, iOS y iPadOS, abre **Editor con IA** y conecta allí un proveedor cuando necesites asistencia.
 2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Adjunta los datos o las imágenes que quieras usar y pulsa **Enviar**.
 3. Edita el borrador en **Contenido** y prueba sus interacciones en **Vista previa**. Pulsa **Guardar .dint** para validarlo y empaquetarlo.
 
@@ -12,7 +12,9 @@
 
 Elige Ollama, OpenAI, Anthropic o Google Gemini. **Automático** elige un modelo del catálogo del proveedor al conectar. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama. Puedes cambiar de modelo desde esa lista.
 
-Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálogo de conexión. Al conectar, Dinter la guarda en el Administrador de credenciales para tu usuario de Windows en este equipo. Deja el campo en blanco para reutilizarla o pulsa **Olvidar clave** para borrarla. La conexión solo consulta el catálogo y la información del modelo.
+Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálogo de conexión. Tras conectar, Dinter la guarda localmente en el Administrador de credenciales de Windows, el llavero de Apple, el almacenamiento protegido por Android Keystore o Secret Service en Linux. En Linux, el llavero del escritorio debe estar disponible. Deja el campo en blanco para reutilizarla o pulsa **Olvidar clave** para borrarla. La conexión solo consulta el catálogo y la información del modelo.
+
+En Linux, macOS, Android, iOS y iPadOS, también puedes indicar la dirección HTTPS de un servidor Ollama de confianza en otro equipo. El catálogo muestra los modelos instalados en ese servidor.
 
 Al pulsar **Enviar**, el editor comparte con el modelo la petición, la skill, el esquema y el contexto del documento, incluidos los adjuntos de texto. Puedes adjuntar HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Marca **Enviar imágenes adjuntas al modelo** para compartir también los bytes de las imágenes con un modelo que pueda analizarlas. Las imágenes insertadas desde archivos locales viajan dentro del `.dint` y se pueden ver sin conexión.
 

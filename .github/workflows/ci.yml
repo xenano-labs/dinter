@@ -104,7 +104,7 @@ jobs:
             target: mac
             file: Dinter-macOS-Apple-Silicon.zip
           - runtime: osx-x64
-            runner: macos-15-intel
+            runner: macos-26-intel
             target: mac
             file: Dinter-macOS-Intel.zip
     steps:

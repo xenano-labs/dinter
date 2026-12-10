@@ -12,17 +12,17 @@ Dinter te permite crear con la riqueza de un sitio web, sin programar ni usar un
 
 ## Instalación por plataforma
 
-Descargas directas del lector de Dinter [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7).
+**Para crear y editar con IA, instala Dinter 2.1 en Windows x64.** El ZIP de GitHub contiene el instalador EXE y la edición portátil. Al abrir el editor, pulsa **Conectar IA** para elegir un proveedor.
 
-| Plataforma | Descarga |
+| Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Instalador EXE](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Windows-x64-Setup.exe) |
-| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-amd64.deb) · [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Linux-arm64.deb) |
-| macOS | [ZIP para Apple Silicon](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Apple-Silicon.zip) · [ZIP para Intel](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-macOS-Intel.zip) |
-| Android de 64 bits, Android 8 o posterior | [APK de la beta](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |
-| iOS y iPadOS | [Compilar y firmar en un Mac](iOS/README.md) |
+| Windows x64 | [Editor y lector 2.1 (.zip con instalador EXE)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400942565) |
+| Linux | Lector 2.1, [amd64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399679023) y [arm64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400343369) |
+| macOS | Lector 2.1, [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400368306) e [Intel](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399284266) |
+| Android de 64 bits, Android 8 o posterior | [Lector 2.1 de prueba (APK con instalación separada)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16401072693) · [Lector público Beta 0.1.7 (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |
+| iOS y iPadOS | Lector 2.1, [compilación y firma en un Mac](iOS/README.md) |
 
-El editor asistido de Dinter 2.1 está disponible en el código fuente. La [guía de compilación](docs/release.md) explica cómo generar su instalador EXE y su ZIP portátil para Windows.
+Las descargas 2.1 de GitHub Actions requieren iniciar sesión en GitHub y caducan el 10 de marzo de 2027. También puedes seguir la [guía de compilación](docs/release.md). Las descargas de la [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) corresponden al lector anterior.
 
 ## Crea tu primer documento interactivo
 

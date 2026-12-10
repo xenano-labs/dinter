@@ -12,11 +12,11 @@ Dinter gives you the richness of a website without writing code or using an IDE.
 
 ## Installation by platform
 
-**To create and edit with AI, install Dinter 2.1 on Windows x64.** The GitHub ZIP contains the EXE installer and portable edition. Open Dinter and select **Connect AI** to choose a provider.
+**To create and edit with AI, install Dinter 2.1.0 on Windows x64.** Run the EXE installer, then open Dinter and select **Connect AI** to choose a provider.
 
 | Platform | Edition and download |
 |---|---|
-| Windows x64 | [2.1 editor and reader (ZIP with EXE installer)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400942565) |
+| Windows x64 | [Download the Dinter 2.1.0 EXE installer](https://github.com/xenano-labs/dinter/releases/download/windows-2.1.0-preview/Dinter-Windows-x64-Setup-2.1.0.exe) |
 | Linux | 2.1 reader, [amd64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399679023) and [arm64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400343369) |
 | macOS | 2.1 reader, [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400368306) and [Intel](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399284266) |
 | 64-bit Android 8 and later | [2.1 preview reader (APK that installs separately)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16401072693) · [Public Beta 0.1.7 reader (APK)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |

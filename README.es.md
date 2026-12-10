@@ -12,11 +12,11 @@ Dinter te permite crear con la riqueza de un sitio web, sin programar ni usar un
 
 ## Instalación por plataforma
 
-**Para crear y editar con IA, instala Dinter 2.1 en Windows x64.** El ZIP de GitHub contiene el instalador EXE y la edición portátil. Al abrir el editor, pulsa **Conectar IA** para elegir un proveedor.
+**Para crear y editar con IA, instala Dinter 2.1.0 en Windows x64.** Ejecuta el instalador EXE y, al abrir Dinter, pulsa **Conectar IA** para elegir un proveedor.
 
 | Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Editor y lector 2.1 (.zip con instalador EXE)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400942565) |
+| Windows x64 | [Descargar el instalador EXE de Dinter 2.1.0](https://github.com/xenano-labs/dinter/releases/download/windows-2.1.0-preview/Dinter-Windows-x64-Setup-2.1.0.exe) |
 | Linux | Lector 2.1, [amd64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399679023) y [arm64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400343369) |
 | macOS | Lector 2.1, [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400368306) e [Intel](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399284266) |
 | Android de 64 bits, Android 8 o posterior | [Lector 2.1 de prueba (APK con instalación separada)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16401072693) · [Lector público Beta 0.1.7 (.apk)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |

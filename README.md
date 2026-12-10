@@ -4,7 +4,7 @@
 
 **.dint, the new format for a new era.** &nbsp; [Leer en español](README.es.md)
 
-With `.dint`, you can imagine what you want to happen when someone opens your document and shape that experience. The people you share it with can take part, explore at their own pace and follow their curiosity.
+`.dint` expands what a document can do. Present information clearly and efficiently by giving each idea the form that explains it best. Readers get a richer, more intuitive experience, with interactivity that makes it easier to find, understand and use what they need.
 
 Imagine a story that changes course with each choice, a lesson where exploring is how you learn, or a work project each team can approach with its own questions. Bring text, video, audio and data together to give each idea its own way to reach people.
 

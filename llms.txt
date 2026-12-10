@@ -1,6 +1,6 @@
 # Dinter
 
-> .dint, the new format for a new era. Dinter brings the richness of a website to an interactive document you can create and share as a single file, without coding, servers or hosting fees. Authors can use video, audio and interactive content to let readers explore in their own way. Readers can explore the content packaged in the file offline. The Windows editor can create documents from scratch with Ollama, OpenAI, Anthropic or Google Gemini.
+> .dint, the new format for a new era. Dinter lets you turn an idea into an interactive experience that readers can explore and take part in. Combine text, video, audio and data to tell a story, teach, present work or invent another way to communicate. Share it as one file with no coding, server deployment or hosting required. Readers can explore the content included in the file offline. The Windows editor can create documents from scratch with Ollama, OpenAI, Anthropic or Google Gemini.
 
 ## Create and read interactive documents
 

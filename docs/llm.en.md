@@ -4,7 +4,11 @@
 
 ## Author in the Windows editor
 
-Open an HTML document or start with an empty tab, then select **Connect AI** and choose a model installed in Ollama. The editor sends the built-in skill and schema to the model. Review the result in **Content** and **Preview**, and select **Save .dint** to validate and package it. [Try the HTML sample](../Examples/authoring/guia.html)
+Open an HTML document or start with an empty tab. Select **Connect AI**, then choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
+
+For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. Dinter stores it in Windows Credential Manager for the current Windows user on this computer when you connect. You can leave the field empty to reuse it or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
+
+When you send a request, the editor sends the built-in skill, schema and document context to the selected model. Review the result in **Content** and **Preview**, and select **Save .dint** to validate and package it. [Try the HTML sample](../Examples/authoring/guia.html)
 
 The editor accepts HTML, TXT, Markdown, CSV, JSON, PNG and JPEG attachments. Image bytes are shared with the model when you enable that option. Documents saved with embedded images remain readable offline.
 

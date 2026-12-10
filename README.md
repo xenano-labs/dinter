@@ -4,12 +4,12 @@
 
 **Create, review and share interactive .dint documents.** &nbsp; [Leer en español](README.es.md)
 
-Dinter opens interactive documents offline. On Windows, connecting a local Ollama model opens the editor for converting HTML, drafting in chat and reviewing the result before saving.
+Dinter opens interactive documents offline. On Windows, connect Ollama, OpenAI, Anthropic or Google Gemini to convert HTML, draft in chat and review the result before saving.
 
 ## Create and edit on Windows
 
 1. Open a file with **Open HTML** or start from an empty tab. Try the [sample solar maintenance guide](Examples/authoring/guia.html).
-2. Select **Connect AI**, enter the model installed in Ollama and send your request. Attach HTML, TXT, Markdown, CSV, JSON, PNG or JPEG files for context or to include images.
+2. Select **Connect AI** and choose a provider. Leave **Automatic** selected or refresh the catalogue to pick a model. Ollama lists installed local models. For an online provider, enter its API key. Windows Credential Manager stores it after a successful connection. Attach HTML, TXT, Markdown, CSV, JSON, PNG or JPEG files for context or to include images.
 3. Review pages, text and link destinations in **Content**. Try controls and links in **Preview**, or edit the full JSON in **Manifest**.
 4. Select **Save .dint**. Dinter validates the document and packages the resources it uses. You can read the saved file without a provider.
 

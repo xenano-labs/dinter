@@ -4,7 +4,11 @@
 
 ## Crea desde el editor de Windows
 
-Abre un HTML o empieza en una pestaña vacía. Pulsa **Conectar IA** e indica un modelo instalado en Ollama. El editor envía al modelo la skill y el esquema incluidos. Revisa el resultado en **Contenido** y **Vista previa**, y pulsa **Guardar .dint** para validarlo y empaquetarlo. [Prueba el ejemplo HTML](../Examples/authoring/guia.html)
+Abre un HTML o empieza en una pestaña vacía. Pulsa **Conectar IA** y elige Ollama, OpenAI, Anthropic o Google Gemini. **Automático** elige un modelo del catálogo del proveedor al conectar. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama. Puedes cambiar de modelo desde esa lista.
+
+Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálogo de conexión. Al conectar, Dinter la guarda en el Administrador de credenciales para tu usuario de Windows en este equipo. Deja el campo en blanco para reutilizarla o pulsa **Olvidar clave** para borrarla. La conexión solo consulta el catálogo y la información del modelo.
+
+Al enviar una petición, el editor envía al modelo elegido la skill, el esquema y el contexto del documento. Revisa el resultado en **Contenido** y **Vista previa**, y pulsa **Guardar .dint** para validarlo y empaquetarlo. [Prueba el ejemplo HTML](../Examples/authoring/guia.html)
 
 El editor acepta adjuntos HTML, TXT, Markdown, CSV, JSON, PNG y JPEG. Los bytes de las imágenes se comparten con el modelo cuando habilitas esa opción. Las imágenes empaquetadas en un documento se pueden ver sin conexión.
 

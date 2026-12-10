@@ -2,18 +2,30 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Documentos;assembly=Core"
-        Title="{Binding [AuthoringConnect], Source={x:Static ui:ReaderLanguage.Current}}" Width="470" SizeToContent="Height" ResizeMode="NoResize"
+        Title="{Binding [AuthoringConnect], Source={x:Static ui:ReaderLanguage.Current}}" Width="520" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" Background="{StaticResource Paper}">
   <StackPanel Margin="22">
     <TextBlock Text="{Binding [AuthoringConnectTitle], Source={x:Static ui:ReaderLanguage.Current}}" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,13"/>
-    <TextBlock Text="Ollama" FontWeight="SemiBold" Margin="0,0,0,10"/>
-    <Label Content="{Binding [AuthoringEndpointLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Endpoint}" Padding="0,0,0,4"/>
-    <TextBox x:Name="Endpoint" Margin="0,0,0,10"/>
-    <StackPanel x:Name="ModelSettings">
-      <Label Content="{Binding [AuthoringModelLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Model}" Padding="0,0,0,4"/>
-      <TextBox x:Name="Model" Margin="0,0,0,10"/>
+    <Label Content="{Binding [AuthoringProviderLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Provider}" Padding="0,0,0,4"/>
+    <ComboBox x:Name="Provider" DisplayMemberPath="Name" SelectionChanged="Provider_Changed" Margin="0,0,0,10"/>
+    <StackPanel x:Name="LocalSettings">
+      <Label Content="{Binding [AuthoringEndpointLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Endpoint}" Padding="0,0,0,4"/>
+      <TextBox x:Name="Endpoint" TextChanged="ConnectionInput_Changed" Margin="0,0,0,10"/>
     </StackPanel>
-    <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" Margin="0,0,0,13"
+    <StackPanel x:Name="CloudSettings" Visibility="Collapsed">
+      <Label Content="{Binding [AuthoringApiKeyLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ApiKey}" Padding="0,0,0,4"/>
+      <PasswordBox x:Name="ApiKey" MaxLength="1280" PasswordChanged="ConnectionInput_Changed" Margin="0,0,0,6"/>
+      <TextBlock x:Name="CredentialHint" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+      <Button x:Name="ForgetButton" Content="{Binding [AuthoringForgetKey], Source={x:Static ui:ReaderLanguage.Current}}"
+              HorizontalAlignment="Left" Margin="0,6,0,8" Click="Forget_Click"/>
+    </StackPanel>
+    <Label Content="{Binding [AuthoringModelLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Model}" Padding="0,0,0,4"/>
+    <DockPanel Margin="0,0,0,10">
+      <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="{Binding [AuthoringLoadModels], Source={x:Static ui:ReaderLanguage.Current}}"
+              Click="LoadModels_Click" Margin="8,0,0,0"/>
+      <ComboBox x:Name="Model" DisplayMemberPath="Label" MaxDropDownHeight="270" AutomationProperties.LiveSetting="Polite"/>
+    </DockPanel>
+    <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" Margin="0,0,0,13" TextWrapping="Wrap"
                AutomationProperties.LiveSetting="Polite"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
       <Button Content="{Binding [AuthoringCancel], Source={x:Static ui:ReaderLanguage.Current}}" IsCancel="True" Margin="0,0,8,0"/>

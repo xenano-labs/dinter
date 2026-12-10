@@ -169,7 +169,22 @@ internal static class Verification
 
     private static async Task VerifyAuthoringAsync(string sample, string html, string folder)
     {
+        string credentialTarget = $"Dinter/Verification/{Guid.NewGuid():N}";
+        string fixtureKey = Guid.NewGuid().ToString("N");
+        try
+        {
+            AuthoringCredentials.Save(credentialTarget, fixtureKey);
+            Require(AuthoringCredentials.Read(credentialTarget) == fixtureKey, "Windows guarda y recupera una clave local de prueba");
+        }
+        finally { AuthoringCredentials.Delete(credentialTarget); }
+        Require(AuthoringCredentials.Read(credentialTarget) is null, "Windows elimina la clave local de prueba");
+
         var connection = new AuthoringConnection();
+        var dialog = new AuthoringConnectionWindow(connection);
+        Require(dialog.Provider.Items.Count == 4 && dialog.Model.SelectedItem is AuthoringModel { Id.Length: 0 },
+            "El diálogo ofrece cuatro proveedores y selección automática del modelo");
+        Capture((FrameworkElement)dialog.Content, folder, "proveedores-es");
+        dialog.Close();
         using var reader = new DocumentView(connection);
         Require(Equals(reader.EditButton.Content, "Conectar IA") && reader.TryOpen(sample), "Lectura normal sin proveedor");
         var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");

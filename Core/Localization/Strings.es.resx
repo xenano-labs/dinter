@@ -130,7 +130,7 @@
     <value>Windows no pudo completar la instalación. {0}</value>
   </data>
   <data name="InstallSummary" xml:space="preserve">
-    <value>Abre documentos .dint sin conexión. Conecta Ollama desde Dinter para importar HTML con IA, editar y guardar.</value>
+    <value>Abre documentos .dint sin conexión. Conecta un proveedor desde Dinter para importar HTML con IA, editar y guardar.</value>
   </data>
   <data name="Installed" xml:space="preserve">
     <value>Dinter está instalado. Abre tus .dint desde el Explorador o conecta un proveedor para usar el editor.</value>
@@ -561,16 +561,16 @@
     <value>_Dirección local</value>
   </data>
   <data name="AuthoringModelLabel" xml:space="preserve">
-    <value>_Modelo instalado en Ollama</value>
+    <value>_Modelo</value>
   </data>
   <data name="AuthoringConnectButton" xml:space="preserve">
     <value>Conectar</value>
   </data>
   <data name="AuthoringLocalModelHint" xml:space="preserve">
-    <value>Se utilizará un modelo instalado en este equipo.</value>
+    <value>Dinter consulta los modelos instalados en Ollama.</value>
   </data>
   <data name="AuthoringConnecting" xml:space="preserve">
-    <value>Comprobando la conexión con Ollama…</value>
+    <value>Comprobando la conexión con el proveedor…</value>
   </data>
   <data name="AuthoringConnectCancelled" xml:space="preserve">
     <value>La conexión se canceló o agotó el tiempo de espera.</value>
@@ -603,7 +603,7 @@
     <value>Sin conexión</value>
   </data>
   <data name="AuthoringConnected" xml:space="preserve">
-    <value>{0} conectado</value>
+    <value>{0} · {1}</value>
   </data>
   <data name="AuthoringConnectBeforeSending" xml:space="preserve">
     <value>Conecta un proveedor para continuar con el asistente.</value>
@@ -675,15 +675,72 @@
     <value>Selecciona una imagen adjunta en la lista.</value>
   </data>
   <data name="AuthoringModelRequired" xml:space="preserve">
-    <value>Indica el nombre del modelo instalado en Ollama.</value>
+    <value>Selecciona un modelo de autoría.</value>
   </data>
   <data name="AuthoringModelUnsupported" xml:space="preserve">
-    <value>Selecciona un modelo de Ollama que pueda generar respuestas.</value>
+    <value>Selecciona un modelo disponible que pueda generar respuestas.</value>
   </data>
   <data name="AuthoringLocalEndpoint" xml:space="preserve">
     <value>Usa una dirección local del proveedor, con puerto y sin ruta.</value>
   </data>
   <data name="AuthoringOllamaTruncated" xml:space="preserve">
     <value>Ollama alcanzó el límite de generación. Prueba con menos contenido o con un modelo que admita más contexto.</value>
+  </data>
+  <data name="AuthoringProviderLabel" xml:space="preserve">
+    <value>_Proveedor</value>
+  </data>
+  <data name="AuthoringApiKeyLabel" xml:space="preserve">
+    <value>_Clave de API</value>
+  </data>
+  <data name="AuthoringForgetKey" xml:space="preserve">
+    <value>Olvidar clave</value>
+  </data>
+  <data name="AuthoringLoadModels" xml:space="preserve">
+    <value>Actualizar modelos</value>
+  </data>
+  <data name="AuthoringAutomatic" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="AuthoringCloudHint" xml:space="preserve">
+    <value>Conecta para consultar los modelos compatibles de tu cuenta.</value>
+  </data>
+  <data name="AuthoringStoreKeyHint" xml:space="preserve">
+    <value>Dinter guardará la clave en el Administrador de credenciales de Windows al conectar.</value>
+  </data>
+  <data name="AuthoringStoredKey" xml:space="preserve">
+    <value>Deja el campo en blanco para usar la clave guardada en Windows.</value>
+  </data>
+  <data name="AuthoringLoadingModels" xml:space="preserve">
+    <value>Consultando los modelos disponibles…</value>
+  </data>
+  <data name="AuthoringModelsLoaded" xml:space="preserve">
+    <value>Modelos disponibles: {0}. Selecciona uno o deja «Automático».</value>
+  </data>
+  <data name="AuthoringNoOllamaModels" xml:space="preserve">
+    <value>Ollama no tiene modelos locales instalados. Instala un modelo y actualiza la lista.</value>
+  </data>
+  <data name="AuthoringNoCloudModels" xml:space="preserve">
+    <value>Tu cuenta no ofrece modelos compatibles con el editor.</value>
+  </data>
+  <data name="AuthoringCredentialError" xml:space="preserve">
+    <value>No se pudo acceder al Administrador de credenciales de Windows.</value>
+  </data>
+  <data name="AuthoringApiKeyRequired" xml:space="preserve">
+    <value>Introduce la clave de API del proveedor.</value>
+  </data>
+  <data name="AuthoringApiKeyInvalid" xml:space="preserve">
+    <value>La clave de API contiene caracteres no válidos o supera la longitud admitida.</value>
+  </data>
+  <data name="AuthoringCatalogInvalid" xml:space="preserve">
+    <value>El proveedor devolvió un catálogo de modelos incompleto o inválido.</value>
+  </data>
+  <data name="AuthoringHttpError" xml:space="preserve">
+    <value>El proveedor respondió con HTTP {0}.</value>
+  </data>
+  <data name="AuthoringNoResponse" xml:space="preserve">
+    <value>El modelo no devolvió texto para el borrador.</value>
+  </data>
+  <data name="AuthoringIncompleteResponse" xml:space="preserve">
+    <value>El modelo no completó la respuesta. Puedes volver a solicitar el borrador o cambiar de modelo.</value>
   </data>
 </root>

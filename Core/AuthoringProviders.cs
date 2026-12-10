@@ -16,6 +16,25 @@ public interface IAuthoringProvider
     Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken);
 }
 
+public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null);
+
+internal static class AuthoringPrompt
+{
+    private static readonly JsonSerializerOptions ModelText = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    internal static readonly string Instructions = AuthoringRules.Instructions + """
+
+        Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
+        Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
+        bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
+        """;
+
+    internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
+}
+
 public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null) : IAuthoringProvider
 {
     private static readonly JsonElement ReplyFormat = BuildReplyFormat();
@@ -58,14 +77,27 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         if (node["additionalProperties"] is { } values) UseGrammarKeywords(values);
     }
 
-    private static readonly JsonSerializerOptions ModelText = new()
-    {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
     private readonly Uri _endpoint = AuthoringHttp.LocalEndpoint(endpoint);
     private readonly HttpClient _client = client ?? AuthoringHttp.Client;
     private int _modelContextLimit = 32_768;
     private bool _supportsThinking;
+
+    public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token, HttpClient? client = null)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthoringHttp.LocalEndpoint(endpoint), "/api/tags"));
+        using var response = await AuthoringHttp.SendAsync(client ?? AuthoringHttp.Client, request, token);
+        return response.RootElement.GetProperty("models").EnumerateArray()
+            .Where(item => !IsRemote(item))
+            .Select(model => AuthoringHttp.GetString(model, "name"))
+            .Where(name => !string.IsNullOrWhiteSpace(name) && !name.EndsWith(":cloud", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(name => name.Contains("embed", StringComparison.OrdinalIgnoreCase))
+            .ThenBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Select(name => new AuthoringModel(name, name)).ToArray();
+    }
+
+    private static bool IsRemote(JsonElement item) => new[] { "remote_model", "remote_host" }.Any(field =>
+        item.TryGetProperty(field, out var value) && value.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(value.GetString()));
 
     public async Task ConnectAsync(CancellationToken cancellationToken)
     {
@@ -75,9 +107,10 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             Content = JsonContent.Create(new { model = model.Trim() })
         };
         using var response = await AuthoringHttp.SendAsync(_client, request, cancellationToken);
-        if (!response.RootElement.TryGetProperty("capabilities", out var capabilities) ||
+        if (model.EndsWith(":cloud", StringComparison.OrdinalIgnoreCase) || IsRemote(response.RootElement) ||
+            !response.RootElement.TryGetProperty("capabilities", out var capabilities) ||
             capabilities.ValueKind != JsonValueKind.Array || !capabilities.EnumerateArray().Any(c => c.ValueEquals("completion")))
-            throw new InvalidDataException(UiText.Get("AuthoringModelUnsupported"));
+            throw new AuthoringModelUnsupportedException();
         _supportsThinking = capabilities.EnumerateArray().Any(c => c.ValueEquals("thinking"));
         if (response.RootElement.TryGetProperty("model_info", out var info) &&
             info.TryGetProperty("general.architecture", out var architecture) && architecture.ValueKind == JsonValueKind.String &&
@@ -89,13 +122,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     public async Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
-        string instructions = AuthoringRules.Instructions + """
-
-            Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
-            Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
-            bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
-            """;
-        string input = JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
+        string instructions = AuthoringPrompt.Instructions;
+        string input = AuthoringPrompt.Input(turn);
         var messages = new List<object> { new { role = "system", content = instructions } };
         messages.AddRange(turn.History.Select(m => new { role = m.Role, content = m.Content }));
         messages.Add(new
@@ -129,6 +157,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     }
 }
 
+public sealed class AuthoringModelUnsupportedException() : IOException(UiText.Get("AuthoringModelUnsupported"));
+
 internal static class AuthoringHttp
 {
     private const int MaxReplyBytes = 8 * 1024 * 1024;
@@ -160,7 +190,8 @@ internal static class AuthoringHttp
             message.ValueKind == JsonValueKind.String ? message.GetString()! : fallback;
     }
 
-    public static async Task<JsonDocument> SendAsync(HttpClient client, HttpRequestMessage request, CancellationToken token)
+    public static async Task<JsonDocument> SendAsync(HttpClient client, HttpRequestMessage request, CancellationToken token,
+        bool showRemoteError = true)
     {
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
         using var stream = await response.Content.ReadAsStreamAsync(token);
@@ -174,9 +205,12 @@ internal static class AuthoringHttp
         }
         if (!response.IsSuccessStatusCode)
         {
-            string message = $"El proveedor respondió con HTTP {(int)response.StatusCode}.";
-            try { using var error = JsonDocument.Parse(data.ToArray()); message = Error(error.RootElement, message); }
-            catch (JsonException) { }
+            string message = UiText.Format("AuthoringHttpError", (int)response.StatusCode);
+            if (showRemoteError)
+            {
+                try { using var error = JsonDocument.Parse(data.ToArray()); message = Error(error.RootElement, message); }
+                catch (JsonException) { }
+            }
             throw new HttpRequestException(message, null, response.StatusCode);
         }
         try { return JsonDocument.Parse(data.ToArray()); }

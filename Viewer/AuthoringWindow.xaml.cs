@@ -116,7 +116,8 @@ public partial class AuthoringWindow : Window
 
     private void ConnectionChanged(object? sender, EventArgs e)
     {
-        ProviderLabel.Text = _authoring.Provider is null ? UiText.Get("AuthoringDisconnected") : UiText.Format("AuthoringConnected", _authoring.Choice!.Name);
+        ProviderLabel.Text = _authoring.Choice is { } choice && _authoring.Provider is not null
+            ? UiText.Format("AuthoringConnected", choice.Name, choice.Model) : UiText.Get("AuthoringDisconnected");
         ChangeProvider.Content = _authoring.Provider is null ? UiText.Get("AuthoringConnectButton") : UiText.Get("AuthoringChange");
         SetBusy(_busy);
     }

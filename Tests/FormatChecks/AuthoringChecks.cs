@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Documentos;
 
@@ -9,7 +10,8 @@ internal static class AuthoringChecks
     {
         var providers = typeof(IAuthoringProvider).Assembly.GetExportedTypes()
             .Where(type => !type.IsInterface && typeof(IAuthoringProvider).IsAssignableFrom(type));
-        Require(providers.SequenceEqual([typeof(OllamaAuthoringProvider)]), "The distribution includes only its advertised provider");
+        Require(providers.ToHashSet().SetEquals([typeof(OllamaAuthoringProvider), typeof(CloudAuthoringProvider)]),
+            "The distribution includes only its advertised providers");
         string directory = Directory.CreateTempSubdirectory("dinter-authoring-").FullName;
         try
         {
@@ -69,6 +71,9 @@ internal static class AuthoringChecks
 
             using (var ollama = new HttpClient(new Stub(async request =>
             {
+                if (request.RequestUri!.AbsolutePath == "/api/tags")
+                    return Json(new { models = new object[] { new { name = "test-model" }, new { name = "other:cloud" },
+                        new { name = "remote-alias", remote_host = "https://ollama.com" }, new { name = "local-embed" }, new { name = "test-model" } } });
                 if (request.RequestUri!.AbsolutePath == "/api/show")
                     return Json(new
                     {
@@ -99,9 +104,14 @@ internal static class AuthoringChecks
             })))
             {
                 var provider = new OllamaAuthoringProvider("http://127.0.0.1:11434", "test-model", ollama);
+                var installed = await OllamaAuthoringProvider.ListModelsAsync("http://127.0.0.1:11434", CancellationToken.None, ollama);
+                Require(installed.Select(model => model.Id).SequenceEqual(["test-model", "local-embed"]),
+                    "Ollama lists installed models once and excludes cloud models, including aliases");
                 await provider.ConnectAsync(CancellationToken.None);
                 draft.Apply((await provider.GenerateAsync(turn, CancellationToken.None)).Document!);
             }
+
+            await VerifyCloudAsync(turn with { Images = images, History = [new("user", "Hola"), new("assistant", "Bienvenido")] }, reply);
 
             try
             {
@@ -121,6 +131,96 @@ internal static class AuthoringChecks
             Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static async Task VerifyCloudAsync(AuthoringTurn turn, string reply)
+    {
+        const string key = "fixture-not-a-real-key";
+        foreach (var service in Enum.GetValues<CloudAuthoringService>())
+        {
+            var (host, generationPath, expected) = service switch
+            {
+                CloudAuthoringService.OpenAI => ("api.openai.com", "/v1/responses", "gpt-5.7-mini"),
+                CloudAuthoringService.Anthropic => ("api.anthropic.com", "/v1/messages", "claude-sonnet-5"),
+                _ => ("generativelanguage.googleapis.com", "/v1beta/models/gemini-3.1-flash:generateContent", "gemini-3.1-flash")
+            };
+            int catalogRequests = 0;
+            int generations = 0;
+            bool reject = false;
+            using var client = new HttpClient(new Stub(async request =>
+            {
+                var uri = request.RequestUri!;
+                Require(uri.Scheme == "https" && uri.Host == host && !uri.Query.Contains(key, StringComparison.Ordinal),
+                    "Cloud requests send credentials only to the configured HTTPS host");
+                if (service == CloudAuthoringService.Gemini)
+                    Require(request.Headers.GetValues("x-goog-api-key").Single() == key, "Gemini uses the API key header");
+                else Require(request.Headers.Authorization?.Parameter == key, "Cloud authenticates with the bearer header");
+                if (request.Method == HttpMethod.Get)
+                {
+                    Require(request.Content is null && uri.AbsolutePath.EndsWith("/models", StringComparison.Ordinal),
+                        "Connecting reads the catalogue without sending draft data");
+                    catalogRequests++;
+                    if (reject)
+                    {
+                        var denied = Json(new { error = new { message = key } });
+                        denied.StatusCode = HttpStatusCode.Unauthorized;
+                        return denied;
+                    }
+                    return service switch
+                    {
+                        CloudAuthoringService.OpenAI => Json(new { data = new[] { new { id = "gpt-image-2" },
+                            new { id = "gpt-5.7-mini-preview" }, new { id = expected }, new { id = "gpt-5.7-pro" } } }),
+                        CloudAuthoringService.Anthropic when catalogRequests == 1 => Json(new { data = new[] { new { id = "claude-opus-5" } },
+                            has_more = true, last_id = "after/id" }),
+                        CloudAuthoringService.Anthropic when uri.Query.Contains("after_id=after%2Fid", StringComparison.Ordinal) =>
+                            Json(new { data = new[] { new { id = expected } }, has_more = false }),
+                        CloudAuthoringService.Gemini when catalogRequests == 1 => Json(new { models = new[]
+                            { new { name = "models/gemini-embedding", supportedGenerationMethods = new[] { "embedContent" } } }, nextPageToken = "page+2" }),
+                        CloudAuthoringService.Gemini when uri.Query.Contains("pageToken=page%2B2", StringComparison.Ordinal) => Json(new { models = new[]
+                            { new { name = "models/" + expected, supportedGenerationMethods = new[] { "generateContent" } } } }),
+                        _ => throw new InvalidOperationException("Expected the encoded pagination cursor")
+                    };
+                }
+
+                generations++;
+                Require(uri.AbsolutePath == generationPath, "The chosen provider's generation route is used");
+                using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+                string payload = JsonSerializer.Serialize(body.RootElement, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                Require(payload.Contains("Dinter documents", StringComparison.Ordinal) && payload.Contains("Bienvenido", StringComparison.Ordinal) &&
+                    payload.Contains(Convert.ToBase64String(turn.Images[0].Image!), StringComparison.Ordinal) && !payload.Contains(key, StringComparison.Ordinal),
+                    "Generation forwards the skill, history and approved image without including the API key in context");
+                if (service != CloudAuthoringService.Gemini)
+                    Require(body.RootElement.GetProperty("model").ValueEquals(expected), "Generation uses the recommended model");
+                return service switch
+                {
+                    CloudAuthoringService.OpenAI => Json(new { status = "completed", output = new[] {
+                        new { type = "message", content = new[] { new { type = "output_text", text = reply } } } } }),
+                    CloudAuthoringService.Anthropic => Json(new { stop_reason = "end_turn", content = new[] { new { type = "text", text = reply } } }),
+                    _ => Json(new { candidates = new[] { new { finishReason = "STOP", content = new { parts = new[] {
+                        new { thought = true, text = "Ignore this reasoning trace" }, new { thought = false, text = reply } } } } } })
+                };
+            }));
+            var connector = new CloudAuthoringProvider(service, key, client: client);
+            var models = await connector.ListModelsAsync(CancellationToken.None);
+            Require(models[0].Id == expected, "Automatic selection prefers a stable suitable model from the account catalogue");
+            var selected = connector.WithModel(models[0].Id);
+            await selected.ConnectAsync(CancellationToken.None);
+            Require(generations == 0 && catalogRequests == (service == CloudAuthoringService.OpenAI ? 1 : 2),
+                "Selecting a model reuses the loaded catalogue and does not generate content");
+            Require((await selected.GenerateAsync(turn, CancellationToken.None)).Document?.Title == "Manual convertido",
+                "The editor can validate each provider's draft");
+            reject = true;
+            try
+            {
+                await connector.ListModelsAsync(CancellationToken.None);
+                throw new InvalidOperationException("An invalid key was accepted");
+            }
+            catch (HttpRequestException error)
+            {
+                Require(error.StatusCode == HttpStatusCode.Unauthorized && !error.Message.Contains(key, StringComparison.Ordinal),
+                    "Cloud errors do not echo secrets in the editor");
+            }
+        }
     }
 
     private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK)

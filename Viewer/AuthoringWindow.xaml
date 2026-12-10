@@ -5,7 +5,7 @@
         Title="{Binding [EditorTitle], Source={x:Static ui:ReaderLanguage.Current}}" Width="1230" Height="820" MinWidth="860" MinHeight="620"
         WindowStartupLocation="CenterOwner" Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
-        AllowDrop="True" PreviewDragOver="Files_DragOver" Drop="Files_Drop">
+        AllowDrop="True" PreviewDragOver="Files_DragOver" PreviewDrop="Files_Drop">
   <Grid Background="{StaticResource Canvas}">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>

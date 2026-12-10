@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net.Http;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -210,6 +211,15 @@ internal static class Verification
         await editor.SendAsync();
         Require(editor.EditorStatus.Text.StartsWith("Borrador validado", StringComparison.Ordinal) && provider.SawSource,
             "El modelo simulado recibe los enlaces del HTML y devuelve un borrador válido");
+        editor.Modes.SelectedItem = editor.ManifestMode;
+        string manifest = editor.ManifestText.Text;
+        editor.ManifestText.Text = "{";
+        editor.Modes.SelectedItem = editor.ContentMode;
+        Require(ReferenceEquals(editor.Modes.SelectedItem, editor.ManifestMode) && editor.ManifestText.Text == "{",
+            "Un manifiesto inválido conserva la pestaña y los cambios pendientes");
+        editor.ManifestText.Text = manifest;
+        editor.Modes.SelectedItem = editor.ContentMode;
+        Require(ReferenceEquals(editor.Modes.SelectedItem, editor.ContentMode), "El cambio de pestaña continúa al corregir el manifiesto");
         editor.ItemTitle.Text = "Guía de mantenimiento · revisión";
         string output = Path.Combine(folder, "guia-editada.dint");
         editor.SaveTo(output, replace: File.Exists(output));
@@ -220,6 +230,13 @@ internal static class Verification
         editor.Modes.SelectedItem = editor.PreviewMode;
         var view = (DocumentView)editor.PreviewHost.Content;
         Capture((FrameworkElement)editor.Content, folder, "editor-es");
+        var dragData = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html });
+        var drop = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs), BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null, args: [dragData, DragDropKeyStates.None, DragDropEffects.Copy, view, new Point()], culture: null)!;
+        drop.RoutedEvent = DragDrop.PreviewDropEvent;
+        view.RaiseEvent(drop);
+        Require(drop.Handled && editor.Attachments.Items.Cast<AuthoringAttachment>().Any(item => item.Name == Path.GetFileName(html)),
+            "Soltar HTML sobre la vista previa lo adjunta al borrador");
         var link = Nodes(view.ContentHost).OfType<Button>().Single(button => Equals(button.Content, "Inspección de la planta"));
         link.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, link));
         Capture((FrameworkElement)editor.Content, folder, "editor-preview-es");

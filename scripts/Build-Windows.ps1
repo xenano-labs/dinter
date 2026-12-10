@@ -1,3 +1,4 @@
+#requires -Version 7.3
 [CmdletBinding()]
 param(
     [string]$Output = (Join-Path $PSScriptRoot '../artifacts/release/windows'),

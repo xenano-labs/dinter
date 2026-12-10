@@ -6,6 +6,10 @@ La versión del producto y el número de compilación móvil están en [Director
 
 ## Windows x64
 
+Run the build in PowerShell 7.3 or later (`pwsh`).
+
+Ejecuta la compilación en PowerShell 7.3 o posterior (`pwsh`).
+
 ```powershell
 ./scripts/Build-Windows.ps1 -Verify
 ```

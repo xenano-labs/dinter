@@ -29,7 +29,7 @@ El texto de la interfaz está en catálogos .resx en **Core/Localization**. Aña
 
 ## Compilación local
 
-En Windows, ejecuta `./scripts/Build-Windows.ps1 -Verify` para comprobar el editor, el lector y el instalador, y generar el EXE y el ZIP portátil. [Procedimiento de publicación](docs/release.md)
+En Windows, ejecuta `./scripts/Build-Windows.ps1 -Verify` desde PowerShell 7.3 o posterior (`pwsh`) para comprobar el editor, el lector y el instalador, y generar el EXE y el ZIP portátil. [Procedimiento de publicación](docs/release.md)
 
 | Componente | Comando o entrada |
 |---|---|

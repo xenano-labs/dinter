@@ -124,6 +124,15 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
         string instructions = AuthoringPrompt.Instructions;
         string input = AuthoringPrompt.Input(turn);
+        int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
+            turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));
+        int estimatedInput = bytes / 3 + turn.Images.Count * 1024 + 256;
+        int reservedOutput = Math.Min(4096, _modelContextLimit / 2);
+        int desiredContext = estimatedInput + reservedOutput;
+        if (desiredContext > _modelContextLimit)
+            throw new InvalidDataException(UiText.Get("AuthoringOllamaContextLimit"));
+        int context = Math.Min(_modelContextLimit, Math.Max(8192, (desiredContext + 1023) / 1024 * 1024));
+
         var messages = new List<object> { new { role = "system", content = instructions } };
         messages.AddRange(turn.History.Select(m => new { role = m.Role, content = m.Content }));
         messages.Add(new
@@ -132,17 +141,15 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             content = input,
             images = turn.Images.Select(a => Convert.ToBase64String(a.Image!)).ToArray()
         });
-        int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
-            turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));
-        int desiredContext = bytes / 3 + 4096 + turn.Images.Count * 1024;
-        int context = Math.Min(_modelContextLimit, Math.Max(8192, (desiredContext + 1023) / 1024 * 1024));
         var payload = new Dictionary<string, object>
         {
             ["model"] = model.Trim(),
             ["messages"] = messages,
             ["stream"] = false,
+            ["truncate"] = false,
+            ["shift"] = false,
             ["format"] = ReplyFormat,
-            ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, context / 2) }
+            ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, Math.Min(context / 2, context - estimatedInput)) }
         };
         if (_supportsThinking) payload["think"] = false;
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_endpoint, "/api/chat"))

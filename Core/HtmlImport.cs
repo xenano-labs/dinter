@@ -41,10 +41,9 @@ public static partial class HtmlImport
         if (title.Length == 0) title = Path.GetFileNameWithoutExtension(source);
         Block[] blocks = html.Body is null ? [] : conversion.Blocks(html.Body).ToArray();
         Contract.Need(blocks.Length != 0, UiText.Get("NoImportableElements"));
-        string? background = styles.For(html.Body)?.Background ?? styles.For(html.DocumentElement)?.Background;
         var document = new Document(Contract.Format, Contract.Version, title,
-            conversion.FinishPages(new Page("contenido", title, blocks,
-                background is null ? null : new BlockStyle(Background: background), HideTitle: html.Body?.QuerySelector("h1") is not null)),
+            conversion.FinishPages(new Page("contenido", title, blocks, conversion.PageBackground(html.Body ?? html.DocumentElement),
+                HideTitle: html.Body?.QuerySelector("h1") is not null)),
             conversion.Data.Count == 0 ? null : conversion.Data);
         return new ImportedHtml(document, conversion.Assets, conversion.Notices.Order(StringComparer.Ordinal).ToArray());
     }
@@ -75,23 +74,37 @@ public static partial class HtmlImport
 
         internal void DiscoverPages(IDocument document)
         {
+            var anchors = document.QuerySelectorAll("a[href^='#']");
+            if (anchors.Length == 0) return;
+            var elements = new Dictionary<string, IElement>(StringComparer.Ordinal);
+            foreach (IElement element in document.QuerySelectorAll("[id]"))
+                if (!string.IsNullOrEmpty(element.Id)) elements.TryAdd(element.Id, element);
             var ids = new HashSet<string>(StringComparer.Ordinal) { "contenido" };
-            foreach (IElement anchor in document.QuerySelectorAll("a[href^='#']"))
+            var nextSuffix = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (IElement anchor in anchors)
             {
                 string fragment = Uri.UnescapeDataString(anchor.GetAttribute("href")!.Trim()[1..]);
-                if (_targets.ContainsKey(fragment) || document.GetElementById(fragment) is not { } target ||
+                if (_targets.ContainsKey(fragment) || !elements.TryGetValue(fragment, out var target) ||
                     target.ParentElement is null || target.Closest("[hidden], [role=tabpanel], details, table, ul, ol") is not null ||
                     !(HeadingLevel(target) < 7 || target.LocalName is "section" or "article" or "div")) continue;
-                string id = new(fragment.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-').ToArray());
+                string baseId = new(fragment.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-').ToArray());
+                string id = baseId;
                 if (!ids.Add(id))
                 {
-                    int suffix = 2;
-                    while (!ids.Add($"{id}-{suffix}")) suffix++;
-                    id = $"{id}-{suffix}";
+                    int suffix = nextSuffix.GetValueOrDefault(baseId, 2);
+                    do { id = $"{baseId}-{suffix++}"; } while (!ids.Add(id));
+                    nextSuffix[baseId] = suffix;
                 }
                 _targets.Add(fragment, target);
                 _pageIds.Add(target, id);
             }
+        }
+
+        internal BlockStyle? PageBackground(IElement? element)
+        {
+            for (; element is not null; element = element.ParentElement)
+                if (styles.For(element)?.Background is { } color) return new BlockStyle(Background: color);
+            return null;
         }
 
         internal Page[] FinishPages(Page index)
@@ -156,7 +169,8 @@ public static partial class HtmlImport
                 if (content.Length == 0) continue;
                 string title = level < 7 ? Plain(element) : Clean(element.QuerySelector("h1,h2,h3,h4,h5,h6")?.TextContent ?? "");
                 if (title.Length == 0) title = element.Id ?? id;
-                _pages[element] = new Page(id, title, content, HideTitle: true);
+                var background = PageBackground(level < 7 ? element.ParentElement : element);
+                _pages[element] = new Page(id, title, content, background, HideTitle: true);
                 yield return new Block("link", Title: title, Page: id);
             }
         }
@@ -219,7 +233,7 @@ public static partial class HtmlImport
                     bool ordered = element.LocalName == "ol";
                     var items = element.Children.Where(e => e.LocalName == "li").ToArray();
                     if (_targets.Count > 0 && element.QuerySelectorAll("a[href^='#']").Any(anchor => PageLink(anchor) is not null))
-                        return items.SelectMany(item => Blocks(item, depth));
+                        return LinkedList(element, items, ordered, depth);
                     var list = string.Join("\n", items.Select((item, index) =>
                         (ordered ? $"{index + 1}. " : "• ") + Plain(item)));
                     return list.Length == 0 ? [] :
@@ -234,6 +248,28 @@ public static partial class HtmlImport
                     return heading.Length == 0 ? [] : [new Block("text", Title: heading, Text: heading)];
                 default:
                     return Blocks(element, depth);
+            }
+        }
+
+        private IEnumerable<Block> LinkedList(IElement list, IElement[] items, bool ordered, int depth)
+        {
+            bool reversed = ordered && list.HasAttribute("reversed");
+            long number = int.TryParse(list.GetAttribute("start"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int start)
+                ? start : reversed ? items.Length : 1;
+            foreach (IElement item in items)
+            {
+                if (int.TryParse(item.GetAttribute("value"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)) number = value;
+                string marker = ordered ? FormattableString.Invariant($"{number}. ") : "• ";
+                number += reversed ? -1 : 1;
+                Block[] content = Blocks(item, depth).ToArray();
+                if (content.Length == 0) continue;
+                if (content[0] is { Type: "link", Title: { } title } link)
+                    content[0] = link with { Title = marker + title };
+                else if (content[0] is { Type: "text", Title: null, Text: { } text } prose)
+                    content[0] = prose with { Text = marker + text, Spans = prose.Spans is { } spans ? [new TextSpan(marker), .. spans] : null };
+                else
+                    yield return new Block("text", Text: marker.TrimEnd());
+                foreach (Block block in content) yield return block;
             }
         }
 

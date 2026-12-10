@@ -221,12 +221,14 @@ public partial class AuthoringWindow : Window
 
     private void Files_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = !_busy && e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Effects = !_busy ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     private void Files_Drop(object sender, DragEventArgs e)
     {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         if (!_busy && e.Data.GetData(DataFormats.FileDrop) is string[] paths) AddAttachments(paths);
         e.Handled = true;
     }
@@ -255,11 +257,15 @@ public partial class AuthoringWindow : Window
     private void Modes_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_updating || ManifestText is null || !ReferenceEquals(e.Source, Modes)) return;
-        Run(() =>
+        if (Run(() =>
         {
             CommitEdits();
             if (Modes.SelectedItem == PreviewMode) UpdatePreview();
-        });
+        })) return;
+
+        _updating = true;
+        try { Modes.SelectedItem = e.RemovedItems.Count > 0 ? e.RemovedItems[0] : ContentMode; }
+        finally { _updating = false; }
     }
 
     private void UpdatePreview()

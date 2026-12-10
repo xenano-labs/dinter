@@ -20,8 +20,11 @@ internal static class AuthoringChecks
             File.WriteAllBytes(png, sample.Resources.First(item => item.Key.EndsWith(".png", StringComparison.Ordinal)).Value);
             File.WriteAllText(source, """
                 <!doctype html><meta charset="utf-8"><title>Manual de pruebas</title>
-                <h1>Manual de pruebas</h1><a href="#tema">Sección</a>
-                <a href="#segunda">Segunda sección</a>
+                <body style="background: #101010; color: #F5F6F1">
+                <h1>Manual de pruebas</h1>
+                <ol start="4"><li>Primera</li><li><a href="#tema">Sección</a></li></ol>
+                <ul><li><a href="#segunda">Segunda sección</a></li></ul>
+                <a href="https://example.test/guia">Referencia</a>
                 <script>NeverSendThis()</script>
                 <h2 id="tema" onclick="NeverSendThis()">Tema</h2>
                 <img src="figura.png" alt="Figura original">
@@ -36,6 +39,13 @@ internal static class AuthoringChecks
                 imported.AllBlocks().Any(block => block.Text == "Texto de la segunda sección."),
                 "HTML authoring keeps native links, heading and container destinations, and packaged images");
             Require(HtmlImport.Read(source).Definition.Pages.Length == 1, "Offline import keeps its original flow");
+            Require(imported.Pages[1].Style?.Background == "#101010" && imported.Pages[2].Style?.Background == "#101010" &&
+                imported.Pages[1].Blocks.Any(block => block.Style?.Foreground == "#F5F6F1"),
+                "Extracted pages preserve the background behind inherited light text");
+            Require(imported.Pages[0].Blocks.Any(block => block.Text == "4. Primera") &&
+                imported.Pages[0].Blocks.Any(block => block.Title == "5. Sección" && block.Page == "tema") &&
+                imported.Pages[0].Blocks.Any(block => block.Title == "• Segunda sección" && block.Page == "segunda"),
+                "Ordered and unordered items keep their markers when using native links");
             try
             {
                 draft.ApplyHtmlConversion(imported with { Pages = [imported.Pages[2]] });
@@ -43,6 +53,15 @@ internal static class AuthoringChecks
             }
             catch (InvalidDataException) { }
             Require(ReferenceEquals(draft.Definition, imported), "An incomplete AI conversion keeps the imported draft");
+            var lostLink = imported.Pages[0] with { Blocks = imported.Pages[0].Blocks.Where(block => block.Url is null).ToArray() };
+            try
+            {
+                draft.ApplyHtmlConversion(imported with { Pages = [lostLink, .. imported.Pages.Skip(1)] });
+                throw new InvalidOperationException("Accepted an import proposal that lost an external link");
+            }
+            catch (InvalidDataException) { }
+            Require(ReferenceEquals(draft.Definition, imported), "A lost external destination preserves the imported draft");
+            VerifyPageIdCollisions(directory);
             var attachment = AuthoringAttachment.Read(png);
             draft.Attach(attachment);
             var context = draft.BuildContext(shareImages: false, out var images);
@@ -69,6 +88,7 @@ internal static class AuthoringChecks
             });
             var turn = new AuthoringTurn("Convierte el manual.", context, [], Guid.NewGuid().ToString("N"), []);
 
+            int chatRequests = 0;
             using (var ollama = new HttpClient(new Stub(async request =>
             {
                 if (request.RequestUri!.AbsolutePath == "/api/tags")
@@ -85,10 +105,13 @@ internal static class AuthoringChecks
                         }
                     });
                 Require(request.RequestUri!.AbsolutePath == "/api/chat", "Ollama native chat route");
+                chatRequests++;
                 using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
                 Require(body.RootElement.GetProperty("model").GetString() == "test-model", "The chosen Ollama model is used");
                 Require(body.RootElement.GetProperty("options").GetProperty("num_ctx").GetInt32() is >= 8192 and <= 12_288 &&
                     !body.RootElement.GetProperty("think").GetBoolean(), "Authoring reserves enough context without a separate reasoning response");
+                Require(!body.RootElement.GetProperty("truncate").GetBoolean() && !body.RootElement.GetProperty("shift").GetBoolean(),
+                    "Ollama cannot silently drop source text or shift out history");
                 var definitions = body.RootElement.GetProperty("format").GetProperty("$defs");
                 var pageShape = definitions.GetProperty("page");
                 Require(!pageShape.GetProperty("additionalProperties").GetBoolean() &&
@@ -108,6 +131,14 @@ internal static class AuthoringChecks
                 Require(installed.Select(model => model.Id).SequenceEqual(["test-model", "local-embed"]),
                     "Ollama lists installed models once and excludes cloud models, including aliases");
                 await provider.ConnectAsync(CancellationToken.None);
+                try
+                {
+                    var tooLarge = JsonSerializer.SerializeToElement(new { source = new string('a', 150_000) });
+                    await provider.GenerateAsync(turn with { Context = tooLarge }, CancellationToken.None);
+                    throw new InvalidOperationException("An oversized authoring request reached Ollama");
+                }
+                catch (InvalidDataException) { }
+                Require(chatRequests == 0, "Oversized Ollama input is rejected before sending it");
                 draft.Apply((await provider.GenerateAsync(turn, CancellationToken.None)).Document!);
             }
 
@@ -131,6 +162,21 @@ internal static class AuthoringChecks
             Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void VerifyPageIdCollisions(string directory)
+    {
+        string source = Path.Combine(directory, "collisions.html");
+        string[] ids = ["--", "---2", "甲乙", "丙丁", "戊己"];
+        string anchors = string.Concat(ids.Select(id => $"<a href='#{id}'>Go</a>"));
+        string topics = string.Concat(ids.Select(id => $"<h2 id='{id}'>{id}</h2><p>Topic.</p>"));
+        File.WriteAllText(source, $"<meta charset='utf-8'>{anchors}{topics}");
+        var draft = new AuthoringDraft();
+        draft.Open(source);
+        var pages = draft.Definition!.Pages;
+        Require(pages.Select(page => page.Id).SequenceEqual(["contenido", "--", "---2", "---3", "---4", "---5"]) &&
+            pages.All(page => page.Style?.Background is null), "Colliding IDs skip reserved suffixes and unstyled pages keep their default background");
+        Contract.Validate(draft.Definition);
     }
 
     private static async Task VerifyCloudAsync(AuthoringTurn turn, string reply)

@@ -585,7 +585,7 @@
     <value>Imported HTML: {0}</value>
   </data>
   <data name="AuthoringInitialPrompt" xml:space="preserve">
-    <value>Improve this Dinter draft using the source HTML. Preserve the content, page identifiers, internal links and available images.</value>
+    <value>Improve this Dinter draft using the source HTML. Preserve the content, page identifiers, internal and external links, and available images.</value>
   </data>
   <data name="AuthoringImportPreserved" xml:space="preserve">
     <value>The proposal lost pages, link destinations or resources from the HTML. The imported draft was kept. You can review it, save it or request a more specific change.</value>
@@ -685,6 +685,9 @@
   </data>
   <data name="AuthoringOllamaTruncated" xml:space="preserve">
     <value>Ollama reached its generation limit. Try less content or a model with a larger context window.</value>
+  </data>
+  <data name="AuthoringOllamaContextLimit" xml:space="preserve">
+    <value>The full request exceeds the Ollama model's available context. Reduce the content or choose a model with a larger context window.</value>
   </data>
   <data name="AuthoringProviderLabel" xml:space="preserve">
     <value>_Provider</value>

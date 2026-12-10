@@ -35,7 +35,8 @@ internal static class AuthoringPrompt
     internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
 }
 
-public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null) : IAuthoringProvider
+public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null,
+    bool allowHttpsEndpoint = false) : IAuthoringProvider
 {
     private static readonly JsonElement ReplyFormat = BuildReplyFormat();
 
@@ -77,14 +78,15 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         if (node["additionalProperties"] is { } values) UseGrammarKeywords(values);
     }
 
-    private readonly Uri _endpoint = AuthoringHttp.LocalEndpoint(endpoint);
+    private readonly Uri _endpoint = AuthoringHttp.LocalEndpoint(endpoint, allowHttpsEndpoint);
     private readonly HttpClient _client = client ?? AuthoringHttp.Client;
     private int _modelContextLimit = 32_768;
     private bool _supportsThinking;
 
-    public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token, HttpClient? client = null)
+    public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token,
+        HttpClient? client = null, bool allowHttpsEndpoint = false)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthoringHttp.LocalEndpoint(endpoint), "/api/tags"));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthoringHttp.LocalEndpoint(endpoint, allowHttpsEndpoint), "/api/tags"));
         using var response = await AuthoringHttp.SendAsync(client ?? AuthoringHttp.Client, request, token);
         return response.RootElement.GetProperty("models").EnumerateArray()
             .Where(item => !IsRemote(item))
@@ -175,12 +177,13 @@ internal static class AuthoringHttp
         UseProxy = false
     }) { Timeout = Timeout.InfiniteTimeSpan };
 
-    public static Uri LocalEndpoint(string value)
+    public static Uri LocalEndpoint(string value, bool allowHttpsEndpoint = false)
     {
-        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) || !uri.IsLoopback ||
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) ||
+            (!uri.IsLoopback && !(allowHttpsEndpoint && uri.Scheme == "https")) ||
             uri.Scheme is not ("http" or "https") || uri.UserInfo.Length != 0 ||
             uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0)
-            throw new InvalidDataException(UiText.Get("AuthoringLocalEndpoint"));
+            throw new InvalidDataException(UiText.Get(allowHttpsEndpoint ? "AuthoringSecureEndpoint" : "AuthoringLocalEndpoint"));
         return uri;
     }
 

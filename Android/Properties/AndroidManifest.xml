@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
-  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:localeConfig="@xml/locales_config" />
+  <application android:allowBackup="false" android:usesCleartextTraffic="false"
+    android:networkSecurityConfig="@xml/authoring_network" android:localeConfig="@xml/locales_config" />
 </manifest>

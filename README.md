@@ -12,21 +12,21 @@ Dinter gives you the richness of a website without writing code or using an IDE.
 
 ## Installation by platform
 
-**To create and edit with AI, install Dinter 2.1 on Windows x64.** The GitHub ZIP contains the EXE installer and portable edition. Open Dinter and select **Connect AI** to choose a provider.
+Dinter 2.1 can create, edit and save documents on Windows, Linux, macOS, Android, iOS and iPadOS. Choose the package for your platform.
 
 | Platform | Edition and download |
 |---|---|
-| Windows x64 | [2.1 editor and reader (ZIP with EXE installer)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400942565) |
-| Linux | 2.1 reader, [amd64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399679023) and [arm64](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400343369) |
-| macOS | 2.1 reader, [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16400368306) and [Intel](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16399284266) |
-| 64-bit Android 8 and later | [2.1 preview reader (APK that installs separately)](https://github.com/xenano-labs/dinter/actions/runs/48535257481/artifacts/16401072693) · [Public Beta 0.1.7 reader (APK)](https://github.com/xenano-labs/dinter/releases/download/beta-0.1.7/Dinter-Android-0.1.7-beta.apk) |
-| iOS and iPadOS | 2.1 reader, [build and sign on a Mac](iOS/README.md) |
+| Windows x64 | EXE installer and portable ZIP |
+| Linux | amd64 and arm64 DEB packages |
+| macOS | Apple Silicon and Intel apps |
+| 64-bit Android 8 and later | Preview APK that installs separately |
+| iOS and iPadOS | [Build and sign on a Mac](iOS/README.md) |
 
-The 2.1 downloads from GitHub Actions require a GitHub sign-in and expire on 10 March 2027. You can also follow the [build guide](docs/release.md). The [Beta 0.1.7 downloads](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) contain the previous reader.
+Preview packages are built in [GitHub Actions](https://github.com/xenano-labs/dinter/actions/workflows/ci.yml). You can also follow the [build guide](docs/release.md). [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) contains the previous reader.
 
 ## Create your first interactive document
 
-1. In Dinter for Windows, open an empty tab with **+**. Select **Connect AI** and choose a provider. If you are already connected, open **AI editor**.
+1. Open an empty tab with **+**. On Windows, select **Connect AI** and, if already connected, open **AI editor**. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** to edit offline or select **Connect AI** inside it to choose a provider.
 2. Describe what you want to create and what readers should be able to do. For example, ask for a production report with a sortable table, a status filter and a total that recalculates when the table is filtered. Attach the data or images you want to include, then select **Send**.
 3. Adjust the draft in **Content** and try the interactions in **Preview**. You can edit the full definition in **Manifest**.
 4. Select **Save .dint** to validate and package the document. Share the file so recipients can explore it in Dinter without connecting an AI provider.

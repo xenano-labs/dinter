@@ -14,8 +14,10 @@ namespace Dinter.Mobile;
 
 internal static class Program
 {
+    internal static bool VerifyEditor { get; private set; }
     private static void Main(string[] args)
     {
+        VerifyEditor = args.Contains("--verify-editor", StringComparer.Ordinal);
         if (NSBundle.MainBundle.PreferredLocalizations.FirstOrDefault() is { } language)
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
         UIApplication.Main(args, null, typeof(AppDelegate));
@@ -48,13 +50,15 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
 
     public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
-        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content }) return;
+        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content } reader) return;
         var view = new AvaloniaView { Content = content };
         var controller = new DefaultAvaloniaViewController { View = view };
         view.InitWithController(controller);
         _view = view;
         Window = new UIWindow(windowScene) { RootViewController = controller };
         Window.MakeKeyAndVisible();
+        if (Program.VerifyEditor)
+            Avalonia.Threading.Dispatcher.UIThread.Post(reader.VerifyEditorInSimulator);
         _ = OpenDocumentsAsync(connectionOptions.UrlContexts);
     }
 
@@ -94,7 +98,28 @@ public sealed class IosReaderApp : ReaderApp
     internal Control? MainView => WorkspaceView;
     internal Task OpenFromSceneAsync(string path) => OpenDocumentInSingleViewAsync(path);
 
+    internal void VerifyEditorInSimulator()
+    {
+        string folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        Directory.CreateDirectory(folder);
+        VerifyEditor(Path.Combine(folder, "Dinter-editor-verification.dint"));
+    }
+
     protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);
+    protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new IosAuthoringKeys();
+    protected override Func<string, Task<bool>> CreateDocumentExporter() => ExportDocumentAsync;
+
+    private static async Task<bool> ExportDocumentAsync(string path)
+    {
+        var presenter = Presenter() ?? throw new InvalidOperationException(UiText.Get("AuthoringSaveTitle"));
+        using var url = NSUrl.FromFilename(path);
+        using var picker = new UIDocumentPickerViewController([url], true) { ModalInPresentation = true };
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        picker.DidPickDocumentAtUrls += (_, _) => completion.TrySetResult(true);
+        picker.WasCancelled += (_, _) => completion.TrySetResult(false);
+        presenter.PresentViewController(picker, true, null);
+        return await completion.Task;
+    }
 
     private static UIViewController? Presenter()
     {

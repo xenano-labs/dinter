@@ -52,7 +52,7 @@ public sealed class AuthoringDraft
         Load(imported.Definition, imported.Resources, source, imported.Notices);
     }
 
-    private void Load(Document definition, IReadOnlyDictionary<string, byte[]> resources,
+    internal void Load(Document definition, IReadOnlyDictionary<string, byte[]> resources,
         AuthoringAttachment? source, IReadOnlyList<string> notes)
     {
         _attachments.Clear();
@@ -118,11 +118,11 @@ public sealed class AuthoringDraft
         Definition ?? throw new InvalidOperationException("Todavía no hay un documento para guardar."),
         AssetsFor(Definition), path, replace);
 
-    public JsonElement BuildContext(bool shareImages, out AuthoringAttachment[] images)
+    public JsonElement BuildContext(bool shareImages, out AuthoringAttachment[] images, bool includeDraft = true)
     {
         images = shareImages ? _attachments.Where(a => a.Image is not null).ToArray() : [];
         using var buffer = new MemoryStream();
-        if (Definition is not null) Contract.WriteJson(buffer, Definition);
+        if (includeDraft && Definition is not null) Contract.WriteJson(buffer, Definition);
         var context = JsonSerializer.SerializeToElement(new
         {
             schema = AuthoringRules.Schema,

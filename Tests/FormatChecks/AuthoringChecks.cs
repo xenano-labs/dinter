@@ -160,8 +160,118 @@ internal static class AuthoringChecks
             draft.Apply(authored with { Title = "Título revisado" });
             draft.Save(output, replace: true);
             Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
+            await VerifyEditorSessionAsync(directory, imported, source, attachment, sample);
+            await VerifyProviderSessionAsync();
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static async Task VerifyEditorSessionAsync(string directory, Document imported, string html,
+        AuthoringAttachment image, PublishedDocument sample)
+    {
+        var editor = new AuthoringEditorSession();
+        var firstPage = editor.Document.Pages[0];
+        editor.UpdateContent("New interactive document", firstPage.Id, "Entry", 0, "Start here");
+        string secondId = editor.AddPage();
+        int paragraph = editor.AddText(secondId);
+        editor.UpdateContent(editor.Document.Title, secondId, "Second page", paragraph, "Revised text");
+        editor.Attach(image);
+        editor.InsertImage(secondId, image);
+        editor.Detach(image);
+        string path = Path.Combine(directory, "cross-platform.dint");
+        editor.Save(path);
+        editor.MarkSaved();
+        var publication = Package.Open(path);
+        Require(publication.Definition.Pages[1].Blocks[paragraph].Text == "Revised text" &&
+            publication.Resources.ContainsKey(image.Resource!) && !editor.IsDirty,
+            "The shared editor creates, revises and saves documents with referenced attachments offline");
+        editor.Open(sample);
+        editor.Apply(AuthoringDraft.Manifest(editor.Document with { Title = "Existing document revised" }));
+        editor.Save(path, replace: true);
+        Require(Package.Open(path).Resources.Count == sample.Resources.Count && editor.Preview().Definition.Title == "Existing document revised",
+            "The shared editor opens, previews and revises existing packages without losing their resources");
+
+        editor.Open(html);
+        try
+        {
+            await editor.SendAsync(new EditorProvider(imported with { Pages = [imported.Pages[^1]] }), "Convert", false,
+                CancellationToken.None);
+            throw new InvalidOperationException("The shared editor accepted a conversion with missing pages");
+        }
+        catch (InvalidDataException) { }
+        Require(editor.Document.Pages.Length == imported.Pages.Length, "The original import survives a lossy AI reply");
+        var provider = new EditorProvider(imported with { Title = "Imported guide revised" });
+        await editor.SendAsync(provider, "Keep all links and images", false, CancellationToken.None);
+        Require(editor.History.Count == 2 && editor.Document.Title == "Imported guide revised",
+            "A valid reply updates the draft and keeps the conversation");
+
+        using var client = new HttpClient(new Stub(request =>
+        {
+            Require(request.RequestUri!.AbsoluteUri == "https://ollama.example.test/api/tags", "A remote Ollama address uses HTTPS");
+            return Task.FromResult(Json(new { models = new[] { new { name = "installed" } } }));
+        }));
+        var models = await OllamaAuthoringProvider.ListModelsAsync("https://ollama.example.test", CancellationToken.None, client,
+            allowHttpsEndpoint: true);
+        Require(models.Single().Id == "installed", "Portable editors can list models on a trusted HTTPS Ollama instance");
+        try
+        {
+            _ = new OllamaAuthoringProvider("http://ollama.example.test", "installed", client, allowHttpsEndpoint: true);
+            throw new InvalidOperationException("Accepted a remote cleartext Ollama address");
+        }
+        catch (InvalidDataException) { }
+    }
+
+    private sealed class EditorProvider(Document document) : IAuthoringProvider
+    {
+        public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) =>
+            Task.FromResult(new AuthoringReply("Updated", document));
+    }
+
+    private static async Task VerifyProviderSessionAsync()
+    {
+        const string key = "test-key-not-a-credential";
+        var storage = new EditorKeys();
+        using var client = new HttpClient(new Stub(request =>
+        {
+            bool valid = request.Headers.Authorization?.Parameter == key;
+            return Task.FromResult(valid
+                ? Json(new { data = new[] { new { id = "gpt-5.7-mini" } } })
+                : new HttpResponseMessage(HttpStatusCode.Unauthorized));
+        }));
+        var connection = new AuthoringProviderSession(storage, client);
+        var openai = AuthoringProviderSession.Services.Single(option => option.Cloud == CloudAuthoringService.OpenAI);
+        var catalog = await connection.ConfigureAsync(openai, "", key, "", connect: false, CancellationToken.None);
+        Require(catalog.Count == 1 && storage.Value is null && connection.Provider is null,
+            "Refreshing models does not persist the entered key or activate a connection");
+        await connection.ConfigureAsync(openai, "", key, "", connect: true, CancellationToken.None);
+        Require(connection.Provider is not null && connection.Model == "gpt-5.7-mini" && storage.Value == key,
+            "Connecting chooses an available model and stores the key after success");
+        try
+        {
+            await connection.ConfigureAsync(openai, "", "wrong-test-key", "", connect: true, CancellationToken.None);
+            throw new InvalidOperationException("Accepted a rejected key");
+        }
+        catch (HttpRequestException) { }
+        Require(storage.Value == key && connection.Provider is not null, "A failed connection preserves the previous key and provider");
+        await connection.ForgetAsync(CloudAuthoringService.OpenAI, CancellationToken.None);
+        Require(storage.Value is null && connection.Provider is null, "Forgetting a key disconnects its provider");
+    }
+
+    private sealed class EditorKeys : IAuthoringKeyStore
+    {
+        public string? Value { get; private set; }
+        public Task<string?> ReadAsync(CloudAuthoringService service, CancellationToken token) => Task.FromResult(Value);
+        public Task SaveAsync(CloudAuthoringService service, string secret, CancellationToken token)
+        {
+            Value = secret;
+            return Task.CompletedTask;
+        }
+        public Task DeleteAsync(CloudAuthoringService service, CancellationToken token)
+        {
+            Value = null;
+            return Task.CompletedTask;
+        }
     }
 
     private static void VerifyPageIdCollisions(string directory)

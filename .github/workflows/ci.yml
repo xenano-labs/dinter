@@ -100,7 +100,7 @@ jobs:
             target: arm64
             file: Dinter-Linux-arm64.deb
           - runtime: osx-arm64
-            runner: macos-15
+            runner: macos-26
             target: mac
             file: Dinter-macOS-Apple-Silicon.zip
           - runtime: osx-x64

@@ -37,6 +37,7 @@ public partial class DocumentView : UserControl, IDisposable
     private string _query = "";
     private bool _busy;
     internal Func<string, Task<bool>>? OpenInWorkspace { get; set; }
+    internal Action<string?>? EditInWorkspace { get; set; }
     internal bool IsBusy => _busy;
     private Action? _rebuild;
     private string? _fileName;
@@ -69,6 +70,7 @@ public partial class DocumentView : UserControl, IDisposable
         _authoring.Changed -= AuthoringChanged;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
+        EditInWorkspace = null;
     }
 
     private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
@@ -132,11 +134,12 @@ public partial class DocumentView : UserControl, IDisposable
 
     private void Editor_Click(object sender, RoutedEventArgs args)
     {
+        if (EditInWorkspace is not { } edit) return;
         var owner = Window.GetWindow(this);
         if (_authoring.Provider is null &&
             new AuthoringConnectionWindow(_authoring) { Owner = owner }.ShowDialog() != true)
             return;
-        new AuthoringWindow(_documentPath, _authoring) { Owner = owner }.ShowDialog();
+        edit(_documentPath);
     }
 
     internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources)

@@ -26,7 +26,7 @@ Preview downloads from GitHub Actions require a GitHub sign-in and expire on 10 
 
 ## Create your first interactive document
 
-1. Open an empty tab with **+**. On Windows, select **Connect AI** and, if already connected, open **AI editor**. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** to edit offline or select **Connect AI** inside it to choose a provider.
+1. Open an empty tab with **+**. On Windows, select **Connect AI** or, if already connected, **AI editor**. The editor opens in a new tab. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** to edit offline or select **Connect AI** inside it to choose a provider.
 2. Describe what you want to create and what readers should be able to do. For example, ask for a production report with a sortable table, a status filter and a total that recalculates when the table is filtered. Attach the data or images you want to include, then select **Send**.
 3. Adjust the draft in **Content** and try the interactions in **Preview**. You can edit the full definition in **Manifest**.
 4. Select **Save .dint** to validate and package the document. Share the file so recipients can explore it in Dinter without connecting an AI provider.

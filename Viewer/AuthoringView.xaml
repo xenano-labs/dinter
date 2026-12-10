@@ -1,9 +1,8 @@
-<Window x:Class="Documentos.Viewer.AuthoringWindow" x:Name="EditorWindow"
+<UserControl x:Class="Documentos.Viewer.AuthoringView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Documentos;assembly=Core"
-        Title="{Binding [EditorTitle], Source={x:Static ui:ReaderLanguage.Current}}" Width="1230" Height="820" MinWidth="860" MinHeight="620"
-        WindowStartupLocation="CenterOwner" Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
         AllowDrop="True" PreviewDragOver="Files_DragOver" PreviewDrop="Files_Drop">
   <Grid Background="{StaticResource Canvas}">
@@ -23,9 +22,9 @@
     </Border>
     <Grid Grid.Row="1" Margin="14">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="350" MinWidth="300"/>
+        <ColumnDefinition Width="350" MinWidth="280"/>
         <ColumnDefinition Width="8"/>
-        <ColumnDefinition Width="*" MinWidth="480"/>
+        <ColumnDefinition Width="*" MinWidth="440"/>
       </Grid.ColumnDefinitions>
       <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14">
         <Grid>
@@ -121,4 +120,4 @@
       <TextBlock x:Name="EditorStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     </Border>
   </Grid>
-</Window>
+</UserControl>

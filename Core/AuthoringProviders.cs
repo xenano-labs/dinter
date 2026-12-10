@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Documentos;
 
@@ -17,54 +18,45 @@ public interface IAuthoringProvider
 
 public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null) : IAuthoringProvider
 {
-    // Constrain the document envelope while Contract.Validate checks every block and reference.
-    private static readonly JsonElement ReplyFormat = JsonSerializer.Deserialize<JsonElement>("""
+    private static readonly JsonElement ReplyFormat = BuildReplyFormat();
+
+    private static JsonElement BuildReplyFormat()
+    {
+        // Ollama checks the JSON shape. The Dinter contract checks conditional rules and links.
+        var manifest = JsonNode.Parse(AuthoringRules.Schema.GetRawText())!.AsObject();
+        var definitions = manifest["$defs"]!.AsObject();
+        manifest.Remove("$defs");
+        manifest.Remove("$schema");
+        manifest.Remove("title");
+        foreach (var definition in definitions) UseGrammarKeywords(definition.Value!);
+        UseGrammarKeywords(manifest);
+        return JsonSerializer.SerializeToElement(new JsonObject
         {
-          "type": "object",
-          "required": ["message", "manifest"],
-          "additionalProperties": false,
-          "properties": {
-            "message": { "type": "string" },
-            "manifest": {
-              "anyOf": [
-                { "type": "null" },
+            ["type"] = "object",
+            ["required"] = new JsonArray("message", "manifest"),
+            ["additionalProperties"] = false,
+            ["$defs"] = definitions,
+            ["properties"] = new JsonObject
+            {
+                ["message"] = new JsonObject { ["type"] = "string" },
+                ["manifest"] = new JsonObject
                 {
-                  "type": "object",
-                  "required": ["format", "version", "title", "pages"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "format": { "const": "interactive-document" },
-                    "version": { "const": 1 },
-                    "title": { "type": "string", "minLength": 1 },
-                    "description": { "type": "string" },
-                    "data": { "type": "object", "additionalProperties": true },
-                    "pages": {
-                      "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "object",
-                        "required": ["id", "title", "blocks"],
-                        "additionalProperties": false,
-                        "properties": {
-                          "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
-                          "title": { "type": "string", "minLength": 1 },
-                          "hideTitle": { "type": "boolean" },
-                          "style": { "type": "object", "additionalProperties": true },
-                          "blocks": {
-                            "type": "array",
-                            "minItems": 1,
-                            "items": { "type": "object", "additionalProperties": true }
-                          }
-                        }
-                      }
-                    }
-                  }
+                    ["anyOf"] = new JsonArray(new JsonObject { ["type"] = "null" }, manifest)
                 }
-              ]
             }
-          }
-        }
-        """);
+        });
+    }
+
+    private static void UseGrammarKeywords(JsonNode schema)
+    {
+        if (schema is not JsonObject node) return;
+        foreach (string key in new[] { "allOf", "propertyNames", "uniqueItems", "maxLength", "minimum", "maximum" })
+            node.Remove(key);
+        if (node["properties"] is JsonObject properties)
+            foreach (var property in properties) UseGrammarKeywords(property.Value!);
+        if (node["items"] is { } items) UseGrammarKeywords(items);
+        if (node["additionalProperties"] is { } values) UseGrammarKeywords(values);
+    }
 
     private static readonly JsonSerializerOptions ModelText = new()
     {

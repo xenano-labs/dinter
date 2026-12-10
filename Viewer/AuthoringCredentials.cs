@@ -15,14 +15,18 @@ internal static class AuthoringCredentials
     internal static void Save(CloudAuthoringService service, string secret) => Save(Target(service), secret);
     internal static void Delete(CloudAuthoringService service) => Delete(Target(service));
 
+    internal static bool HasSavedKey(CloudAuthoringService service)
+    {
+        nint pointer = Find(Target(service));
+        if (pointer == 0) return false;
+        CredFree(pointer);
+        return true;
+    }
+
     internal static string? Read(string target)
     {
-        if (!CredRead(target, Generic, 0, out nint pointer))
-        {
-            int error = Marshal.GetLastWin32Error();
-            if (error == NotFound) return null;
-            throw Failure(error);
-        }
+        nint pointer = Find(target);
+        if (pointer == 0) return null;
         try
         {
             var credential = Marshal.PtrToStructure<Credential>(pointer);
@@ -60,6 +64,13 @@ internal static class AuthoringCredentials
 
     private static string Target(CloudAuthoringService service) => $"Dinter/Authoring/{service}";
     private static IOException Failure(int error) => new(UiText.Get("AuthoringCredentialError"), new Win32Exception(error));
+
+    private static nint Find(string target)
+    {
+        if (CredRead(target, Generic, 0, out nint pointer)) return pointer;
+        int error = Marshal.GetLastWin32Error();
+        return error == NotFound ? 0 : throw Failure(error);
+    }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct Credential

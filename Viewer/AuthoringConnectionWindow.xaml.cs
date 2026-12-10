@@ -65,7 +65,7 @@ public partial class AuthoringConnectionWindow : Window
         SetStatus(UiText.Get(cloud ? "AuthoringCloudHint" : "AuthoringLocalModelHint"));
         if (SelectedProvider.Cloud is { } service)
         {
-            try { _hasStoredKey = AuthoringCredentials.Read(service) is not null; }
+            try { _hasStoredKey = AuthoringCredentials.HasSavedKey(service); }
             catch (IOException error) { SetStatus(error.Message, error: true); }
         }
         UpdateCredentialHint();

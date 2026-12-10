@@ -183,7 +183,11 @@ internal static class Verification
         var dialog = new AuthoringConnectionWindow(connection);
         Require(dialog.Provider.Items.Count == 4 && dialog.Model.SelectedItem is AuthoringModel { Id.Length: 0 },
             "El diálogo ofrece cuatro proveedores y selección automática del modelo");
-        Capture((FrameworkElement)dialog.Content, folder, "proveedores-es");
+        Capture((FrameworkElement)dialog.Content, folder, "proveedores-es", 504, 374);
+        dialog.Provider.SelectedIndex = 1;
+        Require(dialog.CloudSettings.Visibility == Visibility.Visible && dialog.LocalSettings.Visibility == Visibility.Collapsed &&
+            dialog.ApiKey.Password.Length == 0, "El diálogo de nube mantiene la clave oculta al abrirse");
+        Capture((FrameworkElement)dialog.Content, folder, "proveedores-api-es", 504, 455);
         dialog.Close();
         using var reader = new DocumentView(connection);
         Require(Equals(reader.EditButton.Content, "Conectar IA") && reader.TryOpen(sample), "Lectura normal sin proveedor");

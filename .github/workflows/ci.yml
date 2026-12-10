@@ -217,7 +217,8 @@ jobs:
           global-json-file: iOS/global.json
       - working-directory: iOS
         run: dotnet workload restore
-      - name: Build and verify the simulator bundle
+      - name: Build the simulator bundle
+        id: ios-bundle
         working-directory: iOS
         shell: bash
         run: |
@@ -227,20 +228,37 @@ jobs:
           test -n "$app"
           version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
-          mkdir -p ../output/ios-verification
+          printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
+      - name: Install and launch in the simulator
+        shell: bash
+        env:
+          DINTER_IOS_BUNDLE: ${{ steps.ios-bundle.outputs.app }}
+        run: |
+          evidence="$PWD/output/ios-verification"
+          mkdir -p "$evidence"
           device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; runtimes=json.load(sys.stdin)["devices"]; print(next(d["udid"] for r, ds in runtimes.items() if r.endswith("iOS-27-2") for d in ds if d["name"].startswith("iPhone")))')"
+          echo "Booting $device"
           xcrun simctl boot "$device"
           trap 'xcrun simctl shutdown "$device" || true' EXIT
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$app"
-          launch="$(xcrun simctl launch "$device" app.dinter.reader)"
+          echo 'Installing Dinter'
+          xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
+          launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader)"
+          echo "$launch"
           pid="${launch##*: }"
           sleep 3
-          kill -0 "$pid"
-          xcrun simctl io "$device" screenshot ../output/ios-verification/inicio.png
-          ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
+          if ! kill -0 "$pid"; then
+            tail -100 "$evidence/stdout.txt" "$evidence/stderr.txt" || true
+            xcrun simctl spawn "$device" log show --last 3m --style compact \
+              --predicate 'process == "Dinter.iOS" OR eventMessage CONTAINS[c] "app.dinter.reader"' > "$evidence/simulator.log" || true
+            tail -100 "$evidence/simulator.log"
+            exit 1
+          fi
+          xcrun simctl io "$device" screenshot "$evidence/inicio.png"
+          ditto -c -k --sequesterRsrc --keepParent "$DINTER_IOS_BUNDLE" "$evidence/Dinter-iOS-simulator.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: ios-verification
           path: output/ios-verification/
-          if-no-files-found: error
+          if-no-files-found: ignore

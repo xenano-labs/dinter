@@ -12,6 +12,8 @@ namespace Dinter.Mobile;
 
 [Activity(Name = "app.dinter.reader.MainActivity", MainLauncher = true, Exported = true,
     LaunchMode = global::Android.Content.PM.LaunchMode.SingleTop,
+    ConfigurationChanges = global::Android.Content.PM.ConfigChanges.Orientation |
+        global::Android.Content.PM.ConfigChanges.ScreenSize | global::Android.Content.PM.ConfigChanges.KeyboardHidden,
     Theme = "@style/DinterTheme", Icon = "@drawable/dinter")]
 [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
     DataMimeType = "application/vnd.dinter.document", DataScheme = "content")]
@@ -98,6 +100,9 @@ public sealed partial class MainActivity : Activity
     protected override void OnDestroy()
     {
         _destroyed = true;
+        _editorJob?.Cancel();
+        _editorPick?.TrySetResult(null);
+        UnregisterEditorBack();
         StopVideos();
         base.OnDestroy();
     }
@@ -130,6 +135,7 @@ public sealed partial class MainActivity : Activity
         _tabHeaders = Row();
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
+        tabs.AddView(Action(UiText.Get(_editorPreview is null ? "AuthoringEditor" : "AuthoringBackToEditor"), ShowEditor));
         root.AddView(tabs);
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
@@ -182,6 +188,11 @@ public sealed partial class MainActivity : Activity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == EditorPickerRequest)
+        {
+            _editorPick?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
+            return;
+        }
         if (requestCode != PickRequest || resultCode != Result.Ok || data?.Data is not { } uri) return;
         try { ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission); }
         catch (Java.Lang.SecurityException) { }
@@ -190,7 +201,9 @@ public sealed partial class MainActivity : Activity
 
     private void HandleIntent(Intent? intent)
     {
-        if (intent?.Action == Intent.ActionView && intent.Data is { Scheme: "content" } uri) _ = OpenAsync(uri);
+        if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: "content" } uri) return;
+        if (_editorPreview is not null) ReturnFromPreview();
+        _ = OpenAsync(uri);
     }
 
     private async Task RestoreTabsAsync(string[] sources, string[] pages, string? activeSource)
@@ -230,6 +243,7 @@ public sealed partial class MainActivity : Activity
     private void ShowTabs()
     {
         _tabHeaders.RemoveAllViews();
+        if (_editorPreview is not null) return;
         foreach (ReaderTab tab in _tabs)
         {
             bool selected = ReferenceEquals(tab, _active);

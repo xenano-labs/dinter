@@ -23,10 +23,13 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     private readonly ContentControl _reader = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch,
         VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Button _newTab;
+    private readonly Button? _edit;
+    private readonly DockPanel _workspace;
+    private EditorView? _editor;
     private Tab _active = null!;
     private bool _disposed;
 
-    internal ReaderWorkspace(Func<ReaderView> createReader)
+    internal ReaderWorkspace(Func<ReaderView> createReader, IAuthoringKeyStore? keys, Func<string, Task<bool>>? export)
     {
         _createReader = createReader;
         _newTab = TabButton("+", UiText.Get("NewDocumentTab"), () => AddTab());
@@ -37,6 +40,12 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             Orientation = Orientation.Horizontal, Margin = new Thickness(10, 4, 10, 0),
             Children = { _headers, _newTab }
         };
+        if (keys is not null)
+        {
+            var connection = new AuthoringProviderSession(keys);
+            _edit = TabButton(UiText.Get("AuthoringEditor"), UiText.Get("AuthoringEditor"), () => OpenEditor(connection, export));
+            strip.Children.Add(_edit);
+        }
         var bar = new Grid { Background = Brush.Parse("#F5F6F1") };
         bar.Children.Add(new Border { BorderBrush = Brush.Parse("#D5E0DB"), BorderThickness = new Thickness(0, 0, 0, 1) });
         bar.Children.Add(new ScrollViewer
@@ -46,10 +55,29 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             Content = strip
         });
         DockPanel.SetDock(bar, Dock.Top);
-        Content = new DockPanel { Children = { bar, _reader } };
+        Content = _workspace = new DockPanel { Children = { bar, _reader } };
         AddTab();
         AddHandler(KeyDownEvent, WorkspaceKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReaderLanguage.Current.PropertyChanged += LanguageChanged;
+    }
+
+    private void OpenEditor(AuthoringProviderSession connection, Func<string, Task<bool>>? export)
+    {
+        _active.View.SuspendPlayback();
+        _editor = new EditorView(connection, _createReader, export, _active.View.Publication, () =>
+        {
+            _editor?.Dispose();
+            _editor = null;
+            Content = _workspace;
+        });
+        Content = _editor;
+    }
+
+    internal void VerifyEditor(string path)
+    {
+        _edit?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        if (_editor is not { } editor) throw new InvalidOperationException("The editor entry point is missing.");
+        editor.VerifyEditing(path);
     }
 
     internal Task OpenFileAsync(IStorageFile file) => OpenAsync(file.Path.ToString(), file.Name,
@@ -126,6 +154,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     {
         _headers.Children.Clear();
         SetLabel(_newTab, UiText.Get("NewDocumentTab"));
+        if (_edit is not null)
+        {
+            _edit.Content = UiText.Get("AuthoringEditor");
+            SetLabel(_edit, UiText.Get("AuthoringEditor"));
+        }
         foreach (Tab tab in _tabs)
         {
             string title = tab.Name ?? UiText.Get("NewDocumentTab");
@@ -167,6 +200,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
 
     private void WorkspaceKeyDown(object? sender, KeyEventArgs args)
     {
+        if (_editor is not null) return;
         bool shortcut = args.KeyModifiers == KeyModifiers.Control ||
             (OperatingSystem.IsMacOS() && args.KeyModifiers == KeyModifiers.Meta);
         if (shortcut && args.Key == Key.T) AddTab();
@@ -187,6 +221,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         if (_disposed) return;
         _disposed = true;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
+        _editor?.Dispose();
         foreach (Tab tab in _tabs) tab.View.Dispose();
     }
 }

@@ -39,14 +39,18 @@ public class ReaderApp : Application
     }
 
     protected virtual ReaderView CreateReaderView() => new();
+    protected virtual IAuthoringKeyStore? CreateAuthoringKeyStore() => null;
+    protected virtual Func<string, Task<bool>>? CreateDocumentExporter() => null;
 
     protected Control? WorkspaceView => _workspace;
 
     protected Task OpenDocumentInSingleViewAsync(string path) => _workspace?.OpenPathAsync(path) ?? Task.CompletedTask;
+    protected void VerifyEditor(string path) =>
+        (_workspace ?? throw new InvalidOperationException("The reader workspace has not loaded.")).VerifyEditor(path);
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var view = _workspace = new ReaderWorkspace(CreateReaderView);
+        var view = _workspace = new ReaderWorkspace(CreateReaderView, CreateAuthoringKeyStore(), CreateDocumentExporter());
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new Window
@@ -56,7 +60,15 @@ public class ReaderApp : Application
             using Stream? icon = typeof(ReaderApp).Assembly.GetManifestResourceStream("Dinter.Icon.png");
             if (icon is not null) window.Icon = new WindowIcon(icon);
             window.Closed += (_, _) => view.Dispose();
-            if (desktop.Args is { Length: > 0 } paths)
+            if (desktop.Args is ["--verify-editor", var destination])
+                window.Opened += async (_, _) =>
+                {
+                    // Closing during Window.Show() would stop the lifetime before its dispatcher starts.
+                    await Task.Delay(150);
+                    try { VerifyEditor(destination); desktop.Shutdown(); }
+                    catch (Exception error) { Console.Error.WriteLine(error); desktop.Shutdown(1); }
+                };
+            else if (desktop.Args is { Length: > 0 } paths)
                 window.Opened += async (_, _) =>
                 {
                     foreach (string path in paths.Where(Contract.IsDocumentPath))

@@ -1,12 +1,12 @@
 # Dinter
 
-> .dint, the new format for a new era. Dinter expands what a document can do. Present information clearly and efficiently in a rich, intuitive experience that helps readers find, understand and use what they need. Combine text, video, audio and data to tell a story, teach, present work or invent another way to communicate. Share it as one file with no coding, server deployment or hosting required. Readers can explore the content included in the file offline. The Windows editor can create documents from scratch with Ollama, OpenAI, Anthropic or Google Gemini.
+> .dint, the new format for a new era. Dinter expands what a document can do. Present information clearly and efficiently in a rich, intuitive experience that helps readers find, understand and use what they need. Combine text, video, audio and data to tell a story, teach, present work or invent another way to communicate. Share it as one file with no coding, server deployment or hosting required. Readers can explore the content included in the file offline. The editor on Windows, Linux, macOS, Android, iOS and iPadOS can create documents with Ollama, OpenAI, Anthropic or Google Gemini.
 
 ## Create and read interactive documents
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
-- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): rules shared by the Windows editor and external assistants.
+- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): rules shared by the Dinter editor and external assistants.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.

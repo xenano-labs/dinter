@@ -37,6 +37,15 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private bool _busy;
     private bool _disposed;
     internal Func<IStorageFile, Task>? OpenInWorkspace { get; set; }
+    internal PublishedDocument? Publication => _interactive;
+
+    internal void ShowPublication(PublishedDocument publication)
+    {
+        _interactive = publication;
+        _history.Clear();
+        _session = new ReaderSession(publication.Definition);
+        ShowPage(publication.Definition.Pages[0]);
+    }
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
         Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null)
@@ -179,10 +188,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
             }
             var publication = await Task.Run(() => Package.Open(local));
             if (_disposed) return false;
-            _interactive = publication;
-            _history.Clear();
-            _session = new ReaderSession(publication.Definition);
-            ShowPage(publication.Definition.Pages[0]);
+            ShowPublication(publication);
             return true;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException)

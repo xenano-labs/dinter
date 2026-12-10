@@ -680,6 +680,11 @@
   <data name="AuthoringModelUnsupported" xml:space="preserve">
     <value>Choose an available model that can generate replies.</value>
   </data>
+  <data name="AuthoringSecureEndpoint" xml:space="preserve"><value>Enter a local Ollama address or a trusted HTTPS Ollama address. Use the server root without credentials or URL parameters.</value></data>
+  <data name="AuthoringDocumentTitle" xml:space="preserve"><value>Document title</value></data>
+  <data name="AuthoringBackToEditor" xml:space="preserve"><value>Back to editor</value></data>
+  <data name="AuthoringPageTitle" xml:space="preserve"><value>Page title</value></data>
+  <data name="AuthoringKeyStoreHint" xml:space="preserve"><value>Leave blank to use a saved key. Successful connections store new keys in the operating system’s secure credential store.</value></data>
   <data name="AuthoringLocalEndpoint" xml:space="preserve">
     <value>Use a local provider address with a port and no path.</value>
   </data>
@@ -726,7 +731,7 @@
     <value>Your account offers no models compatible with the editor.</value>
   </data>
   <data name="AuthoringCredentialError" xml:space="preserve">
-    <value>Windows Credential Manager could not be accessed.</value>
+    <value>Could not access the system’s secure credential store.</value>
   </data>
   <data name="AuthoringApiKeyRequired" xml:space="preserve">
     <value>Enter the provider's API key.</value>

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.WebView.Desktop;
 using Dinter.Desktop;
 using Dinter.Portable;
+using Documentos;
 
 internal static class Program
 {
@@ -15,6 +16,8 @@ internal static class Program
 
 public sealed class DesktopReaderApp : ReaderApp
 {
+    protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new DesktopAuthoringKeys();
+
     protected override ReaderView CreateReaderView()
     {
         ReaderView? reader = null;

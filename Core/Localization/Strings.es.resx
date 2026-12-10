@@ -680,6 +680,11 @@
   <data name="AuthoringModelUnsupported" xml:space="preserve">
     <value>Selecciona un modelo disponible que pueda generar respuestas.</value>
   </data>
+  <data name="AuthoringSecureEndpoint" xml:space="preserve"><value>Introduce una dirección local de Ollama o una dirección HTTPS de Ollama de confianza. Usa la raíz del servidor, sin credenciales ni parámetros en la URL.</value></data>
+  <data name="AuthoringDocumentTitle" xml:space="preserve"><value>Título del documento</value></data>
+  <data name="AuthoringBackToEditor" xml:space="preserve"><value>Volver al editor</value></data>
+  <data name="AuthoringPageTitle" xml:space="preserve"><value>Título de la página</value></data>
+  <data name="AuthoringKeyStoreHint" xml:space="preserve"><value>Deja el campo en blanco para usar una clave guardada. Tras conectar, las nuevas claves se guardan en el almacén seguro del sistema.</value></data>
   <data name="AuthoringLocalEndpoint" xml:space="preserve">
     <value>Usa una dirección local del proveedor, con puerto y sin ruta.</value>
   </data>
@@ -726,7 +731,7 @@
     <value>Tu cuenta no ofrece modelos compatibles con el editor.</value>
   </data>
   <data name="AuthoringCredentialError" xml:space="preserve">
-    <value>No se pudo acceder al Administrador de credenciales de Windows.</value>
+    <value>No se pudo acceder al almacén seguro de credenciales del sistema.</value>
   </data>
   <data name="AuthoringApiKeyRequired" xml:space="preserve">
     <value>Introduce la clave de API del proveedor.</value>

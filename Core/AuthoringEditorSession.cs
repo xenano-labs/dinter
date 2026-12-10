@@ -1,0 +1,155 @@
+namespace Documentos;
+
+public sealed class AuthoringEditorSession
+{
+    private readonly AuthoringDraft _draft = new();
+    private readonly List<AuthoringMessage> _history = [];
+    private IAuthoringProvider? _lastProvider;
+    private string _conversation = Guid.NewGuid().ToString("N");
+    private bool _initialImport;
+    private bool _includeDraft;
+
+    public AuthoringEditorSession() => NewDocument();
+
+    public Document Document => _draft.Definition!;
+    public IReadOnlyList<AuthoringAttachment> Attachments => _draft.Attachments;
+    public IReadOnlyList<AuthoringMessage> History => _history;
+    public bool IsDirty { get; private set; }
+    public bool HasHtmlSource => _draft.Source is not null;
+
+    public void NewDocument()
+    {
+        string title = UiText.Get("AuthoringNewDocument");
+        _draft.Load(new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]),
+            new Dictionary<string, byte[]>(), null, []);
+        ResetConversation();
+        _initialImport = _includeDraft = IsDirty = false;
+    }
+
+    public void Open(string path)
+    {
+        if (!Contract.IsDocumentPath(path) && Path.GetExtension(path).ToLowerInvariant() is not (".htm" or ".html"))
+            throw new InvalidDataException(UiText.Get("AuthoringOpen"));
+        _draft.Open(path);
+        ResetConversation();
+        _initialImport = IsDirty = HasHtmlSource;
+        _includeDraft = true;
+    }
+
+    public void Open(PublishedDocument publication)
+    {
+        _draft.Load(publication.Definition, publication.Resources, null, []);
+        ResetConversation();
+        _initialImport = IsDirty = false;
+        _includeDraft = true;
+    }
+
+    public void Apply(string manifest) => Apply(AuthoringDraft.ParseManifest(manifest));
+
+    public string AddPage()
+    {
+        string id = "page-" + Guid.NewGuid().ToString("N");
+        Apply(Document with { Pages = [.. Document.Pages, NewPage(id, UiText.Get("AuthoringNewPage"))] });
+        return id;
+    }
+
+    public void UpdateContent(string title, string pageId, string pageTitle, int blockIndex, string text)
+    {
+        var pages = Document.Pages.ToArray();
+        int index = Array.FindIndex(pages, page => page.Id == pageId);
+        var page = pages[index];
+        var blocks = page.Blocks.ToArray();
+        if (blockIndex >= 0 && blocks[blockIndex].Type == "text" && text != BlockText(blocks[blockIndex]))
+            blocks[blockIndex] = blocks[blockIndex] with { Text = text, Spans = null };
+        pages[index] = page with { Title = pageTitle, Blocks = blocks };
+        Apply(Document with { Title = title, Pages = pages });
+    }
+
+    public int AddText(string id) => AppendBlock(id, new("text", Text: UiText.Get("AuthoringNewText")));
+
+    public int InsertImage(string id, AuthoringAttachment attachment) =>
+        AppendBlock(id, new("image", Text: attachment.Name,
+            Resource: attachment.Resource ?? throw new InvalidDataException(UiText.Get("AuthoringSelectImage"))));
+
+    public void Attach(AuthoringAttachment attachment) => _draft.Attach(attachment);
+    public void Detach(AuthoringAttachment attachment) => _draft.Detach(attachment);
+
+    public void Save(string path, bool replace = false) => _draft.Save(path, replace);
+    public void MarkSaved() => IsDirty = false;
+    public PublishedDocument Preview() => new(Document, _draft.AssetsFor(Document),
+        System.Text.Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(Document)));
+
+    public async Task<AuthoringReply> SendAsync(IAuthoringProvider provider, string message, bool shareImages,
+        CancellationToken token)
+    {
+        message = message.Trim();
+        Contract.Need(message.Length is > 0 and <= 20_000, UiText.Get("AuthoringQueryLimit"));
+        if (!ReferenceEquals(_lastProvider, provider))
+        {
+            _lastProvider = provider;
+            ResetConversation();
+        }
+        var context = _draft.BuildContext(shareImages, out var images, includeDraft: _includeDraft);
+        var reply = await provider.GenerateAsync(new AuthoringTurn(message, context, images, _conversation,
+            _history.TakeLast(12).ToArray()), token);
+        token.ThrowIfCancellationRequested();
+        if (reply.Document is { } document)
+        {
+            if (_initialImport) _draft.ApplyHtmlConversion(document);
+            else _draft.Apply(document);
+            _initialImport = false;
+            _includeDraft = IsDirty = true;
+        }
+        _history.Add(new("user", message));
+        _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
+        if (_history.Count > 12) _history.RemoveRange(0, _history.Count - 12);
+        return reply;
+    }
+
+    private int AppendBlock(string id, Block block)
+    {
+        var pages = Document.Pages.ToArray();
+        int index = Array.FindIndex(pages, page => page.Id == id);
+        var page = pages[index];
+        pages[index] = page with { Blocks = [.. page.Blocks, block] };
+        Apply(Document with { Pages = pages });
+        return page.Blocks.Length;
+    }
+
+    private void Apply(Document document)
+    {
+        if (AuthoringDraft.Manifest(document) == AuthoringDraft.Manifest(Document)) return;
+        _draft.Apply(document);
+        _includeDraft = IsDirty = true;
+    }
+
+    private void ResetConversation()
+    {
+        _history.Clear();
+        _conversation = Guid.NewGuid().ToString("N");
+    }
+
+    private static Page NewPage(string id, string title) =>
+        new(id, title, [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
+
+    public static string BlockText(Block block) =>
+        block.Text ?? string.Concat(block.Spans?.Select(span => span.Text) ?? []);
+}
+
+public static class AuthoringFile
+{
+    public static string AttachmentName(string name) =>
+        Path.GetFileName(name.Replace('\\', '/')) is { Length: > 0 } file && file is not ("." or "..")
+            ? file : throw new InvalidDataException(UiText.Get("AuthoringSupportedFiles"));
+
+    public static async Task StageAsync(Stream stream, string path, long limit, CancellationToken token)
+    {
+        await using var target = File.Create(path);
+        byte[] buffer = new byte[64 * 1024];
+        while (await stream.ReadAsync(buffer, token) is > 0 and var count)
+        {
+            if (target.Length + count > limit) throw new InvalidDataException(UiText.Get("FileTooLarge"));
+            await target.WriteAsync(buffer.AsMemory(0, count), token);
+        }
+    }
+}

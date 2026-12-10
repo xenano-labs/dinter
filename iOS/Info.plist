@@ -24,6 +24,7 @@
   <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
   <key>XSAppIconAssets</key><string>Resources/Assets.xcassets/AppIcon.appiconset</string>
   <key>LSSupportsOpeningDocumentsInPlace</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Connect to an Ollama server on your local network when you choose it as your provider.</string>
   <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
   <key>UISupportedInterfaceOrientations</key>
   <array>
@@ -41,7 +42,7 @@
   <key>CFBundleDocumentTypes</key>
   <array><dict>
     <key>CFBundleTypeName</key><string>Documento Dinter</string>
-    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>CFBundleTypeRole</key><string>Editor</string>
     <key>LSItemContentTypes</key><array><string>app.dinter.document</string></array>
   </dict></array>
   <key>UTExportedTypeDeclarations</key>

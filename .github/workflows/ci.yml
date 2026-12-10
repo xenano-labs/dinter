@@ -205,6 +205,7 @@ jobs:
     name: iOS simulator
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true'
     runs-on: xcode-27
+    timeout-minutes: 12
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -227,9 +228,19 @@ jobs:
           version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
           mkdir -p ../output/ios-verification
+          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; runtimes=json.load(sys.stdin)["devices"]; print(next(d["udid"] for r, ds in runtimes.items() if r.endswith("iOS-27-2") for d in ds if d["name"].startswith("iPhone")))')"
+          xcrun simctl boot "$device"
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          launch="$(xcrun simctl launch "$device" app.dinter.reader)"
+          pid="${launch##*: }"
+          sleep 3
+          kill -0 "$pid"
+          xcrun simctl io "$device" screenshot ../output/ios-verification/inicio.png
           ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-verification
-          path: output/ios-verification/Dinter-iOS-simulator.zip
+          path: output/ios-verification/
           if-no-files-found: error

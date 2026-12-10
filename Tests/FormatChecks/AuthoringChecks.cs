@@ -68,6 +68,11 @@ internal static class AuthoringChecks
                 Require(body.RootElement.GetProperty("model").GetString() == "test-model", "The chosen Ollama model is used");
                 Require(body.RootElement.GetProperty("options").GetProperty("num_ctx").GetInt32() is >= 8192 and <= 12_288 &&
                     !body.RootElement.GetProperty("think").GetBoolean(), "Authoring reserves enough context without a separate reasoning response");
+                var pageShape = body.RootElement.GetProperty("format").GetProperty("properties").GetProperty("manifest")
+                    .GetProperty("anyOf")[1].GetProperty("properties").GetProperty("pages").GetProperty("items");
+                Require(!pageShape.GetProperty("additionalProperties").GetBoolean() &&
+                    !pageShape.GetProperty("properties").TryGetProperty("default", out _),
+                    "The model cannot put block-only defaults on a page");
                 Require(body.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!.Contains("Dinter documents", StringComparison.Ordinal),
                     "The built-in skill is sent to Ollama as system instructions");
                 Require(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!.Contains("Sección", StringComparison.Ordinal),

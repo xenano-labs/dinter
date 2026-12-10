@@ -7,6 +7,20 @@
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
   <key>LSRequiresIPhoneOS</key><true/>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key><false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key><string>Dinter</string>
+          <key>UISceneDelegateClassName</key><string>DinterSceneDelegate</string>
+        </dict>
+      </array>
+    </dict>
+  </dict>
   <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
   <key>XSAppIconAssets</key><string>Resources/Assets.xcassets/AppIcon.appiconset</string>
   <key>LSSupportsOpeningDocumentsInPlace</key><true/>

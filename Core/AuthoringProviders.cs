@@ -17,6 +17,55 @@ public interface IAuthoringProvider
 
 public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null) : IAuthoringProvider
 {
+    // Constrain the document envelope while Contract.Validate checks every block and reference.
+    private static readonly JsonElement ReplyFormat = JsonSerializer.Deserialize<JsonElement>("""
+        {
+          "type": "object",
+          "required": ["message", "manifest"],
+          "additionalProperties": false,
+          "properties": {
+            "message": { "type": "string" },
+            "manifest": {
+              "anyOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "required": ["format", "version", "title", "pages"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "format": { "const": "interactive-document" },
+                    "version": { "const": 1 },
+                    "title": { "type": "string", "minLength": 1 },
+                    "description": { "type": "string" },
+                    "data": { "type": "object", "additionalProperties": true },
+                    "pages": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "title", "blocks"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+                          "title": { "type": "string", "minLength": 1 },
+                          "hideTitle": { "type": "boolean" },
+                          "style": { "type": "object", "additionalProperties": true },
+                          "blocks": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": { "type": "object", "additionalProperties": true }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+        """);
+
     private static readonly JsonSerializerOptions ModelText = new()
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -51,6 +100,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         string instructions = AuthoringRules.Instructions + """
 
             Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
+            Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
+            bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
             """;
         string input = JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
         var messages = new List<object> { new { role = "system", content = instructions } };
@@ -70,8 +121,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["model"] = model.Trim(),
             ["messages"] = messages,
             ["stream"] = false,
-            ["format"] = "json",
-            ["options"] = new { num_ctx = context }
+            ["format"] = ReplyFormat,
+            ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, context / 2) }
         };
         if (_supportsThinking) payload["think"] = false;
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_endpoint, "/api/chat"))

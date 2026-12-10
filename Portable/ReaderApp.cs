@@ -38,6 +38,11 @@ public class ReaderApp : Application
 
     protected virtual ReaderView CreateReaderView() => new();
 
+    protected Task OpenDocumentInSingleViewAsync(string path) =>
+        ApplicationLifetime is ISingleViewApplicationLifetime { MainView: ReaderWorkspace workspace }
+            ? workspace.OpenPathAsync(path)
+            : Task.CompletedTask;
+
     public override void OnFrameworkInitializationCompleted()
     {
         var view = new ReaderWorkspace(CreateReaderView);

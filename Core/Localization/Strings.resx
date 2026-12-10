@@ -681,6 +681,6 @@
     <value>Use a local provider address with a port and no path.</value>
   </data>
   <data name="AuthoringOllamaTruncated" xml:space="preserve">
-    <value>Ollama exhausted the model's context window. Try less content or a model with a larger context window.</value>
+    <value>Ollama reached its generation limit. Try less content or a model with a larger context window.</value>
   </data>
 </root>

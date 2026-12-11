@@ -78,6 +78,13 @@ public sealed class AuthoringEditorSession
 
     public static IEnumerable<Block> BlocksForEditing(Page page) => global::Documentos.Document.Walk(page.Blocks);
 
+    public static string BlockCaption(Block block)
+    {
+        string title = block.Title ?? block.Text?.Split('\n', 2)[0] ?? block.Type;
+        if (title.Length > 60) title = title[..57] + "…";
+        return block.Type == "table" ? UiText.Format("AuthoringTableCaption", title) : title;
+    }
+
     public void ResetTableWidth(string id, int index)
     {
         var pages = Document.Pages.ToArray();
@@ -154,12 +161,12 @@ public sealed class AuthoringEditorSession
         activity?.Invoke(UiText.Get("AuthoringPreparingRequest"));
         var (context, images) = await Task.Run(() =>
         {
-            var payload = _draft.BuildContext(shareImages, out var attachments, includeDraft: _includeDraft);
+            var payload = _draft.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft: _includeDraft);
             return (payload, attachments);
         }, token);
-        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray());
-        activity?.Invoke(UiText.Get("AuthoringWaiting"));
-        var reply = await provider.GenerateAsync(turn, token);
+        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray(),
+            AuthoringGeneration.WantsDocument(message) || _initialImport && message == UiText.Get("AuthoringInitialPrompt"));
+        var reply = await AuthoringGeneration.GenerateAsync(provider, turn, token, activity);
         token.ThrowIfCancellationRequested();
         activity?.Invoke(UiText.Get("AuthoringCheckingReply"));
         reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, _initialImport, token), token);

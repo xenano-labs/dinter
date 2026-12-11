@@ -150,6 +150,7 @@ internal static class AuthoringChecks
             }
 
             await VerifyCloudAsync(turn with { Images = images, History = [new("user", "Hola"), new("assistant", "Bienvenido")] }, reply);
+            await VerifyDraftReplyRecoveryAsync(turn, reply);
 
             try
             {
@@ -260,7 +261,8 @@ internal static class AuthoringChecks
             "Switching retains the visible conversation and attachments without forwarding previous turns");
 
         editor.NewDocument();
-        editor.Attach(AuthoringAttachment.Read(Path.Combine(directory, "report.PDF")));
+        var pdf = AuthoringAttachment.Read(Path.Combine(directory, "report.PDF"));
+        editor.Attach(pdf);
         var references = new Document(Contract.Format, Contract.Version, "References",
         [
             new("references", "References", [new("section", Title: "Sources", Blocks:
@@ -275,7 +277,28 @@ internal static class AuthoringChecks
             new("details", "Details", [new("text", Text: "Preserved")]),
             new("fake-sources", "Placeholder sources", [new("link", Title: "Fake", Url: "https://example.net/fake.pdf")])
         ]);
-        var grounded = await editor.SendAsync(new EditorProvider(references), "Include https://www.iana.org/about.", false, CancellationToken.None);
+        editor.Attach(image);
+        int calls = 0;
+        var stages = new List<string>();
+        var retrying = new TurnProvider(turn =>
+        {
+            calls++;
+            Require(turn.RequireDocument && turn.RetryDocument == (calls == 2) && turn.Images.Count == 0 &&
+                turn.Context.GetProperty("files")[0].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal),
+                "A PDF conversion requires a draft from the extracted text. Images stay out of an unconfirmed provider.");
+            return calls == 1 ? new AuthoringReply("Puedo preparar el documento si quieres.", null) : new("Prepared", references);
+        });
+        var grounded = await editor.SendAsync(retrying, "¿Puedes crearme un .dint a partir de este PDF? Include https://www.iana.org/about.",
+            true, CancellationToken.None, stages.Add);
+        Require(calls == 2 && stages.Contains(UiText.Get("AuthoringRetryingDocument")) && editor.Attachments.Contains(image),
+            "The editor automatically retries a conversational reply once and keeps the image available in the draft");
+        var question = new TurnProvider(turn =>
+        {
+            Require(!turn.RequireDocument, "A question about the PDF may be answered without creating another draft");
+            return new("Question answered.", null);
+        });
+        Require((await editor.SendAsync(question, "¿Qué datos contiene este PDF?", false, CancellationToken.None)).Document is null,
+            "Questions do not require a manifest");
         editor.Save(path, replace: true);
         var savedReferences = Package.Open(path).Definition.AllBlocks().ToArray();
         Require(grounded.Message.Contains(UiText.Get("AuthoringUnsupportedReferences"), StringComparison.Ordinal) &&
@@ -334,6 +357,12 @@ internal static class AuthoringChecks
             Turn = turn;
             return Task.FromResult(new AuthoringReply("Updated", document));
         }
+    }
+
+    private sealed class TurnProvider(Func<AuthoringTurn, AuthoringReply> respond) : IAuthoringProvider
+    {
+        public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => Task.FromResult(respond(turn));
     }
 
     private static async Task VerifyProviderSessionAsync()
@@ -404,9 +433,9 @@ internal static class AuthoringChecks
         {
             var (host, generationPath, expected) = service switch
             {
-                CloudAuthoringService.OpenAI => ("api.openai.com", "/v1/responses", "gpt-5.7-mini"),
+                CloudAuthoringService.OpenAI => ("api.openai.com", "/v1/responses", "gpt-5.4-mini"),
                 CloudAuthoringService.Anthropic => ("api.anthropic.com", "/v1/messages", "claude-sonnet-5"),
-                _ => ("generativelanguage.googleapis.com", "/v1beta/models/gemini-3.1-flash:generateContent", "gemini-3.1-flash")
+                _ => ("generativelanguage.googleapis.com", "/v1beta/models/gemini-2.5-flash:generateContent", "gemini-2.5-flash")
             };
             int catalogRequests = 0;
             int generations = 0;
@@ -437,7 +466,7 @@ internal static class AuthoringChecks
                         CloudAuthoringService.Anthropic when catalogRequests == 1 => Json(new { data = new[] { new { id = "claude-opus-5" } },
                             has_more = true, last_id = "after/id" }),
                         CloudAuthoringService.Anthropic when uri.Query.Contains("after_id=after%2Fid", StringComparison.Ordinal) =>
-                            Json(new { data = new[] { new { id = expected } }, has_more = false }),
+                            Json(new { data = new[] { new { id = expected, capabilities = new { image_input = new { supported = true } } } }, has_more = false }),
                         CloudAuthoringService.Gemini when catalogRequests == 1 => Json(new { models = new[]
                             { new { name = "models/gemini-embedding", supportedGenerationMethods = new[] { "embedContent" } } }, nextPageToken = "page+2" }),
                         CloudAuthoringService.Gemini when uri.Query.Contains("pageToken=page%2B2", StringComparison.Ordinal) => Json(new { models = new[]
@@ -469,6 +498,18 @@ internal static class AuthoringChecks
             Require(models[0].Id == expected, "Automatic selection prefers a stable suitable model from the account catalogue");
             var selected = connector.WithModel(models[0].Id);
             await selected.ConnectAsync(CancellationToken.None);
+            Require(selected.SupportsImageInput, "Explicitly confirmed models authorize the image-input option");
+            if (service != CloudAuthoringService.Gemini)
+            {
+                var other = connector.WithModel(models.First(candidate => !candidate.SupportsImageInput).Id);
+                Require(!other.SupportsImageInput, "Unconfirmed models do not expose image input");
+                try
+                {
+                    await other.GenerateAsync(turn, CancellationToken.None);
+                    throw new InvalidOperationException("The image crossed the transport guard");
+                }
+                catch (InvalidDataException error) when (error.Message == UiText.Get("AuthoringImagesLocalOnly")) { }
+            }
             Require(generations == 0 && catalogRequests == (service == CloudAuthoringService.OpenAI ? 1 : 2),
                 "Selecting a model reuses the loaded catalogue and does not generate content");
             Require((await selected.GenerateAsync(turn, CancellationToken.None)).Document?.Title == "Manual convertido",
@@ -485,6 +526,93 @@ internal static class AuthoringChecks
                     "Cloud errors do not echo secrets in the editor");
             }
         }
+    }
+
+    private static async Task VerifyDraftReplyRecoveryAsync(AuthoringTurn turn, string draft)
+    {
+        foreach (string request in new[]
+        {
+            "Generate a document from this PDF", "Please create a .dinter", "Convert this PDF to a .dint",
+            "¿Puedes crearme un .dint a partir de este PDF?", "Convierte este PDF en un borrador"
+        }) Require(AuthoringGeneration.WantsDocument(request), $"Expected a draft for {request}");
+
+        foreach (string request in new[]
+        {
+            "Generate five questions about this PDF", "Create a list of concerns about this report",
+            "Generate an outline for a report from this PDF", "Genera cinco preguntas sobre este PDF",
+            "¿Puedes preparar un resumen de este documento?"
+        }) Require(!AuthoringGeneration.WantsDocument(request), $"Expected a conversational answer for {request}");
+
+        foreach (string first in new[] { "Puedo preparar el documento si quieres.", "{\"message\":\"Puedo prepararlo.\"}" })
+        {
+            int calls = 0;
+            using var client = new HttpClient(new Stub(async request =>
+            {
+                calls++;
+                using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+                using var input = JsonDocument.Parse(payload.RootElement.GetProperty("messages").EnumerateArray().Last()
+                    .GetProperty("content")[0].GetProperty("text").GetString()!);
+                Require(input.RootElement.GetProperty("retryDocument").GetBoolean() == (calls == 2),
+                    "Only the second transport request is marked as a retry");
+                return AnthropicReply(calls == 1 ? first : draft);
+            }));
+            var provider = new CloudAuthoringProvider(CloudAuthoringService.Anthropic, "fixture", "test", client);
+            var result = await AuthoringGeneration.GenerateAsync(provider, turn with { RequireDocument = true }, CancellationToken.None);
+            Require(calls == 2 && result.Document?.Title == "Manual convertido", "Completed text-only responses reach the draft retry");
+        }
+
+        int questions = 0;
+        using (var client = new HttpClient(new Stub(_ =>
+        {
+            questions++;
+            return Task.FromResult(AnthropicReply("Here are five questions."));
+        })))
+        {
+            const string question = "Generate five questions about this PDF";
+            var provider = new CloudAuthoringProvider(CloudAuthoringService.Anthropic, "fixture", "test", client);
+            var result = await AuthoringGeneration.GenerateAsync(provider,
+                turn with { Message = question, RequireDocument = AuthoringGeneration.WantsDocument(question) }, CancellationToken.None);
+            Require(questions == 1 && result.Document is null && result.Message == "Here are five questions.",
+                "A request for questions receives its conversational response on the first attempt");
+        }
+
+        foreach (string invalid in new[] { "{\"message\":", "{\"message\":\"Here it is\",\"manifest\":{\"format\":\"wrong\"}}" })
+        {
+            int calls = 0;
+            using var client = new HttpClient(new Stub(_ =>
+            {
+                calls++;
+                return Task.FromResult(AnthropicReply(invalid));
+            }));
+            var provider = new CloudAuthoringProvider(CloudAuthoringService.Anthropic, "fixture", "test", client);
+            try
+            {
+                await AuthoringGeneration.GenerateAsync(provider, turn with { RequireDocument = true }, CancellationToken.None);
+                throw new InvalidOperationException("Accepted an invalid structured response");
+            }
+            catch (InvalidDataException error) when (error.Message != UiText.Get("AuthoringDocumentMissing")) { }
+            Require(calls == 1, "Invalid JSON and invalid manifests stay distinct from missing drafts");
+        }
+
+        int transportCalls = 0;
+        using (var client = new HttpClient(new Stub(_ =>
+        {
+            transportCalls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadGateway));
+        })))
+        {
+            var provider = new CloudAuthoringProvider(CloudAuthoringService.Anthropic, "fixture", "test", client);
+            try
+            {
+                await AuthoringGeneration.GenerateAsync(provider, turn with { RequireDocument = true }, CancellationToken.None);
+                throw new InvalidOperationException("Accepted a transport failure");
+            }
+            catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.BadGateway) { }
+            Require(transportCalls == 1, "A transport failure does not retry draft generation");
+        }
+
+        static HttpResponseMessage AnthropicReply(string answer) =>
+            Json(new { stop_reason = "end_turn", content = new[] { new { type = "text", text = answer } } });
     }
 
     private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK)

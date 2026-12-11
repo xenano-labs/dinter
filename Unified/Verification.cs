@@ -205,9 +205,10 @@ internal static class Verification
         var page = (TreeViewItem)root.Items[0];
         page.IsExpanded = true;
         var table = page.Items.OfType<TreeViewItem>().First(node =>
-            node.Header is TextBlock heading && heading.Text == "Comparativa de ejemplo");
+            node.Header is TextBlock heading && heading.Text == UiText.Format("AuthoringTableCaption", "Comparativa de ejemplo"));
         table.IsSelected = true;
-        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2,
+        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2 &&
+            editor.SelectionLabel.Text == UiText.Get("AuthoringSelectedTable"),
             "Al seleccionar una tabla, el editor expone sus filas");
         editor.TableCells.Children.OfType<TextBox>().First().Text = "Compañía revisada a mano";
         editor.TableRows.SelectedIndex = 1;
@@ -297,13 +298,15 @@ internal static class Verification
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);
         var picker = AuthoringView.CreateAttachmentDialog(images: false);
         var imagePicker = AuthoringView.CreateAttachmentDialog(images: true);
-        Require(picker.Multiselect && picker.Filter.EndsWith("|*.*", StringComparison.Ordinal) &&
+        Require(picker.Multiselect && picker.Filter.EndsWith("|" + string.Join(';', AuthoringAttachment.DocumentPatterns), StringComparison.Ordinal) &&
             imagePicker.Multiselect && imagePicker.Filter.EndsWith("|*.png;*.jpg;*.jpeg", StringComparison.Ordinal),
-            "El editor separa los selectores de archivos e imágenes y deja visible cualquier documento");
+            "El editor muestra un selector de documentos y otro de imágenes, ambos con selección múltiple");
         string pdf = AuthoringDocumentFixtures.WritePdf(Path.Combine(folder, "inspeccion.pdf"));
         string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(folder, "instrucciones.docx"));
-        await editor.AddAttachmentsAsync([image, pdf, word]);
-        Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled,
+        await editor.AddAttachmentsAsync([pdf, word], imagesOnly: false);
+        await editor.AddAttachmentsAsync([image], imagesOnly: true);
+        Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled &&
+            editor.ShareImages.Visibility == Visibility.Collapsed && editor.ImageSharingHint.Visibility == Visibility.Visible,
             "El editor adjunta PDF y Word y muestra el cambio de proveedor");
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
             "Importación de HTML prepara la primera consulta");
@@ -424,10 +427,12 @@ internal static class Verification
             SawSource = turn.Context.GetProperty("source").GetProperty("Text").GetString()!
                 .Contains("href=\"#inspeccion\"", StringComparison.Ordinal);
             Require(turn.Images.Count == 0, "La incrustación local no envía la imagen al modelo");
-            string resource = turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
-            var files = turn.Context.GetProperty("files");
-            Require(files[1].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
-                files[2].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal),
+            var files = turn.Context.GetProperty("files").EnumerateArray().ToArray();
+            string resource = files.Single(file => file.GetProperty("Resource").ValueKind == System.Text.Json.JsonValueKind.String)
+                .GetProperty("Resource").GetString()!;
+            var texts = files.Select(file => file.GetProperty("Text").GetString() ?? "").ToArray();
+            Require(texts.Any(text => text.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal)) &&
+                texts.Any(text => text.Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal)),
                 "La consulta incluye el texto extraído del PDF y de Word");
             var document = new Document(Contract.Format, Contract.Version, "Guía de mantenimiento solar",
             [

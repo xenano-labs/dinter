@@ -12,9 +12,15 @@ public sealed record AuthoringAttachment(string Name, string? Text, string? Reso
     internal static long MemoryBudget => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 4;
     public static long MaxFileBytes => Math.Min(MemoryBudget, Package.MaxArchiveBytes);
     public static IReadOnlyList<string> ImagePatterns { get; } = ["*.png", "*.jpg", "*.jpeg"];
-    private static readonly string[] DocumentPatterns =
+    public static IReadOnlyList<string> ImageMimeTypes { get; } = ["image/png", "image/jpeg"];
+    public static IReadOnlyList<string> DocumentPatterns { get; } =
         ["*.pdf", "*.docx", "*.xlsx", "*.xls", "*.pptx", "*.html", "*.htm", "*.txt", "*.md",
             "*.csv", "*.tsv", "*.json", "*.xml", "*.yaml", "*.yml", "*.log"];
+    public static IReadOnlyList<string> DocumentMimeTypes { get; } =
+        ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/*", "application/json",
+            "application/xml", "application/yaml", "application/x-yaml"];
 
     public static AuthoringAttachment Read(string path, CancellationToken token = default, bool? imagesOnly = null)
     {
@@ -278,7 +284,8 @@ public sealed class AuthoringDraft
     public static AuthoringReply ParseReply(string answer)
     {
         string json = answer.Trim();
-        if (json.StartsWith("```", StringComparison.Ordinal) && json.EndsWith("```", StringComparison.Ordinal))
+        bool fenced = json.StartsWith("```", StringComparison.Ordinal);
+        if (fenced && json.EndsWith("```", StringComparison.Ordinal))
         {
             int newline = json.IndexOf('\n');
             if (newline >= 0) json = json[(newline + 1)..^3].Trim();
@@ -291,10 +298,15 @@ public sealed class AuthoringDraft
                 throw new InvalidDataException("La IA no devolvió un objeto JSON.");
             if (root.TryGetProperty("format", out _))
                 return new("Borrador preparado.", ParseManifest(json));
-            if (!root.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.String ||
-                !root.TryGetProperty("manifest", out var manifest))
-                throw new InvalidDataException("La respuesta de la IA no incluye el mensaje y el borrador esperados.");
-            return new(message.GetString()!, manifest.ValueKind == JsonValueKind.Null ? null : ParseManifest(manifest.GetRawText()));
+            if (!root.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.String)
+                throw new InvalidDataException("La respuesta de la IA no incluye el mensaje esperado.");
+            var document = !root.TryGetProperty("manifest", out var manifest) || manifest.ValueKind == JsonValueKind.Null
+                ? null : ParseManifest(manifest.GetRawText());
+            return new(message.GetString()!, document);
+        }
+        catch (JsonException) when (!fenced && json.Length > 0 && json[0] is not ('{' or '[' or '"'))
+        {
+            return new(json, null);
         }
         catch (JsonException error)
         {

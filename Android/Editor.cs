@@ -160,7 +160,8 @@ public sealed partial class MainActivity
             _providerPanel = null;
             _providerNotice = null;
             _editorJob?.Cancel();
-            if (_editorSend is { } send) send.Enabled = _editorConnection?.Provider is not null;
+            if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
+            if (!_destroyed && _editorSend is not null) RenderEditor("assistant");
         };
         dialog.Show();
     }
@@ -182,9 +183,9 @@ public sealed partial class MainActivity
             })));
         var pageTitle = EditField(panel, "AuthoringPageTitle", page.Title);
         var block = editable[blockIndex];
-        panel.AddView(Action(UiText.Get("AuthoringSelectedBlock") + " · " + (block.Title ?? block.Type), () =>
+        panel.AddView(Action(AuthoringEditorSession.BlockCaption(block), () =>
             ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
-                $"{index + 1}. {item.Title ?? item.Type}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
+                $"{index + 1}. {AuthoringEditorSession.BlockCaption(item)}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
         var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
         var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
@@ -234,8 +235,8 @@ public sealed partial class MainActivity
         panel.AddView(EditorButton("AuthoringInsertImage", async () =>
         {
             _editorCommit?.Invoke();
-            if (await PickForEditorAsync("image/*") is not { } uri) return;
-            var image = await ReadEditorAttachmentAsync(uri);
+            if (await PickEditorFilesAsync("image/*", types: AuthoringAttachment.ImageMimeTypes) is not [var uri]) return;
+            var image = await ReadEditorAttachmentAsync(uri, imagesOnly: true);
             draft.Attach(image);
             _editorBlock = draft.InsertImage(page.Id, image);
             RenderEditor("content");
@@ -282,9 +283,16 @@ public sealed partial class MainActivity
                 Environment.NewLine + message.Content, 14));
         var prompt = EditField(panel, "AuthoringMessageLabel", _editorPrompt, multiline: true);
         prompt.TextChanged += (_, _) => _editorPrompt = prompt.Text ?? "";
-        var images = new CheckBox(this) { Text = UiText.Get("AuthoringShareImages"), Checked = _editorImages };
-        images.CheckedChange += (_, _) => _editorImages = images.Checked;
-        panel.AddView(images);
+        bool attachedImages = draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool supportsImages = connection.Provider?.SupportsImageInput == true;
+        if (!attachedImages || !supportsImages) _editorImages = false;
+        if (attachedImages && supportsImages)
+        {
+            var images = new CheckBox(this) { Text = UiText.Get("AuthoringShareImages"), Checked = _editorImages };
+            images.CheckedChange += (_, _) => _editorImages = images.Checked;
+            panel.AddView(images);
+        }
+        else if (attachedImages) panel.AddView(Label(UiText.Get("AuthoringImagesLocalOnly"), 13));
         panel.AddView(EditorButton("AuthoringAttach", () => PickEditorAttachmentAsync(images: false)));
         panel.AddView(EditorButton("AuthoringAttachImages", () => PickEditorAttachmentAsync(images: true)));
         foreach (var attachment in draft.Attachments)
@@ -320,9 +328,10 @@ public sealed partial class MainActivity
 
     private async Task PickEditorAttachmentAsync(bool images)
     {
-        Uri[] files = await PickEditorFilesAsync(images ? "image/*" : "*/*", multiple: true);
+        Uri[] files = await PickEditorFilesAsync(images ? "image/*" : "*/*", multiple: true,
+            types: images ? AuthoringAttachment.ImageMimeTypes : AuthoringAttachment.DocumentMimeTypes);
         if (files.Length == 0) return;
-        await AttachEditorFilesAsync(files, images ? true : null);
+        await AttachEditorFilesAsync(files, images);
     }
 
     private async Task AttachEditorFilesAsync(Uri[] files, bool? imagesOnly = null)
@@ -455,13 +464,15 @@ public sealed partial class MainActivity
     private async Task<Uri?> PickForEditorAsync(string mime, bool save = false) =>
         (await PickEditorFilesAsync(mime, save)).FirstOrDefault();
 
-    private Task<Uri[]> PickEditorFilesAsync(string mime, bool save = false, bool multiple = false)
+    private Task<Uri[]> PickEditorFilesAsync(string mime, bool save = false, bool multiple = false,
+        IReadOnlyList<string>? types = null)
     {
         var picker = new Intent(save ? Intent.ActionCreateDocument : Intent.ActionOpenDocument);
         picker.AddCategory(Intent.CategoryOpenable);
         picker.SetType(mime);
         if (save) picker.PutExtra(Intent.ExtraTitle, "Dinter.dint");
         if (multiple) picker.PutExtra(Intent.ExtraAllowMultiple, true);
+        if (types is not null) picker.PutExtra(Intent.ExtraMimeTypes, types.ToArray());
         var pending = new TaskCompletionSource<Uri[]>(TaskCreationOptions.RunContinuationsAsynchronously);
         _editorPick = pending;
         StartActivityForResult(picker, EditorPickerRequest);

@@ -486,7 +486,7 @@
     <value>Cambiar</value>
   </data>
   <data name="AuthoringAttach" xml:space="preserve">
-    <value>Adjuntar archivos e imágenes</value>
+    <value>Adjuntar archivos</value>
   </data>
   <data name="AuthoringRemove" xml:space="preserve">
     <value>Quitar</value>
@@ -636,8 +636,14 @@
   <data name="AuthoringAttachmentMemory" xml:space="preserve"><value>El borrador y sus adjuntos superan la memoria asignada al editor.</value></data>
   <data name="AuthoringAttachmentContext" xml:space="preserve"><value>El borrador y los adjuntos superan el contexto de la consulta. Quita los adjuntos que no necesites para esta consulta.</value></data>
   <data name="AuthoringPreparingRequest" xml:space="preserve"><value>Preparando el mensaje, el borrador y los adjuntos.</value></data>
+  <data name="AuthoringRetryingDocument" xml:space="preserve"><value>El proveedor ha respondido sin un borrador. Solicitando el documento de nuevo.</value></data>
+  <data name="AuthoringDocumentMissing" xml:space="preserve"><value>El proveedor no devolvió un borrador. Tu mensaje y tus adjuntos siguen disponibles.</value></data>
+  <data name="AuthoringImagesLocalOnly" xml:space="preserve"><value>Las imágenes pueden insertarse en el documento. Su envío requiere un modelo con visión confirmada.</value></data>
   <data name="AuthoringCheckingReply" xml:space="preserve"><value>Comprobando la respuesta y sus referencias.</value></data>
   <data name="AuthoringSelectTableRow" xml:space="preserve"><value>Fila de datos</value></data>
+  <data name="AuthoringTableCaption" xml:space="preserve"><value>Tabla · {0}</value></data>
+  <data name="AuthoringSelectedTable" xml:space="preserve"><value>Editar tabla</value></data>
+  <data name="AuthoringSelectedText" xml:space="preserve"><value>Editar texto</value></data>
   <data name="AuthoringTableAvailableWidth" xml:space="preserve"><value>Usar el ancho disponible</value></data>
   <data name="AuthoringRowNumber" xml:space="preserve"><value>Fila {0}</value></data>
   <data name="AuthoringInvalidTableValue" xml:space="preserve"><value>«{0}» requiere un valor del tipo {1}. Para un booleano usa true o false.</value></data>
@@ -651,7 +657,7 @@
     <value>{0} El borrador sigue disponible. Vuelve a conectar para continuar con el asistente.</value>
   </data>
   <data name="AuthoringAttachTitle" xml:space="preserve">
-    <value>Adjuntar archivos al borrador</value>
+    <value>Adjuntar documentos al borrador</value>
   </data>
   <data name="AuthoringSupportedFiles" xml:space="preserve">
     <value>Archivos compatibles</value>

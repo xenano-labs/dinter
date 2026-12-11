@@ -52,9 +52,13 @@ Las compilaciones de etiquetas adjuntan el APK beta si el repositorio tiene conf
 
 ## Release assets · Archivos de publicación
 
-CI installs each Linux DEB and runs the editor from each unpacked macOS app. It verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity, an installable Android preview APK with its own application ID, and an iOS simulator app on pull requests. The simulator verifies the same editor workflow. These verification artifacts are kept outside the public release. The Store and device distribution builds use their own identities and signing configuration.
+CI installs each Linux DEB and runs the editor from each unpacked macOS app. It verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity and an installable Android preview APK with its own application ID. These verification artifacts are kept outside the public release. The Store and device distribution builds use their own identities and signing configuration.
 
-CI instala cada DEB de Linux y ejecuta el editor de cada aplicación de macOS tras extraerla. Comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba, un APK de Android instalable con identificador propio y una aplicación de simulador iOS en los pull requests. El simulador verifica el mismo flujo de edición. Estos artefactos de verificación quedan fuera de la publicación pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
+CI instala cada DEB de Linux y ejecuta el editor de cada aplicación de macOS tras extraerla. Comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba y un APK de Android instalable con identificador propio. Estos artefactos de verificación quedan fuera de la publicación pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
+
+The iOS simulator runs only through the [manual development workflow](../.github/workflows/ios-development.yml), independently of pull requests and releases.
+
+El simulador de iOS se ejecuta mediante el [workflow manual de desarrollo](../.github/workflows/ios-development.yml), de forma independiente de los pull requests y las publicaciones.
 
 The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the Windows and Linux packages, signed Android beta APK when configured, bilingual examples and checksums.
 

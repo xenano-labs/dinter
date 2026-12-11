@@ -28,9 +28,9 @@ Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.5](ht
 
 ## Crea tu primer documento interactivo
 
-1. Usa **Proveedor de IA** en la barra superior para conectarte o elegir un modelo y pulsa **Editor con IA**. En Windows, el editor se abre en una pestaña nueva. Si pides cambiar de proveedor mientras se está generando una respuesta, la configuración se abre cuando termina.
+1. Conecta un proveedor. En Android, pulsa **IA** en el lector y el chat se abrirá en una pestaña al conectar. En Windows y Linux, usa **Proveedor de IA** y abre **Editor con IA**. Si pides cambiar de proveedor durante una respuesta, la configuración se abre cuando termina.
 2. Describe qué quieres crear y qué podrá hacer el lector. Por ejemplo, pide un informe de producción con una tabla ordenable, un filtro por estado y un total que se recalcule al filtrar. Usa **Adjuntar archivos** para documentos y datos o **Adjuntar imágenes** para incorporar imágenes. Después pulsa **Enviar**.
-3. Ajusta el borrador en **Contenido** y prueba las interacciones en **Vista previa**. Puedes editar la definición completa en **Manifiesto**.
+3. Prueba las interacciones en **Vista previa**. En Android, abre la vista previa desde **Ver resultado** en el chat y encuentra **Contenido** y **Manifiesto** en el menú **⋮**. Usa **Contenido** para ajustar el borrador o **Manifiesto** para editar la definición completa.
 4. Pulsa **Guardar .dint** para validar y empaquetar el documento. Comparte el archivo para que sus destinatarios lo exploren en Dinter sin necesidad de conectar un proveedor de IA.
 
 La [guía de autoría](docs/llm.es.md) explica cómo conectar Ollama, OpenAI, Anthropic o Google Gemini y cómo usar los adjuntos. El editor incorpora la [skill de autoría](.agents/skills/dinter-documents/SKILL.md) y el [esquema .dint](Spec/manifest.schema.json).

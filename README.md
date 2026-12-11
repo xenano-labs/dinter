@@ -12,15 +12,15 @@ Dinter gives you the richness of a website without writing code or using an IDE.
 
 ## Installation by platform
 
-Dinter 2.1 can create, edit and save documents on Windows, Linux, macOS, Android, iOS and iPadOS. Choose the package for your platform.
+Dinter 2.1.1 Preview can create, edit and save documents on Windows, Linux and Android. Choose the package for your platform.
 
 | Platform | Edition and download |
 |---|---|
 | Windows x64 | [Dinter 2.1.1 EXE installer](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Windows-x64-Setup-2.1.1.exe) |
 | Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-arm64.deb) |
-| macOS | [Intel app](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-macOS-Intel.zip) and [Apple Silicon app](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-macOS-Apple-Silicon.zip) |
 | 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
-| iOS and iPadOS | [Build and sign on a Mac](iOS/README.md). Device distribution requires Apple signing. |
+
+**macOS, iOS and iPadOS are in development.**
 
 See the [2.1.1 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.1-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
 

@@ -108,6 +108,7 @@ public sealed partial class MainActivity
         switch (mode)
         {
             case "assistant": BuildAssistant(panel); break;
+            case "manifest": BuildManifest(panel); break;
             case "preview":
                 BuildReaderSurface(panel);
                 RenderActive();
@@ -118,8 +119,7 @@ public sealed partial class MainActivity
                 body.SetPadding(Dp(16), Dp(16), Dp(16), Dp(24));
                 scroll.AddView(body);
                 panel.AddView(scroll, -1, -1);
-                if (mode == "manifest") BuildManifest(body);
-                else BuildContent(body);
+                BuildContent(body);
                 break;
         }
         SetContentView(root);
@@ -206,7 +206,7 @@ public sealed partial class MainActivity
         var pageLabel = Label(UiText.Format("AuthoringMobilePageNumber", Array.IndexOf(document.Pages, page) + 1, document.Pages.Length), 13, true, Muted);
         panel.AddView(pageLabel);
         panel.AddView(navigation, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(5), BottomMargin = Dp(16) });
-        if (block is not null)
+        if (block is not null && (editable.Length > 1 || block.Type is not ("text" or "table" or "link")))
         {
             var blockPicker = Action(EditorBlockCaption(block) + "  ▾", () =>
                 ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
@@ -311,6 +311,12 @@ public sealed partial class MainActivity
     private void BuildManifest(LinearLayout panel)
     {
         var manifest = EditField(panel, "AuthoringManifest", AuthoringDraft.Manifest(_editor!.Document), multiline: true);
+        panel.SetPadding(Dp(16), Dp(16), Dp(16), Dp(12));
+        manifest.SetMinLines(1);
+        var space = (LinearLayout.LayoutParams)manifest.LayoutParameters!;
+        space.Height = 0;
+        space.Weight = 1;
+        manifest.LayoutParameters = space;
         _editorCommit = () => _editor.Apply(manifest.Text ?? "");
         panel.AddView(EditorButton("AuthoringApplyManifest", () =>
         {
@@ -764,7 +770,11 @@ public sealed partial class MainActivity
                 : multiline ? InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences : InputTypes.TextFlagCapSentences),
             SaveEnabled = !secret
         };
-        if (multiline) box.SetMinLines(4);
+        if (multiline)
+        {
+            box.SetMinLines(4);
+            box.Gravity = GravityFlags.Top | GravityFlags.Start;
+        }
         else box.SetMaxLines(1);
         if (secret) box.ImportantForAutofill = ImportantForAutofill.No;
         AddEditorField(panel, box);

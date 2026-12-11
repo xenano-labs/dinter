@@ -36,47 +36,28 @@ internal static class Program
     }
 }
 
-internal sealed class IosApplicationLifetime : ISingleViewApplicationLifetime
-{
-    private AvaloniaView? _view;
-    private Control? _content;
-
-    public Control? MainView
-    {
-        get => _content;
-        set
-        {
-            _content = value;
-            if (_view is { } view) view.Content = value;
-        }
-    }
-
-    internal void Attach(AvaloniaView view)
-    {
-        _view = view;
-        view.Content = _content;
-    }
-
-    internal void Detach(AvaloniaView view)
-    {
-        if (ReferenceEquals(_view, view)) _view = null;
-        view.Content = null;
-    }
-}
-
 [Register("DinterAppDelegate")]
 public sealed class AppDelegate : UIResponder, IUIApplicationDelegate, IAvaloniaAppDelegate
 {
+    private IosReaderApp? _reader;
     public event EventHandler<ActivatedEventArgs>? Activated;
     public event EventHandler<ActivatedEventArgs>? Deactivated;
 
     [Export("application:didFinishLaunchingWithOptions:")]
     public bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
-        Program.WriteVerificationLog("Initializing Avalonia.");
-        AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithLifetime(new IosApplicationLifetime());
-        Program.WriteVerificationLog("Avalonia initialized.");
+        InitializeReader();
         return true;
+    }
+
+    internal IosReaderApp InitializeReader()
+    {
+        if (_reader is not null) return _reader;
+        Program.WriteVerificationLog("Initializing Avalonia.");
+        var builder = AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
+        _reader = (IosReaderApp)builder.Instance!;
+        Program.WriteVerificationLog("Avalonia initialized.");
+        return _reader;
     }
 
     [Export("application:configurationForConnectingSceneSession:options:")]
@@ -104,14 +85,12 @@ public sealed class DinterSceneDelegate : UIResponder, IUIWindowSceneDelegate
     public void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
         Program.WriteVerificationLog("UIKit connected the scene.");
-        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp reader ||
-            reader.ApplicationLifetime is not IosApplicationLifetime lifetime)
+        if (scene is not UIWindowScene windowScene || App?.InitializeReader() is not { MainView: { } content } reader)
         {
             Program.WriteVerificationLog("The Avalonia workspace is unavailable.");
             return;
         }
-        var view = new AvaloniaView();
-        lifetime.Attach(view);
+        var view = new AvaloniaView { Content = content };
         var controller = new DefaultAvaloniaViewController { View = view };
         _view = view;
         Window = new UIWindow(windowScene) { RootViewController = controller };
@@ -139,7 +118,7 @@ public sealed class DinterSceneDelegate : UIResponder, IUIWindowSceneDelegate
     {
         if (_view is not null)
         {
-            if (Application.Current?.ApplicationLifetime is IosApplicationLifetime lifetime) lifetime.Detach(_view);
+            _view.Content = null;
             _view.Dispose();
         }
         _view = null;
@@ -162,6 +141,7 @@ public sealed class DinterSceneDelegate : UIResponder, IUIWindowSceneDelegate
 
 public sealed class IosReaderApp : ReaderApp
 {
+    internal Control? MainView => WorkspaceView;
     internal Task OpenFromSceneAsync(string path) => OpenDocumentInSingleViewAsync(path);
 
     internal void VerifyEditorInSimulator()

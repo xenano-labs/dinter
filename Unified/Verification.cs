@@ -200,6 +200,25 @@ internal static class Verification
         Capture(view.Surface, folder, "tabla-alineada-detalle", 650, 780);
         Require(scroller.HorizontalOffset > 1, "El desplazamiento permite ver los controles de la última columna");
 
+        using var editor = new AuthoringView(source, new AuthoringConnection());
+        var root = (TreeViewItem)editor.Structure.Items[0];
+        var page = (TreeViewItem)root.Items[0];
+        page.IsExpanded = true;
+        var table = page.Items.OfType<TreeViewItem>().First(node =>
+            node.Header is TextBlock heading && heading.Text == "Comparativa de ejemplo");
+        table.IsSelected = true;
+        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2,
+            "Al seleccionar una tabla, el editor expone sus filas");
+        editor.TableCells.Children.OfType<TextBox>().First().Text = "Compañía revisada a mano";
+        editor.TableRows.SelectedIndex = 1;
+        editor.TableCells.Children.OfType<TextBox>().First().Text = "Segunda compañía revisada";
+        string saved = Path.Combine(folder, "tabla-editada.dint");
+        editor.SaveTo(saved, replace: File.Exists(saved));
+        Require(Package.Open(saved).Definition.Datasets.Values.Single().Rows.Select(row => row.Values.First().GetString())
+            .SequenceEqual(["Compañía revisada a mano", "Segunda compañía revisada"]),
+            "Los cambios manuales de varias filas se guardan en el .dint");
+        Capture(editor, folder, "edicion-manual-tabla");
+
         void VerifyCells()
         {
             for (int column = 0; column < grid.ColumnDefinitions.Count; column++)
@@ -283,8 +302,7 @@ internal static class Verification
             "El editor separa los selectores de archivos e imágenes y deja visible cualquier documento");
         string pdf = AuthoringDocumentFixtures.WritePdf(Path.Combine(folder, "inspeccion.pdf"));
         string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(folder, "instrucciones.docx"));
-        await editor.AddAttachmentsAsync([image], imagesOnly: true);
-        await editor.AddAttachmentsAsync([pdf, word], imagesOnly: false);
+        await editor.AddAttachmentsAsync([image, pdf, word]);
         Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled,
             "El editor adjunta PDF y Word y muestra el cambio de proveedor");
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
@@ -303,8 +321,11 @@ internal static class Verification
         editor.Prompt.Text = "Consulta en curso";
         int chatMessages = editor.ChatMessages.Children.Count;
         var pending = editor.SendAsync();
-        Require(workspace.ProviderButton.IsEnabled && previousTurn.CanBeCanceled && !pending.IsCompleted,
+        for (int wait = 0; wait < 200 && !previousTurn.CanBeCanceled && !pending.IsCompleted; wait++) await Task.Delay(10);
+        Require(workspace.ProviderButton.IsEnabled && previousTurn.CanBeCanceled && !pending.IsCompleted &&
+            editor.ChatActivity.Visibility == Visibility.Visible && editor.ChatActivityText.Text == UiText.Get("AuthoringWaiting"),
             "El acceso al proveedor sigue visible mientras se genera una respuesta");
+        Capture(tabs, folder, "chat-esperando-proveedor");
         var next = new TurnStub((turn, _) =>
         {
             Require(turn.History.Count == 0 && turn.Message == "Consulta siguiente" &&

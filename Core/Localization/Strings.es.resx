@@ -486,7 +486,7 @@
     <value>Cambiar</value>
   </data>
   <data name="AuthoringAttach" xml:space="preserve">
-    <value>Adjuntar archivos</value>
+    <value>Adjuntar archivos e imágenes</value>
   </data>
   <data name="AuthoringRemove" xml:space="preserve">
     <value>Quitar</value>
@@ -630,11 +630,17 @@
     <value>Borrador validado. Revísalo en Contenido o Vista previa.</value>
   </data>
   <data name="AuthoringUnsupportedReferences" xml:space="preserve">
-    <value>Las referencias cuyo destino no figura en las fuentes se han conservado como texto.</value>
+    <value>Se eliminaron las referencias cuyo destino no figura en las fuentes.</value>
   </data>
-  <data name="AuthoringReferenceUnavailable" xml:space="preserve">
-    <value>{0} (sin enlace en las fuentes)</value>
-  </data>
+  <data name="AuthoringNoSupportedContent" xml:space="preserve"><value>La respuesta solo incluía referencias sin respaldo. Se conservó el borrador anterior.</value></data>
+  <data name="AuthoringAttachmentMemory" xml:space="preserve"><value>El borrador y sus adjuntos superan la memoria asignada al editor.</value></data>
+  <data name="AuthoringAttachmentContext" xml:space="preserve"><value>El borrador y los adjuntos superan el contexto de la consulta. Quita los adjuntos que no necesites para esta consulta.</value></data>
+  <data name="AuthoringPreparingRequest" xml:space="preserve"><value>Preparando el mensaje, el borrador y los adjuntos.</value></data>
+  <data name="AuthoringCheckingReply" xml:space="preserve"><value>Comprobando la respuesta y sus referencias.</value></data>
+  <data name="AuthoringSelectTableRow" xml:space="preserve"><value>Fila de datos</value></data>
+  <data name="AuthoringTableAvailableWidth" xml:space="preserve"><value>Usar el ancho disponible</value></data>
+  <data name="AuthoringRowNumber" xml:space="preserve"><value>Fila {0}</value></data>
+  <data name="AuthoringInvalidTableValue" xml:space="preserve"><value>«{0}» requiere un valor del tipo {1}. Para un booleano usa true o false.</value></data>
   <data name="AuthoringPdfPage" xml:space="preserve"><value>Página PDF {0}</value></data>
   <data name="AuthoringPdfLinks" xml:space="preserve"><value>Enlaces HTTP(S) anotados en el PDF</value></data>
   <data name="AuthoringPdfColumns" xml:space="preserve"><value>Filas visuales del PDF (tabuladores entre columnas)</value></data>

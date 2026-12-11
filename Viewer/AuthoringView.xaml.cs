@@ -26,6 +26,9 @@ public partial class AuthoringView : UserControl, IDisposable
     private string _manifest = "", _title = "", _text = "", _target = "";
     private string? _draftPath;
     private bool _updating, _busy, _dirty, _authored;
+    private bool _loadingTable;
+    private string? _tableDataset;
+    private int _tableRow = -1;
 
     internal AuthoringView(string? path, AuthoringConnection connection)
     {
@@ -39,7 +42,11 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private Node? Selection => _selected?.Tag as Node;
     private bool Pending => ManifestText.Text != _manifest || ItemTitle.Text != _title ||
-        ItemText.Text != _text || LinkTarget.Text != _target;
+        ItemText.Text != _text || LinkTarget.Text != _target || TableChanged;
+
+    private bool TableChanged => _tableDataset is { } dataset && _tableRow >= 0 &&
+        TableCells.Children.OfType<TextBox>().Select((cell, index) =>
+            cell.Text != AuthoringTable.Value(_draft.Definition!.Datasets[dataset], _tableRow, index)).Any(changed => changed);
 
     public void Dispose()
     {
@@ -158,16 +165,25 @@ public partial class AuthoringView : UserControl, IDisposable
             if (message.Length > 20_000) throw new InvalidDataException(UiText.Get("AuthoringQueryLimit"));
             CommitEdits();
             var provider = ProviderForTurn();
-            var context = _draft.BuildContext(ShareImages.IsChecked == true, out var images);
-            var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray());
+            bool shareImages = ShareImages.IsChecked == true;
             _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+            var token = _request.Token;
             _runningProvider = provider;
             SetBusy(true);
             pendingMessage = AddMessage(UiText.Get("AuthoringYou"), message);
-            SetStatus(UiText.Get("AuthoringWaiting"));
-            var reply = await provider.GenerateAsync(turn, _request.Token);
-            _request.Token.ThrowIfCancellationRequested();
-            reply = _draft.ApplyProviderReply(reply, turn, !_authored && message == UiText.Get("AuthoringInitialPrompt"));
+            ShowChatActivity("AuthoringPreparingRequest");
+            var (context, images) = await Task.Run(() =>
+            {
+                var payload = _draft.BuildContext(shareImages, out var attachments);
+                return (payload, attachments);
+            }, token);
+            var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray());
+            ShowChatActivity("AuthoringWaiting");
+            var reply = await provider.GenerateAsync(turn, token);
+            token.ThrowIfCancellationRequested();
+            ShowChatActivity("AuthoringCheckingReply");
+            bool initialImport = !_authored && message == UiText.Get("AuthoringInitialPrompt");
+            reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, initialImport, token), token);
             if (reply.Document is not null)
             {
                 _dirty = true;
@@ -195,12 +211,20 @@ public partial class AuthoringView : UserControl, IDisposable
         catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); }
         finally
         {
+            ChatActivity.Visibility = Visibility.Collapsed;
             if (pendingMessage is not null) ChatMessages.Children.Remove(pendingMessage);
             _runningProvider = null;
             _request?.Dispose();
             _request = null;
             SetBusy(false);
         }
+    }
+
+    private void ShowChatActivity(string key)
+    {
+        SetStatus("");
+        ChatActivityText.Text = UiText.Get(key);
+        ChatActivity.Visibility = Visibility.Visible;
     }
 
     private Border AddMessage(string author, string message)
@@ -222,7 +246,7 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         bool images = ReferenceEquals(sender, AttachImages);
         var picker = CreateAttachmentDialog(images);
-        if (picker.ShowDialog(Window.GetWindow(this)) == true) await AddAttachmentsAsync(picker.FileNames, images);
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) await AddAttachmentsAsync(picker.FileNames, images ? true : null);
     }
 
     internal static OpenFileDialog CreateAttachmentDialog(bool images) => new()
@@ -254,19 +278,18 @@ public partial class AuthoringView : UserControl, IDisposable
         _request = request;
         SetBusy(true);
         SetStatus(UiText.Get("AuthoringReadingAttachments"));
+        ShowChatActivity("AuthoringReadingAttachments");
         try
         {
-            var attachments = await Task.Run(() => paths.Select(path => AuthoringAttachment.Read(path, request.Token, imagesOnly)).ToArray(),
-                request.Token);
-            request.Token.ThrowIfCancellationRequested();
-            foreach (var attachment in attachments) _draft.Attach(attachment);
-            UpdateAttachments();
-            SetStatus(UiText.Format("AuthoringAttached", attachments.Length));
+            SetStatus(await _draft.AttachFilesAsync(paths,
+                path => Task.Run(() => AuthoringAttachment.Read(path, request.Token, imagesOnly), request.Token), request.Token));
         }
         catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringAttachmentCancelled")); }
         catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); }
         finally
         {
+            ChatActivity.Visibility = Visibility.Collapsed;
+            UpdateAttachments();
             _request = null;
             SetBusy(false);
         }
@@ -405,11 +428,68 @@ public partial class AuthoringView : UserControl, IDisposable
         ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
             block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
         LinkFields.Visibility = block?.Type == "link" ? Visibility.Visible : Visibility.Collapsed;
+        LoadTable(block?.Type == "table" ? block.Dataset : null);
         SelectionLabel.Text = selection is null ? UiText.Get("AuthoringBegin") :
             block is not null ? UiText.Get("AuthoringSelectedBlock") : page is not null ? UiText.Get("AuthoringSelectedPage") : UiText.Get("AuthoringDocument");
         AddTextButton.IsEnabled = InsertImage.IsEnabled = page is not null;
         DeleteBlock.IsEnabled = block is not null;
     }
+
+    private void LoadTable(string? dataset)
+    {
+        _loadingTable = true;
+        try
+        {
+            int row = dataset == _tableDataset ? _tableRow : 0;
+            _tableDataset = dataset;
+            _tableRow = -1;
+            TableCells.Children.Clear();
+            TableRows.ItemsSource = null;
+            TableFields.Visibility = dataset is null ? Visibility.Collapsed : Visibility.Visible;
+            if (dataset is null) return;
+            var data = _draft.Definition!.Datasets[dataset];
+            TableRows.ItemsSource = Enumerable.Range(0, data.Rows.Length).Select(index => AuthoringTable.RowLabel(index, data));
+            if (data.Rows.Length == 0) return;
+            _tableRow = TableRows.SelectedIndex = Math.Clamp(row, 0, data.Rows.Length - 1);
+            LoadTableCells(data);
+        }
+        finally { _loadingTable = false; }
+    }
+
+    private void LoadTableCells(Dataset data)
+    {
+        TableCells.Children.Clear();
+        for (int i = 0; i < data.Fields.Length; i++)
+        {
+            var input = new TextBox { Text = AuthoringTable.Value(data, _tableRow, i), TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8) };
+            TableCells.Children.Add(new Label { Content = data.Fields[i].Label, Target = input });
+            TableCells.Children.Add(input);
+        }
+    }
+
+    private void TableRow_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingTable || _tableDataset is not { } dataset || TableRows.SelectedIndex < 0 || TableRows.SelectedIndex == _tableRow) return;
+        int next = TableRows.SelectedIndex;
+        if (Run(() => CommitEdits(refreshTree: false)))
+        {
+            _tableRow = next;
+            LoadTable(dataset);
+        }
+        else TableRows.SelectedIndex = _tableRow;
+    }
+
+    private void TableWidth_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        CommitEdits();
+        if (Selection is not { Path.Length: > 0 } node || _draft.Definition is not { } document ||
+            GetBlock(document, node) is not { Type: "table", Style.MaxWidth: not null }) return;
+        Apply(ChangePage(document, node.Page, page => page with
+        {
+            Blocks = ChangeBlocks(page.Blocks, node.Path, AuthoringTable.UseAvailableWidth)
+        }), node);
+    });
 
     private static Block GetBlock(Document document, Node node)
     {
@@ -449,6 +529,8 @@ public partial class AuthoringView : UserControl, IDisposable
         var updated = node.Page == -1 ? document with { Title = title ?? "", Description = ItemText.Text } :
             ChangePage(document, node.Page, page => node.Path.Length == 0 ? page with { Title = title ?? "" } :
                 page with { Blocks = ChangeBlocks(page.Blocks, node.Path, block => UpdateBlock(document, block, title)) });
+        if (TableChanged && _tableDataset is { } dataset)
+            updated = AuthoringTable.Edit(updated, dataset, _tableRow, TableCells.Children.OfType<TextBox>().Select(cell => cell.Text).ToArray());
         _draft.Apply(updated);
         _dirty = true;
         if (refreshTree) Refresh(node);

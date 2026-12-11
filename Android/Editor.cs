@@ -17,7 +17,8 @@ public sealed partial class MainActivity
     private AuthoringProviderSession? _editorConnection;
     private ReaderTab? _editorReader;
     private ReaderTab? _editorPreview;
-    private TaskCompletionSource<Uri?>? _editorPick;
+    private TaskCompletionSource<Uri[]>? _editorPick;
+    private int _editorRow;
     private CancellationTokenSource? _editorJob;
     private bool _showEditorProviderAfterRequest;
     private LinearLayout? _providerPanel;
@@ -170,22 +171,47 @@ public sealed partial class MainActivity
         var document = draft.Document;
         var page = document.Pages.FirstOrDefault(item => item.Id == _editorPage) ?? document.Pages[0];
         _editorPage = page.Id;
-        int blockIndex = _editorBlock = Math.Clamp(_editorBlock, 0, page.Blocks.Length - 1);
+        var editable = AuthoringEditorSession.BlocksForEditing(page).ToArray();
+        int blockIndex = _editorBlock = Math.Clamp(_editorBlock, 0, editable.Length - 1);
         var title = EditField(panel, "AuthoringDocumentTitle", document.Title);
         panel.AddView(Action(UiText.Get("AuthoringSelectedPage") + " · " + page.Title, () =>
             ChooseEditorItem("AuthoringSelectedPage", document.Pages.Select(item => item.Title).ToArray(), index =>
             {
                 _editorPage = document.Pages[index].Id;
-                _editorBlock = 0;
+                _editorBlock = _editorRow = 0;
             })));
         var pageTitle = EditField(panel, "AuthoringPageTitle", page.Title);
-        var block = page.Blocks[blockIndex];
+        var block = editable[blockIndex];
         panel.AddView(Action(UiText.Get("AuthoringSelectedBlock") + " · " + (block.Title ?? block.Type), () =>
-            ChooseEditorItem("AuthoringSelectedBlock", page.Blocks.Select((item, index) =>
-                $"{index + 1}. {item.Title ?? item.Type}").ToArray(), index => _editorBlock = index)));
-        var text = EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true);
-        text.Enabled = block.Type == "text";
-        _editorCommit = () => draft.UpdateContent(title.Text ?? "", page.Id, pageTitle.Text ?? "", blockIndex, text.Text ?? "");
+            ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
+                $"{index + 1}. {item.Title ?? item.Type}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
+        var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
+        var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
+        EditText[]? cells = null;
+        int row = -1;
+        if (block.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
+        {
+            row = _editorRow = Math.Clamp(_editorRow, 0, data.Rows.Length - 1);
+            panel.AddView(Action(UiText.Get("AuthoringSelectTableRow") + " · " + AuthoringTable.RowLabel(row, data), () =>
+                ChooseEditorItem("AuthoringSelectTableRow", Enumerable.Range(0, data.Rows.Length)
+                    .Select(index => AuthoringTable.RowLabel(index, data)).ToArray(), index => _editorRow = index)));
+            cells = data.Fields.Select((field, index) =>
+            {
+                var cell = new EditText(this) { Text = AuthoringTable.Value(data, row, index), ContentDescription = field.Label };
+                panel.AddView(Label(field.Label));
+                panel.AddView(cell);
+                return cell;
+            }).ToArray();
+        }
+        _editorCommit = () => draft.UpdateContent(title.Text ?? "", page.Id, pageTitle.Text ?? "", blockIndex, text?.Text ?? "",
+            blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
+        if (block.Type == "table") panel.AddView(EditorButton("AuthoringTableAvailableWidth", () =>
+        {
+            _editorCommit?.Invoke();
+            draft.ResetTableWidth(page.Id, blockIndex);
+            RenderEditor("content");
+        }));
         panel.AddView(EditorButton("AuthoringAddPage", () =>
         {
             _editorCommit?.Invoke();
@@ -197,6 +223,12 @@ public sealed partial class MainActivity
         {
             _editorCommit?.Invoke();
             _editorBlock = draft.AddText(page.Id);
+            RenderEditor("content");
+        }));
+        panel.AddView(EditorButton("AuthoringDeleteBlock", () =>
+        {
+            _editorCommit?.Invoke();
+            draft.RemoveBlock(page.Id, blockIndex);
             RenderEditor("content");
         }));
         panel.AddView(EditorButton("AuthoringInsertImage", async () =>
@@ -260,15 +292,26 @@ public sealed partial class MainActivity
             panel.AddView(Label(attachment.Name, 14));
             panel.AddView(EditorButton("AuthoringRemove", () => { draft.Detach(attachment); RenderEditor("assistant"); }));
         }
+        var activity = Column();
+        activity.Visibility = ViewStates.Gone;
+        var activityText = Label("");
+        activity.AddView(activityText);
+        activity.AddView(new ProgressBar(this, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal)
+            { Indeterminate = true });
+        panel.AddView(activity);
         var send = EditorButton("AuthoringSend", async () =>
         {
             if (connection.Provider is not { } provider || string.IsNullOrWhiteSpace(_editorPrompt)) return;
             _editorJob!.CancelAfter(TimeSpan.FromMinutes(10));
-            EditorStatus(UiText.Get("AuthoringWaiting"));
-            var reply = await draft.SendAsync(provider, _editorPrompt, _editorImages, _editorJob.Token);
-            _editorPrompt = "";
-            RenderEditor("assistant");
-            EditorStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady"));
+            activity.Visibility = ViewStates.Visible;
+            try
+            {
+                var reply = await draft.SendAsync(provider, _editorPrompt, _editorImages, _editorJob.Token, stage => activityText.Text = stage);
+                _editorPrompt = "";
+                RenderEditor("assistant");
+                EditorStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady"));
+            }
+            finally { activity.Visibility = ViewStates.Gone; }
         });
         send.Enabled = connection.Provider is not null;
         _editorSend = send;
@@ -277,11 +320,24 @@ public sealed partial class MainActivity
 
     private async Task PickEditorAttachmentAsync(bool images)
     {
-        if (await PickForEditorAsync(images ? "image/*" : "*/*") is not { } uri) return;
-        var attachment = await ReadEditorAttachmentAsync(uri, images);
-        _editorJob!.Token.ThrowIfCancellationRequested();
-        _editor!.Attach(attachment);
-        RenderEditor("assistant");
+        Uri[] files = await PickEditorFilesAsync(images ? "image/*" : "*/*", multiple: true);
+        if (files.Length == 0) return;
+        await AttachEditorFilesAsync(files, images ? true : null);
+    }
+
+    private async Task AttachEditorFilesAsync(Uri[] files, bool? imagesOnly = null)
+    {
+        EditorStatus(UiText.Get("AuthoringReadingAttachments"));
+        string? status = null;
+        try
+        {
+            status = await _editor!.AttachFilesAsync(files, uri => ReadEditorAttachmentAsync(uri, imagesOnly), _editorJob!.Token);
+        }
+        finally
+        {
+            if (!_destroyed) RenderEditor("assistant");
+            if (status is not null) EditorStatus(status);
+        }
     }
 
     private void EditorAttachmentDrop(object? sender, View.DragEventArgs args)
@@ -296,14 +352,7 @@ public sealed partial class MainActivity
         var permissions = RequestDragAndDropPermissions(drag);
         _ = RunEditorAsync(async () =>
         {
-            try
-            {
-                var attachments = new List<AuthoringAttachment>();
-                foreach (var uri in uris) attachments.Add(await ReadEditorAttachmentAsync(uri));
-                _editorJob!.Token.ThrowIfCancellationRequested();
-                foreach (var attachment in attachments) _editor!.Attach(attachment);
-                RenderEditor("assistant");
-            }
+            try { await AttachEditorFilesAsync(uris); }
             finally { permissions?.Release(); }
         });
     }
@@ -372,7 +421,7 @@ public sealed partial class MainActivity
     {
         if (!await CanDiscardEditorAsync("AuthoringOpen")) return;
         if (await PickForEditorAsync("*/*") is not { } uri) return;
-        await WithEditorFileAsync(uri, (path, token) => Task.Run(() => _editor!.Open(path), token), Package.MaxArchiveBytes);
+        await WithEditorFileAsync(uri, (path, token) => Task.Run(() => _editor!.Open(path), token), Package.MaxArchiveBytes, openingDraft: true);
         _editorPage = null;
         _editorBlock = 0;
         _editorPrompt = _editor!.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
@@ -403,13 +452,17 @@ public sealed partial class MainActivity
         finally { folder.Delete(true); }
     }
 
-    private Task<Uri?> PickForEditorAsync(string mime, bool save = false)
+    private async Task<Uri?> PickForEditorAsync(string mime, bool save = false) =>
+        (await PickEditorFilesAsync(mime, save)).FirstOrDefault();
+
+    private Task<Uri[]> PickEditorFilesAsync(string mime, bool save = false, bool multiple = false)
     {
         var picker = new Intent(save ? Intent.ActionCreateDocument : Intent.ActionOpenDocument);
         picker.AddCategory(Intent.CategoryOpenable);
         picker.SetType(mime);
         if (save) picker.PutExtra(Intent.ExtraTitle, "Dinter.dint");
-        var pending = new TaskCompletionSource<Uri?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (multiple) picker.PutExtra(Intent.ExtraAllowMultiple, true);
+        var pending = new TaskCompletionSource<Uri[]>(TaskCreationOptions.RunContinuationsAsynchronously);
         _editorPick = pending;
         StartActivityForResult(picker, EditorPickerRequest);
         return pending.Task;
@@ -423,7 +476,7 @@ public sealed partial class MainActivity
         return attachment!;
     }
 
-    private async Task WithEditorFileAsync(Uri uri, Func<string, CancellationToken, Task> action, long limit)
+    private async Task WithEditorFileAsync(Uri uri, Func<string, CancellationToken, Task> action, long limit, bool openingDraft = false)
     {
         if (uri.Scheme != "content") throw new IOException(UiText.Get("FileProviderError"));
         var folder = Directory.CreateTempSubdirectory("dinter-input-");
@@ -431,7 +484,7 @@ public sealed partial class MainActivity
         {
             string path = Path.Combine(folder.FullName, AuthoringFile.AttachmentName(EditorFileName(uri)));
             using Stream source = ContentResolver!.OpenInputStream(uri) ?? throw new IOException(UiText.Get("FileProviderError"));
-            if (limit == Package.MaxArchiveBytes && !Contract.IsDocumentPath(path)) limit = 4L * 1024 * 1024;
+            if (openingDraft && !Contract.IsDocumentPath(path)) limit = 4L * 1024 * 1024;
             await AuthoringFile.StageAsync(source, path, limit, _editorJob!.Token);
             await action(path, _editorJob.Token);
         }

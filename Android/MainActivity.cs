@@ -101,7 +101,7 @@ public sealed partial class MainActivity : Activity
     {
         _destroyed = true;
         _editorJob?.Cancel();
-        _editorPick?.TrySetResult(null);
+        _editorPick?.TrySetResult([]);
         UnregisterEditorBack();
         StopVideos();
         base.OnDestroy();
@@ -191,7 +191,11 @@ public sealed partial class MainActivity : Activity
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode == EditorPickerRequest)
         {
-            _editorPick?.TrySetResult(resultCode == Result.Ok ? data?.Data : null);
+            Uri[] files = resultCode != Result.Ok ? [] : data?.ClipData is { } clip
+                ? Enumerable.Range(0, clip.ItemCount).Select(index => clip.GetItemAt(index)?.Uri).OfType<Uri>()
+                    .DistinctBy(file => file.ToString()).ToArray()
+                : data?.Data is { } single ? [single] : [];
+            _editorPick?.TrySetResult(files);
             return;
         }
         if (requestCode != PickRequest || resultCode != Result.Ok || data?.Data is not { } uri) return;

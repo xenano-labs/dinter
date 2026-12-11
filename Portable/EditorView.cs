@@ -33,6 +33,7 @@ internal sealed class EditorView : UserControl, IDisposable
     private ReaderView? _preview;
     private string? _pageId;
     private int _blockIndex;
+    private int _rowIndex;
     private string _prompt = "";
     private bool _shareImages;
     private Action? _openProviderAfterRequest;
@@ -122,27 +123,53 @@ internal sealed class EditorView : UserControl, IDisposable
         var document = _draft.Document;
         var page = document.Pages.FirstOrDefault(item => item.Id == _pageId) ?? document.Pages[0];
         _pageId = page.Id;
-        _blockIndex = Math.Clamp(_blockIndex, 0, page.Blocks.Length - 1);
+        var editable = AuthoringEditorSession.BlocksForEditing(page).ToArray();
+        _blockIndex = Math.Clamp(_blockIndex, 0, editable.Length - 1);
         var title = Field(panel, "AuthoringDocumentTitle", document.Title);
         var pages = Select(panel, "AuthoringSelectedPage", document.Pages.Select(item => item.Title).ToArray(),
             Array.IndexOf(document.Pages, page));
         var pageTitle = Field(panel, "AuthoringPageTitle", page.Title);
-        var blocks = Select(panel, "AuthoringSelectedBlock", page.Blocks.Select((item, index) =>
+        var blocks = Select(panel, "AuthoringSelectedBlock", editable.Select((item, index) =>
             $"{index + 1}. {item.Title ?? item.Type}").ToArray(), _blockIndex);
-        var block = page.Blocks[_blockIndex];
-        var text = Field(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true);
-        text.IsEnabled = block.Type == "text";
+        var block = editable[_blockIndex];
+        var text = block.Type == "text" ? Field(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
+        var blockTitle = block.Type is "table" or "link" ? Field(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        var target = block.Type == "link" ? Field(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
+        TextBox[]? cells = null;
+        int row = -1;
+        if (block.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
+        {
+            row = _rowIndex = Math.Clamp(_rowIndex, 0, data.Rows.Length - 1);
+            var rows = Select(panel, "AuthoringSelectTableRow", Enumerable.Range(0, data.Rows.Length)
+                .Select(index => AuthoringTable.RowLabel(index, data)).ToArray(), row);
+            rows.SelectionChanged += (_, _) => SelectContent(rows, row, () => _rowIndex = rows.SelectedIndex);
+            cells = data.Fields.Select((field, index) =>
+            {
+                var cell = new TextBox { Text = AuthoringTable.Value(data, row, index), TextWrapping = TextWrapping.Wrap };
+                panel.Children.Add(Label(field.Label));
+                panel.Children.Add(cell);
+                return cell;
+            }).ToArray();
+        }
         int index = _blockIndex;
-        _commit = () => _draft.UpdateContent(title.Text ?? "", page.Id, pageTitle.Text ?? "", index, text.Text ?? "");
+        _commit = () => _draft.UpdateContent(title.Text ?? "", page.Id, pageTitle.Text ?? "", index, text?.Text ?? "",
+            blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
         pages.SelectionChanged += (_, _) => SelectContent(pages, Array.IndexOf(document.Pages, page), () =>
         {
             _pageId = document.Pages[pages.SelectedIndex].Id;
-            _blockIndex = 0;
+            _blockIndex = _rowIndex = 0;
         });
-        blocks.SelectionChanged += (_, _) => SelectContent(blocks, index, () => _blockIndex = blocks.SelectedIndex);
+        blocks.SelectionChanged += (_, _) => SelectContent(blocks, index, () => { _blockIndex = blocks.SelectedIndex; _rowIndex = 0; });
         var tools = new WrapPanel();
+        if (block.Type == "table") tools.Children.Add(Button("AuthoringTableAvailableWidth", () =>
+        {
+            Commit();
+            _draft.ResetTableWidth(page.Id, index);
+            Render("content");
+        }));
         tools.Children.Add(Button("AuthoringAddPage", () => { Commit(); _pageId = _draft.AddPage(); _blockIndex = 0; Render("content"); }));
         tools.Children.Add(Button("AuthoringAddText", () => { Commit(); _blockIndex = _draft.AddText(page.Id); Render("content"); }));
+        tools.Children.Add(Button("AuthoringDeleteBlock", () => { Commit(); _draft.RemoveBlock(page.Id, index); Render("content"); }));
         tools.Children.Add(Button("AuthoringInsertImage", async () =>
         {
             Commit();
@@ -219,18 +246,27 @@ internal sealed class EditorView : UserControl, IDisposable
         panel.Children.Add(share);
         var tools = new WrapPanel();
         tools.Children.Add(Button("AuthoringAttach", async () =>
-            await AttachAsync(await PickAsync(true, null, "AuthoringAttachTitle"), imagesOnly: false)));
+            await AttachAsync(await PickAsync(true, null, "AuthoringAttachTitle"))));
         tools.Children.Add(Button("AuthoringAttachImages", async () =>
             await AttachAsync(await PickAsync(true, AuthoringAttachment.ImagePatterns, "AuthoringAttachImages"), imagesOnly: true)));
+        var activity = new StackPanel { IsVisible = false, Spacing = 5 };
+        var activityText = Label("");
+        activity.Children.Add(activityText);
+        activity.Children.Add(new ProgressBar { IsIndeterminate = true });
+        panel.Children.Add(activity);
         var send = Button("AuthoringSend", async () =>
         {
             if (_connection.Provider is not { } provider || string.IsNullOrWhiteSpace(_prompt)) return;
             _pending!.CancelAfter(TimeSpan.FromMinutes(10));
-            _status.Text = UiText.Get("AuthoringWaiting");
-            var reply = await _draft.SendAsync(provider, _prompt, _shareImages, _pending.Token);
-            _prompt = "";
-            Render("assistant");
-            _status.Text = UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady");
+            activity.IsVisible = true;
+            try
+            {
+                var reply = await _draft.SendAsync(provider, _prompt, _shareImages, _pending.Token, stage => activityText.Text = stage);
+                _prompt = "";
+                Render("assistant");
+                _status.Text = UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady");
+            }
+            finally { activity.IsVisible = false; }
         }, primary: true);
         send.IsEnabled = _connection.Provider is not null;
         tools.Children.Add(send);
@@ -283,18 +319,16 @@ internal sealed class EditorView : UserControl, IDisposable
         if (files.Length == 0) return;
         try
         {
-            var attachments = new List<AuthoringAttachment>();
-            foreach (var item in files)
-            {
-                if (item is not IStorageFile file)
-                    throw new InvalidDataException(UiText.Format("AuthoringUnsupportedAttachment", item.Name));
-                attachments.Add(await ReadAttachmentAsync(file, imagesOnly));
-            }
-            _pending!.Token.ThrowIfCancellationRequested();
-            foreach (var attachment in attachments) _draft.Attach(attachment);
-            Render("assistant");
+            _status.Text = UiText.Get("AuthoringReadingAttachments");
+            _status.Text = await _draft.AttachFilesAsync(files, item => item is IStorageFile file
+                ? ReadAttachmentAsync(file, imagesOnly)
+                : throw new InvalidDataException(UiText.Format("AuthoringUnsupportedAttachment", item.Name)), _pending!.Token);
         }
-        finally { foreach (var file in files) file.Dispose(); }
+        finally
+        {
+            foreach (var file in files) file.Dispose();
+            if (!_lifetime.IsCancellationRequested) Render("assistant");
+        }
     }
 
     private async Task<AuthoringAttachment> ReadAttachmentAsync(IStorageFile file, bool? imagesOnly = null)

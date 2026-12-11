@@ -102,7 +102,7 @@ Both versions use the same [synthetic data generator](Examples/marea/generate.py
 
 ## Import from HTML
 
-To reuse content you already have in HTML, select **Open HTML** in Windows and save it as a `.dint` file. Dinter converts supported content into native controls. You can rebuild interactions that rely on JavaScript using Dinter's controls. [HTML import example](Examples/authoring/guia.html)
+To reuse content you already have in HTML, select **Open HTML** in Windows and save it as a `.dint` file. Dinter converts supported content into native controls. You can rebuild interactions that rely on JavaScript using Dinter's controls. [Download the Spanish HTML sample](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
 
 ## Project and licences
 

@@ -109,7 +109,7 @@ Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/
 
 ## Importar desde HTML
 
-Para reutilizar contenido que ya tienes en HTML, usa **Abrir HTML** en Windows y guárdalo como `.dint`. La conversión incorpora el contenido compatible mediante controles de Dinter. Las interacciones que dependen de JavaScript se pueden reconstruir con los controles disponibles. [Ejemplo de importación HTML](Examples/authoring/guia.html)
+Para reutilizar contenido que ya tienes en HTML, usa **Abrir HTML** en Windows y guárdalo como `.dint`. La conversión incorpora el contenido compatible mediante controles de Dinter. Las interacciones que dependen de JavaScript se pueden reconstruir con los controles disponibles. [Descargar el ejemplo HTML](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
 
 ## Proyecto y licencias
 

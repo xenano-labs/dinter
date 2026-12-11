@@ -5,18 +5,21 @@
 ## Author in the Dinter editor
 
 1. Open an empty tab with **+**. On Windows, select **Connect AI** or **AI editor** if a provider is already connected. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** and connect a provider there when you need AI assistance.
-2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Attach the data or images you want to use, then select **Send**.
+2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Add your source material, then select **Send**.
 3. Edit the draft in **Content** and try its interactions in **Preview**. Select **Save .dint** to validate and package it.
 
 ### Connection and attachments
 
-Choose Ollama, OpenAI, Anthropic or Google Gemini. **Automatic** picks a model from the provider's catalogue when you connect. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama. Choose another model from that list whenever you need to change it.
+Use **Change provider** in the editor to connect or switch between Ollama, OpenAI, Anthropic and Google Gemini while keeping your draft and attachments. **Automatic** picks a model from the provider's catalogue. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama.
 
 For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. After connecting, Dinter keeps it locally in Windows Credential Manager, the Apple Keychain, Android Keystore-protected storage or Linux Secret Service. On Linux, the desktop keyring must be available. Leave the field empty to reuse the key or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
 
 On Linux, macOS, Android, iOS and iPadOS, you can also point Dinter at a trusted HTTPS Ollama server on another machine. The catalogue shows models installed on that server.
 
-When you select **Send**, the editor shares your request, the built-in skill, the schema and the document context, including text attachments. You can attach HTML, TXT, Markdown, CSV, JSON, PNG and JPEG. Select **Send attached images to the model** to share image bytes with a model that can analyse them. Images inserted from local files travel inside the `.dint` and can be viewed offline.
+- **Attach files** shows all files in the picker. Dinter reads text locally from PDF, Word (.docx), Excel (.xlsx and .xls), PowerPoint (.pptx), HTML, TXT, Markdown, CSV, TSV, JSON, XML, YAML and logs. Apply OCR first to scanned PDFs. Save older Word (.doc) files as .docx or PDF.
+- **Attach images** adds local PNG and JPEG files. Insert them into the `.dint` for offline use, or select **Send attached images to the model** if you want a model with vision to analyse them. Where the operating system supports file drag and drop, you can drop documents and images together into the chat.
+
+When you select **Send**, Dinter passes your request, the built-in skill, the schema and document context, including extracted attachment text, to the selected provider.
 
 ### Reuse existing HTML
 

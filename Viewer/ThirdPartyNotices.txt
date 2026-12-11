@@ -1492,3 +1492,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Libraries used to read authoring attachments
+
+PdfPig 0.1.16 — https://github.com/UglyToad/PdfPig
+Licensed under Apache License 2.0, reproduced above.
+
+Open XML SDK 3.5.1 (DocumentFormat.OpenXml and DocumentFormat.OpenXml.Framework)
+Copyright (c) .NET Foundation and Contributors. All rights reserved.
+https://github.com/dotnet/Open-XML-SDK
+
+ExcelDataReader 3.9.0
+Copyright (c) 2014-2026 ExcelDataReader contributors.
+https://github.com/ExcelDataReader/ExcelDataReader
+
+System.IO.Packaging 10.0.2
+Copyright (c) .NET Foundation and Contributors.
+https://github.com/dotnet/runtime
+
+These three projects are licensed under the MIT License reproduced above.

@@ -62,6 +62,7 @@ internal static class AuthoringChecks
             catch (InvalidDataException) { }
             Require(ReferenceEquals(draft.Definition, imported), "A lost external destination preserves the imported draft");
             VerifyPageIdCollisions(directory);
+            VerifyDocumentAttachments(directory);
             var attachment = AuthoringAttachment.Read(png);
             draft.Attach(attachment);
             var context = draft.BuildContext(shareImages: false, out var images);
@@ -133,6 +134,12 @@ internal static class AuthoringChecks
                 await provider.ConnectAsync(CancellationToken.None);
                 try
                 {
+                    await provider.GenerateAsync(turn with { Images = images }, CancellationToken.None);
+                    throw new InvalidOperationException("Sent an image to a model without vision");
+                }
+                catch (InvalidDataException error) when (error.Message == UiText.Get("AuthoringOllamaVisionRequired")) { }
+                try
+                {
                     var tooLarge = JsonSerializer.SerializeToElement(new { source = new string('a', 150_000) });
                     await provider.GenerateAsync(turn with { Context = tooLarge }, CancellationToken.None);
                     throw new InvalidOperationException("An oversized authoring request reached Ollama");
@@ -164,6 +171,43 @@ internal static class AuthoringChecks
             await VerifyProviderSessionAsync();
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void VerifyDocumentAttachments(string directory)
+    {
+        string pdf = AuthoringDocumentFixtures.WritePdf(Path.Combine(directory, "report.PDF"));
+        string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(directory, "guide.docx"));
+        string sheet = AuthoringDocumentFixtures.WriteSpreadsheet(Path.Combine(directory, "data.xlsx"));
+        string slides = AuthoringDocumentFixtures.WritePresentation(Path.Combine(directory, "checklist.pptx"));
+        string tsv = Path.Combine(directory, "data.tsv");
+        File.WriteAllText(tsv, "Pump\t12");
+        var draft = new AuthoringDraft();
+        foreach (string path in new[] { pdf, word, sheet, slides, tsv })
+            draft.Attach(AuthoringAttachment.Read(path));
+        var files = draft.BuildContext(shareImages: true, out var images).GetProperty("files");
+        string Text(int index) => files[index].GetProperty("Text").GetString()!;
+        Require(images.Length == 0 &&
+            Text(0).Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
+            Text(1).Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal) &&
+            Text(1).Contains("Checklist\tready", StringComparison.Ordinal) &&
+            Text(2).Contains($"\"{AuthoringDocumentFixtures.SheetText}\",,12", StringComparison.Ordinal) &&
+            Text(3).IndexOf(AuthoringDocumentFixtures.SlideText, StringComparison.Ordinal) is >= 0 and < 20 &&
+            Text(3).Contains("Second slide", StringComparison.Ordinal) &&
+            Text(4) == "Pump\t12", "PDF, Office and TSV attachments send extracted text in reading order");
+
+        string empty = AuthoringDocumentFixtures.WritePdf(Path.Combine(directory, "empty.pdf"), includeText: false);
+        try
+        {
+            AuthoringAttachment.Read(word, imagesOnly: true);
+            throw new InvalidOperationException("Accepted Word through the image picker");
+        }
+        catch (InvalidDataException error) when (error.Message == UiText.Format("AuthoringUnsupportedImage", "guide.docx")) { }
+        try
+        {
+            AuthoringAttachment.Read(empty);
+            throw new InvalidOperationException("Accepted a PDF without readable text");
+        }
+        catch (InvalidDataException error) when (error.Message == UiText.Format("AuthoringPdfNoText", "empty.pdf")) { }
     }
 
     private static async Task VerifyEditorSessionAsync(string directory, Document imported, string html,
@@ -204,6 +248,12 @@ internal static class AuthoringChecks
         await editor.SendAsync(provider, "Keep all links and images", false, CancellationToken.None);
         Require(editor.History.Count == 2 && editor.Document.Title == "Imported guide revised",
             "A valid reply updates the draft and keeps the conversation");
+        editor.Attach(image);
+        var next = new EditorProvider(editor.Document);
+        await editor.SendAsync(next, "Continue with the new provider", false, CancellationToken.None);
+        Require(editor.History.Count == 4 && editor.Attachments.Single() == image &&
+            next.Turn is { History.Count: 0 } && next.Turn.ConversationId != provider.Turn!.ConversationId,
+            "Switching retains the visible conversation and attachments without forwarding previous turns");
 
         using var client = new HttpClient(new Stub(request =>
         {
@@ -223,9 +273,13 @@ internal static class AuthoringChecks
 
     private sealed class EditorProvider(Document document) : IAuthoringProvider
     {
+        public AuthoringTurn? Turn { get; private set; }
         public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
-        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) =>
-            Task.FromResult(new AuthoringReply("Updated", document));
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token)
+        {
+            Turn = turn;
+            return Task.FromResult(new AuthoringReply("Updated", document));
+        }
     }
 
     private static async Task VerifyProviderSessionAsync()

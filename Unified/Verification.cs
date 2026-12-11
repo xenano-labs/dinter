@@ -157,8 +157,8 @@ internal static class Verification
             Require(Nodes(installUi).OfType<Button>().Any(button => Equals(button.Content, "Abrir Dinter")),
                 "Confirmación de la instalación");
 
-            File.WriteAllText(log, "OK · lector sin IA, conexión del editor, autoría, revisión y guardado, " +
-                "apertura y arrastre de HTML, gestión de pestañas, documentos intactos e instalación. " + registry);
+            File.WriteAllText(log, "OK · lector sin IA, cambio de proveedor con una consulta en curso, adjuntos PDF y Word, " +
+                "autoría, revisión y guardado, apertura y arrastre de HTML, gestión de pestañas e instalación. " + registry);
             return 0;
         }
         catch (Exception error)
@@ -212,12 +212,53 @@ internal static class Verification
         string image = Path.Combine(folder, "muestra-solar.png");
         File.WriteAllBytes(image, Package.Open(sample).Resources.First(
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);
-        editor.AddAttachments([image]);
+        var picker = AuthoringView.CreateAttachmentDialog(images: false);
+        var imagePicker = AuthoringView.CreateAttachmentDialog(images: true);
+        Require(picker.Multiselect && picker.Filter.EndsWith("|*.*", StringComparison.Ordinal) &&
+            imagePicker.Multiselect && imagePicker.Filter.EndsWith("|*.png;*.jpg;*.jpeg", StringComparison.Ordinal),
+            "El editor separa los selectores de archivos e imágenes y deja visible cualquier documento");
+        string pdf = AuthoringDocumentFixtures.WritePdf(Path.Combine(folder, "inspeccion.pdf"));
+        string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(folder, "instrucciones.docx"));
+        await editor.AddAttachmentsAsync([image], imagesOnly: true);
+        await editor.AddAttachmentsAsync([pdf, word], imagesOnly: false);
+        Require(editor.Attachments.Items.Count == 3 && editor.ChangeProvider.IsEnabled,
+            "El editor adjunta PDF y Word y muestra el cambio de proveedor");
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
             "Importación de HTML prepara la primera consulta");
         await editor.SendAsync();
         Require(editor.EditorStatus.Text.StartsWith("Borrador validado", StringComparison.Ordinal) && provider.SawSource,
             "El modelo simulado recibe los enlaces del HTML y devuelve un borrador válido");
+
+        var delayed = new TaskCompletionSource<AuthoringReply>();
+        CancellationToken previousTurn = default;
+        await connection.ConnectAsync(choice, new TurnStub((_, token) =>
+        {
+            previousTurn = token;
+            return delayed.Task;
+        }), CancellationToken.None);
+        editor.Prompt.Text = "Consulta en curso";
+        int chatMessages = editor.ChatMessages.Children.Count;
+        var pending = editor.SendAsync();
+        Require(editor.ChangeProvider.IsEnabled && previousTurn.CanBeCanceled && !pending.IsCompleted,
+            "Cambiar proveedor sigue activo mientras se genera una respuesta");
+        var next = new TurnStub((turn, _) =>
+        {
+            Require(turn.History.Count == 0 && turn.Message == "Consulta en curso" &&
+                turn.Context.GetProperty("draft").GetProperty("title").GetString() == "Guía de mantenimiento solar" &&
+                turn.Context.GetProperty("files").GetArrayLength() == 3,
+                "La consulta usa el nuevo proveedor con el borrador y los adjuntos conservados");
+            return Task.FromResult(new AuthoringReply("Respuesta del nuevo proveedor.", null));
+        });
+        await connection.ConnectAsync(new("OpenAI", "", "prueba-api", CloudAuthoringService.OpenAI),
+            next, CancellationToken.None);
+        delayed.SetResult(new("Respuesta descartada.", null));
+        await pending;
+        Require(previousTurn.IsCancellationRequested && editor.Prompt.Text == "Consulta en curso" &&
+            editor.ChatMessages.Children.Count == chatMessages &&
+            editor.ChangeProvider.IsEnabled && editor.ProviderLabel.Text.Contains("OpenAI", StringComparison.Ordinal),
+            "El cambio cancela la respuesta anterior y deja el mensaje listo para reenviar");
+        await editor.SendAsync();
+        Require(editor.Prompt.Text.Length == 0, "El nuevo proveedor responde en la misma pestaña");
         editor.Modes.SelectedItem = editor.ManifestMode;
         string manifest = editor.ManifestText.Text;
         editor.ManifestText.Text = "{";
@@ -243,13 +284,17 @@ internal static class Verification
         var view = (DocumentView)editor.PreviewHost.Content;
         Capture(tabs, folder, "editor-pestana-es");
         Capture(editor, folder, "editor-es");
-        var dragData = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html });
+        var dragData = new System.Windows.DataObject(DataFormats.FileDrop, new[] { html, image });
         var drop = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs), BindingFlags.Instance | BindingFlags.NonPublic,
-            binder: null, args: [dragData, DragDropKeyStates.None, DragDropEffects.Copy, view, new Point()], culture: null)!;
+            binder: null, args: [dragData, DragDropKeyStates.None, DragDropEffects.Copy, editor.Prompt, new Point()], culture: null)!;
         drop.RoutedEvent = DragDrop.PreviewDropEvent;
-        view.RaiseEvent(drop);
-        Require(drop.Handled && editor.Attachments.Items.Cast<AuthoringAttachment>().Any(item => item.Name == Path.GetFileName(html)),
-            "Soltar HTML sobre la vista previa lo adjunta al borrador");
+        editor.Prompt.RaiseEvent(drop);
+        for (int attempt = 0; editor.CancelRequest.IsEnabled && attempt < 250; attempt++)
+            await Task.Delay(20);
+        var dropped = editor.Attachments.Items.Cast<AuthoringAttachment>().ToArray();
+        Require(drop.Handled && dropped.Any(item => item.Name == Path.GetFileName(html)) &&
+            dropped.Count(item => item.Image is not null) == 2,
+            "Soltar documentos e imágenes juntos los adjunta al borrador");
         var link = Nodes(view.ContentHost).OfType<Button>().Single(button => Equals(button.Content, "Inspección de la planta"));
         link.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, link));
         Capture(editor, folder, "editor-preview-es");
@@ -263,10 +308,17 @@ internal static class Verification
             "Reabrir el borrador guardado en otra pestaña de edición");
         workspace.CloseActiveTab();
         Require(tabs.Items.Count == 3 && ReferenceEquals(workspace.ActiveView, savedReader), "Cerrar la pestaña devuelve el foco al lector");
-        connection.Invalidate(provider);
-        Require(!editor.Send.IsEnabled && editor.SaveDraft.IsEnabled && Equals(reader.EditButton.Content, "Conectar IA"),
+        connection.Invalidate(next);
+        Require(!editor.Send.IsEnabled && editor.ChangeProvider.IsEnabled && editor.SaveDraft.IsEnabled &&
+            Equals(reader.EditButton.Content, "Conectar IA"),
             "La desconexión conserva el guardado y devuelve el lector a su estado inicial");
         workspace.Close();
+    }
+
+    private sealed class TurnStub(Func<AuthoringTurn, CancellationToken, Task<AuthoringReply>> generate) : IAuthoringProvider
+    {
+        public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => generate(turn, token);
     }
 
     private sealed class AuthoringStub(bool available = true) : IAuthoringProvider
@@ -282,6 +334,10 @@ internal static class Verification
                 .Contains("href=\"#inspeccion\"", StringComparison.Ordinal);
             Require(turn.Images.Count == 0, "La incrustación local no envía la imagen al modelo");
             string resource = turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
+            var files = turn.Context.GetProperty("files");
+            Require(files[1].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
+                files[2].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal),
+                "La consulta incluye el texto extraído del PDF y de Word");
             var document = new Document(Contract.Format, Contract.Version, "Guía de mantenimiento solar",
             [
                 new Documentos.Page("contenido", "Índice",

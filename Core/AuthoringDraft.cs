@@ -7,23 +7,43 @@ namespace Documentos;
 
 public sealed record AuthoringAttachment(string Name, string? Text, string? Resource, string? MimeType, byte[]? Image)
 {
-    public static AuthoringAttachment Read(string path)
+    public const long MaxFileBytes = 24 * 1024 * 1024;
+    public static IReadOnlyList<string> ImagePatterns { get; } = ["*.png", "*.jpg", "*.jpeg"];
+    private static readonly string[] DocumentPatterns =
+        ["*.pdf", "*.docx", "*.xlsx", "*.xls", "*.pptx", "*.html", "*.htm", "*.txt", "*.md",
+            "*.csv", "*.tsv", "*.json", "*.xml", "*.yaml", "*.yml", "*.log"];
+
+    public static AuthoringAttachment Read(string path, CancellationToken token = default, bool? imagesOnly = null)
     {
+        token.ThrowIfCancellationRequested();
         var file = new FileInfo(path);
         string extension = file.Extension.ToLowerInvariant();
-        if (extension is ".png" or ".jpg" or ".jpeg")
+        bool image = ImagePatterns.Contains("*" + extension);
+        if (imagesOnly == false && image) throw new InvalidDataException(UiText.Format("AuthoringUseAttachImages", file.Name));
+        if (imagesOnly == true && !image) throw new InvalidDataException(UiText.Format("AuthoringUnsupportedImage", file.Name));
+        if (extension == ".doc")
+            throw new InvalidDataException(UiText.Get("AuthoringLegacyWord"));
+        Contract.Need(image || DocumentPatterns.Contains("*" + extension), UiText.Format("AuthoringUnsupportedAttachment", file.Name));
+        Contract.Need(file.Length <= MaxFileBytes, UiText.Format("AuthoringAttachmentSize", file.Name));
+        if (image)
         {
-            Contract.Need(file.Length is > 0 and <= 24 * 1024 * 1024, "La imagen supera el límite de Dinter o está vacía.");
             string resource = $"recursos/adjunto-{Guid.NewGuid():N}{extension}";
             byte[] bytes = File.ReadAllBytes(path);
             Package.ValidateResource(resource, bytes);
             return new(file.Name, null, resource, extension == ".png" ? "image/png" : "image/jpeg", bytes);
         }
 
-        Contract.Need(extension is ".html" or ".htm" or ".txt" or ".md" or ".csv" or ".json",
-            "Adjunta archivos HTML, TXT, Markdown, CSV, JSON, PNG o JPEG.");
-        Contract.Need(file.Length <= 4 * 1024 * 1024, "El archivo supera el límite de 4 MiB.");
-        string content = extension is ".html" or ".htm" ? AuthoringDraft.ReadHtmlContext(path) : File.ReadAllText(path);
+        string content;
+        if (extension is ".pdf" or ".docx" or ".xlsx" or ".xls" or ".pptx")
+        {
+            content = AuthoringDocumentText.Read(file, extension, token);
+        }
+        else
+        {
+            Contract.Need(file.Length <= 4 * 1024 * 1024, UiText.Format("AuthoringTextFileSize", file.Name));
+            content = extension is ".html" or ".htm" ? AuthoringDraft.ReadHtmlContext(path) : File.ReadAllText(path);
+        }
+        token.ThrowIfCancellationRequested();
         return new(file.Name, content, null, null, null);
     }
 }

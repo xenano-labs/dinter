@@ -82,6 +82,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     private readonly HttpClient _client = client ?? AuthoringHttp.Client;
     private int _modelContextLimit = 32_768;
     private bool _supportsThinking;
+    private bool _supportsVision;
 
     public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token,
         HttpClient? client = null, bool allowHttpsEndpoint = false)
@@ -114,6 +115,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             capabilities.ValueKind != JsonValueKind.Array || !capabilities.EnumerateArray().Any(c => c.ValueEquals("completion")))
             throw new AuthoringModelUnsupportedException();
         _supportsThinking = capabilities.EnumerateArray().Any(c => c.ValueEquals("thinking"));
+        _supportsVision = capabilities.EnumerateArray().Any(c => c.ValueEquals("vision"));
         if (response.RootElement.TryGetProperty("model_info", out var info) &&
             info.TryGetProperty("general.architecture", out var architecture) && architecture.ValueKind == JsonValueKind.String &&
             info.TryGetProperty($"{architecture.GetString()}.context_length", out var maxContext) &&
@@ -124,6 +126,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     public async Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
+        if (turn.Images.Count > 0 && !_supportsVision)
+            throw new InvalidDataException(UiText.Get("AuthoringOllamaVisionRequired"));
         string instructions = AuthoringPrompt.Instructions;
         string input = AuthoringPrompt.Input(turn);
         int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +

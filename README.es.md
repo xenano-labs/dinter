@@ -37,7 +37,7 @@ La [guía de autoría](docs/llm.es.md) explica cómo conectar Ollama, OpenAI, An
 
 ## Pruébalo en dos minutos
 
-1. Descarga el informe interactivo [Ladera-Solar.es.dint](Examples/ladera/Ladera-Solar.dint). Contiene datos de seis sectores de una planta ficticia.
+1. Descarga el informe interactivo [Ladera-Solar.es.dint][ladera-solar-descarga]. Contiene datos de seis sectores de una planta ficticia.
 2. Ábrelo en Dinter, entra en **Producción** y elige **En revisión** en **Estado**. El informe pasa de **776 MWh en 6 sectores** a **223 MWh en 2 sectores**.
 3. Ordena por producción, marca las dos filas y pulsa **Comparar**. En **Criterios** puedes desplegar cómo se calcula el total. Puedes hacer toda la prueba sin conexión.
 
@@ -97,7 +97,11 @@ Un informe impreso de 30 páginas puede organizarse en tres vistas: **Resumen**,
 
 | Idioma | PDF · 30 páginas | Dinter · 3 vistas interactivas |
 |---|---|---|
-| Español | [Descargar PDF](Examples/marea/es/Marea-Norte.es.pdf?raw=1) · 62.956 bytes | [Descargar Dinter](Examples/marea/es/Marea-Norte.es.dint?raw=1) · 12.122 bytes |
+| Español | [Descargar PDF][marea-norte-pdf] · 62.956 bytes | [Descargar Dinter][marea-norte-dint] · 12.122 bytes |
+
+[ladera-solar-descarga]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Ladera-Solar.es.dint
+[marea-norte-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.es.pdf
+[marea-norte-dint]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.es.dint
 
 Las dos versiones usan el mismo [generador de datos sintéticos](Examples/marea/generate.py). Los tamaños se midieron en estos archivos. El consumo de memoria del visor queda por medir.
 

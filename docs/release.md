@@ -24,9 +24,9 @@ Para Microsoft Store, ejecuta el [workflow de MSIX](../.github/workflows/store-m
 
 ## Linux and macOS · Linux y macOS
 
-The CI matrix publishes self-contained readers. For a local build, publish the desired runtime and package it with Python. Packaging Mac bundles requires Pillow. Launch validation belongs on the target operating system.
+The CI matrix builds self-contained desktop packages. macOS packages are development artifacts. For a local build, publish the desired runtime and package it with Python. Packaging Mac bundles requires Pillow. Launch validation belongs on the target operating system.
 
-La matriz de CI publica lectores con el runtime incluido. Para construir un paquete local, publica el runtime que corresponda y empaqueta con Python. El paquete de macOS requiere Pillow. Comprueba el arranque en el sistema de destino.
+La matriz de CI genera paquetes de escritorio con el runtime incluido. Los paquetes de macOS son artefactos de desarrollo. Para construir un paquete local, publica el runtime que corresponda y empaqueta con Python. El paquete de macOS requiere Pillow. Comprueba el arranque en el sistema de destino.
 
 ```sh
 dotnet publish Desktop/Desktop.csproj -c Release -r linux-x64 --self-contained -o artifacts/publish/linux-x64
@@ -56,6 +56,6 @@ CI installs each Linux DEB and runs the editor from each unpacked macOS app. It 
 
 CI instala cada DEB de Linux y ejecuta el editor de cada aplicación de macOS tras extraerla. Comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba, un APK de Android instalable con identificador propio y una aplicación de simulador iOS en los pull requests. El simulador verifica el mismo flujo de edición. Estos artefactos de verificación quedan fuera de la publicación pública. Las compilaciones para Microsoft Store y dispositivos usan sus propias identidades y configuración de firma.
 
-The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the public assets and checksums. Verification output is available in CI separately.
+The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the Windows and Linux packages, signed Android beta APK when configured, bilingual examples and checksums.
 
-El [workflow de publicación](../.github/workflows/release.yml) comprueba que la etiqueta corresponde a la versión del producto y sale de `main`, ejecuta CI y prepara un borrador de release con los archivos de distribución y sus sumas. Los informes de verificación quedan aparte en CI.
+El [workflow de publicación](../.github/workflows/release.yml) comprueba que la etiqueta corresponde a la versión del producto y sale de `main`, ejecuta CI y prepara un borrador de release con los paquetes de Windows y Linux, el APK beta firmado de Android cuando está configurado, los ejemplos bilingües y las sumas de verificación.

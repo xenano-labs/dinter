@@ -43,9 +43,11 @@ jobs:
       - name: Record asset hashes
         run: |
           mkdir release
-          find artifacts -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.zip' -o -name '*.dint' -o -name '*.apk' \) -not -path 'artifacts/*-verification/*' -exec cp --no-clobber -- {} release/ \;
-          cd release
           shopt -s nullglob
+          cp -- artifacts/windows-x64/*.exe artifacts/windows-x64/*.zip \
+            artifacts/desktop-linux-*/*.deb artifacts/bilingual-examples/*.dint \
+            artifacts/android-beta-signed/*.apk release/
+          cd release
           assets=(*.exe *.deb *.zip *.dint *.apk)
           sha256sum -- "${assets[@]}" > SHA256SUMS.txt
       - name: Create a draft release

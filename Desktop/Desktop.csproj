@@ -11,5 +11,6 @@
     <PackageReference Include="WebView.Avalonia.Desktop" Version="11.0.0.1" />
     <PackageReference Include="WebView.Avalonia" Version="11.0.0.1" />
     <ProjectReference Include="../Portable/Portable.csproj" />
+    <None Include="../Core/AttachmentNotices.txt" Link="AttachmentNotices.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

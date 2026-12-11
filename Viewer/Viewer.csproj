@@ -11,6 +11,9 @@
     <ProjectReference Include="../Core/Core.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
   </ItemGroup>
-  <ItemGroup><EmbeddedResource Include="ThirdPartyNotices.txt" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ThirdPartyNotices.txt" />
+    <EmbeddedResource Include="../Core/AttachmentNotices.txt" LogicalName="Dinter.AttachmentNotices.txt" />
+  </ItemGroup>
   <ItemGroup><Resource Include="Assets/Dinter.png" /></ItemGroup>
 </Project>

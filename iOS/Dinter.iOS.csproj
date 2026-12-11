@@ -13,5 +13,6 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.iOS" Version="11.3.7" />
     <ProjectReference Include="../Portable/Portable.csproj" />
+    <BundleResource Include="../Core/AttachmentNotices.txt" Link="AttachmentNotices.txt" />
   </ItemGroup>
 </Project>

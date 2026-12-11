@@ -37,6 +37,13 @@ public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
         return true;
     }
 
+    public override UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session,
+        UISceneConnectionOptions options) => new("Dinter", session.Role)
+    {
+        SceneType = typeof(UIWindowScene),
+        DelegateType = typeof(DinterSceneDelegate)
+    };
+
     internal void OnForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
     internal void OnBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
 }

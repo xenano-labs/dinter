@@ -170,6 +170,10 @@ internal static class Verification
 
     private static async Task VerifyAuthoringAsync(string sample, string html, string folder)
     {
+        using (var notices = typeof(AuthoringView).Assembly.GetManifestResourceStream("Dinter.AttachmentNotices.txt"))
+        {
+            Require(notices is not null, "El instalador incorpora las licencias de las bibliotecas de adjuntos");
+        }
         string credentialTarget = $"Dinter/Verification/{Guid.NewGuid():N}";
         string fixtureKey = Guid.NewGuid().ToString("N");
         try

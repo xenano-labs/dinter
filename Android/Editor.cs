@@ -14,6 +14,7 @@ public sealed partial class MainActivity
 {
     private const int EditorPickerRequest = 19;
     private AuthoringEditorSession? _editor;
+    private bool _editorVisible;
     private AuthoringProviderSession? _editorConnection;
     private ReaderTab? _editorReader;
     private ReaderTab? _editorPreview;
@@ -37,17 +38,13 @@ public sealed partial class MainActivity
 
     private void ShowEditor()
     {
+        if (_editorVisible) return;
         StopVideos();
+        _active.Scroll = _scroll.ScrollY;
         _editorReader = _active;
-        _editor = new AuthoringEditorSession(startEmpty: true);
-        if (_publication is { } publication) _editor.Open(publication);
+        _editor ??= new AuthoringEditorSession(startEmpty: true);
         _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
-        _editorPrompt = "";
-        _editorPage = null;
-        _expandedEditorPage = null;
-        _editorBlock = -1;
-        _editorInspect = false;
-        _editorImages = false;
+        _editorVisible = true;
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
             _editorBack = new EditorBack(HandleEditorBack);
@@ -58,7 +55,7 @@ public sealed partial class MainActivity
 
     public override void OnBackPressed()
     {
-        if (_editor is not null) { HandleEditorBack(); return; }
+        if (_editorVisible) { HandleEditorBack(); return; }
 #pragma warning disable CA1422 // Preserve Android's default action when this legacy callback is dispatched.
         base.OnBackPressed();
 #pragma warning restore CA1422
@@ -75,7 +72,7 @@ public sealed partial class MainActivity
             _ = RunEditorAsync(() => { ShowEditorStructure(); return Task.CompletedTask; });
         else if (_editorJob is null && _editorMode != "assistant")
             _ = RunEditorAsync(() => SelectEditorMode("assistant"));
-        else _ = RunEditorAsync(CloseEditorAsync);
+        else _ = RunEditorAsync(() => OpenReaderTabAsync(_editorReader!));
     }
 
     private void UnregisterEditorBack()
@@ -103,6 +100,7 @@ public sealed partial class MainActivity
         root.SetFitsSystemWindows(true);
         root.SetBackgroundColor(Color(Canvas));
         root.FocusableInTouchMode = true;
+        root.AddView(BuildDocumentTabs());
         root.AddView(BuildEditorChrome(mode));
 
         _editorNotice = Label("", 13, color: Muted);
@@ -151,7 +149,11 @@ public sealed partial class MainActivity
         RenderEditor(mode);
     }
 
-    private void ShowEditorProviders()
+    private void ShowEditorProviders() => ShowProviders(openEditorOnConnect: false);
+
+    private void ShowReaderProviders() => ShowProviders(openEditorOnConnect: true);
+
+    private void ShowProviders(bool openEditorOnConnect)
     {
         if (_providerPanel is not null || _destroyed) return;
         if (_editorJob is not null)
@@ -174,14 +176,17 @@ public sealed partial class MainActivity
         var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringProviderAccess"))!
             .SetView(scroll)!.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Create()!;
         bool connectionChanged = false;
-        BuildProviders(panel, () => { connectionChanged = true; dialog.Dismiss(); }, () => connectionChanged = true);
+        bool connected = false;
+        BuildProviders(panel, () => { connected = true; dialog.Dismiss(); }, () => connectionChanged = true);
         dialog.DismissEvent += (_, _) =>
         {
             _providerPanel = null;
             _providerNotice = null;
             _editorJob?.Cancel();
             if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
-            if (!_destroyed && connectionChanged && _editorMode == "assistant" && _editor is not null) RenderEditor("assistant");
+            if (_destroyed) return;
+            if (connected && openEditorOnConnect) ShowEditor();
+            else if ((connected || connectionChanged) && _editorVisible && _editorMode == "assistant") RenderEditor("assistant");
         };
         dialog.Show();
     }
@@ -813,13 +818,36 @@ public sealed partial class MainActivity
     private async Task CloseEditorAsync()
     {
         if (!await CanDiscardEditorAsync("Close")) return;
+        if (!_editorVisible) _active.Scroll = _scroll.ScrollY;
         LeaveEditorPreview();
         _editor = null;
+        _editorVisible = false;
+        _editorCommit = null;
         _editorControls.Clear();
         _editorReader = null;
+        _editorPrompt = "";
+        _editorPage = _expandedEditorPage = null;
+        _editorBlock = -1;
+        _editorInspect = _editorImages = false;
         UnregisterEditorBack();
         BuildShell();
         RenderActive();
+    }
+
+    private Task OpenReaderTabAsync(ReaderTab tab)
+    {
+        _editorCommit?.Invoke();
+        LeaveEditorPreview();
+        HideEditorKeyboard();
+        _editorVisible = false;
+        _editorCommit = null;
+        _editorControls.Clear();
+        _editorNotice = null;
+        UnregisterEditorBack();
+        _active = tab;
+        BuildShell();
+        RenderActive();
+        return Task.CompletedTask;
     }
 
     private async Task<bool> CanDiscardEditorAsync(string action)
@@ -865,7 +893,7 @@ public sealed partial class MainActivity
             if (_showEditorProviderAfterRequest)
             {
                 _showEditorProviderAfterRequest = false;
-                if (!_destroyed) ShowEditorProviders();
+                if (!_destroyed) ShowProviders(openEditorOnConnect: !_editorVisible);
             }
         }
     }

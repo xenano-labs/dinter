@@ -93,8 +93,9 @@ public sealed partial class MainActivity : Activity
         var open = _tabs.Where(tab => tab.Document is not null && tab.Source is not null).ToArray();
         outState.PutStringArray("tabSources", open.Select(tab => tab.Source!.ToString()!).ToArray());
         outState.PutStringArray("tabPages", open.Select(tab => tab.Page ?? "").ToArray());
-        outState.PutString("document", _active.Source?.ToString());
-        outState.PutString("page", _page);
+        var activeReader = _editorVisible ? _editorReader : _active;
+        outState.PutString("document", activeReader?.Source?.ToString());
+        outState.PutString("page", activeReader?.Page);
     }
 
     protected override void OnDestroy()
@@ -128,22 +129,30 @@ public sealed partial class MainActivity : Activity
         header.AddView(language, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
         header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
         root.AddView(header);
+        root.AddView(BuildDocumentTabs());
+        BuildReaderSurface(root);
+        SetContentView(root);
+    }
+
+    private LinearLayout BuildDocumentTabs()
+    {
+        var strip = Column();
+        strip.SetBackgroundColor(Color(Surface));
         var tabs = Row();
-        tabs.SetBackgroundColor(Color(Surface));
-        tabs.SetPadding(Dp(12), 0, Dp(12), 0);
+        tabs.SetPadding(Dp(8), 0, Dp(8), 0);
         _tabScroll = new HorizontalScrollView(this);
         _tabHeaders = Row();
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
-        tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowEditorProviders, 14), Dp(48), -2);
-        tabs.AddView(Action(UiText.Get("AuthoringEditor"), ShowEditor));
-        root.AddView(tabs);
+        if (!_editorVisible)
+            tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowReaderProviders, 14), Dp(48), -2);
+        strip.AddView(tabs);
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
-        root.AddView(divider, -1, Dp(1));
+        strip.AddView(divider, -1, Dp(1));
         ShowTabs();
-        BuildReaderSurface(root);
-        SetContentView(root);
+        if (_editorVisible) _editorControls.Add(strip);
+        return strip;
     }
 
     private void BuildReaderSurface(LinearLayout root)
@@ -212,11 +221,11 @@ public sealed partial class MainActivity : Activity
     private void HandleIntent(Intent? intent)
     {
         if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: "content" } uri) return;
-        if (_editor is null) _ = OpenAsync(uri);
+        if (!_editorVisible) _ = OpenAsync(uri);
         else _ = RunEditorAsync(async () =>
         {
-            await CloseEditorAsync();
-            if (_editor is null) await OpenAsync(uri);
+            await OpenReaderTabAsync(_editorReader!);
+            await OpenAsync(uri);
         });
     }
 
@@ -237,6 +246,11 @@ public sealed partial class MainActivity : Activity
 
     private void SelectTab(ReaderTab tab)
     {
+        if (_editorVisible)
+        {
+            _ = RunEditorAsync(() => OpenReaderTabAsync(tab));
+            return;
+        }
         if (ReferenceEquals(tab, _active)) return;
         _active.Scroll = _scroll.ScrollY;
         _active = tab;
@@ -250,7 +264,15 @@ public sealed partial class MainActivity : Activity
         if (index < 0) return;
         _tabs.RemoveAt(index);
         if (_tabs.Count == 0) AddTab();
-        if (ReferenceEquals(tab, _active)) SelectTab(_tabs[Math.Min(index, _tabs.Count - 1)]);
+        var fallback = _tabs[Math.Min(index, _tabs.Count - 1)];
+        if (_editorVisible)
+        {
+            if (ReferenceEquals(tab, _editorReader)) _editorReader = fallback;
+            if (ReferenceEquals(tab, _active)) _active = fallback;
+            ShowTabs();
+            return;
+        }
+        if (ReferenceEquals(tab, _active)) SelectTab(fallback);
         else ShowTabs();
     }
 
@@ -259,9 +281,19 @@ public sealed partial class MainActivity : Activity
         _tabHeaders.RemoveAllViews();
         foreach (ReaderTab tab in _tabs)
         {
-            bool selected = ReferenceEquals(tab, _active);
             string title = tab.Document?.Definition.Title ?? UiText.Get("NewDocumentTab");
-            var tabButton = TabAction(title, () => SelectTab(tab));
+            AddTabHeader(title, !_editorVisible && ReferenceEquals(tab, _active), () => SelectTab(tab), () => CloseTab(tab));
+        }
+        if (_editor is not null)
+            AddTabHeader(UiText.Get("AuthoringEditor"), _editorVisible, ShowEditor, () => _ = RunEditorAsync(CloseEditorAsync));
+        var newTab = TabAction("+", () => SelectTab(AddTab()));
+        newTab.ContentDescription = UiText.Get("NewDocumentTab");
+        newTab.TooltipText = newTab.ContentDescription;
+        _tabHeaders.AddView(newTab, Dp(48), Dp(48));
+
+        void AddTabHeader(string title, bool selected, Action open, Action closeTab)
+        {
+            var tabButton = TabAction(title, open);
             tabButton.SetTextColor(Color(selected ? Accent : Muted));
             if (selected) tabButton.SetTypeface(tabButton.Typeface, global::Android.Graphics.TypefaceStyle.Bold);
             tabButton.ContentDescription = title;
@@ -269,7 +301,7 @@ public sealed partial class MainActivity : Activity
             tabButton.SetMaxWidth(Dp(145));
             tabButton.SetSingleLine();
             tabButton.Ellipsize = global::Android.Text.TextUtils.TruncateAt.End;
-            var close = TabAction("×", () => CloseTab(tab));
+            var close = TabAction("×", closeTab);
             close.ContentDescription = UiText.Format("CloseNamedTab", title);
             var actions = Row();
             actions.AddView(tabButton);
@@ -282,7 +314,7 @@ public sealed partial class MainActivity : Activity
             _tabHeaders.AddView(pair);
             if (selected) _tabScroll.Post(() =>
             {
-                if (pair.Parent == _tabHeaders && ReferenceEquals(tab, _active))
+                if (pair.Parent == _tabHeaders)
                 {
                     if (pair.Right > _tabScroll.ScrollX + _tabScroll.Width)
                         _tabScroll.ScrollTo(pair.Right - _tabScroll.Width, 0);
@@ -291,10 +323,6 @@ public sealed partial class MainActivity : Activity
                 }
             });
         }
-        var newTab = TabAction("+", () => SelectTab(AddTab()));
-        newTab.ContentDescription = UiText.Get("NewDocumentTab");
-        if (OperatingSystem.IsAndroidVersionAtLeast(26)) newTab.TooltipText = newTab.ContentDescription;
-        _tabHeaders.AddView(newTab, Dp(48), Dp(48));
     }
 
     private Button TabAction(string title, Action action)
@@ -358,7 +386,7 @@ public sealed partial class MainActivity : Activity
             target.Document = document;
             target.Session = new ReaderSession(document.Definition);
             target.Page = page;
-            if (ReferenceEquals(target, _active)) RenderActive();
+            if (!_editorVisible && ReferenceEquals(target, _active)) RenderActive();
             ShowTabs();
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
@@ -367,7 +395,7 @@ public sealed partial class MainActivity : Activity
             if (_destroyed || !_tabs.Contains(target)) return;
             target.Source = null;
             ShowTabs();
-            if (ReferenceEquals(target, _active) && !IsFinishing)
+            if (!_editorVisible && ReferenceEquals(target, _active) && !IsFinishing)
                 new AlertDialog.Builder(this).SetTitle(UiText.Get("OpenError"))!
                     .SetMessage(error.Message)!.SetPositiveButton(UiText.Get("Close"), (_, _) => { })!.Show();
         }

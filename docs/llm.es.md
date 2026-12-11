@@ -4,13 +4,13 @@
 
 ## Crea desde el editor de Dinter
 
-1. Abre una pestaña vacía con **+**. En Windows, pulsa **Conectar IA** o **Editor con IA** si ya tienes un proveedor conectado. En Linux, macOS, Android, iOS y iPadOS, abre **Editor con IA** y conecta allí un proveedor cuando necesites asistencia.
+1. Usa **Proveedor de IA** en la barra superior para conectar un proveedor o elegir un modelo y abre **Editor con IA**. Si la IA está generando una respuesta, la configuración se abre cuando termina.
 2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Añade el material de partida y pulsa **Enviar**.
 3. Edita el borrador en **Contenido** y prueba sus interacciones en **Vista previa**. Pulsa **Guardar .dint** para validarlo y empaquetarlo.
 
 ### Conexión y adjuntos
 
-Usa **Cambiar proveedor** dentro del editor para conectarte o alternar entre Ollama, OpenAI, Anthropic y Google Gemini conservando el borrador y los adjuntos. **Automático** elige un modelo del catálogo del proveedor. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama.
+Usa **Proveedor de IA** para conectarte o alternar entre Ollama, OpenAI, Anthropic y Google Gemini conservando el borrador y los adjuntos. **Automático** elige un modelo del catálogo del proveedor. **Actualizar modelos** muestra los modelos de autoría disponibles para tu cuenta o los modelos locales instalados en Ollama.
 
 Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálogo de conexión. Tras conectar, Dinter la guarda localmente en el Administrador de credenciales de Windows, el llavero de Apple, el almacenamiento protegido por Android Keystore o Secret Service en Linux. En Linux, el llavero del escritorio debe estar disponible. Deja el campo en blanco para reutilizarla o pulsa **Olvidar clave** para borrarla. La conexión solo consulta el catálogo y la información del modelo.
 

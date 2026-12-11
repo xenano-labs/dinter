@@ -16,17 +16,17 @@ Dinter 2.1 permite crear, editar y guardar documentos en Windows, Linux, macOS, 
 
 | Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Descargar el instalador EXE de Dinter 2.1.0](https://github.com/xenano-labs/dinter/releases/download/windows-2.1.0-preview/Dinter-Windows-x64-Setup-2.1.0.exe) |
-| Linux | Editor 2.1, [DEB amd64](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404538373) y [DEB arm64](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16405716392) |
-| macOS | Editor 2.1, [Intel](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404368422) y [Apple Silicon](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404733281). La prueba de arranque en Apple Silicon está pendiente. |
-| Android de 64 bits, Android 8 o posterior | [Editor 2.1 de prueba, APK con instalación separada](https://github.com/xenano-labs/dinter/actions/runs/48544990838/artifacts/16404198615) |
+| Windows x64 | [Instalador EXE de Dinter 2.1.1](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Windows-x64-Setup-2.1.1.exe) |
+| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-amd64.deb) y [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-arm64.deb) |
+| macOS | [Aplicación para Intel](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-macOS-Intel.zip) y [aplicación para Apple Silicon](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-macOS-Apple-Silicon.zip) |
+| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Android-preview.apk). Se instala por separado de la beta. |
 | iOS y iPadOS | [Compilación y firma en un Mac](iOS/README.md). La distribución en dispositivos requiere firma de Apple. |
 
-Las descargas de prueba de GitHub Actions requieren iniciar sesión y caducan el 10 de marzo de 2027. También puedes seguir la [guía de compilación](docs/release.md). La [Beta 0.1.7](https://github.com/xenano-labs/dinter/releases/tag/beta-0.1.7) corresponde al lector anterior.
+Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.1](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.1-preview) o sigue la [guía de compilación](docs/release.md).
 
 ## Crea tu primer documento interactivo
 
-1. Abre una pestaña vacía con **+**. En Windows, pulsa **Conectar IA** o, si ya está conectado, **Editor con IA**. El editor se abre en una pestaña nueva. En Linux, macOS, Android, iOS y iPadOS, abre **Editor con IA** para editar sin conexión. Dentro del editor, **Cambiar proveedor** te permite conectarte o cambiar de modelo o proveedor.
+1. Usa **Proveedor de IA** en la barra superior para conectarte o elegir un modelo y pulsa **Editor con IA**. En Windows, el editor se abre en una pestaña nueva. Si pides cambiar de proveedor mientras se está generando una respuesta, la configuración se abre cuando termina.
 2. Describe qué quieres crear y qué podrá hacer el lector. Por ejemplo, pide un informe de producción con una tabla ordenable, un filtro por estado y un total que se recalcule al filtrar. Usa **Adjuntar archivos** para documentos y datos o **Adjuntar imágenes** para incorporar imágenes. Después pulsa **Enviar**.
 3. Ajusta el borrador en **Contenido** y prueba las interacciones en **Vista previa**. Puedes editar la definición completa en **Manifiesto**.
 4. Pulsa **Guardar .dint** para validar y empaquetar el documento. Comparte el archivo para que sus destinatarios lo exploren en Dinter sin necesidad de conectar un proveedor de IA.

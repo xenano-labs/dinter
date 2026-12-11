@@ -113,15 +113,10 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void ConnectionChanged(object? sender, EventArgs e)
     {
-        if (_runningProvider is not null && !ReferenceEquals(_authoring.Provider, _runningProvider))
-            _request?.Cancel();
         ProviderLabel.Text = _authoring.Choice is { } choice && _authoring.Provider is not null
             ? UiText.Format("AuthoringConnected", choice.Name, choice.Model) : UiText.Get("AuthoringDisconnected");
         SetBusy(_busy);
     }
-
-    private void ChangeProvider_Click(object sender, RoutedEventArgs e) =>
-        new AuthoringConnectionWindow(_authoring) { Owner = Window.GetWindow(this) }.ShowDialog();
 
     private IAuthoringProvider ProviderForTurn()
     {
@@ -146,10 +141,17 @@ public partial class AuthoringView : UserControl, IDisposable
         await SendAsync();
     }
 
-    internal async Task SendAsync()
+    internal Task? PendingResponse { get; private set; }
+
+    internal Task SendAsync()
     {
         string message = Prompt.Text.Trim();
-        if (_busy || message.Length == 0) return;
+        if (_busy || message.Length == 0) return Task.CompletedTask;
+        return PendingResponse = RequestResponseAsync(message);
+    }
+
+    private async Task RequestResponseAsync(string message)
+    {
         Border? pendingMessage = null;
         try
         {

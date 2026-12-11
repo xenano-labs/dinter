@@ -20,12 +20,16 @@ public partial class MainWindow : Window
 
     private readonly List<WorkspaceTab> _tabs = [];
     private readonly AuthoringConnection _authoring;
+    private readonly Func<Window, bool> _showProviderSettings;
+    private bool _providerSettingsRequested, _closed;
 
     public MainWindow() : this(new AuthoringConnection()) { }
 
-    internal MainWindow(AuthoringConnection authoring)
+    internal MainWindow(AuthoringConnection authoring, Func<Window, bool>? showProviderSettings = null)
     {
         _authoring = authoring;
+        _showProviderSettings = showProviderSettings ??
+            (owner => new AuthoringConnectionWindow(_authoring) { Owner = owner }.ShowDialog() == true);
         InitializeComponent();
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, async (_, _) =>
         {
@@ -43,6 +47,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _closed = true;
         foreach (var tab in _tabs) (tab.Item.Content as IDisposable)?.Dispose();
         base.OnClosed(e);
     }
@@ -50,6 +55,32 @@ public partial class MainWindow : Window
     private WorkspaceTab SelectedTab => _tabs[Documents.SelectedIndex];
     internal DocumentView ActiveView => SelectedTab.Reader!;
     internal int DocumentCount => _tabs.Count;
+    internal Button ProviderButton => (Button)Documents.Template.FindName("ProviderButton", Documents);
+
+    private async void Provider_Click(object sender, RoutedEventArgs args) => await ShowProviderSettingsAsync();
+
+    internal async Task<bool> ShowProviderSettingsAsync()
+    {
+        if (_providerSettingsRequested) return false;
+        _providerSettingsRequested = true;
+        try
+        {
+            while (!_closed)
+            {
+                var responses = _tabs.Select(tab => tab.Editor?.PendingResponse)
+                    .OfType<Task>().Where(response => !response.IsCompleted).ToArray();
+                if (responses.Length == 0) return _showProviderSettings(this);
+                ProviderButton.ToolTip = UiText.Get("AuthoringProviderQueued");
+                await Task.WhenAll(responses);
+            }
+            return false;
+        }
+        finally
+        {
+            if (!_closed) ProviderButton.ClearValue(ToolTipProperty);
+            _providerSettingsRequested = false;
+        }
+    }
 
     internal async Task<bool> OpenDocumentAsync(string path)
     {
@@ -72,11 +103,15 @@ public partial class MainWindow : Window
 
     private WorkspaceTab AddTab()
     {
-        var view = new DocumentView(_authoring)
+        var view = new DocumentView
         {
             OpenInWorkspace = OpenDocumentAsync,
-            EditInWorkspace = path => AddTab(new AuthoringView(path, _authoring),
-                path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor")
+            EditInWorkspace = async path =>
+            {
+                if (_authoring.Provider is null && !await ShowProviderSettingsAsync()) return;
+                AddTab(new AuthoringView(path, _authoring),
+                    path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor");
+            }
         };
         return AddTab(view, null, "NewDocumentTab");
     }

@@ -28,7 +28,6 @@ public partial class DocumentView : UserControl, IDisposable
     private readonly Action<string> _openExternalLink;
     private readonly Func<OpenFileDialog, string?> _chooseSource;
     private readonly Func<string, string?> _choosePublishDestination;
-    private readonly AuthoringConnection _authoring;
     private Document? _document;
     private IReadOnlyDictionary<string, byte[]> _resources = new Dictionary<string, byte[]>();
     private ImportedHtml? _html;
@@ -37,7 +36,7 @@ public partial class DocumentView : UserControl, IDisposable
     private string _query = "";
     private bool _busy;
     internal Func<string, Task<bool>>? OpenInWorkspace { get; set; }
-    internal Action<string?>? EditInWorkspace { get; set; }
+    internal Func<string?, Task>? EditInWorkspace { get; set; }
     internal bool IsBusy => _busy;
     private Action? _rebuild;
     private string? _fileName;
@@ -46,18 +45,13 @@ public partial class DocumentView : UserControl, IDisposable
 
     public DocumentView() : this(OpenInBrowser) { }
 
-    internal DocumentView(AuthoringConnection connection) : this(OpenInBrowser, authoring: connection) { }
-
     internal DocumentView(Action<string> openExternalLink, Func<OpenFileDialog, string?>? chooseSource = null,
-        Func<string, string?>? choosePublishDestination = null, AuthoringConnection? authoring = null)
+        Func<string, string?>? choosePublishDestination = null)
     {
         _openExternalLink = openExternalLink;
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
-        _authoring = authoring ?? new AuthoringConnection();
         InitializeComponent();
-        _authoring.Changed += AuthoringChanged;
-        RefreshAuthoringAction();
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
@@ -67,7 +61,6 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
-        _authoring.Changed -= AuthoringChanged;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
         EditInWorkspace = null;
@@ -76,7 +69,6 @@ public partial class DocumentView : UserControl, IDisposable
     private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
         if (args.PropertyName != nameof(ReaderLanguage.Code)) return;
-        RefreshAuthoringAction();
         if (_document is null) { ShowWelcome(); return; }
         BuildNavigation();
         RefreshStatus();
@@ -127,19 +119,9 @@ public partial class DocumentView : UserControl, IDisposable
 
     private async void ImportHtml_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync(htmlOnly: true);
 
-    private void AuthoringChanged(object? sender, EventArgs e) => RefreshAuthoringAction();
-
-    private void RefreshAuthoringAction() =>
-        EditButton.Content = UiText.Get(_authoring.Provider is null ? "AuthoringConnect" : "AuthoringEditor");
-
-    private void Editor_Click(object sender, RoutedEventArgs args)
+    private async void Editor_Click(object sender, RoutedEventArgs args)
     {
-        if (EditInWorkspace is not { } edit) return;
-        var owner = Window.GetWindow(this);
-        if (_authoring.Provider is null &&
-            new AuthoringConnectionWindow(_authoring) { Owner = owner }.ShowDialog() != true)
-            return;
-        edit(_documentPath);
+        if (EditInWorkspace is { } edit) await edit(_documentPath);
     }
 
     internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources)

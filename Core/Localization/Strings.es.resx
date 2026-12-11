@@ -642,6 +642,8 @@
     <value>Archivos compatibles</value>
   </data>
   <data name="AuthoringChangeProvider" xml:space="preserve"><value>Cambiar proveedor</value></data>
+  <data name="AuthoringProviderAccess" xml:space="preserve"><value>Proveedor de IA</value></data>
+  <data name="AuthoringProviderQueued" xml:space="preserve"><value>La configuración se abrirá al terminar la operación en curso.</value></data>
   <data name="AuthoringAllFiles" xml:space="preserve"><value>Todos los archivos</value></data>
   <data name="AuthoringAttachImages" xml:space="preserve"><value>Adjuntar imágenes</value></data>
   <data name="AuthoringImageFiles" xml:space="preserve"><value>Imágenes PNG y JPEG</value></data>

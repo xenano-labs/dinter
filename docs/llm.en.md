@@ -4,13 +4,13 @@
 
 ## Author in the Dinter editor
 
-1. Open an empty tab with **+**. On Windows, select **Connect AI** or **AI editor** if a provider is already connected. On Linux, macOS, Android, iOS and iPadOS, open **AI editor** and connect a provider there when you need AI assistance.
+1. Use **AI provider** in the app toolbar to connect a provider or choose a model, then open **AI editor**. If an AI response is in progress, the provider settings open when it finishes.
 2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Add your source material, then select **Send**.
 3. Edit the draft in **Content** and try its interactions in **Preview**. Select **Save .dint** to validate and package it.
 
 ### Connection and attachments
 
-Use **Change provider** in the editor to connect or switch between Ollama, OpenAI, Anthropic and Google Gemini while keeping your draft and attachments. **Automatic** picks a model from the provider's catalogue. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama.
+Use **AI provider** to connect or switch between Ollama, OpenAI, Anthropic and Google Gemini while keeping your draft and attachments. **Automatic** picks a model from the provider's catalogue. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama.
 
 For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. After connecting, Dinter keeps it locally in Windows Credential Manager, the Apple Keychain, Android Keystore-protected storage or Linux Secret Service. On Linux, the desktop keyring must be available. Leave the field empty to reuse the key or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
 

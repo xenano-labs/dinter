@@ -35,11 +35,8 @@
           </Grid.RowDefinitions>
           <StackPanel Margin="0,0,0,10">
             <TextBlock Text="{Binding [AuthoringAssistant], Source={x:Static ui:ReaderLanguage.Current}}" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,7"/>
-            <DockPanel>
-              <Button x:Name="ChangeProvider" Content="{Binding [AuthoringChangeProvider], Source={x:Static ui:ReaderLanguage.Current}}" Click="ChangeProvider_Click" DockPanel.Dock="Right"/>
-              <TextBlock x:Name="ProviderLabel" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
-                         TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,0,6,0"/>
-            </DockPanel>
+            <TextBlock x:Name="ProviderLabel" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
           </StackPanel>
           <ScrollViewer Grid.Row="1" x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel x:Name="ChatMessages"/>

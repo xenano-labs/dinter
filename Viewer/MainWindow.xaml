@@ -52,15 +52,20 @@
         <DockPanel>
           <Grid DockPanel.Dock="Top" Background="{StaticResource Canvas}">
             <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"/>
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
-              <StackPanel Orientation="Horizontal" Margin="10,0,10,0">
-                <ItemsPresenter/>
-                <Button x:Name="NewTabButton" Content="+" Style="{DynamicResource DocumentTabAction}" Margin="3,3,0,0"
-                        VerticalAlignment="Center" FontSize="17" Click="NewTab_Click"
-                        ToolTip="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"
-                        AutomationProperties.Name="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"/>
-              </StackPanel>
-            </ScrollViewer>
+            <DockPanel>
+              <Button x:Name="ProviderButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,4,10,4"
+                      Padding="12,4" MinHeight="30" Click="Provider_Click"
+                      Content="{Binding [AuthoringProviderAccess], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Orientation="Horizontal" Margin="10,0,10,0">
+                  <ItemsPresenter/>
+                  <Button x:Name="NewTabButton" Content="+" Style="{DynamicResource DocumentTabAction}" Margin="3,3,0,0"
+                          VerticalAlignment="Center" FontSize="17" Click="NewTab_Click"
+                          ToolTip="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"
+                          AutomationProperties.Name="{Binding [NewDocumentTab], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
           </Grid>
           <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
         </DockPanel>

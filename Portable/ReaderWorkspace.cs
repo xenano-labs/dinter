@@ -24,7 +24,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Button _newTab;
     private readonly Button? _edit;
+    private readonly Button? _provider;
     private readonly DockPanel _workspace;
+    private readonly ContentControl _surface = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        VerticalContentAlignment = VerticalAlignment.Stretch };
+    private ProviderSettingsView? _settings;
     private EditorView? _editor;
     private Tab _active = null!;
     private bool _disposed;
@@ -45,6 +49,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             var connection = new AuthoringProviderSession(keys);
             _edit = TabButton(UiText.Get("AuthoringEditor"), UiText.Get("AuthoringEditor"), () => OpenEditor(connection, export));
             strip.Children.Add(_edit);
+            _provider = TabButton(UiText.Get("AuthoringProviderAccess"), UiText.Get("AuthoringProviderAccess"),
+                () => OpenProviderSettings(connection));
+            _provider.Classes.Add("reader");
+            _provider.HorizontalAlignment = HorizontalAlignment.Right;
+            _provider.Margin = new Thickness(10, 4);
         }
         var bar = new Grid { Background = Brush.Parse("#F5F6F1") };
         bar.Children.Add(new Border { BorderBrush = Brush.Parse("#D5E0DB"), BorderThickness = new Thickness(0, 0, 0, 1) });
@@ -55,7 +64,15 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             Content = strip
         });
         DockPanel.SetDock(bar, Dock.Top);
-        Content = _workspace = new DockPanel { Children = { bar, _reader } };
+        _workspace = new DockPanel { Children = { bar, _reader } };
+        _surface.Content = _workspace;
+        if (_provider is null) Content = _surface;
+        else
+        {
+            var toolbar = new Border { Background = Brush.Parse("#F5F6F1"), Child = _provider };
+            DockPanel.SetDock(toolbar, Dock.Top);
+            Content = new DockPanel { Children = { toolbar, _surface } };
+        }
         AddTab();
         AddHandler(KeyDownEvent, WorkspaceKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ReaderLanguage.Current.PropertyChanged += LanguageChanged;
@@ -68,16 +85,46 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         {
             _editor?.Dispose();
             _editor = null;
-            Content = _workspace;
+            _surface.Content = _workspace;
         });
-        Content = _editor;
+        _surface.Content = _editor;
+    }
+
+    private void OpenProviderSettings(AuthoringProviderSession connection)
+    {
+        if (_settings is not null) return;
+        void Open()
+        {
+            var previous = _surface.Content;
+            _active.View.SuspendPlayback();
+            _settings = new ProviderSettingsView(connection, () =>
+            {
+                _settings?.Dispose();
+                _settings = null;
+                _surface.Content = previous;
+                _editor?.RefreshProvider();
+            });
+            _surface.Content = _settings;
+        }
+        if (_editor is { } editor) editor.OpenProviderSettingsWhenIdle(Open);
+        else Open();
     }
 
     internal void VerifyEditor(string path)
     {
+        VerifyProviderSettings();
         _edit?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         if (_editor is not { } editor) throw new InvalidOperationException("The editor entry point is missing.");
+        VerifyProviderSettings();
         editor.VerifyEditing(path);
+    }
+
+    private void VerifyProviderSettings()
+    {
+        _provider?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        if (_settings is not { } settings || !settings.HasProviderSelectors())
+            throw new InvalidOperationException("The global provider settings are unavailable.");
+        settings.Close();
     }
 
     internal Task OpenFileAsync(IStorageFile file) => OpenAsync(file.Path.ToString(), file.Name,
@@ -159,6 +206,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             _edit.Content = UiText.Get("AuthoringEditor");
             SetLabel(_edit, UiText.Get("AuthoringEditor"));
         }
+        if (_provider is not null)
+        {
+            _provider.Content = UiText.Get("AuthoringProviderAccess");
+            SetLabel(_provider, UiText.Get("AuthoringProviderAccess"));
+        }
         foreach (Tab tab in _tabs)
         {
             string title = tab.Name ?? UiText.Get("NewDocumentTab");
@@ -200,7 +252,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
 
     private void WorkspaceKeyDown(object? sender, KeyEventArgs args)
     {
-        if (_editor is not null) return;
+        if (_editor is not null || _settings is not null) return;
         bool shortcut = args.KeyModifiers == KeyModifiers.Control ||
             (OperatingSystem.IsMacOS() && args.KeyModifiers == KeyModifiers.Meta);
         if (shortcut && args.Key == Key.T) AddTab();
@@ -221,6 +273,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         if (_disposed) return;
         _disposed = true;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
+        _settings?.Dispose();
         _editor?.Dispose();
         foreach (Tab tab in _tabs) tab.View.Dispose();
     }

@@ -25,8 +25,8 @@ public sealed partial class MainActivity
     private TextView? _providerNotice;
     private Action? _editorCommit;
     private TextView? _editorNotice;
-    private Button? _editorSend;
-    private View? _editorContent;
+    private readonly List<View> _editorControls = [];
+    private string _editorMode = "assistant";
     private string? _editorPage;
     private int _editorBlock;
     private string _editorPrompt = "";
@@ -35,11 +35,6 @@ public sealed partial class MainActivity
 
     private void ShowEditor()
     {
-        if (_editorPreview is not null)
-        {
-            ReturnFromPreview();
-            return;
-        }
         StopVideos();
         _editorReader = _active;
         _editor = new AuthoringEditorSession();
@@ -54,7 +49,7 @@ public sealed partial class MainActivity
             _editorBack = new EditorBack(HandleEditorBack);
             OnBackInvokedDispatcher?.RegisterOnBackInvokedCallback(0, _editorBack);
         }
-        RenderEditor("content");
+        RenderEditor(_publication is null ? "assistant" : "content");
     }
 
     public override void OnBackPressed()
@@ -67,7 +62,11 @@ public sealed partial class MainActivity
 
     private void HandleEditorBack()
     {
-        if (_editorPreview is not null) ReturnFromPreview();
+        if (_editorPreview is not null)
+        {
+            if (_history.Count > 0) Return();
+            else SwitchEditor("content");
+        }
         else _ = RunEditorAsync(CloseEditorAsync);
     }
 
@@ -89,48 +88,60 @@ public sealed partial class MainActivity
 
     private void RenderEditor(string mode)
     {
+        _editorMode = mode;
         _editorCommit = null;
-        _editorSend = null;
+        _editorControls.Clear();
         var root = Column();
         root.SetFitsSystemWindows(true);
         root.SetBackgroundColor(Color(Canvas));
-        var actions = Row();
-        actions.AddView(EditorButton("Close", CloseEditorAsync));
-        actions.AddView(EditorButton("AuthoringOpen", OpenEditorFileAsync));
-        actions.AddView(EditorButton("AuthoringSave", SaveEditorFileAsync));
-        var provider = Action(UiText.Get("AuthoringProviderAccess"), ShowEditorProviders);
-        var modes = Row();
-        modes.AddView(EditorButton("AuthoringContent", () => SwitchEditor("content")));
-        modes.AddView(EditorButton("AuthoringAssistant", () => SwitchEditor("assistant")));
-        modes.AddView(EditorButton("AuthoringManifest", () => SwitchEditor("manifest")));
-        modes.AddView(EditorButton("AuthoringPreview", PreviewEditor));
-        root.AddView(provider);
-        root.AddView(new HorizontalScrollView(this) { ContentDescription = UiText.Get("AuthoringEditor") }.WithChild(actions));
-        root.AddView(new HorizontalScrollView(this).WithChild(modes));
-        _editorNotice = Label("", 14, color: Muted);
-        _editorNotice.SetPadding(Dp(12), Dp(5), Dp(12), 0);
+        root.FocusableInTouchMode = true;
+        root.AddView(BuildEditorChrome(mode));
+
+        _editorNotice = Label("", 13, color: Muted);
+        _editorNotice.SetPadding(Dp(16), Dp(6), Dp(16), Dp(6));
         _editorNotice.AccessibilityLiveRegion = AccessibilityLiveRegion.Polite;
-        root.AddView(_editorNotice);
-        var cancel = Action(UiText.Get("Cancel"), () => _editorJob?.Cancel());
-        cancel.Visibility = ViewStates.Gone;
-        _editorCancel = cancel;
-        root.AddView(cancel);
+        _editorNotice.Visibility = ViewStates.Gone;
         var panel = Column();
-        panel.SetPadding(Dp(14), Dp(8), Dp(14), Dp(28));
-        var scroll = new ScrollView(this) { FillViewport = true };
-        scroll.AddView(panel);
-        root.AddView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        _editorContent = panel;
+        root.AddView(panel, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.AddView(_editorNotice);
+        _editorControls.Add(panel);
         switch (mode)
         {
-            case "manifest": BuildManifest(panel); break;
             case "assistant": BuildAssistant(panel); break;
-            default: BuildContent(panel); break;
+            case "preview":
+                BuildReaderSurface(panel);
+                RenderActive();
+                break;
+            default:
+                var scroll = new ScrollView(this) { FillViewport = true };
+                var body = Column();
+                body.SetPadding(Dp(16), Dp(16), Dp(16), Dp(24));
+                scroll.AddView(body);
+                panel.AddView(scroll, -1, -1);
+                if (mode == "manifest") BuildManifest(body);
+                else BuildContent(body);
+                break;
         }
         SetContentView(root);
+        root.RequestFocus();
     }
 
-    private void SwitchEditor(string mode) { _editorCommit?.Invoke(); RenderEditor(mode); }
+    private void SwitchEditor(string mode)
+    {
+        if (mode == _editorMode) return;
+        _editorCommit?.Invoke();
+        if (mode == "preview")
+        {
+            var publication = _editor!.Preview();
+            _active = _editorPreview = new ReaderTab
+            {
+                Document = publication, Session = new ReaderSession(publication.Definition), Page = _editorPage
+            };
+        }
+        else LeaveEditorPreview();
+        HideEditorKeyboard();
+        RenderEditor(mode);
+    }
 
     private void ShowEditorProviders()
     {
@@ -154,14 +165,15 @@ public sealed partial class MainActivity
         scroll.AddView(container);
         var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringProviderAccess"))!
             .SetView(scroll)!.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Create()!;
-        BuildProviders(panel, dialog.Dismiss);
+        bool connectionChanged = false;
+        BuildProviders(panel, () => { connectionChanged = true; dialog.Dismiss(); }, () => connectionChanged = true);
         dialog.DismissEvent += (_, _) =>
         {
             _providerPanel = null;
             _providerNotice = null;
             _editorJob?.Cancel();
             if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
-            if (!_destroyed && _editorSend is not null) RenderEditor("assistant");
+            if (!_destroyed && connectionChanged && _editorMode == "assistant" && _editor is not null) RenderEditor("assistant");
         };
         dialog.Show();
     }
@@ -173,25 +185,43 @@ public sealed partial class MainActivity
         var page = document.Pages.FirstOrDefault(item => item.Id == _editorPage) ?? document.Pages[0];
         _editorPage = page.Id;
         var editable = AuthoringEditorSession.BlocksForEditing(page).ToArray();
-        int blockIndex = _editorBlock = Math.Clamp(_editorBlock, 0, editable.Length - 1);
-        var title = EditField(panel, "AuthoringDocumentTitle", document.Title);
-        panel.AddView(Action(UiText.Get("AuthoringSelectedPage") + " · " + page.Title, () =>
+        int blockIndex = _editorBlock = Math.Clamp(_editorBlock, 0, Math.Max(0, editable.Length - 1));
+        var navigation = Row();
+        var pagePicker = Action(page.Title + "  ▾", () =>
             ChooseEditorItem("AuthoringSelectedPage", document.Pages.Select(item => item.Title).ToArray(), index =>
             {
                 _editorPage = document.Pages[index].Id;
                 _editorBlock = _editorRow = 0;
-            })));
-        var pageTitle = EditField(panel, "AuthoringPageTitle", page.Title);
-        var block = editable[blockIndex];
-        panel.AddView(Action(AuthoringEditorSession.BlockCaption(block), () =>
-            ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
-                $"{index + 1}. {AuthoringEditorSession.BlockCaption(item)}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
-        var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
-        var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
-        var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
+            }));
+        pagePicker.ContentDescription = $"{UiText.Get("AuthoringSelectedPage")} · {page.Title}";
+        pagePicker.SetSingleLine();
+        pagePicker.Ellipsize = TextUtils.TruncateAt.End;
+        navigation.AddView(pagePicker, new LinearLayout.LayoutParams(0, -2, 1));
+        var add = EditorMenu(UiText.Get("AuthoringMobileAdd"), "AuthoringMobileAdd", ["AuthoringAddPage", "AuthoringAddText", "AuthoringMobileInsertImage"], AddContentAsync);
+        navigation.AddView(add, new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(8) });
+        var options = new List<string> { "AuthoringMobileTitles" };
+        var block = editable.ElementAtOrDefault(blockIndex);
+        if (block?.Type == "table") options.Add("AuthoringTableAvailableWidth");
+        if (block is not null) options.Add("AuthoringDeleteBlock");
+        var pageLabel = Label(UiText.Format("AuthoringMobilePageNumber", Array.IndexOf(document.Pages, page) + 1, document.Pages.Length), 13, true, Muted);
+        panel.AddView(pageLabel);
+        panel.AddView(navigation, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(5), BottomMargin = Dp(16) });
+        if (block is not null)
+        {
+            var blockPicker = Action(EditorBlockCaption(block) + "  ▾", () =>
+                ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
+                    $"{index + 1}. {EditorBlockCaption(item)}").ToArray(), index => { _editorBlock = index; _editorRow = 0; }));
+            blockPicker.ContentDescription = $"{UiText.Get("AuthoringSelectedBlock")} · {EditorBlockCaption(block)}";
+            blockPicker.SetSingleLine();
+            blockPicker.Ellipsize = TextUtils.TruncateAt.End;
+            panel.AddView(blockPicker, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(12) });
+        }
+        var text = block?.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
+        var blockTitle = block?.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        var target = block?.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         EditText[]? cells = null;
         int row = -1;
-        if (block.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
+        if (block?.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
         {
             row = _editorRow = Math.Clamp(_editorRow, 0, data.Rows.Length - 1);
             panel.AddView(Action(UiText.Get("AuthoringSelectTableRow") + " · " + AuthoringTable.RowLabel(row, data), () =>
@@ -201,46 +231,67 @@ public sealed partial class MainActivity
             {
                 var cell = new EditText(this) { Text = AuthoringTable.Value(data, row, index), ContentDescription = field.Label };
                 panel.AddView(Label(field.Label));
-                panel.AddView(cell);
+                AddEditorField(panel, cell);
                 return cell;
             }).ToArray();
         }
-        _editorCommit = () => draft.UpdateContent(title.Text ?? "", page.Id, pageTitle.Text ?? "", blockIndex, text?.Text ?? "",
-            blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
-        if (block.Type == "table") panel.AddView(EditorButton("AuthoringTableAvailableWidth", () =>
+        _editorCommit = () => UpdateContent(document.Title, page.Title);
+        var more = EditorMenu("⋮", "AuthoringMobileContentOptions", options.ToArray(), ContentOptionAsync);
+        more.TextSize = 22;
+        navigation.AddView(more, Dp(48), -2);
+
+        void UpdateContent(string title, string pageTitle) => draft.UpdateContent(title, page.Id, pageTitle, block is null ? -1 : blockIndex,
+            text?.Text ?? "", blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
+
+        async Task AddContentAsync(int item)
         {
             _editorCommit?.Invoke();
-            draft.ResetTableWidth(page.Id, blockIndex);
+            switch (item)
+            {
+                case 0:
+                    _editorPage = draft.AddPage();
+                    _editorBlock = 0;
+                    break;
+                case 1:
+                    _editorBlock = draft.AddText(page.Id);
+                    break;
+                case 2:
+                    if (await PickEditorFilesAsync("image/*", types: AuthoringAttachment.ImageMimeTypes) is not [var uri]) return;
+                    var image = await ReadEditorAttachmentAsync(uri, imagesOnly: true);
+                    draft.Attach(image);
+                    _editorBlock = draft.InsertImage(page.Id, image);
+                    break;
+            }
+            _editorRow = 0;
             RenderEditor("content");
-        }));
-        panel.AddView(EditorButton("AuthoringAddPage", () =>
+        }
+
+        Task ContentOptionAsync(int item)
         {
             _editorCommit?.Invoke();
-            _editorPage = draft.AddPage();
-            _editorBlock = 0;
+            if (item == 0)
+            {
+                var fields = Column();
+                fields.SetPadding(Dp(16), Dp(12), Dp(16), 0);
+                var title = EditField(fields, "AuthoringDocumentTitle", document.Title);
+                var pageTitle = EditField(fields, "AuthoringPageTitle", page.Title);
+                var scroll = new ScrollView(this);
+                scroll.AddView(fields);
+                new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringMobileTitles"))!.SetView(scroll)!
+                    .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!
+                    .SetPositiveButton(UiText.Get("AuthoringMobileSave"), (_, _) => _ = RunEditorAsync(() =>
+                    {
+                        UpdateContent(title.Text ?? "", pageTitle.Text ?? "");
+                        RenderEditor("content");
+                        return Task.CompletedTask;
+                    }))!.Show();
+                return Task.CompletedTask;
+            }
+            if (options[item] == "AuthoringTableAvailableWidth") draft.ResetTableWidth(page.Id, blockIndex);
+            else draft.RemoveBlock(page.Id, blockIndex);
             RenderEditor("content");
-        }));
-        panel.AddView(EditorButton("AuthoringAddText", () =>
-        {
-            _editorCommit?.Invoke();
-            _editorBlock = draft.AddText(page.Id);
-            RenderEditor("content");
-        }));
-        panel.AddView(EditorButton("AuthoringDeleteBlock", () =>
-        {
-            _editorCommit?.Invoke();
-            draft.RemoveBlock(page.Id, blockIndex);
-            RenderEditor("content");
-        }));
-        panel.AddView(EditorButton("AuthoringInsertImage", async () =>
-        {
-            _editorCommit?.Invoke();
-            if (await PickEditorFilesAsync("image/*", types: AuthoringAttachment.ImageMimeTypes) is not [var uri]) return;
-            var image = await ReadEditorAttachmentAsync(uri, imagesOnly: true);
-            draft.Attach(image);
-            _editorBlock = draft.InsertImage(page.Id, image);
-            RenderEditor("content");
-        }));
+            return Task.CompletedTask;
+        }
     }
 
     private void ChooseEditorItem(string title, string[] items, Action<int> select)
@@ -274,56 +325,160 @@ public sealed partial class MainActivity
         var connection = _editorConnection!;
         var draft = _editor!;
         panel.Drag += EditorAttachmentDrop;
-        panel.AddView(Label(connection.Provider is not null
-            ? UiText.Format("AuthoringConnected", connection.Service!.Name, connection.Model!)
-            : UiText.Get("AuthoringConnectBeforeSending"), 15, true));
-        panel.AddView(Label(UiText.Get("AuthoringPrivacy"), 13));
+        var thread = Column();
+        thread.SetPadding(Dp(16), Dp(14), Dp(16), Dp(10));
+        var history = new ScrollView(this) { FillViewport = true };
+        history.AddView(thread);
+        panel.AddView(history, new LinearLayout.LayoutParams(-1, 0, 1));
+        if (connection.Provider is not null)
+            thread.AddView(Label(UiText.Format("AuthoringConnected", connection.Service!.Name, connection.Model!), 13, true, Muted));
+        var welcome = Column();
+        if (draft.History.Count == 0)
+        {
+            welcome.AddView(Label(UiText.Get("AuthoringMobileChatWelcome"), 21, true));
+            if (connection.Provider is null)
+            {
+                var connect = Action(UiText.Get("AuthoringConnectTitle"), ShowEditorProviders, primary: true);
+                welcome.AddView(connect, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(12) });
+            }
+            thread.AddView(welcome, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8), BottomMargin = Dp(8) });
+        }
         foreach (var message in draft.History)
-            panel.AddView(Label(UiText.Get(message.Role == "user" ? "AuthoringYou" : "AuthoringAssistantName") +
-                Environment.NewLine + message.Content, 14));
-        var prompt = EditField(panel, "AuthoringMessageLabel", _editorPrompt, multiline: true);
-        prompt.TextChanged += (_, _) => _editorPrompt = prompt.Text ?? "";
+            AddMessage(message.Role == "user", message.Content);
+
         bool attachedImages = draft.Attachments.Any(attachment => attachment.Image is not null);
         bool supportsImages = connection.Provider?.SupportsImageInput == true;
         if (!attachedImages || !supportsImages) _editorImages = false;
+        var composer = Column();
+        composer.SetBackgroundColor(Color(Surface));
+        composer.SetPadding(Dp(12), Dp(5), Dp(12), Dp(8));
+        var separator = new View(this);
+        separator.SetBackgroundColor(Color(Line));
+        panel.AddView(separator, -1, Dp(1));
+        panel.AddView(composer);
+        if (draft.Attachments.Count > 0)
+        {
+            var files = Action(UiText.Format("AuthoringMobileAttachmentCount", draft.Attachments.Count), ShowAttachments);
+            composer.AddView(files, -2, -2);
+        }
         if (attachedImages && supportsImages)
         {
             var images = new CheckBox(this) { Text = UiText.Get("AuthoringShareImages"), Checked = _editorImages };
             images.CheckedChange += (_, _) => _editorImages = images.Checked;
-            panel.AddView(images);
+            images.SetTextColor(Color(Ink));
+            images.SetMinimumHeight(Dp(48));
+            composer.AddView(images);
         }
-        else if (attachedImages) panel.AddView(Label(UiText.Get("AuthoringImagesLocalOnly"), 13));
-        panel.AddView(EditorButton("AuthoringAttach", () => PickEditorAttachmentAsync(images: false)));
-        panel.AddView(EditorButton("AuthoringAttachImages", () => PickEditorAttachmentAsync(images: true)));
-        foreach (var attachment in draft.Attachments)
+        AddEditorPair(composer, EditorButton("AuthoringAttach", () => PickEditorAttachmentAsync(images: false)),
+            EditorButton("AuthoringAttachImages", () => PickEditorAttachmentAsync(images: true)), top: 4);
+        var prompt = new EditText(this)
         {
-            panel.AddView(Label(attachment.Name, 14));
-            panel.AddView(EditorButton("AuthoringRemove", () => { draft.Detach(attachment); RenderEditor("assistant"); }));
-        }
+            Text = _editorPrompt, Hint = UiText.Get("AuthoringMobileMessageHint"),
+            ContentDescription = UiText.Get("AuthoringMessageName"),
+            InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences
+        };
+        prompt.SetMinLines(2);
+        prompt.SetMaxLines(4);
+        prompt.Gravity = GravityFlags.Top | GravityFlags.Start;
+        AddEditorField(composer, prompt);
+
         var activity = Column();
         activity.Visibility = ViewStates.Gone;
-        var activityText = Label("");
+        var activityText = Label("", 13, color: Muted);
+        activityText.AccessibilityLiveRegion = AccessibilityLiveRegion.Polite;
         activity.AddView(activityText);
         activity.AddView(new ProgressBar(this, null, global::Android.Resource.Attribute.ProgressBarStyleHorizontal)
             { Indeterminate = true });
-        panel.AddView(activity);
-        var send = EditorButton("AuthoringSend", async () =>
+        composer.AddView(activity);
+        var footer = Row();
+        var privacy = Label(UiText.Get("AuthoringMobilePrivacy"), 12, color: Muted);
+        footer.AddView(privacy, new LinearLayout.LayoutParams(0, -2, 1) { MarginEnd = Dp(8) });
+        var cancel = Action(UiText.Get("Cancel"), () => _editorJob?.Cancel());
+        cancel.Visibility = ViewStates.Gone;
+        var send = new Button(this) { Text = UiText.Get("AuthoringSend") };
+        send.Click += (_, _) => _ = RunEditorAsync(SendAsync);
+        StyleAction(send, gold: true);
+        send.Enabled = connection.Provider is not null && !string.IsNullOrWhiteSpace(_editorPrompt);
+        prompt.TextChanged += (_, _) =>
+        {
+            _editorPrompt = prompt.Text ?? "";
+            send.Enabled = _editorJob is null && connection.Provider is not null && !string.IsNullOrWhiteSpace(_editorPrompt);
+        };
+        footer.AddView(send);
+        footer.AddView(cancel);
+        composer.AddView(footer);
+        if (draft.History.Count > 0) ScrollToLatest();
+
+        async Task SendAsync()
         {
             if (connection.Provider is not { } provider || string.IsNullOrWhiteSpace(_editorPrompt)) return;
+            string message = _editorPrompt;
             _editorJob!.CancelAfter(TimeSpan.FromMinutes(10));
+            HideEditorKeyboard();
+            welcome.Visibility = ViewStates.Gone;
+            var pendingMessage = AddMessage(true, message);
+            ScrollToLatest();
             activity.Visibility = ViewStates.Visible;
+            send.Visibility = ViewStates.Gone;
+            cancel.Enabled = true;
+            cancel.Visibility = ViewStates.Visible;
             try
             {
-                var reply = await draft.SendAsync(provider, _editorPrompt, _editorImages, _editorJob.Token, stage => activityText.Text = stage);
+                var reply = await draft.SendAsync(provider, message, _editorImages, _editorJob.Token, stage => activityText.Text = stage);
                 _editorPrompt = "";
                 RenderEditor("assistant");
                 EditorStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady"));
             }
-            finally { activity.Visibility = ViewStates.Gone; }
-        });
-        send.Enabled = connection.Provider is not null;
-        _editorSend = send;
-        panel.AddView(send);
+            finally
+            {
+                thread.RemoveView(pendingMessage);
+                if (draft.History.Count == 0) welcome.Visibility = ViewStates.Visible;
+                activity.Visibility = ViewStates.Gone;
+                send.Visibility = ViewStates.Visible;
+                cancel.Visibility = ViewStates.Gone;
+            }
+        }
+
+        void ScrollToLatest() => history.Post(() => history.ScrollTo(0, thread.Height));
+
+        View AddMessage(bool fromUser, string message)
+        {
+            var bubble = Column();
+            bubble.Background = Background(fromUser ? Soft : Surface, Line, 13);
+            bubble.SetPadding(Dp(12), Dp(8), Dp(12), Dp(10));
+            bubble.AddView(Label(UiText.Get(fromUser ? "AuthoringYou" : "AuthoringAssistantName"), 13, true));
+            var body = Label(message, 15);
+            body.SetTextIsSelectable(true);
+            bubble.AddView(body);
+            thread.AddView(bubble, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
+            return bubble;
+        }
+
+        void ShowAttachments()
+        {
+            var list = Column();
+            list.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+            var scroll = new ScrollView(this);
+            scroll.AddView(list);
+            var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringFiles"))!
+                .SetView(scroll)!.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Create()!;
+            if (attachedImages && !supportsImages) list.AddView(Label(UiText.Get("AuthoringImagesLocalOnly"), 13));
+            foreach (var attachment in draft.Attachments)
+            {
+                var row = Row();
+                row.AddView(Label(attachment.Name, 14), new LinearLayout.LayoutParams(0, -2, 1));
+                var remove = Action(UiText.Get("AuthoringRemove"), () =>
+                {
+                    draft.Detach(attachment);
+                    dialog.Dismiss();
+                    RenderEditor("assistant");
+                });
+                remove.ContentDescription = UiText.Format("AuthoringMobileRemoveAttachment", attachment.Name);
+                row.AddView(remove, new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(8) });
+                list.AddView(row);
+            }
+            dialog.Show();
+        }
     }
 
     private async Task PickEditorAttachmentAsync(bool images)
@@ -366,7 +521,7 @@ public sealed partial class MainActivity
         });
     }
 
-    private void BuildProviders(LinearLayout panel, Action close)
+    private void BuildProviders(LinearLayout panel, Action close, Action connectionChanged)
     {
         var connection = _editorConnection!;
         var options = AuthoringProviderSession.Services;
@@ -402,6 +557,7 @@ public sealed partial class MainActivity
         hosted.AddView(EditorButton("AuthoringForgetKey", async () =>
         {
             await connection.ForgetAsync(options[provider.SelectedItemPosition].Cloud!.Value, _editorJob!.Token);
+            connectionChanged();
             key.Text = "";
             EditorStatus(UiText.Get("AuthoringDisconnected"));
         }));
@@ -431,6 +587,7 @@ public sealed partial class MainActivity
         if (!await CanDiscardEditorAsync("AuthoringOpen")) return;
         if (await PickForEditorAsync("*/*") is not { } uri) return;
         await WithEditorFileAsync(uri, (path, token) => Task.Run(() => _editor!.Open(path), token), Package.MaxArchiveBytes, openingDraft: true);
+        LeaveEditorPreview();
         _editorPage = null;
         _editorBlock = 0;
         _editorPrompt = _editor!.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
@@ -509,29 +666,20 @@ public sealed partial class MainActivity
             : throw new IOException(UiText.Get("FileProviderError"));
     }
 
-    private void PreviewEditor()
+    private void LeaveEditorPreview()
     {
-        _editorCommit?.Invoke();
-        var publication = _editor!.Preview();
-        _active = _editorPreview = new ReaderTab { Document = publication, Session = new ReaderSession(publication.Definition) };
-        BuildShell();
-        RenderActive();
-    }
-
-    private void ReturnFromPreview()
-    {
+        if (_editorPreview is null) return;
         StopVideos();
         _active = _editorReader!;
         _editorPreview = null;
-        RenderEditor("content");
     }
 
     private async Task CloseEditorAsync()
     {
         if (!await CanDiscardEditorAsync("Close")) return;
+        LeaveEditorPreview();
         _editor = null;
-        _editorContent = null;
-        _editorSend = null;
+        _editorControls.Clear();
         _editorReader = null;
         UnregisterEditorBack();
         BuildShell();
@@ -559,16 +707,14 @@ public sealed partial class MainActivity
 
     private Button EditorButton(string key, Action action) => EditorButton(key, () => { action(); return Task.CompletedTask; });
     private Button EditorButton(string key, Func<Task> action) => Action(UiText.Get(key), () => _ = RunEditorAsync(action));
-    private Button? _editorCancel;
-
     private async Task RunEditorAsync(Func<Task> action)
     {
         if (_editorJob is not null) return;
         using var pending = new CancellationTokenSource();
         _editorJob = pending;
-        if (_editorCancel is not null) _editorCancel.Visibility = ViewStates.Visible;
         var controls = new List<View>();
-        if ((_providerPanel ?? _editorContent) is { } content) DisableChildren(content, controls);
+        if (_providerPanel is { } provider) DisableChildren(provider, controls);
+        else foreach (var control in _editorControls) DisableChildren(control, controls);
         try { await action(); }
         catch (OperationCanceledException) { EditorStatus(UiText.Get("AuthoringSendCancelled")); }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or
@@ -579,7 +725,6 @@ public sealed partial class MainActivity
         {
             _editorJob = null;
             _editorPick = null;
-            if (_editorCancel is not null && !_destroyed) _editorCancel.Visibility = ViewStates.Gone;
             if (!_destroyed) foreach (var view in controls) view.Enabled = true;
             if (_showEditorProviderAfterRequest)
             {
@@ -601,7 +746,11 @@ public sealed partial class MainActivity
 
     private void EditorStatus(string value)
     {
-        if (!_destroyed && (_providerNotice ?? _editorNotice) is { } notice) notice.Text = value;
+        if (!_destroyed && (_providerNotice ?? _editorNotice) is { } notice)
+        {
+            notice.Text = value;
+            notice.Visibility = string.IsNullOrEmpty(value) ? ViewStates.Gone : ViewStates.Visible;
+        }
     }
 
     private EditText EditField(LinearLayout panel, string label, string text, bool multiline = false, bool secret = false)
@@ -615,10 +764,10 @@ public sealed partial class MainActivity
                 : multiline ? InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences : InputTypes.TextFlagCapSentences),
             SaveEnabled = !secret
         };
-        box.SetTextColor(Color(Ink));
         if (multiline) box.SetMinLines(4);
+        else box.SetMaxLines(1);
         if (secret) box.ImportantForAutofill = ImportantForAutofill.No;
-        panel.AddView(box);
+        AddEditorField(panel, box);
         return box;
     }
 
@@ -637,14 +786,5 @@ public sealed partial class MainActivity
         var adapter = new ArrayAdapter<string>(this, Resource.Layout.reader_select_item, items);
         adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
         selector.Adapter = adapter;
-    }
-}
-
-internal static class EditorScroll
-{
-    public static HorizontalScrollView WithChild(this HorizontalScrollView scroll, View view)
-    {
-        scroll.AddView(view);
-        return scroll;
     }
 }

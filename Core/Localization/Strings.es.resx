@@ -796,4 +796,19 @@
   <data name="AuthoringIncompleteResponse" xml:space="preserve">
     <value>El modelo no completó la respuesta. Puedes volver a solicitar el borrador o cambiar de modelo.</value>
   </data>
+  <data name="AuthoringMobileEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="AuthoringMobileAI" xml:space="preserve"><value>IA</value></data>
+  <data name="AuthoringMobileSave" xml:space="preserve"><value>Guardar</value></data>
+  <data name="AuthoringMobileMore" xml:space="preserve"><value>Opciones del editor</value></data>
+  <data name="AuthoringMobileAdd" xml:space="preserve"><value>+ Añadir</value></data>
+  <data name="AuthoringMobileInsertImage" xml:space="preserve"><value>Insertar imagen</value></data>
+  <data name="AuthoringMobileImage" xml:space="preserve"><value>Imagen</value></data>
+  <data name="AuthoringMobileContentOptions" xml:space="preserve"><value>Opciones de contenido</value></data>
+  <data name="AuthoringMobileTitles" xml:space="preserve"><value>Editar títulos</value></data>
+  <data name="AuthoringMobilePageNumber" xml:space="preserve"><value>Página {0} de {1}</value></data>
+  <data name="AuthoringMobileChatWelcome" xml:space="preserve"><value>¿Qué quieres crear?</value></data>
+  <data name="AuthoringMobileMessageHint" xml:space="preserve"><value>Describe un documento o pide un cambio</value></data>
+  <data name="AuthoringMobilePrivacy" xml:space="preserve"><value>Tu mensaje, el borrador y los textos adjuntos se envían al proveedor elegido.</value></data>
+  <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Adjuntos ({0})</value></data>
+  <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Quitar {0}</value></data>
 </root>

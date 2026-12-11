@@ -12,17 +12,17 @@ Dinter te permite crear con la riqueza de un sitio web, sin programar ni usar un
 
 ## Instalación por plataforma
 
-Dinter 2.1.4 Preview permite crear, editar y guardar documentos en Windows, Linux y Android. Elige el paquete correspondiente a tu plataforma.
+Dinter 2.1.5 Preview permite crear, editar y guardar documentos en Windows, Linux y Android. Elige el paquete correspondiente a tu plataforma.
 
 | Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Instalador EXE de Dinter 2.1.4](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Windows-x64-Setup-2.1.4.exe) |
-| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-amd64.deb) y [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-arm64.deb) |
-| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Android-preview.apk). Se instala por separado de la beta. |
+| Windows x64 | [Instalador EXE de Dinter 2.1.5](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Windows-x64-Setup-2.1.5.exe) |
+| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-amd64.deb) y [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-arm64.deb) |
+| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Android-preview.apk). Se instala por separado de la beta. |
 
 **macOS, iOS y iPadOS están en desarrollo.**
 
-Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.4](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.4-preview) o sigue la [guía de compilación](docs/release.md).
+Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.5](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.5-preview) o sigue la [guía de compilación](docs/release.md).
 
 ## Crea tu primer documento interactivo
 

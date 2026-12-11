@@ -135,13 +135,19 @@ public sealed partial class MainActivity : Activity
         _tabHeaders = Row();
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
-        tabs.AddView(Action(UiText.Get(_editorPreview is null ? "AuthoringEditor" : "AuthoringBackToEditor"), ShowEditor));
+        tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowEditorProviders, 14), Dp(48), -2);
+        tabs.AddView(Action(UiText.Get("AuthoringEditor"), ShowEditor));
         root.AddView(tabs);
-        root.AddView(Action(UiText.Get("AuthoringProviderAccess"), ShowEditorProviders));
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
         root.AddView(divider, -1, Dp(1));
         ShowTabs();
+        BuildReaderSurface(root);
+        SetContentView(root);
+    }
+
+    private void BuildReaderSurface(LinearLayout root)
+    {
         _navigation = Column();
         _navigation.SetPadding(Dp(14), Dp(8), Dp(14), 0);
         root.AddView(_navigation);
@@ -150,7 +156,6 @@ public sealed partial class MainActivity : Activity
         _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(25));
         _scroll.AddView(_content);
         root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        SetContentView(root);
     }
 
     private void ChooseLanguage()
@@ -207,8 +212,12 @@ public sealed partial class MainActivity : Activity
     private void HandleIntent(Intent? intent)
     {
         if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: "content" } uri) return;
-        if (_editorPreview is not null) ReturnFromPreview();
-        _ = OpenAsync(uri);
+        if (_editor is null) _ = OpenAsync(uri);
+        else _ = RunEditorAsync(async () =>
+        {
+            await CloseEditorAsync();
+            if (_editor is null) await OpenAsync(uri);
+        });
     }
 
     private async Task RestoreTabsAsync(string[] sources, string[] pages, string? activeSource)
@@ -248,7 +257,6 @@ public sealed partial class MainActivity : Activity
     private void ShowTabs()
     {
         _tabHeaders.RemoveAllViews();
-        if (_editorPreview is not null) return;
         foreach (ReaderTab tab in _tabs)
         {
             bool selected = ReferenceEquals(tab, _active);

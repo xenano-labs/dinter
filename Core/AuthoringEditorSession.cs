@@ -54,16 +54,74 @@ public sealed class AuthoringEditorSession
         return id;
     }
 
-    public void UpdateContent(string title, string pageId, string pageTitle, int blockIndex, string text)
+    public void UpdateContent(string title, string pageId, string pageTitle, int blockIndex, string text,
+        string? blockTitle = null, string? target = null, int row = -1, IReadOnlyList<string>? cells = null)
     {
         var pages = Document.Pages.ToArray();
         int index = Array.FindIndex(pages, page => page.Id == pageId);
         var page = pages[index];
-        var blocks = page.Blocks.ToArray();
-        if (blockIndex >= 0 && blocks[blockIndex].Type == "text" && text != BlockText(blocks[blockIndex]))
-            blocks[blockIndex] = blocks[blockIndex] with { Text = text, Spans = null };
+        string? dataset = null;
+        var blocks = ChangeBlock(page.Blocks, blockIndex, block =>
+        {
+            dataset = block.Dataset;
+            if (block.Type == "text" && text != BlockText(block)) block = block with { Text = text, Spans = null };
+            if (target is not null)
+                block = pages.Any(item => item.Id == target)
+                    ? block with { Page = target, Url = null }
+                    : block with { Page = null, Url = target };
+            return blockTitle is null ? block : block with { Title = blockTitle };
+        });
         pages[index] = page with { Title = pageTitle, Blocks = blocks };
-        Apply(Document with { Title = title, Pages = pages });
+        var revised = Document with { Title = title, Pages = pages };
+        Apply(cells is not null && dataset is not null ? AuthoringTable.Edit(revised, dataset, row, cells) : revised);
+    }
+
+    public static IEnumerable<Block> BlocksForEditing(Page page) => global::Documentos.Document.Walk(page.Blocks);
+
+    public void ResetTableWidth(string id, int index)
+    {
+        var pages = Document.Pages.ToArray();
+        int pageIndex = Array.FindIndex(pages, page => page.Id == id);
+        var page = pages[pageIndex];
+        pages[pageIndex] = page with { Blocks = ChangeBlock(page.Blocks, index, AuthoringTable.UseAvailableWidth) };
+        Apply(Document with { Pages = pages });
+    }
+
+    public void RemoveBlock(string id, int index)
+    {
+        var pages = Document.Pages.ToArray();
+        int pageIndex = Array.FindIndex(pages, page => page.Id == id);
+        var page = pages[pageIndex];
+        var blocks = ChangeBlock(page.Blocks, index, _ => null);
+        if (blocks.Length == 0) blocks = [new("text", Text: UiText.Get("AuthoringPageBody"))];
+        pages[pageIndex] = page with { Blocks = blocks };
+        Apply(Document with { Pages = pages });
+    }
+
+    private static Block[] ChangeBlock(Block[] blocks, int index, Func<Block, Block?> change)
+    {
+        if (index < 0) return blocks;
+        int visited = 0;
+        bool replaced = false;
+        return Visit(blocks);
+
+        Block[] Visit(Block[] items) => items.Select(VisitBlock).OfType<Block>().ToArray();
+
+        Block? VisitBlock(Block block)
+        {
+            if (replaced) return block;
+            if (visited++ == index)
+            {
+                replaced = true;
+                return change(block);
+            }
+            if (block.Blocks is not { Length: > 0 } children) return block;
+            var revised = Visit(children);
+            return revised.Length == 0 && block.Type is "section" or "group" or "tabs" ? null : block with
+            {
+                Blocks = revised, Default = block.Type == "tabs" ? Math.Clamp(block.Default, 0, Math.Max(0, revised.Length - 1)) : block.Default
+            };
+        }
     }
 
     public int AddText(string id) => AppendBlock(id, new("text", Text: UiText.Get("AuthoringNewText")));
@@ -73,6 +131,8 @@ public sealed class AuthoringEditorSession
             Resource: attachment.Resource ?? throw new InvalidDataException(UiText.Get("AuthoringSelectImage"))));
 
     public void Attach(AuthoringAttachment attachment) => _draft.Attach(attachment);
+    public Task<string> AttachFilesAsync<T>(IEnumerable<T> sources, Func<T, Task<AuthoringAttachment>> read, CancellationToken token) =>
+        _draft.AttachFilesAsync(sources, read, token);
     public void Detach(AuthoringAttachment attachment) => _draft.Detach(attachment);
 
     public void Save(string path, bool replace = false) => _draft.Save(path, replace);
@@ -81,7 +141,7 @@ public sealed class AuthoringEditorSession
         System.Text.Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(Document)));
 
     public async Task<AuthoringReply> SendAsync(IAuthoringProvider provider, string message, bool shareImages,
-        CancellationToken token)
+        CancellationToken token, Action<string>? activity = null)
     {
         message = message.Trim();
         Contract.Need(message.Length is > 0 and <= 20_000, UiText.Get("AuthoringQueryLimit"));
@@ -91,11 +151,18 @@ public sealed class AuthoringEditorSession
             _providerMessages = 0;
             _conversation = Guid.NewGuid().ToString("N");
         }
-        var context = _draft.BuildContext(shareImages, out var images, includeDraft: _includeDraft);
+        activity?.Invoke(UiText.Get("AuthoringPreparingRequest"));
+        var (context, images) = await Task.Run(() =>
+        {
+            var payload = _draft.BuildContext(shareImages, out var attachments, includeDraft: _includeDraft);
+            return (payload, attachments);
+        }, token);
         var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray());
+        activity?.Invoke(UiText.Get("AuthoringWaiting"));
         var reply = await provider.GenerateAsync(turn, token);
         token.ThrowIfCancellationRequested();
-        reply = _draft.ApplyProviderReply(reply, turn, _initialImport);
+        activity?.Invoke(UiText.Get("AuthoringCheckingReply"));
+        reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, _initialImport, token), token);
         if (reply.Document is not null)
         {
             _initialImport = false;
@@ -115,7 +182,7 @@ public sealed class AuthoringEditorSession
         var page = pages[index];
         pages[index] = page with { Blocks = [.. page.Blocks, block] };
         Apply(Document with { Pages = pages });
-        return page.Blocks.Length;
+        return BlocksForEditing(page).Count();
     }
 
     private void Apply(Document document)

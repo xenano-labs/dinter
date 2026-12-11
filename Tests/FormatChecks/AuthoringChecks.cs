@@ -269,9 +269,11 @@ internal static class AuthoringChecks
                 new("link", Title: "Missing attachment", Url: "https://example.com/resources/source.pdf"),
                 new("link", Title: "Changes the real destination", Url: AuthoringDocumentFixtures.PdfLink + "#invented"),
                 new("link", Title: "User supplied", Url: "https://www.iana.org/about"),
-                new("link", Title: "Internal", Page: "details")
+                new("link", Title: "Internal", Page: "details"),
+                new("link", Title: "Empty sources page", Page: "fake-sources")
             ])]),
-            new("details", "Details", [new("text", Text: "Preserved")])
+            new("details", "Details", [new("text", Text: "Preserved")]),
+            new("fake-sources", "Placeholder sources", [new("link", Title: "Fake", Url: "https://example.net/fake.pdf")])
         ]);
         var grounded = await editor.SendAsync(new EditorProvider(references), "Include https://www.iana.org/about.", false, CancellationToken.None);
         editor.Save(path, replace: true);
@@ -279,9 +281,25 @@ internal static class AuthoringChecks
         Require(grounded.Message.Contains(UiText.Get("AuthoringUnsupportedReferences"), StringComparison.Ordinal) &&
             savedReferences.Where(block => block.Type == "link").Select(block => block.Url ?? block.Page)
                 .SequenceEqual([AuthoringDocumentFixtures.PdfLink, "https://www.iana.org/about", "details"]) &&
-            savedReferences.Any(block => block.Text == UiText.Format("AuthoringReferenceUnavailable", "Missing attachment")) &&
-            savedReferences.Any(block => block.Text == UiText.Format("AuthoringReferenceUnavailable", "Changes the real destination")),
-            "AI keeps sourced links and internal navigation and saves ungrounded references as plain text");
+            savedReferences.All(block => block.Type != "text" || block.Text == "Preserved") &&
+            Package.Open(path).Definition.Pages.All(page => page.Id != "fake-sources"),
+            "AI preserves grounded links and removes ungrounded references, empty pages and links to them");
+
+        var editorData = new Dataset([new("company", "Company", "text"), new("price", "Price", "number")],
+            [new() { ["company"] = JsonSerializer.SerializeToElement("First"), ["price"] = JsonSerializer.SerializeToElement(125) }]);
+        var editableTable = new Document(Contract.Format, Contract.Version, "Manual changes",
+            [new("overview", "Overview", [new("group", Blocks:
+            [new("table", Id: "comparison", Title: "Original", Dataset: "quotes"),
+             new("link", Title: "Old link", Url: AuthoringDocumentFixtures.PdfLink)])])],
+            new() { ["quotes"] = editorData });
+        editor.Apply(AuthoringDraft.Manifest(editableTable));
+        editor.UpdateContent("Manual changes", "overview", "Overview", 1, "", "Revised", row: 0, cells: ["Updated", "140.50"]);
+        editor.RemoveBlock("overview", 2);
+        editor.Save(path, replace: true);
+        var manual = Package.Open(path).Definition;
+        Require(manual.AllBlocks().Single(block => block.Type == "table").Title == "Revised" &&
+            manual.Datasets["quotes"].Rows[0]["price"].GetDecimal() == 140.50m &&
+            manual.AllBlocks().All(block => block.Type != "link"), "Draft users can edit typed table data and remove a nested link without a provider");
         var layout = new FlowLayout(MinimumWidth: 140, Gap: 16);
         Require(layout.FittingColumns(451, 4) == 2 && layout.FittingColumns(452, 4) == 3 &&
             layout.FittingColumns(230, 4) == 1, "Flow columns respect the available width and both gaps");

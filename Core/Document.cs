@@ -10,7 +10,7 @@ public sealed record Document(string Format, int Version, string Title, Page[] P
     private static readonly Dictionary<string, Dataset> EmptyData = new(StringComparer.Ordinal);
     public IEnumerable<Block> AllBlocks() => Pages.SelectMany(page => Walk(page.Blocks));
 
-    private static IEnumerable<Block> Walk(Block[] blocks)
+    internal static IEnumerable<Block> Walk(Block[] blocks)
     {
         foreach (Block block in blocks)
         {

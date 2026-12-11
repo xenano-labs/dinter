@@ -9,7 +9,8 @@ namespace Documentos;
 
 public sealed record AuthoringAttachment(string Name, string? Text, string? Resource, string? MimeType, byte[]? Image)
 {
-    public const long MaxFileBytes = 24 * 1024 * 1024;
+    internal static long MemoryBudget => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 4;
+    public static long MaxFileBytes => Math.Min(MemoryBudget, Package.MaxArchiveBytes);
     public static IReadOnlyList<string> ImagePatterns { get; } = ["*.png", "*.jpg", "*.jpeg"];
     private static readonly string[] DocumentPatterns =
         ["*.pdf", "*.docx", "*.xlsx", "*.xls", "*.pptx", "*.html", "*.htm", "*.txt", "*.md",
@@ -88,9 +89,36 @@ public sealed class AuthoringDraft
 
     public void Attach(AuthoringAttachment attachment)
     {
+        long retained = _assets.Values.Sum(bytes => bytes.LongLength) + _attachments.Sum(item => 2L * (item.Text?.Length ?? 0));
+        long incoming = (attachment.Image?.LongLength ?? 0) + 2L * (attachment.Text?.Length ?? 0);
+        Contract.Need(retained + incoming <= AuthoringAttachment.MemoryBudget,
+            UiText.Get("AuthoringAttachmentMemory"));
         if (attachment.Resource is { } resource)
             _assets.Add(resource, attachment.Image!);
         _attachments.Add(attachment);
+    }
+
+    public async Task<string> AttachFilesAsync<T>(IEnumerable<T> sources, Func<T, Task<AuthoringAttachment>> read,
+        CancellationToken token)
+    {
+        int added = 0;
+        var failures = new List<string>();
+        foreach (T source in sources)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                var attachment = await read(source);
+                token.ThrowIfCancellationRequested();
+                Attach(attachment);
+                added++;
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                failures.Add(error.Message);
+            }
+        }
+        return string.Join(Environment.NewLine, new[] { UiText.Format("AuthoringAttached", added) }.Concat(failures));
     }
 
     public void Detach(AuthoringAttachment attachment)
@@ -119,20 +147,34 @@ public sealed class AuthoringDraft
         Definition = document;
     }
 
-    public AuthoringReply ApplyProviderReply(AuthoringReply reply, AuthoringTurn turn, bool initialHtmlImport)
+    public AuthoringReply ApplyProviderReply(AuthoringReply reply, AuthoringTurn turn, bool initialHtmlImport, CancellationToken token = default)
     {
         if (reply.Document is not { } document) return reply;
         Contract.Validate(document);
 
         var known = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var block in Definition?.AllBlocks() ?? []) Remember(block.Url);
+        foreach (var block in Definition?.AllBlocks() ?? [])
+            if (Contract.TryWebLink(block.Url, out var address) && !IsExampleHost(address.IdnHost)) known.Add(address.AbsoluteUri);
         foreach (var message in turn.History.Where(message => message.Role == "user")) ReadLinks(message.Content);
         ReadLinks(turn.Message);
         ReadLinks(Source?.Text);
         foreach (var attachment in _attachments) ReadLinks(attachment.Text);
 
         bool removed = false;
-        var revised = document with { Pages = document.Pages.Select(page => page with { Blocks = Rewrite(page.Blocks) }).ToArray() };
+        var excludedPages = new HashSet<string>(StringComparer.Ordinal);
+        Page[] pages;
+        int previousCount;
+        do
+        {
+            previousCount = excludedPages.Count;
+            pages = document.Pages.Where(page => !excludedPages.Contains(page.Id))
+                .Select(page => page with { Blocks = Rewrite(page.Blocks) }).ToArray();
+            excludedPages.UnionWith(pages.Where(page => page.Blocks.Length == 0).Select(page => page.Id));
+        } while (excludedPages.Count != previousCount);
+
+        if (pages.Length == 0) return new(UiText.Get("AuthoringNoSupportedContent"), null);
+        var revised = document with { Pages = pages };
+        token.ThrowIfCancellationRequested();
         if (initialHtmlImport) ApplyHtmlConversion(revised);
         else Apply(revised);
         return reply with
@@ -156,17 +198,36 @@ public sealed class AuthoringDraft
             }
         }
 
-        Block[] Rewrite(Block[] blocks) => blocks.Select(block =>
+        Block[] Rewrite(Block[] blocks) => blocks.Select(RewriteBlock).OfType<Block>().ToArray();
+
+        Block? RewriteBlock(Block block)
         {
-            if (block is { Type: "link", Page: null, Url: not null, Title: { Length: > 0 } label } &&
-                (!Contract.TryWebLink(block.Url, out var url) || !known.Contains(url.AbsoluteUri)))
+            if (block.Type == "link" && (block.Page is { } page
+                ? excludedPages.Contains(page)
+                : !Contract.TryWebLink(block.Url, out var url) || !known.Contains(url.AbsoluteUri)))
             {
                 removed = true;
-                return new Block("text", Text: UiText.Format("AuthoringReferenceUnavailable", label), Style: block.Style);
+                return null;
             }
-            return block.Blocks is { } children ? block with { Blocks = Rewrite(children) } : block;
-        }).ToArray();
+            if (block.Blocks is not { Length: > 0 } children) return block;
+            var kept = new List<Block>();
+            int selected = 0;
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (RewriteBlock(children[i]) is not { } child) continue;
+                if (i == block.Default) selected = kept.Count;
+                kept.Add(child);
+            }
+            return kept.Count == 0 && block.Type is "section" or "group" or "tabs" ? null : block with
+            {
+                Blocks = kept.ToArray(), Default = block.Type == "tabs" ? selected : block.Default
+            };
+        }
     }
+
+    private static bool IsExampleHost(string host) => host is "example.com" or "example.net" or "example.org" ||
+        host.EndsWith(".example.com", StringComparison.Ordinal) || host.EndsWith(".example.net", StringComparison.Ordinal) ||
+        host.EndsWith(".example.org", StringComparison.Ordinal) || host.EndsWith(".example", StringComparison.Ordinal);
 
     public void ApplyHtmlConversion(Document document)
     {
@@ -203,8 +264,7 @@ public sealed class AuthoringDraft
             files = _attachments.Select(a => new { a.Name, a.Text, a.Resource }),
             resources = _assets.Keys.ToArray()
         });
-        Contract.Need(Encoding.UTF8.GetByteCount(context.GetRawText()) <= ContextLimit,
-            "El borrador y los adjuntos superan el límite de la consulta. Divide el documento o retira adjuntos.");
+        Contract.Need(Encoding.UTF8.GetByteCount(context.GetRawText()) <= ContextLimit, UiText.Get("AuthoringAttachmentContext"));
         return context;
     }
 
@@ -286,12 +346,15 @@ internal static class AuthoringRules
         Preserva los datos, el texto y su orden. Convierte los saltos de índice a páginas y enlaces
         internos nativos cuando proceda. Usa para recursos solo las rutas proporcionadas por el editor.
         Usa enlaces externos solo si copias la URL exacta de la petición, del material o del borrador.
-        Si un archivo citado carece de destino, menciona su nombre como texto, sin un botón ni una URL de ejemplo.
+        Omite las referencias que no tengan destino en las fuentes. No generes botones, URL de ejemplo ni menciones sustitutas.
         En tablas del PDF, usa las filas y columnas visibles y las pistas de posición cuando estén disponibles.
         Crea un conjunto de datos y una tabla nativa con una fila por registro, encabezados fieles a la fuente
         y valores en su columna. Conserva los valores numéricos como números si comparten unidad. Deja los
         campos ausentes sin valor y evita inventar puntuaciones, datos, imágenes o funcionalidades.
         Si recibes un borrador, aplica el cambio pedido conservando el resto de páginas y recursos.
+        Para una comparativa, dedica el ancho disponible a la tabla y deja las explicaciones largas en el detalle de cada fila.
+        Evita fijar un ancho máximo para corregir la alineación. La cuadrícula y el ajuste del texto pertenecen al visor.
+        Describe solo los cambios del manifiesto. No afirmes que la apariencia quedó comprobada visualmente.
         """;
     public static readonly JsonElement Schema = JsonSerializer.Deserialize<JsonElement>(Read("dinter-schema.json"));
 

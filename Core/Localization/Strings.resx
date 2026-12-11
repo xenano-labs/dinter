@@ -486,7 +486,7 @@
     <value>Change</value>
   </data>
   <data name="AuthoringAttach" xml:space="preserve">
-    <value>Attach files</value>
+    <value>Attach files and images</value>
   </data>
   <data name="AuthoringRemove" xml:space="preserve">
     <value>Remove</value>
@@ -630,11 +630,17 @@
     <value>Draft validated. Review it in Content or Preview.</value>
   </data>
   <data name="AuthoringUnsupportedReferences" xml:space="preserve">
-    <value>References without a destination in the source material were kept as text.</value>
+    <value>References without a destination in the source material were removed.</value>
   </data>
-  <data name="AuthoringReferenceUnavailable" xml:space="preserve">
-    <value>{0} (no source link)</value>
-  </data>
+  <data name="AuthoringNoSupportedContent" xml:space="preserve"><value>The reply only contained unsupported references. Your draft was kept.</value></data>
+  <data name="AuthoringAttachmentMemory" xml:space="preserve"><value>The draft and attachments exceed the editor’s memory allowance.</value></data>
+  <data name="AuthoringAttachmentContext" xml:space="preserve"><value>The draft and attachments exceed the request context. Remove attachments you do not need for this request.</value></data>
+  <data name="AuthoringPreparingRequest" xml:space="preserve"><value>Preparing the message, draft and attachments.</value></data>
+  <data name="AuthoringCheckingReply" xml:space="preserve"><value>Checking the reply and its references.</value></data>
+  <data name="AuthoringSelectTableRow" xml:space="preserve"><value>Data row</value></data>
+  <data name="AuthoringTableAvailableWidth" xml:space="preserve"><value>Use the available width</value></data>
+  <data name="AuthoringRowNumber" xml:space="preserve"><value>Row {0}</value></data>
+  <data name="AuthoringInvalidTableValue" xml:space="preserve"><value>“{0}” requires a {1} value. Use true or false for a boolean.</value></data>
   <data name="AuthoringPdfPage" xml:space="preserve"><value>PDF page {0}</value></data>
   <data name="AuthoringPdfLinks" xml:space="preserve"><value>HTTP(S) links annotated in the PDF</value></data>
   <data name="AuthoringPdfColumns" xml:space="preserve"><value>Visual PDF rows (tabs separate columns)</value></data>

@@ -12,17 +12,17 @@ Dinter gives you the richness of a website without writing code or using an IDE.
 
 ## Installation by platform
 
-Dinter 2.1.1 Preview can create, edit and save documents on Windows, Linux and Android. Choose the package for your platform.
+Dinter 2.1.2 Preview can create, edit and save documents on Windows, Linux and Android. Choose the package for your platform.
 
 | Platform | Edition and download |
 |---|---|
-| Windows x64 | [Dinter 2.1.1 EXE installer](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Windows-x64-Setup-2.1.1.exe) |
-| Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Linux-arm64.deb) |
-| 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.1-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
+| Windows x64 | [Dinter 2.1.2 EXE installer](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.2-preview/Dinter-Windows-x64-Setup-2.1.2.exe) |
+| Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.2-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.2-preview/Dinter-Linux-arm64.deb) |
+| 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.2-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
 
 **macOS, iOS and iPadOS are in development.**
 
-See the [2.1.1 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.1-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
+See the [2.1.2 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.2-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
 
 ## Create your first interactive document
 

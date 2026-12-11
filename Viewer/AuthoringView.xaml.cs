@@ -18,6 +18,7 @@ public partial class AuthoringView : UserControl, IDisposable
     private readonly List<AuthoringMessage> _history = [];
     private readonly AuthoringConnection _authoring;
     private IAuthoringProvider? _provider;
+    private IAuthoringProvider? _runningProvider;
     private string _conversation = Guid.NewGuid().ToString("N");
     private CancellationTokenSource? _request;
     private DocumentView? _preview;
@@ -112,9 +113,10 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void ConnectionChanged(object? sender, EventArgs e)
     {
+        if (_runningProvider is not null && !ReferenceEquals(_authoring.Provider, _runningProvider))
+            _request?.Cancel();
         ProviderLabel.Text = _authoring.Choice is { } choice && _authoring.Provider is not null
             ? UiText.Format("AuthoringConnected", choice.Name, choice.Model) : UiText.Get("AuthoringDisconnected");
-        ChangeProvider.Content = _authoring.Provider is null ? UiText.Get("AuthoringConnectButton") : UiText.Get("AuthoringChange");
         SetBusy(_busy);
     }
 
@@ -128,6 +130,7 @@ public partial class AuthoringView : UserControl, IDisposable
         if (!ReferenceEquals(_provider, provider))
         {
             _provider = provider;
+            _history.Clear();
             _conversation = Guid.NewGuid().ToString("N");
         }
         return provider;
@@ -147,6 +150,7 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         string message = Prompt.Text.Trim();
         if (_busy || message.Length == 0) return;
+        Border? pendingMessage = null;
         try
         {
             if (message.Length > 20_000) throw new InvalidDataException(UiText.Get("AuthoringQueryLimit"));
@@ -155,14 +159,15 @@ public partial class AuthoringView : UserControl, IDisposable
             var context = _draft.BuildContext(ShareImages.IsChecked == true, out var images);
             var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray());
             _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+            _runningProvider = provider;
             SetBusy(true);
-            AddMessage(UiText.Get("AuthoringYou"), message);
+            pendingMessage = AddMessage(UiText.Get("AuthoringYou"), message);
             SetStatus(UiText.Get("AuthoringWaiting"));
             var reply = await provider.GenerateAsync(turn, _request.Token);
             _request.Token.ThrowIfCancellationRequested();
             if (reply.Document is not null)
             {
-                if (_history.Count == 0 && message == UiText.Get("AuthoringInitialPrompt"))
+                if (!_authored && message == UiText.Get("AuthoringInitialPrompt"))
                     _draft.ApplyHtmlConversion(reply.Document);
                 else
                     _draft.Apply(reply.Document);
@@ -174,46 +179,60 @@ public partial class AuthoringView : UserControl, IDisposable
             _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
             Prompt.Clear();
             AddMessage(UiText.Get("AuthoringAssistantName"), reply.Message);
+            pendingMessage = null;
             SetStatus(reply.Document is null ? UiText.Get("AuthoringAnswerReceived") : UiText.Get("AuthoringDraftReady"));
         }
         catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringSendCancelled")); }
-        catch (HttpRequestException error) when (_provider is not null &&
+        catch (HttpRequestException) when (_request?.IsCancellationRequested == true)
+        {
+            SetStatus(UiText.Get("AuthoringSendCancelled"));
+        }
+        catch (HttpRequestException error) when (_runningProvider is { } failedProvider && _request?.IsCancellationRequested != true &&
             error.StatusCode is null or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
-            _authoring.Invalidate(_provider);
+            _authoring.Invalidate(failedProvider);
             SetStatus(UiText.Format("AuthoringReconnect", error.Message), error: true);
         }
         catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); }
         finally
         {
+            if (pendingMessage is not null) ChatMessages.Children.Remove(pendingMessage);
+            _runningProvider = null;
             _request?.Dispose();
             _request = null;
             SetBusy(false);
         }
     }
 
-    private void AddMessage(string author, string message)
+    private Border AddMessage(string author, string message)
     {
         var body = new StackPanel();
         body.Children.Add(new TextBlock { Text = author, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 3) });
         body.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, FontSize = 14 });
-        ChatMessages.Children.Add(new Border
+        var bubble = new Border
         {
             Background = (Brush)FindResource("Soft"), CornerRadius = new CornerRadius(8),
             Padding = new Thickness(10), Margin = new Thickness(0, 0, 5, 7), Child = body
-        });
+        };
+        ChatMessages.Children.Add(bubble);
         ChatScroll.ScrollToEnd();
+        return bubble;
     }
 
-    private void Attach_Click(object sender, RoutedEventArgs e)
+    private async void Attach_Click(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFileDialog
-        {
-            Title = UiText.Get("AuthoringAttachTitle"), CheckFileExists = true, Multiselect = true,
-            Filter = UiText.Get("AuthoringSupportedFiles") + " (*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg)|*.html;*.htm;*.txt;*.md;*.csv;*.json;*.png;*.jpg;*.jpeg"
-        };
-        if (picker.ShowDialog(Window.GetWindow(this)) == true) AddAttachments(picker.FileNames);
+        bool images = ReferenceEquals(sender, AttachImages);
+        var picker = CreateAttachmentDialog(images);
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) await AddAttachmentsAsync(picker.FileNames, images);
     }
+
+    internal static OpenFileDialog CreateAttachmentDialog(bool images) => new()
+    {
+        Title = UiText.Get(images ? "AuthoringAttachImages" : "AuthoringAttachTitle"),
+        CheckFileExists = true, Multiselect = true,
+        Filter = images ? UiText.Get("AuthoringImageFiles") + "|" + string.Join(';', AuthoringAttachment.ImagePatterns)
+            : UiText.Get("AuthoringAllFiles") + "|*.*"
+    };
 
     private void Files_DragOver(object sender, DragEventArgs e)
     {
@@ -222,20 +241,37 @@ public partial class AuthoringView : UserControl, IDisposable
         e.Handled = true;
     }
 
-    private void Files_Drop(object sender, DragEventArgs e)
+    private async void Files_Drop(object sender, DragEventArgs e)
     {
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
-        if (!_busy && e.Data.GetData(DataFormats.FileDrop) is string[] paths) AddAttachments(paths);
         e.Handled = true;
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) await AddAttachmentsAsync(paths);
     }
 
-    internal void AddAttachments(string[] paths) => Run(() =>
+    internal async Task AddAttachmentsAsync(string[] paths, bool? imagesOnly = null)
     {
-        var attachments = paths.Select(AuthoringAttachment.Read).ToArray();
-        foreach (var attachment in attachments) _draft.Attach(attachment);
-        UpdateAttachments();
-        SetStatus(UiText.Format("AuthoringAttached", attachments.Length));
-    });
+        if (_busy || paths.Length == 0) return;
+        using var request = new CancellationTokenSource();
+        _request = request;
+        SetBusy(true);
+        SetStatus(UiText.Get("AuthoringReadingAttachments"));
+        try
+        {
+            var attachments = await Task.Run(() => paths.Select(path => AuthoringAttachment.Read(path, request.Token, imagesOnly)).ToArray(),
+                request.Token);
+            request.Token.ThrowIfCancellationRequested();
+            foreach (var attachment in attachments) _draft.Attach(attachment);
+            UpdateAttachments();
+            SetStatus(UiText.Format("AuthoringAttached", attachments.Length));
+        }
+        catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringAttachmentCancelled")); }
+        catch (Exception error) when (IsEditorError(error)) { SetStatus(error.Message, error: true); }
+        finally
+        {
+            _request = null;
+            SetBusy(false);
+        }
+    }
 
     private void Remove_Click(object sender, RoutedEventArgs e)
     {
@@ -504,10 +540,9 @@ public partial class AuthoringView : UserControl, IDisposable
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        foreach (var control in new UIElement[] { AttachFiles, RemoveFile, Attachments, Prompt, OpenDraft, Modes })
+        foreach (var control in new UIElement[] { AttachFiles, AttachImages, RemoveFile, Attachments, Prompt, OpenDraft, Modes })
             control.IsEnabled = !busy;
         Send.IsEnabled = !busy && _authoring.Provider is not null;
-        ChangeProvider.IsEnabled = !busy;
         ShareImages.IsEnabled = !busy && _draft.Attachments.Any(a => a.Image is not null);
         CancelRequest.IsEnabled = busy;
         SaveDraft.IsEnabled = !busy && _draft.Definition is not null;

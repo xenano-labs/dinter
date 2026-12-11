@@ -1015,11 +1015,14 @@ public partial class DocumentView : UserControl, IDisposable
         using var stream = typeof(DocumentView).Assembly.GetManifestResourceStream("Documentos.Viewer.ThirdPartyNotices.txt");
         if (stream is null) return;
         using var reader = new StreamReader(stream);
+        using var attachmentNotices = new StreamReader(typeof(DocumentView).Assembly
+            .GetManifestResourceStream("Dinter.AttachmentNotices.txt")!);
+        string notices = reader.ReadToEnd() + Environment.NewLine + Environment.NewLine + attachmentNotices.ReadToEnd();
         new Window
         {
             Owner = Window.GetWindow(this), Title = UiText.Get("ThirdPartyLicences"), Width = 690, Height = 530,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = new TextBox { Text = reader.ReadToEnd(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+            Content = new TextBox { Text = notices, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(11) }
         }.ShowDialog();
     }

@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Viewer/Viewer.csproj" />
+    <Compile Include="../Tests/AuthoringDocumentFixtures.cs" Link="AuthoringDocumentFixtures.cs" />
   </ItemGroup>
 </Project>

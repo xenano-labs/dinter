@@ -292,7 +292,7 @@ jobs:
               echo "$launch"
               pid="${launch##*: }"
               container="$(xcrun simctl get_app_container "$device" app.dinter.reader data)"
-              for editor_attempt in {1..12}; do
+              for editor_attempt in {1..24}; do
                 if [[ -s "$container/Documents/Dinter-editor-verification.dint" ]]; then
                   cp "$container/Documents/Dinter-editor-verification.dint" "$evidence/"
                   xcrun simctl io "$device" screenshot "$evidence/editor.png"
@@ -313,6 +313,9 @@ jobs:
               fi
             fi
             tail -100 "$evidence/stdout.txt" "$evidence/stderr.txt" || true
+            xcrun simctl spawn "$device" log show --last 5m --style compact \
+              --predicate 'process == "Dinter.iOS" OR (process == "SpringBoard" AND eventMessage CONTAINS "app.dinter.reader")' \
+              > "$evidence/simulator-launch.txt" 2>&1 || true
             xcrun simctl io "$device" screenshot "$evidence/startup-failure.png" || true
             exit 1
           done

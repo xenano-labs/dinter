@@ -641,6 +641,25 @@
   <data name="AuthoringSupportedFiles" xml:space="preserve">
     <value>Archivos compatibles</value>
   </data>
+  <data name="AuthoringChangeProvider" xml:space="preserve"><value>Cambiar proveedor</value></data>
+  <data name="AuthoringAllFiles" xml:space="preserve"><value>Todos los archivos</value></data>
+  <data name="AuthoringAttachImages" xml:space="preserve"><value>Adjuntar imágenes</value></data>
+  <data name="AuthoringImageFiles" xml:space="preserve"><value>Imágenes PNG y JPEG</value></data>
+  <data name="AuthoringUseAttachImages" xml:space="preserve"><value>Para añadir «{0}», usa «Adjuntar imágenes» o arrástrala al chat.</value></data>
+  <data name="AuthoringUnsupportedImage" xml:space="preserve"><value>«{0}» no es una imagen PNG o JPEG.</value></data>
+  <data name="AuthoringOllamaVisionRequired" xml:space="preserve"><value>Este modelo de Ollama no puede analizar imágenes. Elige un modelo con visión o desmarca «Enviar imágenes adjuntas al modelo». Puedes seguir usando las imágenes en el documento.</value></data>
+  <data name="AuthoringReadingAttachments" xml:space="preserve"><value>Leyendo archivos adjuntos…</value></data>
+  <data name="AuthoringAttachmentCancelled" xml:space="preserve"><value>Se canceló la lectura de los adjuntos.</value></data>
+  <data name="AuthoringLegacyWord" xml:space="preserve"><value>Para adjuntar un documento de Word antiguo (.doc), guárdalo como .docx o PDF.</value></data>
+  <data name="AuthoringUnsupportedAttachment" xml:space="preserve"><value>El formato de «{0}» no es compatible.</value></data>
+  <data name="AuthoringAttachmentSize" xml:space="preserve"><value>«{0}» supera el límite de tamaño para adjuntos.</value></data>
+  <data name="AuthoringTextFileSize" xml:space="preserve"><value>«{0}» supera el límite de 4 MiB para archivos de texto.</value></data>
+  <data name="AuthoringAttachmentUnreadable" xml:space="preserve"><value>No se pudo leer «{0}». Comprueba que se abre correctamente y que no está protegido por contraseña.</value></data>
+  <data name="AuthoringAttachmentNoText" xml:space="preserve"><value>No se encontró texto ni datos en «{0}».</value></data>
+  <data name="AuthoringPdfNoText" xml:space="preserve"><value>«{0}» no contiene texto legible. Si es un escaneo, aplica OCR antes de adjuntarlo.</value></data>
+  <data name="AuthoringAttachmentTextLimit" xml:space="preserve"><value>El texto de «{0}» supera el límite de la consulta. Divide el archivo y adjunta las partes que necesites.</value></data>
+  <data name="AuthoringAttachmentSlide" xml:space="preserve"><value>Diapositiva {0}</value></data>
+  <data name="AuthoringAttachmentSheet" xml:space="preserve"><value>Hoja {0}</value></data>
   <data name="AuthoringAttached" xml:space="preserve">
     <value>Archivos adjuntados: {0}</value>
   </data>

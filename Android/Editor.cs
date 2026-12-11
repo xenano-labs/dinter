@@ -19,6 +19,7 @@ public sealed partial class MainActivity
     private ReaderTab? _editorPreview;
     private TaskCompletionSource<Uri?>? _editorPick;
     private CancellationTokenSource? _editorJob;
+    private bool _showEditorProviderAfterRequest;
     private Action? _editorCommit;
     private TextView? _editorNotice;
     private View? _editorContent;
@@ -92,12 +93,13 @@ public sealed partial class MainActivity
         actions.AddView(EditorButton("Close", CloseEditorAsync));
         actions.AddView(EditorButton("AuthoringOpen", OpenEditorFileAsync));
         actions.AddView(EditorButton("AuthoringSave", SaveEditorFileAsync));
-        actions.AddView(EditorButton("AuthoringConnect", () => SwitchEditor("provider")));
+        var provider = Action(UiText.Get("AuthoringChangeProvider"), ShowEditorProviders);
         var modes = Row();
         modes.AddView(EditorButton("AuthoringContent", () => SwitchEditor("content")));
         modes.AddView(EditorButton("AuthoringAssistant", () => SwitchEditor("assistant")));
         modes.AddView(EditorButton("AuthoringManifest", () => SwitchEditor("manifest")));
         modes.AddView(EditorButton("AuthoringPreview", PreviewEditor));
+        root.AddView(provider);
         root.AddView(new HorizontalScrollView(this) { ContentDescription = UiText.Get("AuthoringEditor") }.WithChild(actions));
         root.AddView(new HorizontalScrollView(this).WithChild(modes));
         _editorNotice = Label("", 14, color: Muted);
@@ -125,6 +127,17 @@ public sealed partial class MainActivity
     }
 
     private void SwitchEditor(string mode) { _editorCommit?.Invoke(); RenderEditor(mode); }
+
+    private void ShowEditorProviders()
+    {
+        if (_editorJob is not null)
+        {
+            _showEditorProviderAfterRequest = true;
+            _editorJob.Cancel();
+            return;
+        }
+        _ = RunEditorAsync(() => { SwitchEditor("provider"); return Task.CompletedTask; });
+    }
 
     private void BuildContent(LinearLayout panel)
     {
@@ -202,6 +215,7 @@ public sealed partial class MainActivity
     {
         var connection = _editorConnection!;
         var draft = _editor!;
+        panel.Drag += EditorAttachmentDrop;
         panel.AddView(Label(connection.Provider is not null
             ? UiText.Format("AuthoringConnected", connection.Service!.Name, connection.Model!)
             : UiText.Get("AuthoringConnectBeforeSending"), 15, true));
@@ -214,12 +228,8 @@ public sealed partial class MainActivity
         var images = new CheckBox(this) { Text = UiText.Get("AuthoringShareImages"), Checked = _editorImages };
         images.CheckedChange += (_, _) => _editorImages = images.Checked;
         panel.AddView(images);
-        panel.AddView(EditorButton("AuthoringAttach", async () =>
-        {
-            if (await PickForEditorAsync("*/*") is not { } uri) return;
-            draft.Attach(await ReadEditorAttachmentAsync(uri));
-            RenderEditor("assistant");
-        }));
+        panel.AddView(EditorButton("AuthoringAttach", () => PickEditorAttachmentAsync(images: false)));
+        panel.AddView(EditorButton("AuthoringAttachImages", () => PickEditorAttachmentAsync(images: true)));
         foreach (var attachment in draft.Attachments)
         {
             panel.AddView(Label(attachment.Name, 14));
@@ -237,6 +247,39 @@ public sealed partial class MainActivity
         });
         send.Enabled = connection.Provider is not null;
         panel.AddView(send);
+    }
+
+    private async Task PickEditorAttachmentAsync(bool images)
+    {
+        if (await PickForEditorAsync(images ? "image/*" : "*/*") is not { } uri) return;
+        var attachment = await ReadEditorAttachmentAsync(uri, images);
+        _editorJob!.Token.ThrowIfCancellationRequested();
+        _editor!.Attach(attachment);
+        RenderEditor("assistant");
+    }
+
+    private void EditorAttachmentDrop(object? sender, View.DragEventArgs args)
+    {
+        var drag = args.Event;
+        args.Handled = _editorJob is null && _editor is not null;
+        if (!args.Handled || drag?.Action != DragAction.Drop || drag.ClipData is not { } data) return;
+        var uris = Enumerable.Range(0, data.ItemCount).Select(index => data.GetItemAt(index)?.Uri)
+            .OfType<Uri>().Where(uri => uri.Scheme == "content").ToArray();
+        args.Handled = uris.Length > 0;
+        if (!args.Handled) return;
+        var permissions = RequestDragAndDropPermissions(drag);
+        _ = RunEditorAsync(async () =>
+        {
+            try
+            {
+                var attachments = new List<AuthoringAttachment>();
+                foreach (var uri in uris) attachments.Add(await ReadEditorAttachmentAsync(uri));
+                _editorJob!.Token.ThrowIfCancellationRequested();
+                foreach (var attachment in attachments) _editor!.Attach(attachment);
+                RenderEditor("assistant");
+            }
+            finally { permissions?.Release(); }
+        });
     }
 
     private void BuildProviders(LinearLayout panel)
@@ -346,11 +389,11 @@ public sealed partial class MainActivity
         return pending.Task;
     }
 
-    private async Task<AuthoringAttachment> ReadEditorAttachmentAsync(Uri uri)
+    private async Task<AuthoringAttachment> ReadEditorAttachmentAsync(Uri uri, bool? imagesOnly = null)
     {
         AuthoringAttachment? attachment = null;
-        await WithEditorFileAsync(uri, (path, token) => Task.Run(() => attachment = AuthoringAttachment.Read(path), token),
-            24L * 1024 * 1024);
+        await WithEditorFileAsync(uri, (path, token) => Task.Run(() => attachment = AuthoringAttachment.Read(path, token, imagesOnly), token),
+            AuthoringAttachment.MaxFileBytes);
         return attachment!;
     }
 
@@ -447,6 +490,11 @@ public sealed partial class MainActivity
             _editorPick = null;
             if (_editorCancel is not null && !_destroyed) _editorCancel.Visibility = ViewStates.Gone;
             if (!_destroyed) foreach (var view in controls) view.Enabled = true;
+            if (_showEditorProviderAfterRequest)
+            {
+                _showEditorProviderAfterRequest = false;
+                if (!_destroyed && _editor is not null) ShowEditorProviders();
+            }
         }
     }
 

@@ -6,6 +6,7 @@ public sealed class AuthoringEditorSession
     private readonly List<AuthoringMessage> _history = [];
     private IAuthoringProvider? _lastProvider;
     private string _conversation = Guid.NewGuid().ToString("N");
+    private int _providerMessages;
     private bool _initialImport;
     private bool _includeDraft;
 
@@ -87,11 +88,12 @@ public sealed class AuthoringEditorSession
         if (!ReferenceEquals(_lastProvider, provider))
         {
             _lastProvider = provider;
-            ResetConversation();
+            _providerMessages = 0;
+            _conversation = Guid.NewGuid().ToString("N");
         }
         var context = _draft.BuildContext(shareImages, out var images, includeDraft: _includeDraft);
         var reply = await provider.GenerateAsync(new AuthoringTurn(message, context, images, _conversation,
-            _history.TakeLast(12).ToArray()), token);
+            _history.TakeLast(_providerMessages).ToArray()), token);
         token.ThrowIfCancellationRequested();
         if (reply.Document is { } document)
         {
@@ -103,6 +105,7 @@ public sealed class AuthoringEditorSession
         _history.Add(new("user", message));
         _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
         if (_history.Count > 12) _history.RemoveRange(0, _history.Count - 12);
+        _providerMessages = Math.Min(12, _providerMessages + 2);
         return reply;
     }
 
@@ -126,6 +129,7 @@ public sealed class AuthoringEditorSession
     private void ResetConversation()
     {
         _history.Clear();
+        _providerMessages = 0;
         _conversation = Guid.NewGuid().ToString("N");
     }
 

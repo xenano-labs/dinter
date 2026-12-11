@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -33,6 +34,7 @@ internal sealed class EditorView : UserControl, IDisposable
     private int _blockIndex;
     private string _prompt = "";
     private bool _shareImages;
+    private bool _showProviderAfterRequest;
 
     public EditorView(AuthoringProviderSession connection, Func<ReaderView> reader, Func<string, Task<bool>>? export,
         PublishedDocument? publication, Action close)
@@ -48,7 +50,18 @@ internal sealed class EditorView : UserControl, IDisposable
         }));
         _actions.Children.Add(Button("AuthoringOpen", OpenAsync));
         _actions.Children.Add(Button("AuthoringSave", SaveAsync, primary: true));
-        _actions.Children.Add(Button("AuthoringConnect", () => Show("provider")));
+        var provider = new Button { Content = UiText.Get("AuthoringChangeProvider"), HorizontalAlignment = HorizontalAlignment.Left };
+        provider.Classes.Add("reader");
+        provider.Click += (_, _) =>
+        {
+            if (_pending is not null)
+            {
+                _showProviderAfterRequest = true;
+                _pending.Cancel();
+                return;
+            }
+            ShowProviders();
+        };
         _modes.Children.Add(Button("AuthoringContent", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
@@ -57,7 +70,7 @@ internal sealed class EditorView : UserControl, IDisposable
         var chrome = new StackPanel
         {
             Margin = new Thickness(12, 8), Spacing = 4,
-            Children = { _actions, _modes, _status, cancel }
+            Children = { provider, _actions, _modes, _status, cancel }
         };
         cancel.IsVisible = false;
         CancelButton = cancel;
@@ -67,6 +80,12 @@ internal sealed class EditorView : UserControl, IDisposable
     }
 
     private Button CancelButton { get; }
+    private void ShowProviders()
+    {
+        try { Show("provider"); }
+        catch (Exception error) when (IsEditorError(error)) { _status.Text = error.Message; }
+    }
+
     private void Show(string mode)
     {
         Commit();
@@ -172,6 +191,21 @@ internal sealed class EditorView : UserControl, IDisposable
     private StackPanel Assistant()
     {
         var panel = Form();
+        panel.Background = Brushes.Transparent;
+        DragDrop.SetAllowDrop(panel, true);
+        DragDrop.AddDragOverHandler(panel, (_, e) =>
+        {
+            e.DragEffects = _pending is null && e.DataTransfer.Formats.Contains(DataFormat.File)
+                ? e.DragEffects & DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        });
+        DragDrop.AddDropHandler(panel, async (_, e) =>
+        {
+            if (_pending is not null || e.DataTransfer.TryGetFiles() is not { Length: > 0 } items) return;
+            e.Handled = true;
+            e.DragEffects &= DragDropEffects.Copy;
+            await RunAsync(() => AttachAsync(items));
+        });
         panel.Children.Add(Label(_connection.Provider is not null
             ? UiText.Format("AuthoringConnected", _connection.Service!.Name, _connection.Model!)
             : UiText.Get("AuthoringConnectBeforeSending")));
@@ -186,16 +220,9 @@ internal sealed class EditorView : UserControl, IDisposable
         panel.Children.Add(share);
         var tools = new WrapPanel();
         tools.Children.Add(Button("AuthoringAttach", async () =>
-        {
-            var files = await PickAsync(true, ["*.html", "*.htm", "*.txt", "*.md", "*.csv", "*.json", "*.png", "*.jpg", "*.jpeg"],
-                "AuthoringAttachTitle");
-            try
-            {
-                foreach (var file in files) _draft.Attach(await ReadAttachmentAsync(file));
-            }
-            finally { foreach (var file in files) file.Dispose(); }
-            Render("assistant");
-        }));
+            await AttachAsync(await PickAsync(true, null, "AuthoringAttachTitle"), imagesOnly: false)));
+        tools.Children.Add(Button("AuthoringAttachImages", async () =>
+            await AttachAsync(await PickAsync(true, AuthoringAttachment.ImagePatterns, "AuthoringAttachImages"), imagesOnly: true)));
         var send = Button("AuthoringSend", async () =>
         {
             if (_connection.Provider is not { } provider || string.IsNullOrWhiteSpace(_prompt)) return;
@@ -318,15 +345,36 @@ internal sealed class EditorView : UserControl, IDisposable
         _status.Text = _draft.HasHtmlSource ? UiText.Format("AuthoringImported", sourceName) : UiText.Get("AuthoringOpened");
     }
 
-    private async Task<AuthoringAttachment> ReadAttachmentAsync(IStorageFile file)
+    private async Task AttachAsync(IEnumerable<IStorageItem> items, bool? imagesOnly = null)
+    {
+        var files = items.ToArray();
+        if (files.Length == 0) return;
+        try
+        {
+            var attachments = new List<AuthoringAttachment>();
+            foreach (var item in files)
+            {
+                if (item is not IStorageFile file)
+                    throw new InvalidDataException(UiText.Format("AuthoringUnsupportedAttachment", item.Name));
+                attachments.Add(await ReadAttachmentAsync(file, imagesOnly));
+            }
+            _pending!.Token.ThrowIfCancellationRequested();
+            foreach (var attachment in attachments) _draft.Attach(attachment);
+            Render("assistant");
+        }
+        finally { foreach (var file in files) file.Dispose(); }
+    }
+
+    private async Task<AuthoringAttachment> ReadAttachmentAsync(IStorageFile file, bool? imagesOnly = null)
     {
         var folder = Directory.CreateTempSubdirectory("dinter-open-");
         try
         {
             string path = Path.Combine(folder.FullName, AuthoringFile.AttachmentName(file.Name));
             await using var stream = await file.OpenReadAsync();
-            await AuthoringFile.StageAsync(stream, path, 24L * 1024 * 1024, _pending!.Token);
-            return AuthoringAttachment.Read(path);
+            var token = _pending!.Token;
+            await AuthoringFile.StageAsync(stream, path, AuthoringAttachment.MaxFileBytes, token);
+            return await Task.Run(() => AuthoringAttachment.Read(path, token, imagesOnly), token);
         }
         finally { folder.Delete(true); }
     }
@@ -400,13 +448,14 @@ internal sealed class EditorView : UserControl, IDisposable
         finally { _body.IsEnabled = false; _body.Content = previous; }
     }
 
-    private async Task<IReadOnlyList<IStorageFile>> PickAsync(bool multiple, string[] patterns, string title)
+    private async Task<IReadOnlyList<IStorageFile>> PickAsync(bool multiple, IReadOnlyList<string>? patterns, string title)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return [];
         var type = new FilePickerFileType(UiText.Get("AuthoringSupportedFiles")) { Patterns = patterns };
         return await picker.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            AllowMultiple = multiple, Title = UiText.Get(title), FileTypeFilter = [type, FilePickerFileTypes.All]
+            AllowMultiple = multiple, Title = UiText.Get(title),
+            FileTypeFilter = patterns is null ? [FilePickerFileTypes.All] : [type, FilePickerFileTypes.All]
         });
     }
 
@@ -426,26 +475,36 @@ internal sealed class EditorView : UserControl, IDisposable
                 if (key == "Cancel") _pending.Cancel();
                 return;
             }
-            using var pending = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-            _pending = pending;
-            try
-            {
-                button.IsEnabled = false;
-                _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = false;
-                CancelButton.IsVisible = true;
-                await action();
-            }
-            catch (OperationCanceledException) { _status.Text = UiText.Get("AuthoringSendCancelled"); }
-            catch (Exception error) when (IsEditorError(error)) { _status.Text = error.Message; }
-            finally
-            {
-                _pending = null;
-                button.IsEnabled = true;
-                _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = true;
-                CancelButton.IsVisible = false;
-            }
+            await RunAsync(action, button);
         };
         return button;
+    }
+
+    private async Task RunAsync(Func<Task> action, Button? button = null)
+    {
+        using var pending = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _pending = pending;
+        try
+        {
+            if (button is not null) button.IsEnabled = false;
+            _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = false;
+            CancelButton.IsVisible = true;
+            await action();
+        }
+        catch (OperationCanceledException) { _status.Text = UiText.Get("AuthoringSendCancelled"); }
+        catch (Exception error) when (IsEditorError(error)) { _status.Text = error.Message; }
+        finally
+        {
+            _pending = null;
+            if (button is not null) button.IsEnabled = true;
+            _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = true;
+            CancelButton.IsVisible = false;
+            if (_showProviderAfterRequest)
+            {
+                _showProviderAfterRequest = false;
+                if (!_lifetime.IsCancellationRequested) ShowProviders();
+            }
+        }
     }
 
     internal static bool IsEditorError(Exception error) => error is IOException or InvalidDataException or InvalidOperationException or

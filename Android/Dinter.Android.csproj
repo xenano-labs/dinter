@@ -22,5 +22,8 @@
     <ApplicationId>app.dinter.reader.preview</ApplicationId>
     <ApplicationTitle>Dinter Preview</ApplicationTitle>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <AndroidAsset Include="../Core/AttachmentNotices.txt" Link="Assets/AttachmentNotices.txt" />
+  </ItemGroup>
 </Project>

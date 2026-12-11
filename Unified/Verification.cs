@@ -427,10 +427,12 @@ internal static class Verification
             SawSource = turn.Context.GetProperty("source").GetProperty("Text").GetString()!
                 .Contains("href=\"#inspeccion\"", StringComparison.Ordinal);
             Require(turn.Images.Count == 0, "La incrustación local no envía la imagen al modelo");
-            string resource = turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
-            var files = turn.Context.GetProperty("files");
-            Require(files[1].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
-                files[2].GetProperty("Text").GetString()!.Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal),
+            var files = turn.Context.GetProperty("files").EnumerateArray().ToArray();
+            string resource = files.Single(file => file.GetProperty("Resource").ValueKind == System.Text.Json.JsonValueKind.String)
+                .GetProperty("Resource").GetString()!;
+            var texts = files.Select(file => file.GetProperty("Text").GetString() ?? "").ToArray();
+            Require(texts.Any(text => text.Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal)) &&
+                texts.Any(text => text.Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal)),
                 "La consulta incluye el texto extraído del PDF y de Word");
             var document = new Document(Contract.Format, Contract.Version, "Guía de mantenimiento solar",
             [

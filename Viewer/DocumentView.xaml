@@ -16,7 +16,8 @@
                 VerticalAlignment="Center" Click="Open_Click"/>
         <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Click="ImportHtml_Click"/>
-        <Button x:Name="EditButton" DockPanel.Dock="Right" Margin="0,0,9,0"
+        <Button x:Name="EditButton" Content="{Binding [AuthoringEditor], Source={x:Static ui:ReaderLanguage.Current}}"
+                DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Click="Editor_Click"/>
         <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
                 VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>

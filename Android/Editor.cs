@@ -20,8 +20,11 @@ public sealed partial class MainActivity
     private TaskCompletionSource<Uri?>? _editorPick;
     private CancellationTokenSource? _editorJob;
     private bool _showEditorProviderAfterRequest;
+    private LinearLayout? _providerPanel;
+    private TextView? _providerNotice;
     private Action? _editorCommit;
     private TextView? _editorNotice;
+    private Button? _editorSend;
     private View? _editorContent;
     private string? _editorPage;
     private int _editorBlock;
@@ -86,6 +89,7 @@ public sealed partial class MainActivity
     private void RenderEditor(string mode)
     {
         _editorCommit = null;
+        _editorSend = null;
         var root = Column();
         root.SetFitsSystemWindows(true);
         root.SetBackgroundColor(Color(Canvas));
@@ -93,7 +97,7 @@ public sealed partial class MainActivity
         actions.AddView(EditorButton("Close", CloseEditorAsync));
         actions.AddView(EditorButton("AuthoringOpen", OpenEditorFileAsync));
         actions.AddView(EditorButton("AuthoringSave", SaveEditorFileAsync));
-        var provider = Action(UiText.Get("AuthoringChangeProvider"), ShowEditorProviders);
+        var provider = Action(UiText.Get("AuthoringProviderAccess"), ShowEditorProviders);
         var modes = Row();
         modes.AddView(EditorButton("AuthoringContent", () => SwitchEditor("content")));
         modes.AddView(EditorButton("AuthoringAssistant", () => SwitchEditor("assistant")));
@@ -120,7 +124,6 @@ public sealed partial class MainActivity
         {
             case "manifest": BuildManifest(panel); break;
             case "assistant": BuildAssistant(panel); break;
-            case "provider": BuildProviders(panel); break;
             default: BuildContent(panel); break;
         }
         SetContentView(root);
@@ -130,13 +133,35 @@ public sealed partial class MainActivity
 
     private void ShowEditorProviders()
     {
+        if (_providerPanel is not null || _destroyed) return;
         if (_editorJob is not null)
         {
             _showEditorProviderAfterRequest = true;
-            _editorJob.Cancel();
+            EditorStatus(UiText.Get("AuthoringProviderQueued"));
             return;
         }
-        _ = RunEditorAsync(() => { SwitchEditor("provider"); return Task.CompletedTask; });
+
+        _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
+        var container = Column();
+        container.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        var status = _providerNotice = Label("", 14, color: Muted);
+        status.AccessibilityLiveRegion = AccessibilityLiveRegion.Polite;
+        var panel = _providerPanel = Column();
+        container.AddView(status);
+        container.AddView(panel);
+        var scroll = new ScrollView(this);
+        scroll.AddView(container);
+        var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringProviderAccess"))!
+            .SetView(scroll)!.SetNegativeButton(UiText.Get("Close"), (_, _) => { })!.Create()!;
+        BuildProviders(panel, dialog.Dismiss);
+        dialog.DismissEvent += (_, _) =>
+        {
+            _providerPanel = null;
+            _providerNotice = null;
+            _editorJob?.Cancel();
+            if (_editorSend is { } send) send.Enabled = _editorConnection?.Provider is not null;
+        };
+        dialog.Show();
     }
 
     private void BuildContent(LinearLayout panel)
@@ -246,6 +271,7 @@ public sealed partial class MainActivity
             EditorStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady"));
         });
         send.Enabled = connection.Provider is not null;
+        _editorSend = send;
         panel.AddView(send);
     }
 
@@ -282,7 +308,7 @@ public sealed partial class MainActivity
         });
     }
 
-    private void BuildProviders(LinearLayout panel)
+    private void BuildProviders(LinearLayout panel, Action close)
     {
         var connection = _editorConnection!;
         var options = AuthoringProviderSession.Services;
@@ -333,7 +359,7 @@ public sealed partial class MainActivity
             if (connect)
             {
                 key.Text = "";
-                RenderEditor("assistant");
+                close();
                 return;
             }
             SetEditorItems(model, [UiText.Get("AuthoringAutomatic"), .. models.Select(item => item.Label)]);
@@ -441,6 +467,7 @@ public sealed partial class MainActivity
         if (!await CanDiscardEditorAsync("Close")) return;
         _editor = null;
         _editorContent = null;
+        _editorSend = null;
         _editorReader = null;
         UnregisterEditorBack();
         BuildShell();
@@ -477,7 +504,7 @@ public sealed partial class MainActivity
         _editorJob = pending;
         if (_editorCancel is not null) _editorCancel.Visibility = ViewStates.Visible;
         var controls = new List<View>();
-        if (_editorContent is { } content) DisableChildren(content, controls);
+        if ((_providerPanel ?? _editorContent) is { } content) DisableChildren(content, controls);
         try { await action(); }
         catch (OperationCanceledException) { EditorStatus(UiText.Get("AuthoringSendCancelled")); }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or
@@ -493,7 +520,7 @@ public sealed partial class MainActivity
             if (_showEditorProviderAfterRequest)
             {
                 _showEditorProviderAfterRequest = false;
-                if (!_destroyed && _editor is not null) ShowEditorProviders();
+                if (!_destroyed) ShowEditorProviders();
             }
         }
     }
@@ -510,7 +537,7 @@ public sealed partial class MainActivity
 
     private void EditorStatus(string value)
     {
-        if (!_destroyed && _editorNotice is not null) _editorNotice.Text = value;
+        if (!_destroyed && (_providerNotice ?? _editorNotice) is { } notice) notice.Text = value;
     }
 
     private EditText EditField(LinearLayout panel, string label, string text, bool multiline = false, bool secret = false)

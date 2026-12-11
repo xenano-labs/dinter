@@ -642,6 +642,8 @@
     <value>Supported files</value>
   </data>
   <data name="AuthoringChangeProvider" xml:space="preserve"><value>Change provider</value></data>
+  <data name="AuthoringProviderAccess" xml:space="preserve"><value>AI provider</value></data>
+  <data name="AuthoringProviderQueued" xml:space="preserve"><value>Provider settings will open when the current operation finishes.</value></data>
   <data name="AuthoringAllFiles" xml:space="preserve"><value>All files</value></data>
   <data name="AuthoringAttachImages" xml:space="preserve"><value>Attach images</value></data>
   <data name="AuthoringImageFiles" xml:space="preserve"><value>PNG and JPEG images</value></data>

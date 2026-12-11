@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Documentos;
+using static Dinter.Portable.EditorControls;
 
 namespace Dinter.Portable;
 
@@ -34,7 +35,8 @@ internal sealed class EditorView : UserControl, IDisposable
     private int _blockIndex;
     private string _prompt = "";
     private bool _shareImages;
-    private bool _showProviderAfterRequest;
+    private Action? _openProviderAfterRequest;
+    private string _mode = "content";
 
     public EditorView(AuthoringProviderSession connection, Func<ReaderView> reader, Func<string, Task<bool>>? export,
         PublishedDocument? publication, Action close)
@@ -50,18 +52,6 @@ internal sealed class EditorView : UserControl, IDisposable
         }));
         _actions.Children.Add(Button("AuthoringOpen", OpenAsync));
         _actions.Children.Add(Button("AuthoringSave", SaveAsync, primary: true));
-        var provider = new Button { Content = UiText.Get("AuthoringChangeProvider"), HorizontalAlignment = HorizontalAlignment.Left };
-        provider.Classes.Add("reader");
-        provider.Click += (_, _) =>
-        {
-            if (_pending is not null)
-            {
-                _showProviderAfterRequest = true;
-                _pending.Cancel();
-                return;
-            }
-            ShowProviders();
-        };
         _modes.Children.Add(Button("AuthoringContent", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
@@ -70,7 +60,7 @@ internal sealed class EditorView : UserControl, IDisposable
         var chrome = new StackPanel
         {
             Margin = new Thickness(12, 8), Spacing = 4,
-            Children = { provider, _actions, _modes, _status, cancel }
+            Children = { _actions, _modes, _status, cancel }
         };
         cancel.IsVisible = false;
         CancelButton = cancel;
@@ -80,10 +70,19 @@ internal sealed class EditorView : UserControl, IDisposable
     }
 
     private Button CancelButton { get; }
-    private void ShowProviders()
+    internal void OpenProviderSettingsWhenIdle(Action open)
     {
-        try { Show("provider"); }
-        catch (Exception error) when (IsEditorError(error)) { _status.Text = error.Message; }
+        if (_pending is null) open();
+        else
+        {
+            _openProviderAfterRequest = open;
+            _status.Text = UiText.Get("AuthoringProviderQueued");
+        }
+    }
+
+    internal void RefreshProvider()
+    {
+        if (_mode == "assistant") Render(_mode);
     }
 
     private void Show(string mode)
@@ -94,6 +93,7 @@ internal sealed class EditorView : UserControl, IDisposable
 
     private void Render(string mode)
     {
+        _mode = mode;
         _commit = null;
         _preview?.Dispose();
         _preview = null;
@@ -108,7 +108,6 @@ internal sealed class EditorView : UserControl, IDisposable
         {
             "manifest" => Manifest(),
             "assistant" => Assistant(),
-            "provider" => Providers(),
             _ => EditContent()
         };
         _body.Content = new ScrollViewer
@@ -245,73 +244,6 @@ internal sealed class EditorView : UserControl, IDisposable
             }) } };
             panel.Children.Add(row);
         }
-        return panel;
-    }
-
-    private StackPanel Providers()
-    {
-        var panel = Form();
-        var options = AuthoringProviderSession.Services;
-        int selected = Math.Max(0, Array.IndexOf(options.ToArray(), _connection.Service));
-        var provider = Select(panel, "AuthoringProviderLabel", options.Select(item => item.Name).ToArray(), selected);
-        var endpointGroup = Form();
-        var endpoint = Field(endpointGroup, "AuthoringEndpointLabel", _connection.Endpoint);
-        endpointGroup.Children.Add(Label(UiText.Get("AuthoringSecureEndpoint")));
-        panel.Children.Add(endpointGroup);
-        var keyGroup = Form();
-        var key = Field(keyGroup, "AuthoringApiKeyLabel", "");
-        key.PasswordChar = '●';
-        keyGroup.Children.Add(Label(UiText.Get("AuthoringKeyStoreHint")));
-        panel.Children.Add(keyGroup);
-        var model = Select(panel, "AuthoringModelLabel", [UiText.Get("AuthoringAutomatic")], 0);
-        IReadOnlyList<AuthoringModel> models = [];
-        void ResetModels()
-        {
-            models = [];
-            model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") };
-            model.SelectedIndex = 0;
-        }
-        void Update()
-        {
-            bool cloud = options[provider.SelectedIndex].Cloud is not null;
-            endpointGroup.IsVisible = !cloud;
-            keyGroup.IsVisible = cloud;
-            key.Text = "";
-            ResetModels();
-        }
-        provider.SelectionChanged += (_, _) => Update();
-        endpoint.TextChanged += (_, _) => ResetModels();
-        key.TextChanged += (_, _) => ResetModels();
-        Update();
-
-        async Task Configure(bool connect)
-        {
-            string requested = model.SelectedIndex > 0 ? models[model.SelectedIndex - 1].Id : "";
-            _pending!.CancelAfter(TimeSpan.FromMinutes(3));
-            _status.Text = UiText.Get(connect ? "AuthoringConnecting" : "AuthoringLoadingModels");
-            models = await _connection.ConfigureAsync(options[provider.SelectedIndex], endpoint.Text?.Trim() ?? "",
-                key.Text?.Trim() ?? "", requested, connect, _pending.Token);
-            if (connect)
-            {
-                key.Text = "";
-                Render("assistant");
-                _status.Text = UiText.Format("AuthoringConnected", _connection.Service!.Name, _connection.Model!);
-                return;
-            }
-            model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") }.Concat(models.Select(item => item.Label)).ToArray();
-            model.SelectedIndex = Array.FindIndex(models.ToArray(), item => item.Id == requested) + 1;
-            _status.Text = UiText.Format("AuthoringModelsLoaded", models.Count);
-        }
-        var tools = new WrapPanel();
-        tools.Children.Add(Button("AuthoringLoadModels", () => Configure(false)));
-        tools.Children.Add(Button("AuthoringConnectButton", () => Configure(true), primary: true));
-        keyGroup.Children.Add(Button("AuthoringForgetKey", async () =>
-        {
-            await _connection.ForgetAsync(options[provider.SelectedIndex].Cloud!.Value, _pending!.Token);
-            key.Text = "";
-            _status.Text = UiText.Get("AuthoringDisconnected");
-        }));
-        panel.Children.Add(tools);
         return panel;
     }
 
@@ -499,41 +431,15 @@ internal sealed class EditorView : UserControl, IDisposable
             if (button is not null) button.IsEnabled = true;
             _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = true;
             CancelButton.IsVisible = false;
-            if (_showProviderAfterRequest)
-            {
-                _showProviderAfterRequest = false;
-                if (!_lifetime.IsCancellationRequested) ShowProviders();
-            }
+            var open = _openProviderAfterRequest;
+            _openProviderAfterRequest = null;
+            if (!_lifetime.IsCancellationRequested) open?.Invoke();
         }
     }
 
     internal static bool IsEditorError(Exception error) => error is IOException or InvalidDataException or InvalidOperationException or
         UnauthorizedAccessException or ArgumentException or System.Net.Http.HttpRequestException or
         System.Text.Json.JsonException or KeyNotFoundException;
-
-    private static StackPanel Form() => new() { Spacing = 8, MaxWidth = 850, Margin = new Thickness(16) };
-    private static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
-    private static TextBox Field(Panel panel, string label, string value, bool multiline = false)
-    {
-        string caption = UiText.Get(label).TrimStart('_');
-        panel.Children.Add(Label(caption));
-        var box = new TextBox { Text = value, AcceptsReturn = multiline,
-            TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap, MinHeight = multiline ? 110 : 36,
-            MaxHeight = multiline ? 520 : double.PositiveInfinity };
-        AutomationProperties.SetName(box, caption);
-        panel.Children.Add(box);
-        return box;
-    }
-
-    private static ComboBox Select(Panel panel, string label, string[] items, int selected)
-    {
-        string caption = UiText.Get(label).TrimStart('_');
-        panel.Children.Add(Label(caption));
-        var box = new ComboBox { ItemsSource = items, SelectedIndex = selected, HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetName(box, caption);
-        panel.Children.Add(box);
-        return box;
-    }
 
     public void Dispose()
     {
@@ -550,11 +456,6 @@ internal sealed class EditorView : UserControl, IDisposable
         fields[0].Text = "Dinter editor verification";
         fields[2].Text = "Edited in the installed application";
         Commit();
-        Render("provider");
-        var providerSelectors = EditorPanel().Children.OfType<ComboBox>().ToArray();
-        if (providerSelectors.Length != 2 || providerSelectors[0].ItemCount != 4 ||
-            providerSelectors[1].SelectedIndex != 0)
-            throw new InvalidOperationException("The provider and automatic model selectors are missing.");
         Render("preview");
         if (_preview?.Publication?.Definition.Title != "Dinter editor verification")
             throw new InvalidOperationException("The preview did not use the edited publication.");

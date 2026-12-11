@@ -1,3 +1,8 @@
+# Dinter 2.1.1 · Preview
+
+- **Español.** La barra de Dinter incluye **Proveedor de IA** en la lectura y la edición. Si hay una consulta en curso, la configuración se abre al terminar la respuesta.
+- **English.** The Dinter toolbar includes **AI provider** while reading and editing. If an AI request is in progress, provider settings open after the response finishes.
+
 # Dinter 2.1.0 · Preview
 
 ## Español

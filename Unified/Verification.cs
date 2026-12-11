@@ -194,21 +194,31 @@ internal static class Verification
             dialog.ApiKey.Password.Length == 0, "El diálogo de nube mantiene la clave oculta al abrirse");
         Capture((FrameworkElement)dialog.Content, folder, "proveedores-api-es", 504, 455);
         dialog.Close();
-        using var reader = new DocumentView(connection);
-        Require(Equals(reader.EditButton.Content, "Conectar IA") && reader.TryOpen(sample), "Lectura normal sin proveedor");
+        int settingsOpened = 0;
+        Action? configure = null;
+        var workspace = new MainWindow(connection, _ =>
+        {
+            settingsOpened++;
+            configure?.Invoke();
+            return configure is not null;
+        });
+        var tabs = (TabControl)workspace.Content;
+        Capture(tabs, folder, "proveedor-pestana-vacia");
+        var providerButton = workspace.ProviderButton;
+        Require(providerButton.IsEnabled && providerButton.Visibility == Visibility.Visible &&
+            Equals(providerButton.Content, "Proveedor de IA"), "La pestaña vacía muestra el acceso al proveedor desde el inicio");
+        providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
+        Require(settingsOpened == 1 && workspace.DocumentCount == 1 && connection.Provider is null,
+            "El acceso de la barra abre la configuración sin crear una pestaña de editor");
+        Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.IsEnabled, "El lector conserva el acceso al proveedor");
         var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");
         var provider = new AuthoringStub();
         try { await connection.ConnectAsync(choice, new AuthoringStub(available: false), CancellationToken.None); }
         catch (HttpRequestException) { }
-        Require(connection.Provider is null && Equals(reader.EditButton.Content, "Conectar IA"),
+        Require(connection.Provider is null && workspace.ProviderButton.IsEnabled,
             "Una conexión fallida conserva el lector");
         await connection.ConnectAsync(choice, provider, CancellationToken.None);
-        Require(Equals(reader.EditButton.Content, "Editor con IA"), "La conexión habilita la autoría");
-
-        var workspace = new MainWindow(connection);
-        Require(await workspace.OpenDocumentAsync(html), "Abrir HTML en el lector del espacio de trabajo");
         var source = workspace.ActiveView;
-        var tabs = (TabControl)workspace.Content;
         source.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, source.EditButton));
         Require(tabs.Items.Count == 2 && tabs.SelectedContent is AuthoringView &&
             ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "Editor con IA abre una pestaña en la misma ventana");
@@ -225,7 +235,7 @@ internal static class Verification
         string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(folder, "instrucciones.docx"));
         await editor.AddAttachmentsAsync([image], imagesOnly: true);
         await editor.AddAttachmentsAsync([pdf, word], imagesOnly: false);
-        Require(editor.Attachments.Items.Count == 3 && editor.ChangeProvider.IsEnabled,
+        Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled,
             "El editor adjunta PDF y Word y muestra el cambio de proveedor");
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
             "Importación de HTML prepara la primera consulta");
@@ -243,24 +253,31 @@ internal static class Verification
         editor.Prompt.Text = "Consulta en curso";
         int chatMessages = editor.ChatMessages.Children.Count;
         var pending = editor.SendAsync();
-        Require(editor.ChangeProvider.IsEnabled && previousTurn.CanBeCanceled && !pending.IsCompleted,
-            "Cambiar proveedor sigue activo mientras se genera una respuesta");
+        Require(workspace.ProviderButton.IsEnabled && previousTurn.CanBeCanceled && !pending.IsCompleted,
+            "El acceso al proveedor sigue visible mientras se genera una respuesta");
         var next = new TurnStub((turn, _) =>
         {
-            Require(turn.History.Count == 0 && turn.Message == "Consulta en curso" &&
+            Require(turn.History.Count == 0 && turn.Message == "Consulta siguiente" &&
                 turn.Context.GetProperty("draft").GetProperty("title").GetString() == "Guía de mantenimiento solar" &&
                 turn.Context.GetProperty("files").GetArrayLength() == 3,
                 "La consulta usa el nuevo proveedor con el borrador y los adjuntos conservados");
             return Task.FromResult(new AuthoringReply("Respuesta del nuevo proveedor.", null));
         });
-        await connection.ConnectAsync(new("OpenAI", "", "prueba-api", CloudAuthoringService.OpenAI),
-            next, CancellationToken.None);
-        delayed.SetResult(new("Respuesta descartada.", null));
+        configure = () => connection.ConnectAsync(new("OpenAI", "", "prueba-api", CloudAuthoringService.OpenAI),
+            next, CancellationToken.None).GetAwaiter().GetResult();
+        workspace.SwitchTab(-1);
+        var changing = workspace.ShowProviderSettingsAsync();
+        Require(settingsOpened == 1 && !changing.IsCompleted && !previousTurn.IsCancellationRequested &&
+            ReferenceEquals(workspace.ActiveView, source),
+            "Pedir el cambio desde el lector espera a que el editor termine la consulta");
+        delayed.SetResult(new("Respuesta del proveedor anterior.", null));
         await pending;
-        Require(previousTurn.IsCancellationRequested && editor.Prompt.Text == "Consulta en curso" &&
-            editor.ChatMessages.Children.Count == chatMessages &&
-            editor.ChangeProvider.IsEnabled && editor.ProviderLabel.Text.Contains("OpenAI", StringComparison.Ordinal),
-            "El cambio cancela la respuesta anterior y deja el mensaje listo para reenviar");
+        Require(await changing && settingsOpened == 2 && !previousTurn.IsCancellationRequested &&
+            editor.Prompt.Text.Length == 0 && editor.ChatMessages.Children.Count == chatMessages + 2 &&
+            editor.ProviderLabel.Text.Contains("OpenAI", StringComparison.Ordinal),
+            "La respuesta queda en el chat y el cambio se aplica después");
+        workspace.SwitchTab(1);
+        editor.Prompt.Text = "Consulta siguiente";
         await editor.SendAsync();
         Require(editor.Prompt.Text.Length == 0, "El nuevo proveedor responde en la misma pestaña");
         editor.Modes.SelectedItem = editor.ManifestMode;
@@ -313,8 +330,7 @@ internal static class Verification
         workspace.CloseActiveTab();
         Require(tabs.Items.Count == 3 && ReferenceEquals(workspace.ActiveView, savedReader), "Cerrar la pestaña devuelve el foco al lector");
         connection.Invalidate(next);
-        Require(!editor.Send.IsEnabled && editor.ChangeProvider.IsEnabled && editor.SaveDraft.IsEnabled &&
-            Equals(reader.EditButton.Content, "Conectar IA"),
+        Require(!editor.Send.IsEnabled && workspace.ProviderButton.IsEnabled && editor.SaveDraft.IsEnabled,
             "La desconexión conserva el guardado y devuelve el lector a su estado inicial");
         workspace.Close();
     }

@@ -1,6 +1,6 @@
 # Dinter para iOS
 
-Editor y lector de archivos `.dint` para iPhone y iPad. Abre un documento desde Archivos o crea uno con **Editor con IA**. Pulsa **Conectar IA** dentro del editor para elegir un proveedor. Dinter guarda las claves en el llavero del dispositivo y exporta el documento mediante el selector de Archivos de iOS.
+Editor y lector de archivos `.dint` para iPhone y iPad. Abre un documento desde Archivos o crea uno con **Editor con IA**. Pulsa **Proveedor de IA** en la barra superior para elegir o cambiar de proveedor. Dinter guarda las claves en el llavero del dispositivo y exporta el documento mediante el selector de Archivos de iOS.
 
 ## Compilar en un Mac
 

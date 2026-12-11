@@ -137,6 +137,7 @@ public sealed partial class MainActivity : Activity
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
         tabs.AddView(Action(UiText.Get(_editorPreview is null ? "AuthoringEditor" : "AuthoringBackToEditor"), ShowEditor));
         root.AddView(tabs);
+        root.AddView(Action(UiText.Get("AuthoringProviderAccess"), ShowEditorProviders));
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
         root.AddView(divider, -1, Dp(1));

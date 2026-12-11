@@ -15,52 +15,45 @@ public sealed partial class MainActivity
         chrome.SetBackgroundColor(Color(Surface));
         var bar = Row();
         bar.SetPadding(Dp(4), 0, Dp(4), 0);
-        var back = EditorIcon("‹", mode == "preview" || mode == "content" && _editorInspect ? "Back" : "Close", HandleEditorBack);
+        var back = EditorIcon("‹", mode == "assistant" ? "Close" : "Back", HandleEditorBack);
         bar.AddView(back, Dp(48), -2);
-        var heading = Label(UiText.Get("AuthoringMobileEditor"), 17, true);
+        string title = mode switch
+        {
+            "preview" => "AuthoringPreview",
+            "content" => "AuthoringContent",
+            "manifest" => "AuthoringManifest",
+            _ => "AuthoringMobileEditor"
+        };
+        var heading = Label(UiText.Get(title), 17, true);
         heading.SetSingleLine();
         heading.Ellipsize = TextUtils.TruncateAt.End;
         bar.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1) { MarginStart = Dp(8) });
         var provider = EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowEditorProviders, 14);
         bar.AddView(provider, Dp(48), -2);
-        var save = Action(UiText.Get("AuthoringMobileSave"), () => _ = RunEditorAsync(SaveEditorFileAsync), gold: true);
-        StyleEditorAction(save, gold: true);
-        save.ContentDescription = UiText.Get("AuthoringSave");
-        save.Enabled = _editor!.HasDocument || mode == "manifest";
-        bar.AddView(save, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(4) });
-        var more = EditorMenu("⋮", "AuthoringMobileMore", ["AuthoringOpen", "AuthoringManifest"], index =>
-            index == 0 ? OpenEditorFileAsync() : SelectEditorMode("manifest"));
+        bool hasDocument = _editor!.HasDocument;
+        if (hasDocument)
+        {
+            var save = Action(UiText.Get("AuthoringMobileSave"), () => _ = RunEditorAsync(SaveEditorFileAsync));
+            StyleEditorAction(save, gold: true);
+            save.ContentDescription = UiText.Get("AuthoringSave");
+            bar.AddView(save, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(4) });
+            _editorControls.Add(save);
+        }
+        string[] options = hasDocument ? ["AuthoringOpen", "AuthoringContent", "AuthoringManifest"] : ["AuthoringOpen"];
+        var more = EditorMenu("⋮", "AuthoringMobileMore", options, index => index switch
+        {
+            1 => SelectEditorMode("content"),
+            2 => SelectEditorMode("manifest"),
+            _ => OpenEditorFileAsync()
+        });
         more.TextSize = 22;
         bar.AddView(more, Dp(48), -2);
         chrome.AddView(bar);
-        _editorControls.AddRange([back, save, more]);
-
-        var modes = Row();
-        modes.SetPadding(Dp(8), 0, Dp(8), 0);
-        AddMode("assistant", "AuthoringAssistantName");
-        AddMode("content", "AuthoringContent");
-        AddMode("preview", "AuthoringPreview");
-        chrome.AddView(modes);
+        _editorControls.AddRange([back, more]);
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
         chrome.AddView(divider, -1, Dp(1));
         return chrome;
-
-        void AddMode(string value, string label)
-        {
-            var tab = TabAction(UiText.Get(label), () => _ = RunEditorAsync(() => SelectEditorMode(value)));
-            tab.Selected = value == mode;
-            tab.TextSize = 13;
-            tab.SetTextColor(Color(tab.Selected ? Accent : Muted));
-            tab.SetPaddingRelative(Dp(3), Dp(3), Dp(3), Dp(3));
-            var slot = Column();
-            slot.AddView(tab, -1, -2);
-            var indicator = new View(this);
-            indicator.SetBackgroundColor(Color(tab.Selected ? Accent : Surface));
-            slot.AddView(indicator, new LinearLayout.LayoutParams(-1, Dp(2)) { MarginStart = Dp(8), MarginEnd = Dp(8) });
-            modes.AddView(slot, new LinearLayout.LayoutParams(0, -2, 1));
-            _editorControls.Add(tab);
-        }
     }
 
     private void StyleEditorAction(Button button, bool primary = false, bool gold = false)

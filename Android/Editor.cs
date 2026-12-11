@@ -32,7 +32,6 @@ public sealed partial class MainActivity
     private int _editorBlock = -1;
     private bool _editorInspect;
     private string _editorPrompt = "";
-    private bool _editorResultReady;
     private bool _editorImages;
     private EditorBack? _editorBack;
 
@@ -44,7 +43,6 @@ public sealed partial class MainActivity
         if (_publication is { } publication) _editor.Open(publication);
         _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
         _editorPrompt = "";
-        _editorResultReady = false;
         _editorPage = null;
         _expandedEditorPage = null;
         _editorBlock = -1;
@@ -55,7 +53,7 @@ public sealed partial class MainActivity
             _editorBack = new EditorBack(HandleEditorBack);
             OnBackInvokedDispatcher?.RegisterOnBackInvokedCallback(0, _editorBack);
         }
-        RenderEditor(_publication is null ? "assistant" : "content");
+        RenderEditor("assistant");
     }
 
     public override void OnBackPressed()
@@ -71,10 +69,12 @@ public sealed partial class MainActivity
         if (_editorPreview is not null)
         {
             if (_history.Count > 0) Return();
-            else SwitchEditor("content");
+            else SwitchEditor("assistant");
         }
         else if (_editorJob is null && _editorMode == "content" && _editorInspect)
             _ = RunEditorAsync(() => { ShowEditorStructure(); return Task.CompletedTask; });
+        else if (_editorJob is null && _editorMode != "assistant")
+            _ = RunEditorAsync(() => SelectEditorMode("assistant"));
         else _ = RunEditorAsync(CloseEditorAsync);
     }
 
@@ -117,13 +117,9 @@ public sealed partial class MainActivity
         {
             case "assistant": BuildAssistant(panel); break;
             case "manifest": BuildManifest(panel); break;
-            case "preview" when _editorPreview is not null:
+            case "preview":
                 BuildReaderSurface(panel);
                 RenderActive();
-                break;
-            case "preview":
-                panel.SetPadding(Dp(14), Dp(14), Dp(14), 0);
-                AddEmptyEditor(panel);
                 break;
             default:
                 var scroll = new ScrollView(this) { FillViewport = true };
@@ -140,9 +136,9 @@ public sealed partial class MainActivity
 
     private void SwitchEditor(string mode)
     {
-        if (mode == _editorMode) return;
+        if (mode == _editorMode || mode != "assistant" && !_editor!.HasDocument) return;
         _editorCommit?.Invoke();
-        if (mode == "preview" && _editor!.HasDocument)
+        if (mode == "preview")
         {
             var publication = _editor!.Preview();
             _active = _editorPreview = new ReaderTab
@@ -193,12 +189,6 @@ public sealed partial class MainActivity
     private void BuildContent(LinearLayout panel)
     {
         var draft = _editor!;
-        if (!draft.HasDocument)
-        {
-            AddEmptyEditor(panel);
-            return;
-        }
-
         var document = draft.Document;
         var page = document.Pages.FirstOrDefault(item => item.Id == _editorPage);
         var blocks = page is null ? [] : AuthoringEditorSession.BlocksForEditing(page).ToArray();
@@ -260,11 +250,6 @@ public sealed partial class MainActivity
                 RenderEditor("content");
             }), -2, -2);
         }
-    }
-
-    private void AddEmptyEditor(LinearLayout panel)
-    {
-        panel.AddView(Label(UiText.Get("AuthoringMobileNoDraft"), 15, color: Muted));
     }
 
     private void BuildEditorStructure(LinearLayout panel, Document document)
@@ -420,7 +405,7 @@ public sealed partial class MainActivity
 
     private void BuildManifest(LinearLayout panel)
     {
-        string original = _editor!.HasDocument ? AuthoringDraft.Manifest(_editor.Document) : "";
+        string original = AuthoringDraft.Manifest(_editor!.Document);
         var manifest = EditField(panel, "AuthoringManifest", original, multiline: true);
         panel.SetPadding(Dp(16), Dp(16), Dp(16), Dp(12));
         manifest.SetMinLines(1);
@@ -453,7 +438,7 @@ public sealed partial class MainActivity
         if (connection.Provider is not null)
             thread.AddView(Label(UiText.Format("AuthoringConnected", connection.Service!.Name, connection.Model!), 13, true, Muted));
         var welcome = Column();
-        if (draft.History.Count == 0)
+        if (draft.History.Count == 0 && !draft.HasDocument)
         {
             welcome.AddView(Label(UiText.Get("AuthoringMobileChatWelcome"), 18, true));
             if (connection.Provider is null)
@@ -466,7 +451,7 @@ public sealed partial class MainActivity
         }
         foreach (var message in draft.History)
             AddMessage(message.Role == "user", message.Content);
-        if (_editorResultReady)
+        if (draft.HasDocument)
         {
             var result = EditorButton("AuthoringMobileViewResult", () => SwitchEditor("preview"));
             StyleEditorAction(result, primary: true);
@@ -571,7 +556,6 @@ public sealed partial class MainActivity
                 _editorPrompt = "";
                 if (reply.Document is not null)
                 {
-                    _editorResultReady = true;
                     _editorPage = _expandedEditorPage = null;
                     _editorBlock = -1;
                     _editorInspect = false;
@@ -743,8 +727,7 @@ public sealed partial class MainActivity
         _editorBlock = -1;
         _editorInspect = false;
         _editorPrompt = _editor!.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
-        _editorResultReady = false;
-        RenderEditor("content");
+        RenderEditor("assistant");
         EditorStatus(_editor.HasHtmlSource ? UiText.Format("AuthoringImported", EditorFileName(uri)) : UiText.Get("AuthoringOpened"));
     }
 

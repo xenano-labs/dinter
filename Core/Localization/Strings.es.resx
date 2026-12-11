@@ -813,5 +813,4 @@
   <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Adjuntos ({0})</value></data>
   <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="AuthoringMobileViewResult" xml:space="preserve"><value>Ver resultado</value></data>
-  <data name="AuthoringMobileNoDraft" xml:space="preserve"><value>El documento aparecerá aquí cuando lo crees en el asistente.</value></data>
 </root>

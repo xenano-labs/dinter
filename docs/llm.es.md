@@ -23,7 +23,7 @@ Al pulsar **Enviar**, Dinter comparte con el proveedor elegido la petición, la 
 
 ### Reutiliza contenido HTML
 
-Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** para usar la petición de conversión prellenada. Los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. Si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos, el editor conserva el borrador importado. Puedes guardarlo o pedir un cambio más concreto. [Ejemplo de importación HTML](../Examples/authoring/guia.html)
+Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** para usar la petición de conversión prellenada. Los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. Si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos, el editor conserva el borrador importado. Puedes guardarlo o pedir un cambio más concreto. [Descargar el ejemplo HTML](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
 
 ## Crea un .dint con un asistente externo
 

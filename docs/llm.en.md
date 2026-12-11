@@ -23,7 +23,7 @@ When you select **Send**, Dinter passes your request, the built-in skill, the sc
 
 ### Reuse existing HTML
 
-If you already have content in HTML, open it in the editor and select **Send** to use the prefilled conversion request. Links to supported headings and sections become links to Dinter pages. If the response drops pages, internal or external link destinations, or resources, the editor keeps the imported draft. You can save it or request a more specific change. [HTML import example](../Examples/authoring/guia.html)
+If you already have content in HTML, open it in the editor and select **Send** to use the prefilled conversion request. Links to supported headings and sections become links to Dinter pages. If the response drops pages, internal or external link destinations, or resources, the editor keeps the imported draft. You can save it or request a more specific change. [Download the Spanish HTML sample](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
 
 ## Create a .dint with an external assistant
 

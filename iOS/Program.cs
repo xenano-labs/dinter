@@ -15,52 +15,79 @@ namespace Dinter.Mobile;
 internal static class Program
 {
     internal static bool VerifyEditor { get; private set; }
+    internal static string Documents => NSFileManager.DefaultManager
+        .GetUrls(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomain.User).First().Path!;
+
     private static void Main(string[] args)
     {
-        VerifyEditor = args.Contains("--verify-editor", StringComparer.Ordinal);
+        VerifyEditor = args.Contains("--verify-editor", StringComparer.Ordinal) ||
+            Environment.GetEnvironmentVariable("DINTER_VERIFY_EDITOR") == "1";
+        WriteVerificationLog("Managed entry point reached.");
         if (NSBundle.MainBundle.PreferredLocalizations.FirstOrDefault() is { } language)
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
         UIApplication.Main(args, null, typeof(AppDelegate));
     }
+
+    internal static void WriteVerificationLog(string message)
+    {
+        if (!VerifyEditor) return;
+        Directory.CreateDirectory(Documents);
+        File.AppendAllText(Path.Combine(Documents, "Dinter-editor-verification.log"), message + Environment.NewLine);
+    }
 }
 
-[Register(nameof(AppDelegate))]
-public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
+[Register("DinterAppDelegate")]
+public sealed class AppDelegate : UIResponder, IUIApplicationDelegate, IAvaloniaAppDelegate
 {
+    private IosReaderApp? _reader;
     public event EventHandler<ActivatedEventArgs>? Activated;
     public event EventHandler<ActivatedEventArgs>? Deactivated;
 
-    public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
+    [Export("application:didFinishLaunchingWithOptions:")]
+    public bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
-        AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
-        if (Program.VerifyEditor) Console.WriteLine("Avalonia initialization complete.");
+        InitializeReader();
         return true;
     }
 
-    public override UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session,
-        UISceneConnectionOptions options) => new("Dinter", session.Role)
+    internal IosReaderApp InitializeReader()
     {
-        SceneType = typeof(UIWindowScene),
-        DelegateType = typeof(DinterSceneDelegate)
-    };
+        if (_reader is not null) return _reader;
+        Program.WriteVerificationLog("Initializing Avalonia.");
+        var builder = AppBuilder.Configure<IosReaderApp>().UseiOS(this).SetupWithoutStarting();
+        _reader = (IosReaderApp)builder.Instance!;
+        Program.WriteVerificationLog("Avalonia initialized.");
+        return _reader;
+    }
+
+    [Export("application:configurationForConnectingSceneSession:options:")]
+    public UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session,
+        UISceneConnectionOptions options)
+    {
+        Program.WriteVerificationLog("Configuring the window scene.");
+        return new UISceneConfiguration(null, session.Role) { DelegateType = typeof(DinterSceneDelegate) };
+    }
 
     internal void OnForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
     internal void OnBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
 }
 
 [Register(nameof(DinterSceneDelegate))]
-public sealed class DinterSceneDelegate : UIWindowSceneDelegate
+public sealed class DinterSceneDelegate : UIResponder, IUIWindowSceneDelegate
 {
     private AvaloniaView? _view;
     private static AppDelegate? App => UIApplication.SharedApplication.Delegate as AppDelegate;
 
-    public override UIWindow? Window { get; set; }
+    [Export("window")]
+    public UIWindow? Window { get; set; }
 
-    public override void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
+    [Export("scene:willConnectToSession:options:")]
+    public void WillConnect(UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
-        if (scene is not UIWindowScene windowScene || Application.Current is not IosReaderApp { MainView: { } content } reader)
+        Program.WriteVerificationLog("UIKit connected the scene.");
+        if (scene is not UIWindowScene windowScene || App?.InitializeReader() is not { MainView: { } content } reader)
         {
-            if (Program.VerifyEditor) Console.Error.WriteLine("Dinter's workspace was unavailable when UIKit connected the scene.");
+            Program.WriteVerificationLog("The Avalonia workspace is unavailable.");
             return;
         }
         var view = new AvaloniaView { Content = content };
@@ -71,19 +98,23 @@ public sealed class DinterSceneDelegate : UIWindowSceneDelegate
         Window.MakeKeyAndVisible();
         if (Program.VerifyEditor)
         {
-            Console.WriteLine("UIKit connected Dinter's window.");
+            Program.WriteVerificationLog("Dinter's window is visible.");
             UIApplication.SharedApplication.BeginInvokeOnMainThread(reader.VerifyEditorInSimulator);
         }
         _ = OpenDocumentsAsync(connectionOptions.UrlContexts);
     }
 
-    public override void OpenUrlContexts(UIScene scene, NSSet<UIOpenUrlContext> urlContexts) =>
+    [Export("scene:openURLContexts:")]
+    public void OpenUrlContexts(UIScene scene, NSSet<UIOpenUrlContext> urlContexts) =>
         _ = OpenDocumentsAsync(urlContexts);
 
-    public override void WillEnterForeground(UIScene scene) => App?.OnForeground();
-    public override void DidEnterBackground(UIScene scene) => App?.OnBackground();
+    [Export("sceneWillEnterForeground:")]
+    public void WillEnterForeground(UIScene scene) => App?.OnForeground();
+    [Export("sceneDidEnterBackground:")]
+    public void DidEnterBackground(UIScene scene) => App?.OnBackground();
 
-    public override void DidDisconnect(UIScene scene)
+    [Export("sceneDidDisconnect:")]
+    public void DidDisconnect(UIScene scene)
     {
         if (_view is not null)
         {
@@ -115,9 +146,16 @@ public sealed class IosReaderApp : ReaderApp
 
     internal void VerifyEditorInSimulator()
     {
-        string folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        Directory.CreateDirectory(folder);
-        VerifyEditor(Path.Combine(folder, "Dinter-editor-verification.dint"));
+        try
+        {
+            Program.WriteVerificationLog("Verifying the editor.");
+            VerifyEditor(Path.Combine(Program.Documents, "Dinter-editor-verification.dint"));
+            Program.WriteVerificationLog("The editor saved and reopened the document.");
+        }
+        catch (Exception error)
+        {
+            Program.WriteVerificationLog(error.ToString());
+        }
     }
 
     protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);

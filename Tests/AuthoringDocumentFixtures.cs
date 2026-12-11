@@ -13,6 +13,7 @@ using Word = DocumentFormat.OpenXml.Wordprocessing;
 internal static class AuthoringDocumentFixtures
 {
     public const string PdfText = "Inspection report from PDF";
+    public const string PdfLink = "https://www.iana.org/domains/reserved";
     public const string WordText = "Maintenance instructions from Word";
     public const string SheetText = "Pump, inspection";
     public const string SlideText = "Presentation checklist";
@@ -22,7 +23,17 @@ internal static class AuthoringDocumentFixtures
         var builder = new PdfDocumentBuilder();
         var page = builder.AddPage(PageSize.A4);
         if (includeText)
-            page.AddText(PdfText, 12, new PdfPoint(50, 700), builder.AddStandard14Font(Standard14Font.Helvetica));
+        {
+            var font = builder.AddStandard14Font(Standard14Font.Helvetica);
+            page.AddText(PdfText, 12, new PdfPoint(50, 700), font);
+            page.AddText("Company", 12, new PdfPoint(50, 650), font);
+            page.AddText("Premium", 12, new PdfPoint(240, 650), font);
+            page.AddText("First insurer", 12, new PdfPoint(50, 625), font);
+            page.AddText("1482.32", 12, new PdfPoint(240, 625), font);
+            page.AddText("Second insurer", 12, new PdfPoint(50, 600), font);
+            page.AddText("1701.40", 12, new PdfPoint(240, 600), font);
+            page.AddLink(PdfLink, new PdfRectangle(50, 698, 198, 713));
+        }
         File.WriteAllBytes(path, builder.Build());
         return path;
     }

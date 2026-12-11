@@ -14,7 +14,7 @@ namespace Documentos.Viewer;
 public partial class DocumentView : UserControl, IDisposable
 {
     private const int PageSize = 24;
-    private sealed record TableView(Block Model, Panel Rows, Button Compare, TextBlock PageLabel,
+    private sealed record TableView(Block Model, Grid Rows, Button Compare, TextBlock PageLabel,
         Button Previous, Button Next)
     {
         public int PageIndex { get; set; }
@@ -703,12 +703,21 @@ public partial class DocumentView : UserControl, IDisposable
             };
             body.Children.Add(sort);
         }
-        var rows = new StackPanel { MinWidth = Math.Max(530, fields.Count * 111 + (block.Compare ? 154 : 99)), Tag = block.Id };
+        var columns = TableLayout.Columns(fields, block.Compare);
+        var rows = new Grid { Tag = block.Id, Width = columns.Sum(column => column.MinimumWidth), ClipToBounds = true };
+        foreach (var column in columns)
+            rows.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = column.Weight > 0 ? new GridLength(column.Weight, GridUnitType.Star) : new GridLength(column.MinimumWidth),
+                MinWidth = column.MinimumWidth
+            });
         var scrolling = new ScrollViewer
         {
             Content = Card(rows, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
+        double minimumWidth = rows.Width;
+        scrolling.SizeChanged += (_, args) => rows.Width = Math.Max(minimumWidth, args.NewSize.Width - 2);
         body.Children.Add(scrolling);
         var pager = new WrapPanel { Margin = new Thickness(0, 7, 0, 0) };
         var label = Text("", 12, "Muted");
@@ -739,13 +748,11 @@ public partial class DocumentView : UserControl, IDisposable
         IReadOnlyList<VisibleRow> rows = _session!.Visible(table);
         IReadOnlyList<Field> columns = _session.Columns(table);
         view.Rows.Children.Clear();
-        Grid Header() => NewTableRow(columns.Count, table.Compare);
-        var headings = Header();
-        for (int i = 0; i < columns.Count; i++)
-            At(headings, Text(columns[i].Label, 12, "Muted", true), i);
-        if (table.Compare) At(headings, Text(UiText.Get("Compare"), 12, "Muted", true), columns.Count);
-        At(headings, Text(UiText.Get("Details"), 12, "Muted", true), headings.ColumnDefinitions.Count - 1);
-        view.Rows.Children.Add(new Border { Background = CssBrush(table.Style?.TableHeaderBackground) ?? BrushOf("Soft"), Child = headings });
+        view.Rows.RowDefinitions.Clear();
+        var layout = TableLayout.Columns(columns, table.Compare);
+        int header = AddTableRow(view.Rows, CssBrush(table.Style?.TableHeaderBackground) ?? BrushOf("Soft"));
+        for (int i = 0; i < layout.Length; i++)
+            AddTableCell(view.Rows, Text(layout[i].Heading, 12, "Muted", true), header, i);
         int lastPage = Math.Max(0, (rows.Count - 1) / PageSize);
         view.PageIndex = Math.Clamp(view.PageIndex, 0, lastPage);
         int start = view.PageIndex * PageSize;
@@ -756,10 +763,9 @@ public partial class DocumentView : UserControl, IDisposable
             pager.Visibility = lastPage == 0 ? Visibility.Collapsed : Visibility.Visible;
         foreach (VisibleRow row in rows.Skip(start).Take(PageSize))
         {
-            var visual = Header();
-            visual.Tag = row;
+            int rowIndex = AddTableRow(view.Rows, BrushOf("Paper"), row);
             for (int i = 0; i < columns.Count; i++)
-                At(visual, Text(ReaderSession.Display(row.Value(columns[i].Id), columns[i]), 13, "Ink", i == 0), i);
+                AddTableCell(view.Rows, Text(ReaderSession.Display(row.Value(columns[i].Id), columns[i]), 13, "Ink", i == 0), rowIndex, i);
             if (table.Compare)
             {
                 var checkbox = new CheckBox { IsChecked = _session.IsSelected(table, row.Index), Tag = row.Index,
@@ -770,17 +776,15 @@ public partial class DocumentView : UserControl, IDisposable
                     _session.Select(table, row.Index, checkbox.IsChecked == true);
                     UpdateCompare(view);
                 };
-                At(visual, checkbox, columns.Count);
+                AddTableCell(view.Rows, checkbox, rowIndex, columns.Count);
             }
-            At(visual, Action(UiText.Get("View"), () => ShowDetail(table, row), row.Index), visual.ColumnDefinitions.Count - 1);
-            view.Rows.Children.Add(new Border { Child = visual, BorderThickness = new Thickness(0, 1, 0, 0),
-                BorderBrush = BrushOf("Line") });
+            AddTableCell(view.Rows, Action(UiText.Get("View"), () => ShowDetail(table, row), row.Index), rowIndex, layout.Length - 1);
         }
         if (rows.Count == 0)
         {
             var text = Text(UiText.Get("NoRows"), 14, "Muted");
-            text.Margin = new Thickness(12);
-            view.Rows.Children.Add(text);
+            Grid.SetColumnSpan(text, layout.Length);
+            AddTableCell(view.Rows, text, AddTableRow(view.Rows, BrushOf("Paper")), 0);
         }
         UpdateCompare(view);
     }
@@ -1031,21 +1035,24 @@ public partial class DocumentView : UserControl, IDisposable
         return button;
     }
 
-    private static Grid NewTableRow(int columns, bool compare)
+    private int AddTableRow(Grid grid, Brush background, VisibleRow? row = null)
     {
-        var grid = new Grid { Margin = new Thickness(11, 7, 11, 7) };
-        for (int i = 0; i < columns; i++)
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(i == 0 ? 1.3 : 1, GridUnitType.Star) });
-        if (compare) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(69) });
-        return grid;
+        int index = grid.RowDefinitions.Count;
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var stripe = new Border { Background = background, Tag = row, IsHitTestVisible = false,
+            BorderThickness = new Thickness(0, index == 0 ? 0 : 1, 0, 0), BorderBrush = BrushOf("Line") };
+        Grid.SetRow(stripe, index);
+        Grid.SetColumnSpan(stripe, grid.ColumnDefinitions.Count);
+        grid.Children.Add(stripe);
+        return index;
     }
 
-    private static void At(Grid grid, FrameworkElement element, int index)
+    private static void AddTableCell(Grid grid, FrameworkElement element, int row, int column)
     {
-        Grid.SetColumn(element, index);
+        Grid.SetRow(element, row);
+        Grid.SetColumn(element, column);
         element.VerticalAlignment = VerticalAlignment.Center;
-        element.Margin = new Thickness(0, 0, 7, 0);
+        element.Margin = new Thickness(9, 7, 7, 7);
         grid.Children.Add(element);
     }
 

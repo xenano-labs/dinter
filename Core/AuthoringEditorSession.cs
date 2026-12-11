@@ -92,13 +92,12 @@ public sealed class AuthoringEditorSession
             _conversation = Guid.NewGuid().ToString("N");
         }
         var context = _draft.BuildContext(shareImages, out var images, includeDraft: _includeDraft);
-        var reply = await provider.GenerateAsync(new AuthoringTurn(message, context, images, _conversation,
-            _history.TakeLast(_providerMessages).ToArray()), token);
+        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray());
+        var reply = await provider.GenerateAsync(turn, token);
         token.ThrowIfCancellationRequested();
-        if (reply.Document is { } document)
+        reply = _draft.ApplyProviderReply(reply, turn, _initialImport);
+        if (reply.Document is not null)
         {
-            if (_initialImport) _draft.ApplyHtmlConversion(document);
-            else _draft.Apply(document);
             _initialImport = false;
             _includeDraft = IsDirty = true;
         }

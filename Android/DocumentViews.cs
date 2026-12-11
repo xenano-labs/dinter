@@ -68,27 +68,37 @@ public sealed partial class MainActivity
     private LinearLayout Group(Block block)
     {
         LinearLayout group = Column();
-        int columns = block.Style?.Layout?.Columns ?? 0;
-        if (columns > 1)
+        var layout = block.Style?.Layout ?? new FlowLayout(Columns: 1);
+        var blocks = layout.Reverse ? block.Blocks!.Reverse() : block.Blocks!;
+        View[] children = blocks.Select(Render).ToArray();
+        double density = Resources!.DisplayMetrics!.Density;
+        int columns = 0;
+        int gap = Dp(layout.Gap);
+        PlaceChildren(Resources.DisplayMetrics.WidthPixels / density - 32);
+        group.LayoutChange += (_, args) => PlaceChildren((args.Right - args.Left) / density);
+        return group;
+
+        void PlaceChildren(double width)
         {
-            float width = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density - 32;
-            columns = Math.Min(columns, Math.Max(1, (int)(width / block.Style!.Layout!.MinimumWidth)));
-        }
-        Block[] blocks = block.Style?.Layout?.Reverse == true ? block.Blocks!.Reverse().ToArray() : block.Blocks!;
-        foreach (Block[] chunk in blocks.Chunk(Math.Max(1, columns)))
-        {
-            if (columns <= 1) group.AddView(Render(chunk[0]));
-            else
+            int fitting = layout.FittingColumns(width, children.Length);
+            if (fitting == columns) return;
+            columns = fitting;
+            foreach (var child in children)
+                if (child.Parent is ViewGroup parent) parent.RemoveView(child);
+            group.RemoveAllViews();
+            foreach (View[] chunk in children.Chunk(columns))
             {
-                var row = new LinearLayout(this) { Orientation = Orientation.Horizontal, BaselineAligned = false };
-                int gap = Dp(block.Style!.Layout!.Gap);
-                foreach ((Block child, int index) in chunk.Select((item, index) => (item, index)))
-                    row.AddView(Render(child), new LinearLayout.LayoutParams(0, -2, 1)
-                        { RightMargin = index == chunk.Length - 1 ? 0 : gap });
-                group.AddView(row);
+                View row = chunk[0];
+                if (columns > 1)
+                {
+                    var horizontal = new LinearLayout(this) { Orientation = Orientation.Horizontal, BaselineAligned = false, WeightSum = columns };
+                    for (int i = 0; i < chunk.Length; i++)
+                        horizontal.AddView(chunk[i], new LinearLayout.LayoutParams(0, -2, 1) { RightMargin = i + 1 == columns ? 0 : gap });
+                    row = horizontal;
+                }
+                group.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = group.ChildCount == 0 ? 0 : gap });
             }
         }
-        return group;
     }
 
     private LinearLayout TextContent(Block block)

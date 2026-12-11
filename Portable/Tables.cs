@@ -12,6 +12,8 @@ public sealed partial class ReaderView
     {
         ReaderSession session = _session!;
         IReadOnlyList<Field> fields = session.Columns(table);
+        var columns = TableLayout.Columns(fields, table.Compare);
+        double[] widths = TableLayout.Widths(columns, 0);
         const int pageSize = 20;
         int page = 0;
         var pane = new StackPanel { Spacing = 8 };
@@ -51,8 +53,19 @@ public sealed partial class ReaderView
             }));
         }
         if (table.Compare) pane.Children.Add(compare);
-        pane.Children.Add(new ScrollViewer { Content = rows, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        var scrolling = new ScrollViewer { Content = rows, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        scrolling.SizeChanged += (_, args) =>
+        {
+            if (args.NewSize.Width == args.PreviousSize.Width) return;
+            widths = TableLayout.Widths(columns, args.NewSize.Width - 12);
+            foreach (var border in rows.Children.OfType<Border>())
+            {
+                if (border.Child is not StackPanel line) continue;
+                for (int i = 0; i < line.Children.Count; i++) line.Children[i].Width = widths[i];
+            }
+        };
+        pane.Children.Add(scrolling);
         pane.Children.Add(paging);
         _refresh.Add(Draw);
         Draw();
@@ -77,18 +90,20 @@ public sealed partial class ReaderView
             else
             {
                 rows.Children.Add(new Border { Background = Brush(table.Style?.TableHeaderBackground ?? "#E5EFE7"),
-                    Child = TableLine(fields.Select(field => field.Label), true) });
+                    Child = TableLine(columns.Select(column => column.Heading), widths, header: true) });
                 foreach (VisibleRow row in visible.Skip(page * pageSize).Take(pageSize))
                 {
-                    var line = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)));
+                    var line = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
                     if (table.Compare)
                     {
-                        var check = new CheckBox { IsChecked = session.IsSelected(table, row.Index) };
+                        var check = new CheckBox { IsChecked = session.IsSelected(table, row.Index), Width = widths[^2] };
                         Avalonia.Automation.AutomationProperties.SetName(check, UiText.Format("CompareRow", RowName(table, row)));
                         check.IsCheckedChanged += (_, _) => { session.Select(table, row.Index, check.IsChecked == true); Selected(); };
                         line.Children.Add(check);
                     }
-                    line.Children.Add(Button(UiText.Get("View"), () => ShowRecords(table, [row], RowName(table, row))));
+                    var detail = Button(UiText.Get("View"), () => ShowRecords(table, [row], RowName(table, row)));
+                    detail.Width = widths[^1];
+                    line.Children.Add(detail);
                     rows.Children.Add(new Border { Child = line, Background = Brush("#FFFFFF") });
                 }
             }
@@ -100,13 +115,14 @@ public sealed partial class ReaderView
         }
     }
 
-    private static StackPanel TableLine(IEnumerable<string> cells, bool header = false)
+    private static StackPanel TableLine(IEnumerable<string> cells, double[] widths, bool header = false)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 3) };
+        int index = 0;
         foreach (string value in cells)
         {
             var label = Text(value, 14, bold: header);
-            label.Width = 108;
+            label.Width = widths[index++];
             label.Padding = new Thickness(5, 6);
             label.VerticalAlignment = VerticalAlignment.Center;
             line.Children.Add(label);

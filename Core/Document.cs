@@ -28,7 +28,16 @@ public sealed record BlockStyle(string? Foreground = null, string? Background = 
     double? BorderWidth = null, double? Radius = null, double? FontSize = null, string? FontFamily = null,
     int? FontWeight = null, bool? Italic = null, string? Alignment = null, double[]? Padding = null,
     double[]? Margin = null, double? MaxWidth = null, string? TableHeaderBackground = null, FlowLayout? Layout = null);
-public sealed record FlowLayout(int Columns = 0, double MinimumWidth = 160, double Gap = 0, bool Reverse = false);
+public sealed record FlowLayout(int Columns = 0, double MinimumWidth = 160, double Gap = 0, bool Reverse = false)
+{
+    public int FittingColumns(double width, int childCount)
+    {
+        int limit = Math.Clamp(childCount, 1, Columns > 0 ? Columns : 12);
+        double step = MinimumWidth + Gap;
+        if (step <= 0 || !double.IsFinite(width)) return limit;
+        return (int)Math.Clamp(Math.Floor((width + Gap) / step), 1, limit);
+    }
+}
 public sealed record TextSpan(string Text, bool? Bold = null, bool? Italic = null, bool? Code = null, bool? Highlight = null);
 public sealed record Dataset(Field[] Fields, Dictionary<string, JsonElement>[] Rows);
 public sealed record Field(string Id, string Label, string Type, string? Unit = null);

@@ -163,14 +163,14 @@ public sealed partial class ReaderView
     {
         bool reverse = block.Style?.Layout?.Reverse == true;
         Panel group;
-        if (block.Style?.Layout is { Columns: > 1 } layout)
+        if (block.Style?.Layout is { Columns: not 1 } layout)
         {
             var grid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 1 };
             grid.SizeChanged += (_, args) =>
             {
-                double gap = layout.Gap;
-                grid.Columns = Math.Clamp((int)((args.NewSize.Width + gap) / (layout.MinimumWidth + gap)), 1, layout.Columns);
+                grid.Columns = layout.FittingColumns(args.NewSize.Width, grid.Children.Count);
             };
+            grid.ColumnSpacing = grid.RowSpacing = layout.Gap;
             group = grid;
         }
         else group = new StackPanel { Spacing = block.Style?.Layout?.Gap ?? 9 };

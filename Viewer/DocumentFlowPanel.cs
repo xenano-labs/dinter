@@ -23,9 +23,7 @@ internal sealed class DocumentFlowPanel(FlowLayout layout) : Panel
         if (layout.Reverse) Array.Reverse(children);
         if (children.Length == 0) return default;
 
-        int fitting = layout.MinimumWidth <= 0 ? children.Length :
-            (int)Math.Max(1, Math.Floor((width + layout.Gap) / (layout.MinimumWidth + layout.Gap)));
-        int columns = Math.Min(children.Length, Math.Min(fitting, layout.Columns > 0 ? layout.Columns : 12));
+        int columns = layout.FittingColumns(width, children.Length);
         double cellWidth = Math.Max(0, (width - (columns - 1) * layout.Gap) / columns);
         double top = 0;
         for (int first = 0; first < children.Length; first += columns)

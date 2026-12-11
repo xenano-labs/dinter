@@ -629,6 +629,15 @@
   <data name="AuthoringDraftReady" xml:space="preserve">
     <value>Draft validated. Review it in Content or Preview.</value>
   </data>
+  <data name="AuthoringUnsupportedReferences" xml:space="preserve">
+    <value>References without a destination in the source material were kept as text.</value>
+  </data>
+  <data name="AuthoringReferenceUnavailable" xml:space="preserve">
+    <value>{0} (no source link)</value>
+  </data>
+  <data name="AuthoringPdfPage" xml:space="preserve"><value>PDF page {0}</value></data>
+  <data name="AuthoringPdfLinks" xml:space="preserve"><value>HTTP(S) links annotated in the PDF</value></data>
+  <data name="AuthoringPdfColumns" xml:space="preserve"><value>Visual PDF rows (tabs separate columns)</value></data>
   <data name="AuthoringSendCancelled" xml:space="preserve">
     <value>The request was cancelled or timed out. You can resend it.</value>
   </data>
@@ -669,7 +678,7 @@
     <value>Document</value>
   </data>
   <data name="AuthoringBegin" xml:space="preserve">
-    <value>Start with HTML or the assistant</value>
+    <value>Add a page or tell the assistant what you want to create</value>
   </data>
   <data name="AuthoringSelectedBlock" xml:space="preserve">
     <value>Selected block</value>

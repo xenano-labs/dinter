@@ -112,6 +112,7 @@ internal static class Verification
                 "Cerrar la nueva pestaña conserva el documento y el filtro anteriores");
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
             await VerifyAuthoringAsync(interactive, html, folder);
+            await VerifyResponsiveTableAsync(folder);
 
             if (audioExample is not null)
             {
@@ -165,6 +166,55 @@ internal static class Verification
         {
             File.WriteAllText(log, error.ToString());
             return 1;
+        }
+    }
+
+    private static async Task VerifyResponsiveTableAsync(string folder)
+    {
+        string source = Path.Combine(folder, "tabla-comparativa.html");
+        File.WriteAllText(source, """
+            <!doctype html><meta charset="utf-8"><title>Comparativa de ejemplo</title>
+            <table><caption>Comparativa de ejemplo</caption>
+            <thead><tr><th>Compañía</th><th>Prima</th><th>Coberturas</th><th>Franquicias</th></tr></thead>
+            <tbody><tr><td>Compañía con un nombre largo</td><td>1482</td>
+            <td>Cobertura extensa con varias condiciones que caben en varias líneas cuando se estrecha la tabla</td><td>600</td></tr>
+            <tr><td>Otra</td><td>1701</td><td>Resumen breve</td><td>900</td></tr></tbody></table>
+            """);
+        var view = new DocumentView();
+        Require(await view.OpenDocumentAsync(source), "Carga de tabla con celdas de distinta longitud");
+        Grid grid = Nodes(view.ContentHost).OfType<Grid>().Single(control => Equals(control.Tag, "tabla-1"));
+        var scroller = Nodes(view.ContentHost).OfType<ScrollViewer>().Single(control =>
+            control.Content is Border border && ReferenceEquals(border.Child, grid));
+        Capture(view.Surface, folder, "tabla-alineada-amplia", 1400, 780);
+        VerifyCells();
+        Capture(view.Surface, folder, "tabla-alineada-estrecha", 650, 780);
+        VerifyCells();
+        var brand = Nodes(view.Surface).OfType<TextBlock>().Single(label => label.Text == "Dinter");
+        var brandEnd = brand.TranslatePoint(new Point(brand.ActualWidth, 0), view.Surface);
+        Require(brand.ActualWidth > 35 && brandEnd.X < view.LanguagePicker.TranslatePoint(new Point(), view.Surface).X &&
+            view.OpenButton.TranslatePoint(new Point(view.OpenButton.ActualWidth, 0), view.Surface).X <= 650,
+            "La barra estrecha mantiene la marca y dispone las acciones sin solaparlas");
+        Require(scroller.ScrollableWidth > 1, "La tabla estrecha permite desplazarse sin cortar columnas");
+        scroller.ScrollToRightEnd();
+        view.Surface.UpdateLayout();
+        Capture(view.Surface, folder, "tabla-alineada-detalle", 650, 780);
+        Require(scroller.HorizontalOffset > 1, "El desplazamiento permite ver los controles de la última columna");
+
+        void VerifyCells()
+        {
+            for (int column = 0; column < grid.ColumnDefinitions.Count; column++)
+            {
+                double left = grid.ColumnDefinitions.Take(column).Sum(definition => definition.ActualWidth);
+                double right = left + grid.ColumnDefinitions[column].ActualWidth;
+                var cells = grid.Children.OfType<FrameworkElement>().Where(cell => cell is TextBlock or ButtonBase && Grid.GetColumn(cell) == column).ToArray();
+                Require(cells.Length == 3, $"Cada encabezado y fila ocupa la columna {column + 1}");
+                foreach (var cell in cells)
+                {
+                    Point position = cell.TranslatePoint(new Point(), grid);
+                    Require(Math.Abs(position.X - left - cell.Margin.Left) <= 1 && position.X + cell.ActualWidth <= right + 1,
+                        "Las celdas quedan alineadas y contenidas en su columna");
+                }
+            }
         }
     }
 

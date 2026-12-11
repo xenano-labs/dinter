@@ -6,30 +6,32 @@
         PreviewDrop="Document_Drop">
   <Grid x:Name="Surface" Background="{StaticResource Canvas}">
     <Grid.RowDefinitions>
-      <RowDefinition Height="64"/>
+      <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
       <RowDefinition Height="32"/>
     </Grid.RowDefinitions>
-    <Border x:Name="DocumentToolbar" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-      <DockPanel Margin="20,0">
-        <Button x:Name="OpenButton" Content="{Binding [OpenDocument], Source={x:Static ui:ReaderLanguage.Current}}" Style="{StaticResource Primary}" DockPanel.Dock="Right"
-                VerticalAlignment="Center" Click="Open_Click"/>
-        <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
-                VerticalAlignment="Center" Click="ImportHtml_Click"/>
-        <Button x:Name="EditButton" Content="{Binding [AuthoringEditor], Source={x:Static ui:ReaderLanguage.Current}}"
-                DockPanel.Dock="Right" Margin="0,0,9,0"
-                VerticalAlignment="Center" Click="Editor_Click"/>
-        <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Margin="0,0,9,0"
-                VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>
-        <ComboBox x:Name="LanguagePicker" DockPanel.Dock="Right" MinWidth="130" VerticalAlignment="Center" Margin="0,0,9,0"
-                  ToolTip="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}" AutomationProperties.Name="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}"
-                  ItemsSource="{Binding Options, Source={x:Static ui:ReaderLanguage.Current}}" DisplayMemberPath="Label"
-                  SelectedValuePath="Code" SelectedValue="{Binding Code, Source={x:Static ui:ReaderLanguage.Current}, Mode=TwoWay}"/>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Border x:Name="DocumentToolbar" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" MinHeight="64">
+      <Grid Margin="20,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
           <Image Source="Assets/Dinter.png" Width="34" Height="34" Margin="0,0,12,0"/>
           <TextBlock Text="Dinter" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </StackPanel>
-      </DockPanel>
+        <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <ComboBox x:Name="LanguagePicker" MinWidth="130" VerticalAlignment="Center" Margin="0,3,9,3"
+                  ToolTip="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}" AutomationProperties.Name="{Binding [InterfaceLanguage], Source={x:Static ui:ReaderLanguage.Current}}"
+                  ItemsSource="{Binding Options, Source={x:Static ui:ReaderLanguage.Current}}" DisplayMemberPath="Label"
+                  SelectedValuePath="Code" SelectedValue="{Binding Code, Source={x:Static ui:ReaderLanguage.Current}, Mode=TwoWay}"/>
+          <Button x:Name="PublishButton" Content="{Binding [SaveAs], Source={x:Static ui:ReaderLanguage.Current}}" Margin="0,3,9,3"
+                  VerticalAlignment="Center" Visibility="Collapsed" Click="PublishHtml_Click"/>
+          <Button x:Name="EditButton" Content="{Binding [AuthoringEditor], Source={x:Static ui:ReaderLanguage.Current}}" Margin="0,3,9,3"
+                  VerticalAlignment="Center" Click="Editor_Click"/>
+          <Button x:Name="ImportButton" Content="{Binding [OpenHtml], Source={x:Static ui:ReaderLanguage.Current}}" Margin="0,3,9,3"
+                  VerticalAlignment="Center" Click="ImportHtml_Click"/>
+          <Button x:Name="OpenButton" Content="{Binding [OpenDocument], Source={x:Static ui:ReaderLanguage.Current}}" Style="{StaticResource Primary}"
+                  Margin="0,3,0,3" VerticalAlignment="Center" Click="Open_Click"/>
+        </WrapPanel>
+      </Grid>
     </Border>
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="194"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

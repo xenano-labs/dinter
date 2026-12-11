@@ -167,12 +167,9 @@ public partial class AuthoringView : UserControl, IDisposable
             SetStatus(UiText.Get("AuthoringWaiting"));
             var reply = await provider.GenerateAsync(turn, _request.Token);
             _request.Token.ThrowIfCancellationRequested();
+            reply = _draft.ApplyProviderReply(reply, turn, !_authored && message == UiText.Get("AuthoringInitialPrompt"));
             if (reply.Document is not null)
             {
-                if (!_authored && message == UiText.Get("AuthoringInitialPrompt"))
-                    _draft.ApplyHtmlConversion(reply.Document);
-                else
-                    _draft.Apply(reply.Document);
                 _dirty = true;
                 _authored = true;
                 Refresh(null);

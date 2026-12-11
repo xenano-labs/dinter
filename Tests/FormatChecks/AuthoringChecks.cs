@@ -186,14 +186,18 @@ internal static class AuthoringChecks
             draft.Attach(AuthoringAttachment.Read(path));
         var files = draft.BuildContext(shareImages: true, out var images).GetProperty("files");
         string Text(int index) => files[index].GetProperty("Text").GetString()!;
+        Require(Text(0).Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
+            Text(0).Contains("Company\tPremium", StringComparison.Ordinal) &&
+            Text(0).Contains("First insurer\t1482.32", StringComparison.Ordinal) &&
+            Text(0).Contains(AuthoringDocumentFixtures.PdfLink, StringComparison.Ordinal),
+            $"PDF context retains the text, table geometry and annotated destination. Extracted:\n{Text(0)}");
         Require(images.Length == 0 &&
-            Text(0).Contains(AuthoringDocumentFixtures.PdfText, StringComparison.Ordinal) &&
             Text(1).Contains(AuthoringDocumentFixtures.WordText, StringComparison.Ordinal) &&
             Text(1).Contains("Checklist\tready", StringComparison.Ordinal) &&
             Text(2).Contains($"\"{AuthoringDocumentFixtures.SheetText}\",,12", StringComparison.Ordinal) &&
             Text(3).IndexOf(AuthoringDocumentFixtures.SlideText, StringComparison.Ordinal) is >= 0 and < 20 &&
             Text(3).Contains("Second slide", StringComparison.Ordinal) &&
-            Text(4) == "Pump\t12", "PDF, Office and TSV attachments send extracted text in reading order");
+            Text(4) == "Pump\t12", "Office and TSV attachments send extracted text in reading order");
 
         string empty = AuthoringDocumentFixtures.WritePdf(Path.Combine(directory, "empty.pdf"), includeText: false);
         try
@@ -254,6 +258,38 @@ internal static class AuthoringChecks
         Require(editor.History.Count == 4 && editor.Attachments.Single() == image &&
             next.Turn is { History.Count: 0 } && next.Turn.ConversationId != provider.Turn!.ConversationId,
             "Switching retains the visible conversation and attachments without forwarding previous turns");
+
+        editor.NewDocument();
+        editor.Attach(AuthoringAttachment.Read(Path.Combine(directory, "report.PDF")));
+        var references = new Document(Contract.Format, Contract.Version, "References",
+        [
+            new("references", "References", [new("section", Title: "Sources", Blocks:
+            [
+                new("link", Title: "Genuine PDF link", Url: AuthoringDocumentFixtures.PdfLink),
+                new("link", Title: "Missing attachment", Url: "https://example.com/resources/source.pdf"),
+                new("link", Title: "Changes the real destination", Url: AuthoringDocumentFixtures.PdfLink + "#invented"),
+                new("link", Title: "User supplied", Url: "https://www.iana.org/about"),
+                new("link", Title: "Internal", Page: "details")
+            ])]),
+            new("details", "Details", [new("text", Text: "Preserved")])
+        ]);
+        var grounded = await editor.SendAsync(new EditorProvider(references), "Include https://www.iana.org/about.", false, CancellationToken.None);
+        editor.Save(path, replace: true);
+        var savedReferences = Package.Open(path).Definition.AllBlocks().ToArray();
+        Require(grounded.Message.Contains(UiText.Get("AuthoringUnsupportedReferences"), StringComparison.Ordinal) &&
+            savedReferences.Where(block => block.Type == "link").Select(block => block.Url ?? block.Page)
+                .SequenceEqual([AuthoringDocumentFixtures.PdfLink, "https://www.iana.org/about", "details"]) &&
+            savedReferences.Any(block => block.Text == UiText.Format("AuthoringReferenceUnavailable", "Missing attachment")) &&
+            savedReferences.Any(block => block.Text == UiText.Format("AuthoringReferenceUnavailable", "Changes the real destination")),
+            "AI keeps sourced links and internal navigation and saves ungrounded references as plain text");
+        var layout = new FlowLayout(MinimumWidth: 140, Gap: 16);
+        Require(layout.FittingColumns(451, 4) == 2 && layout.FittingColumns(452, 4) == 3 &&
+            layout.FittingColumns(230, 4) == 1, "Flow columns respect the available width and both gaps");
+        var table = TableLayout.Columns([new Field("company", "Company", "text"), new Field("cost", "Cost", "number")], true);
+        var tight = TableLayout.Widths(table, 240);
+        var wide = TableLayout.Widths(table, 900);
+        Require(tight.SequenceEqual(table.Select(column => column.MinimumWidth)) && Math.Abs(wide.Sum() - 900) < 0.1 &&
+            wide[^2] == tight[^2] && wide[^1] == tight[^1], "Table layout preserves column widths on narrow and wide readers");
 
         using var client = new HttpClient(new Stub(request =>
         {

@@ -368,8 +368,8 @@ internal static class Verification
     }
 
     private static string[] RowTitles(DocumentView window, string name) =>
-        Nodes(Tagged<StackPanel>(window.ContentHost, name)).OfType<Grid>()
-            .Where(grid => grid.Tag is VisibleRow).Select(grid => grid.Children.OfType<TextBlock>().First().Text).ToArray();
+        Tagged<Grid>(window.ContentHost, name).Children.OfType<TextBlock>()
+            .Where(cell => Grid.GetRow(cell) > 0 && Grid.GetColumn(cell) == 0).Select(cell => cell.Text).ToArray();
 
     private static void Capture(DocumentView window, string output, string name, int width, int height)
         => Capture(window.Surface, output, name, width, height);

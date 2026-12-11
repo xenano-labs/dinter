@@ -629,6 +629,15 @@
   <data name="AuthoringDraftReady" xml:space="preserve">
     <value>Borrador validado. Revísalo en Contenido o Vista previa.</value>
   </data>
+  <data name="AuthoringUnsupportedReferences" xml:space="preserve">
+    <value>Las referencias cuyo destino no figura en las fuentes se han conservado como texto.</value>
+  </data>
+  <data name="AuthoringReferenceUnavailable" xml:space="preserve">
+    <value>{0} (sin enlace en las fuentes)</value>
+  </data>
+  <data name="AuthoringPdfPage" xml:space="preserve"><value>Página PDF {0}</value></data>
+  <data name="AuthoringPdfLinks" xml:space="preserve"><value>Enlaces HTTP(S) anotados en el PDF</value></data>
+  <data name="AuthoringPdfColumns" xml:space="preserve"><value>Filas visuales del PDF (tabuladores entre columnas)</value></data>
   <data name="AuthoringSendCancelled" xml:space="preserve">
     <value>Consulta cancelada o caducada. Puedes volver a enviarla.</value>
   </data>
@@ -669,7 +678,7 @@
     <value>Documento</value>
   </data>
   <data name="AuthoringBegin" xml:space="preserve">
-    <value>Empieza con HTML o con el asistente</value>
+    <value>Añade una página o describe al asistente el documento que quieres crear</value>
   </data>
   <data name="AuthoringSelectedBlock" xml:space="preserve">
     <value>Bloque seleccionado</value>

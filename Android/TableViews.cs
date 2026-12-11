@@ -2,6 +2,7 @@ using Android.App;
 using Android.Views;
 using Android.Widget;
 using Documentos;
+using TableLayout = Documentos.TableLayout;
 
 namespace Dinter.Mobile;
 
@@ -19,7 +20,8 @@ public sealed partial class MainActivity
         ReaderSession session = _session!;
         IReadOnlyList<Field> fields = session.Columns(block);
         float screen = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
-        double cellWidth = Math.Clamp(Math.Floor((screen - 28 - 62 - (block.Compare ? 44 : 0)) / fields.Count), 84, 170);
+        var columns = TableLayout.Columns(fields, block.Compare);
+        double[] widths = TableLayout.Widths(columns, screen - 28);
         var table = Column();
         table.AddView(Label(block.Title!, 21, true));
 
@@ -41,12 +43,12 @@ public sealed partial class MainActivity
             if (visible.Count == 0) rows.AddView(Label(UiText.Get("NoRows")));
             else
             {
-                var heading = TableLine(fields.Select(field => field.Label), cellWidth, heading: true);
+                var heading = TableLine(columns.Select(column => column.Heading), widths, heading: true);
                 heading.SetBackgroundColor(Color(block.Style?.TableHeaderBackground ?? "#E5EFE7"));
                 rows.AddView(heading);
                 foreach (VisibleRow row in visible.Skip(page * TablePageSize).Take(TablePageSize))
                 {
-                    var values = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), cellWidth);
+                    var values = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
                     void Shade() => values.SetBackgroundColor(Color(session.IsSelected(block, row.Index)
                         ? Soft : row.Index % 2 == 0 ? Surface : "#F2F6F2"));
                     Shade();
@@ -60,9 +62,9 @@ public sealed partial class MainActivity
                             Shade();
                             UpdateCompare();
                         };
-                        values.AddView(check, Dp(44), -2);
+                        values.AddView(check, Dp(widths[^2]), -2);
                     }
-                    values.AddView(Action(UiText.Get("View"), () => ShowDetail(block, row)), Dp(62), -2);
+                    values.AddView(Action(UiText.Get("View"), () => ShowDetail(block, row)), Dp(widths[^1]), -2);
                     rows.AddView(values);
                 }
             }
@@ -120,15 +122,16 @@ public sealed partial class MainActivity
         return table;
     }
 
-    private LinearLayout TableLine(IEnumerable<string> cells, double width, bool heading = false)
+    private LinearLayout TableLine(IEnumerable<string> cells, double[] widths, bool heading = false)
     {
         var line = Row();
         line.SetBackgroundColor(Color(Surface));
+        int index = 0;
         foreach (string value in cells)
         {
             TextView label = Label(value, heading ? 12 : 14, heading);
             label.SetPadding(Dp(5), Dp(9), Dp(5), Dp(9));
-            line.AddView(label, Dp(width), -2);
+            line.AddView(label, Dp(widths[index++]), -2);
         }
         return line;
     }

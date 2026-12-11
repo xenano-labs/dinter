@@ -297,13 +297,15 @@ internal static class Verification
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);
         var picker = AuthoringView.CreateAttachmentDialog(images: false);
         var imagePicker = AuthoringView.CreateAttachmentDialog(images: true);
-        Require(picker.Multiselect && picker.Filter.EndsWith("|*.*", StringComparison.Ordinal) &&
+        Require(picker.Multiselect && picker.Filter.EndsWith("|" + string.Join(';', AuthoringAttachment.DocumentPatterns), StringComparison.Ordinal) &&
             imagePicker.Multiselect && imagePicker.Filter.EndsWith("|*.png;*.jpg;*.jpeg", StringComparison.Ordinal),
-            "El editor separa los selectores de archivos e imágenes y deja visible cualquier documento");
+            "El editor muestra un selector de documentos y otro de imágenes, ambos con selección múltiple");
         string pdf = AuthoringDocumentFixtures.WritePdf(Path.Combine(folder, "inspeccion.pdf"));
         string word = AuthoringDocumentFixtures.WriteWord(Path.Combine(folder, "instrucciones.docx"));
-        await editor.AddAttachmentsAsync([image, pdf, word]);
-        Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled,
+        await editor.AddAttachmentsAsync([pdf, word], imagesOnly: false);
+        await editor.AddAttachmentsAsync([image], imagesOnly: true);
+        Require(editor.Attachments.Items.Count == 3 && workspace.ProviderButton.IsEnabled &&
+            editor.ShareImages.Visibility == Visibility.Collapsed && editor.ImageSharingHint.Visibility == Visibility.Visible,
             "El editor adjunta PDF y Word y muestra el cambio de proveedor");
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
             "Importación de HTML prepara la primera consulta");

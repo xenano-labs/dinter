@@ -83,6 +83,7 @@ internal sealed class EditorView : UserControl, IDisposable
 
     internal void RefreshProvider()
     {
+        if (_connection.Provider?.SupportsImageInput != true) _shareImages = false;
         if (_mode == "assistant") Render(_mode);
     }
 
@@ -173,10 +174,10 @@ internal sealed class EditorView : UserControl, IDisposable
         tools.Children.Add(Button("AuthoringInsertImage", async () =>
         {
             Commit();
-            if (await PickAsync(false, ["*.png", "*.jpg", "*.jpeg"], "AuthoringSelectImage") is [var file])
+            if (await PickAttachmentsAsync(false, images: true, "AuthoringSelectImage") is [var file])
             {
                 using var image = file;
-                var attachment = await ReadAttachmentAsync(file);
+                var attachment = await ReadAttachmentAsync(file, imagesOnly: true);
                 _draft.Attach(attachment);
                 _blockIndex = _draft.InsertImage(page.Id, attachment);
                 Render("content");
@@ -241,14 +242,21 @@ internal sealed class EditorView : UserControl, IDisposable
                 Environment.NewLine + message.Content));
         var prompt = Field(panel, "AuthoringMessageLabel", _prompt, multiline: true);
         prompt.TextChanged += (_, _) => _prompt = prompt.Text ?? "";
-        var share = new CheckBox { Content = UiText.Get("AuthoringShareImages"), IsChecked = _shareImages };
-        share.IsCheckedChanged += (_, _) => _shareImages = share.IsChecked == true;
-        panel.Children.Add(share);
+        bool attachedImages = _draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool supportsImages = _connection.Provider?.SupportsImageInput == true;
+        if (!attachedImages || !supportsImages) _shareImages = false;
+        if (attachedImages && supportsImages)
+        {
+            var share = new CheckBox { Content = UiText.Get("AuthoringShareImages"), IsChecked = _shareImages };
+            share.IsCheckedChanged += (_, _) => _shareImages = share.IsChecked == true;
+            panel.Children.Add(share);
+        }
+        else if (attachedImages) panel.Children.Add(Label(UiText.Get("AuthoringImagesLocalOnly")));
         var tools = new WrapPanel();
         tools.Children.Add(Button("AuthoringAttach", async () =>
-            await AttachAsync(await PickAsync(true, null, "AuthoringAttachTitle"))));
+            await AttachAsync(await PickAttachmentsAsync(true, images: false, "AuthoringAttachTitle"), imagesOnly: false)));
         tools.Children.Add(Button("AuthoringAttachImages", async () =>
-            await AttachAsync(await PickAsync(true, AuthoringAttachment.ImagePatterns, "AuthoringAttachImages"), imagesOnly: true)));
+            await AttachAsync(await PickAttachmentsAsync(true, images: true, "AuthoringAttachImages"), imagesOnly: true)));
         var activity = new StackPanel { IsVisible = false, Spacing = 5 };
         var activityText = Label("");
         activity.Children.Add(activityText);
@@ -422,6 +430,26 @@ internal sealed class EditorView : UserControl, IDisposable
         {
             AllowMultiple = multiple, Title = UiText.Get(title),
             FileTypeFilter = patterns is null ? [FilePickerFileTypes.All] : [type, FilePickerFileTypes.All]
+        });
+    }
+
+    private async Task<IReadOnlyList<IStorageFile>> PickAttachmentsAsync(bool multiple, bool images, string title)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return [];
+        var type = images ? new FilePickerFileType(UiText.Get("AuthoringImageFiles"))
+        {
+            Patterns = AuthoringAttachment.ImagePatterns, MimeTypes = AuthoringAttachment.ImageMimeTypes,
+            AppleUniformTypeIdentifiers = ["public.png", "public.jpeg"]
+        } : new FilePickerFileType(UiText.Get("AuthoringSupportedFiles"))
+        {
+            Patterns = AuthoringAttachment.DocumentPatterns, MimeTypes = AuthoringAttachment.DocumentMimeTypes,
+            AppleUniformTypeIdentifiers = ["com.adobe.pdf", "public.text", "public.html", "public.json", "public.xml",
+                "org.openxmlformats.wordprocessingml.document", "org.openxmlformats.spreadsheetml.sheet",
+                "org.openxmlformats.presentationml.presentation", "com.microsoft.excel.xls"]
+        };
+        return await picker.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = multiple, Title = UiText.Get(title), FileTypeFilter = [type]
         });
     }
 

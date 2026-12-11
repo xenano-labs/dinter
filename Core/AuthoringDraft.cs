@@ -12,9 +12,15 @@ public sealed record AuthoringAttachment(string Name, string? Text, string? Reso
     internal static long MemoryBudget => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 4;
     public static long MaxFileBytes => Math.Min(MemoryBudget, Package.MaxArchiveBytes);
     public static IReadOnlyList<string> ImagePatterns { get; } = ["*.png", "*.jpg", "*.jpeg"];
-    private static readonly string[] DocumentPatterns =
+    public static IReadOnlyList<string> ImageMimeTypes { get; } = ["image/png", "image/jpeg"];
+    public static IReadOnlyList<string> DocumentPatterns { get; } =
         ["*.pdf", "*.docx", "*.xlsx", "*.xls", "*.pptx", "*.html", "*.htm", "*.txt", "*.md",
             "*.csv", "*.tsv", "*.json", "*.xml", "*.yaml", "*.yml", "*.log"];
+    public static IReadOnlyList<string> DocumentMimeTypes { get; } =
+        ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/*", "application/json",
+            "application/xml", "application/yaml", "application/x-yaml"];
 
     public static AuthoringAttachment Read(string path, CancellationToken token = default, bool? imagesOnly = null)
     {

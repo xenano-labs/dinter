@@ -154,12 +154,12 @@ public sealed class AuthoringEditorSession
         activity?.Invoke(UiText.Get("AuthoringPreparingRequest"));
         var (context, images) = await Task.Run(() =>
         {
-            var payload = _draft.BuildContext(shareImages, out var attachments, includeDraft: _includeDraft);
+            var payload = _draft.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft: _includeDraft);
             return (payload, attachments);
         }, token);
-        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray());
-        activity?.Invoke(UiText.Get("AuthoringWaiting"));
-        var reply = await provider.GenerateAsync(turn, token);
+        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray(),
+            AuthoringGeneration.WantsDocument(message) || _initialImport && message == UiText.Get("AuthoringInitialPrompt"));
+        var reply = await AuthoringGeneration.GenerateAsync(provider, turn, token, activity);
         token.ThrowIfCancellationRequested();
         activity?.Invoke(UiText.Get("AuthoringCheckingReply"));
         reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, _initialImport, token), token);

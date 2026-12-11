@@ -486,7 +486,7 @@
     <value>Change</value>
   </data>
   <data name="AuthoringAttach" xml:space="preserve">
-    <value>Attach files and images</value>
+    <value>Attach files</value>
   </data>
   <data name="AuthoringRemove" xml:space="preserve">
     <value>Remove</value>
@@ -636,6 +636,9 @@
   <data name="AuthoringAttachmentMemory" xml:space="preserve"><value>The draft and attachments exceed the editor’s memory allowance.</value></data>
   <data name="AuthoringAttachmentContext" xml:space="preserve"><value>The draft and attachments exceed the request context. Remove attachments you do not need for this request.</value></data>
   <data name="AuthoringPreparingRequest" xml:space="preserve"><value>Preparing the message, draft and attachments.</value></data>
+  <data name="AuthoringRetryingDocument" xml:space="preserve"><value>The provider replied without a draft. Requesting the document again.</value></data>
+  <data name="AuthoringDocumentMissing" xml:space="preserve"><value>The provider did not return a draft. Your message and attachments are still available.</value></data>
+  <data name="AuthoringImagesLocalOnly" xml:space="preserve"><value>You can insert images into the document. Sending them requires a model with confirmed vision support.</value></data>
   <data name="AuthoringCheckingReply" xml:space="preserve"><value>Checking the reply and its references.</value></data>
   <data name="AuthoringSelectTableRow" xml:space="preserve"><value>Data row</value></data>
   <data name="AuthoringTableAvailableWidth" xml:space="preserve"><value>Use the available width</value></data>

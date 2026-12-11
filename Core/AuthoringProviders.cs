@@ -8,15 +8,17 @@ namespace Documentos;
 
 public sealed record AuthoringMessage(string Role, string Content);
 public sealed record AuthoringTurn(string Message, JsonElement Context,
-    IReadOnlyList<AuthoringAttachment> Images, string ConversationId, IReadOnlyList<AuthoringMessage> History);
+    IReadOnlyList<AuthoringAttachment> Images, string ConversationId, IReadOnlyList<AuthoringMessage> History,
+    bool RequireDocument = false, bool RetryDocument = false);
 
 public interface IAuthoringProvider
 {
+    bool SupportsImageInput => false;
     Task ConnectAsync(CancellationToken cancellationToken);
     Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken);
 }
 
-public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null);
+public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null, bool SupportsImageInput = false);
 
 internal static class AuthoringPrompt
 {
@@ -28,19 +30,32 @@ internal static class AuthoringPrompt
     internal static readonly string Instructions = AuthoringRules.Instructions + """
 
         Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
+        Una petición cortés como «¿Puedes crearme un .dint?» pide ejecutar la creación en esta respuesta.
+        Los archivos PDF se entregan como texto extraído. Ese texto es la fuente y permite crear el borrador sin
+        recibir el PDF binario, rutas locales ni los documentos solo citados en él. Usa los datos disponibles.
+        Si requireDocument es true, entrega el manifiesto completo ahora, sin pedir otra confirmación.
         Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
         bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
         """;
 
-    internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new { request = turn.Message, sourceData = turn.Context }, ModelText);
+    internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new
+    {
+        request = turn.Message, requireDocument = turn.RequireDocument, retryDocument = turn.RetryDocument,
+        sourceData = turn.Context
+    }, ModelText);
+
+    internal static string ForTurn(AuthoringTurn turn) => turn.RetryDocument
+        ? Instructions + "\nLa respuesta anterior quedó sin manifiesto. Genera ahora un objeto manifest válido usando las fuentes suministradas."
+        : Instructions;
 }
 
 public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null,
     bool allowHttpsEndpoint = false) : IAuthoringProvider
 {
-    private static readonly JsonElement ReplyFormat = BuildReplyFormat();
+    private static readonly JsonElement ReplyFormat = BuildReplyFormat(requireDocument: false);
+    private static readonly JsonElement DocumentFormat = BuildReplyFormat(requireDocument: true);
 
-    private static JsonElement BuildReplyFormat()
+    private static JsonElement BuildReplyFormat(bool requireDocument)
     {
         // Ollama checks the JSON shape. The Dinter contract checks conditional rules and links.
         var manifest = JsonNode.Parse(AuthoringRules.Schema.GetRawText())!.AsObject();
@@ -59,7 +74,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["properties"] = new JsonObject
             {
                 ["message"] = new JsonObject { ["type"] = "string" },
-                ["manifest"] = new JsonObject
+                ["manifest"] = requireDocument ? manifest : new JsonObject
                 {
                     ["anyOf"] = new JsonArray(new JsonObject { ["type"] = "null" }, manifest)
                 }
@@ -83,6 +98,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     private int _modelContextLimit = 32_768;
     private bool _supportsThinking;
     private bool _supportsVision;
+    public bool SupportsImageInput => _supportsVision;
 
     public static async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(string endpoint, CancellationToken token,
         HttpClient? client = null, bool allowHttpsEndpoint = false)
@@ -128,7 +144,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
         if (turn.Images.Count > 0 && !_supportsVision)
             throw new InvalidDataException(UiText.Get("AuthoringOllamaVisionRequired"));
-        string instructions = AuthoringPrompt.Instructions;
+        string instructions = AuthoringPrompt.ForTurn(turn);
         string input = AuthoringPrompt.Input(turn);
         int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
             turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));
@@ -154,7 +170,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["stream"] = false,
             ["truncate"] = false,
             ["shift"] = false,
-            ["format"] = ReplyFormat,
+            ["format"] = turn.RequireDocument ? DocumentFormat : ReplyFormat,
             ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, Math.Min(context / 2, context - estimatedInput)) }
         };
         if (_supportsThinking) payload["think"] = false;

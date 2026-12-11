@@ -165,7 +165,7 @@ public partial class AuthoringView : UserControl, IDisposable
             if (message.Length > 20_000) throw new InvalidDataException(UiText.Get("AuthoringQueryLimit"));
             CommitEdits();
             var provider = ProviderForTurn();
-            bool shareImages = ShareImages.IsChecked == true;
+            bool shareImages = ShareImages.IsChecked == true && provider.SupportsImageInput;
             _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
             var token = _request.Token;
             _runningProvider = provider;
@@ -177,12 +177,12 @@ public partial class AuthoringView : UserControl, IDisposable
                 var payload = _draft.BuildContext(shareImages, out var attachments);
                 return (payload, attachments);
             }, token);
-            var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray());
-            ShowChatActivity("AuthoringWaiting");
-            var reply = await provider.GenerateAsync(turn, token);
+            bool initialImport = !_authored && message == UiText.Get("AuthoringInitialPrompt");
+            var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(12).ToArray(),
+                initialImport || AuthoringGeneration.WantsDocument(message));
+            var reply = await AuthoringGeneration.GenerateAsync(provider, turn, token, SetChatActivity);
             token.ThrowIfCancellationRequested();
             ShowChatActivity("AuthoringCheckingReply");
-            bool initialImport = !_authored && message == UiText.Get("AuthoringInitialPrompt");
             reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, initialImport, token), token);
             if (reply.Document is not null)
             {
@@ -220,10 +220,12 @@ public partial class AuthoringView : UserControl, IDisposable
         }
     }
 
-    private void ShowChatActivity(string key)
+    private void ShowChatActivity(string key) => SetChatActivity(UiText.Get(key));
+
+    private void SetChatActivity(string text)
     {
         SetStatus("");
-        ChatActivityText.Text = UiText.Get(key);
+        ChatActivityText.Text = text;
         ChatActivity.Visibility = Visibility.Visible;
     }
 
@@ -246,7 +248,7 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         bool images = ReferenceEquals(sender, AttachImages);
         var picker = CreateAttachmentDialog(images);
-        if (picker.ShowDialog(Window.GetWindow(this)) == true) await AddAttachmentsAsync(picker.FileNames, images ? true : null);
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) await AddAttachmentsAsync(picker.FileNames, images);
     }
 
     internal static OpenFileDialog CreateAttachmentDialog(bool images) => new()
@@ -254,7 +256,7 @@ public partial class AuthoringView : UserControl, IDisposable
         Title = UiText.Get(images ? "AuthoringAttachImages" : "AuthoringAttachTitle"),
         CheckFileExists = true, Multiselect = true,
         Filter = images ? UiText.Get("AuthoringImageFiles") + "|" + string.Join(';', AuthoringAttachment.ImagePatterns)
-            : UiText.Get("AuthoringAllFiles") + "|*.*"
+            : UiText.Get("AuthoringSupportedFiles") + "|" + string.Join(';', AuthoringAttachment.DocumentPatterns)
     };
 
     private void Files_DragOver(object sender, DragEventArgs e)
@@ -305,7 +307,7 @@ public partial class AuthoringView : UserControl, IDisposable
     private void UpdateAttachments()
     {
         Attachments.ItemsSource = _draft.Attachments.ToArray();
-        ShareImages.IsEnabled = _draft.Attachments.Any(a => a.Image is not null);
+        ShowImageSharing(_busy);
     }
 
     private void Modes_Changed(object sender, SelectionChangedEventArgs e)
@@ -624,8 +626,18 @@ public partial class AuthoringView : UserControl, IDisposable
         foreach (var control in new UIElement[] { AttachFiles, AttachImages, RemoveFile, Attachments, Prompt, OpenDraft, Modes })
             control.IsEnabled = !busy;
         Send.IsEnabled = !busy && _authoring.Provider is not null;
-        ShareImages.IsEnabled = !busy && _draft.Attachments.Any(a => a.Image is not null);
+        ShowImageSharing(busy);
         CancelRequest.IsEnabled = busy;
         SaveDraft.IsEnabled = !busy && _draft.Definition is not null;
+    }
+
+    private void ShowImageSharing(bool busy)
+    {
+        bool attached = _draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool supportsImages = _authoring.Provider?.SupportsImageInput == true;
+        if (!attached || !supportsImages) ShareImages.IsChecked = false;
+        ShareImages.Visibility = attached && supportsImages ? Visibility.Visible : Visibility.Collapsed;
+        ShareImages.IsEnabled = !busy && attached && supportsImages;
+        ImageSharingHint.Visibility = attached && !supportsImages ? Visibility.Visible : Visibility.Collapsed;
     }
 }

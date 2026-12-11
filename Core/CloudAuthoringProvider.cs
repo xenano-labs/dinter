@@ -13,6 +13,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
     private readonly HttpClient _client = client ?? AuthoringHttp.Client;
     private readonly string _key = apiKey.Trim();
     private IReadOnlyList<AuthoringModel>? _available;
+    public bool SupportsImageInput => _available?.FirstOrDefault(candidate => candidate.Id == model)?.SupportsImageInput == true;
     private readonly Uri _endpoint = service switch
     {
         CloudAuthoringService.OpenAI => new("https://api.openai.com/v1/"),
@@ -69,6 +70,8 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
     public async Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
+        if (turn.Images.Count > 0 && !SupportsImageInput)
+            throw new InvalidDataException(UiText.Get("AuthoringImagesLocalOnly"));
         string input = AuthoringPrompt.Input(turn);
         using var response = service switch
         {
@@ -119,8 +122,20 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         };
         int? limit = limitName is not null && entry.TryGetProperty(limitName, out var value) &&
             value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int tokens) && tokens > 0 ? tokens : null;
-        return new(id, string.IsNullOrWhiteSpace(label) || label == id ? id : $"{label} ({id})", limit);
+        return new(id, string.IsNullOrWhiteSpace(label) || label == id ? id : $"{label} ({id})", limit,
+            HasImageInput(id, entry));
     }
+
+    private bool HasImageInput(string id, JsonElement entry) => service switch
+    {
+        CloudAuthoringService.Anthropic => entry.TryGetProperty("capabilities", out var capabilities) &&
+            capabilities.ValueKind == JsonValueKind.Object && capabilities.TryGetProperty("image_input", out var imageInput) &&
+            imageInput.ValueKind == JsonValueKind.Object && imageInput.TryGetProperty("supported", out var supported) &&
+            supported.ValueKind == JsonValueKind.True,
+        CloudAuthoringService.OpenAI => OpenAiVisionModel().IsMatch(id),
+        CloudAuthoringService.Gemini => GeminiVisionModel().IsMatch(id),
+        _ => false
+    };
 
     private int Rank(string id, string label)
     {
@@ -146,7 +161,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         var parts = new List<object> { new { type = "input_text", text = input } };
         parts.AddRange(turn.Images.Select(image => new { type = "input_image", image_url = $"data:{image.MimeType};base64,{Base64(image)}" }));
         messages.Add(new { role = "user", content = parts });
-        return new { model, instructions = AuthoringPrompt.Instructions, input = messages, store = false,
+        return new { model, instructions = AuthoringPrompt.ForTurn(turn), input = messages, store = false,
             max_output_tokens = 16_384, text = new { format = new { type = "json_object" } } };
     }
 
@@ -156,7 +171,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         var parts = new List<object> { new { type = "text", text = input } };
         parts.AddRange(turn.Images.Select(image => new { type = "image", source = new { type = "base64", media_type = image.MimeType, data = Base64(image) } }));
         messages.Add(new { role = "user", content = parts });
-        return new { model, system = AuthoringPrompt.Instructions, messages, max_tokens = OutputLimit(8192) };
+        return new { model, system = AuthoringPrompt.ForTurn(turn), messages, max_tokens = OutputLimit(8192) };
     }
 
     private object GeminiBody(AuthoringTurn turn, string input)
@@ -168,7 +183,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         var parts = new List<object> { new { text = input } };
         parts.AddRange(turn.Images.Select(image => new { inline_data = new { mime_type = image.MimeType, data = Base64(image) } }));
         messages.Add(new { role = "user", parts });
-        return new { systemInstruction = new { parts = new[] { new { text = AuthoringPrompt.Instructions } } }, contents = messages,
+        return new { systemInstruction = new { parts = new[] { new { text = AuthoringPrompt.ForTurn(turn) } } }, contents = messages,
             generationConfig = new { responseMimeType = "application/json", maxOutputTokens = OutputLimit(16_384) } };
     }
 
@@ -226,6 +241,14 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
 
     [GeneratedRegex("^(?:gpt-(?:4o|4\\.[15]|[5-9])|o[134](?:-|$))", RegexOptions.CultureInvariant)]
     private static partial Regex OpenAiAuthoringModel();
+
+    // OpenAI and Gemini's listing responses do not report image input for these authoring models.
+    // Keep unlisted identifiers text-only instead of guessing from a model name or trying a real image.
+    [GeneratedRegex(@"^(?:gpt-4o(?:-mini)?|gpt-4\.1(?:-mini|-nano)?|gpt-5(?:-mini|-nano|-pro)?|gpt-5\.(?:1|2|4|5)(?:-mini|-nano|-pro)?|gpt-5\.6-(?:sol|terra|luna)|gpt-6(?:\.[12])?-(?:astra|sol|terra|luna)|o3|o4-mini)(?:-\d{4}-\d{2}-\d{2})?$", RegexOptions.CultureInvariant)]
+    private static partial Regex OpenAiVisionModel();
+
+    [GeneratedRegex(@"^gemini-(?:2\.5-(?:pro|flash|flash-lite)|3-pro-preview|3-flash-preview|3\.1-(?:pro-preview|flash-lite)|3\.8-flash)$", RegexOptions.CultureInvariant)]
+    private static partial Regex GeminiVisionModel();
 
     [GeneratedRegex("(?:^|[-_])(?:audio|image|embedding|embed|codex|realtime|search|tts|live|computer-use|robotics|deep-research|transcribe|transcription|whisper|moderation)(?:[-_]|$)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex SpecializedModel();

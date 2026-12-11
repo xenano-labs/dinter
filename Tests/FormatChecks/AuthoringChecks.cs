@@ -218,6 +218,20 @@ internal static class AuthoringChecks
     private static async Task VerifyEditorSessionAsync(string directory, Document imported, string html,
         AuthoringAttachment image, PublishedDocument sample)
     {
+        var empty = new AuthoringEditorSession(startEmpty: true);
+        Require(!empty.HasDocument && !empty.IsDirty, "Opening an empty editor creates no document or example page");
+        string onlyPage = empty.AddPage("First page", "Text entered by the author");
+        Require(empty.Document.Pages.Single().Blocks.Single().Text == "Text entered by the author",
+            "Manual creation uses the entered text without inserting example content");
+        try
+        {
+            empty.RemoveBlock(onlyPage, 0, addPlaceholder: false);
+            throw new InvalidOperationException("Removing the last block inserted example content");
+        }
+        catch (InvalidDataException) { }
+        Require(empty.Preview().Definition.Pages.Single().Blocks.Single().Text == "Text entered by the author",
+            "An incomplete edit preserves the existing page");
+
         var editor = new AuthoringEditorSession();
         var firstPage = editor.Document.Pages[0];
         editor.UpdateContent("New interactive document", firstPage.Id, "Entry", 0, "Start here");

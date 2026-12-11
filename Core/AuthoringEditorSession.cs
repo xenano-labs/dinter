@@ -2,7 +2,8 @@ namespace Documentos;
 
 public sealed class AuthoringEditorSession
 {
-    private readonly AuthoringDraft _draft = new();
+    private AuthoringDraft _draft = new();
+    private readonly bool _startEmpty;
     private readonly List<AuthoringMessage> _history = [];
     private IAuthoringProvider? _lastProvider;
     private string _conversation = Guid.NewGuid().ToString("N");
@@ -10,9 +11,14 @@ public sealed class AuthoringEditorSession
     private bool _initialImport;
     private bool _includeDraft;
 
-    public AuthoringEditorSession() => NewDocument();
+    public AuthoringEditorSession(bool startEmpty = false)
+    {
+        _startEmpty = startEmpty;
+        NewDocument();
+    }
 
-    public Document Document => _draft.Definition!;
+    public bool HasDocument => _draft.Definition is not null;
+    public Document Document => _draft.Definition ?? throw new InvalidOperationException(UiText.Get("AuthoringBegin"));
     public IReadOnlyList<AuthoringAttachment> Attachments => _draft.Attachments;
     public IReadOnlyList<AuthoringMessage> History => _history;
     public bool IsDirty { get; private set; }
@@ -21,8 +27,10 @@ public sealed class AuthoringEditorSession
     public void NewDocument()
     {
         string title = UiText.Get("AuthoringNewDocument");
-        _draft.Load(new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]),
-            new Dictionary<string, byte[]>(), null, []);
+        _draft = new AuthoringDraft();
+        if (!_startEmpty)
+            _draft.Load(new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]),
+                new Dictionary<string, byte[]>(), null, []);
         ResetConversation();
         _initialImport = _includeDraft = IsDirty = false;
     }
@@ -47,12 +55,15 @@ public sealed class AuthoringEditorSession
 
     public void Apply(string manifest) => Apply(AuthoringDraft.ParseManifest(manifest));
 
-    public string AddPage()
+    public string AddPage(string? title = null, string? content = null)
     {
         string id = "page-" + Guid.NewGuid().ToString("N");
-        Apply(Document with { Pages = [.. Document.Pages, NewPage(id, UiText.Get("AuthoringNewPage"))] });
+        var document = _draft.Definition ?? new Document(Contract.Format, Contract.Version, UiText.Get("AuthoringNewDocument"), []);
+        Apply(document with { Pages = [.. document.Pages, NewPage(id, title ?? UiText.Get("AuthoringNewPage"), content)] });
         return id;
     }
+
+    public void UpdateDocument(string title, string description) => Apply(Document with { Title = title, Description = description });
 
     public void UpdateContent(string title, string pageId, string pageTitle, int blockIndex, string text,
         string? blockTitle = null, string? target = null, int row = -1, IReadOnlyList<string>? cells = null)
@@ -94,13 +105,17 @@ public sealed class AuthoringEditorSession
         Apply(Document with { Pages = pages });
     }
 
-    public void RemoveBlock(string id, int index)
+    public void RemoveBlock(string id, int index, bool addPlaceholder = true)
     {
         var pages = Document.Pages.ToArray();
         int pageIndex = Array.FindIndex(pages, page => page.Id == id);
         var page = pages[pageIndex];
         var blocks = ChangeBlock(page.Blocks, index, _ => null);
-        if (blocks.Length == 0) blocks = [new("text", Text: UiText.Get("AuthoringPageBody"))];
+        if (blocks.Length == 0)
+        {
+            Contract.Need(addPlaceholder, UiText.Get("AuthoringLastBlock"));
+            blocks = [new("text", Text: UiText.Get("AuthoringPageBody"))];
+        }
         pages[pageIndex] = page with { Blocks = blocks };
         Apply(Document with { Pages = pages });
     }
@@ -131,7 +146,7 @@ public sealed class AuthoringEditorSession
         }
     }
 
-    public int AddText(string id) => AppendBlock(id, new("text", Text: UiText.Get("AuthoringNewText")));
+    public int AddText(string id, string? text = null) => AppendBlock(id, new("text", Text: text ?? UiText.Get("AuthoringNewText")));
 
     public int InsertImage(string id, AuthoringAttachment attachment) =>
         AppendBlock(id, new("image", Text: attachment.Name,
@@ -194,7 +209,7 @@ public sealed class AuthoringEditorSession
 
     private void Apply(Document document)
     {
-        if (AuthoringDraft.Manifest(document) == AuthoringDraft.Manifest(Document)) return;
+        if (_draft.Definition is { } current && AuthoringDraft.Manifest(document) == AuthoringDraft.Manifest(current)) return;
         _draft.Apply(document);
         _includeDraft = IsDirty = true;
     }
@@ -206,8 +221,8 @@ public sealed class AuthoringEditorSession
         _conversation = Guid.NewGuid().ToString("N");
     }
 
-    private static Page NewPage(string id, string title) =>
-        new(id, title, [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
+    private static Page NewPage(string id, string title, string? content = null) =>
+        new(id, title, [new Block("text", Text: content ?? UiText.Get("AuthoringPageBody"))]);
 
     public static string BlockText(Block block) =>
         block.Text ?? string.Concat(block.Spans?.Select(span => span.Text) ?? []);

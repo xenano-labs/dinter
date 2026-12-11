@@ -20,6 +20,8 @@ Dinter 2.1.5 Preview can create, edit and save documents on Windows, Linux and A
 | Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-arm64.deb) |
 | 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
 
+Android requires a clean installation when upgrading from the 2.1.4 Preview because the APK signature has changed. Keep any documents you want to retain in shared storage before replacing that Preview.
+
 **macOS, iOS and iPadOS are in development.**
 
 See the [2.1.5 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.5-preview) for the packages and checksums, or follow the [build guide](docs/release.md).

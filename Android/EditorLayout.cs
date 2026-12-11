@@ -14,7 +14,7 @@ public sealed partial class MainActivity
         chrome.SetBackgroundColor(Color(Surface));
         var bar = Row();
         bar.SetPadding(Dp(8), Dp(4), Dp(8), Dp(4));
-        var back = EditorIcon("‹", "Close", () => _ = RunEditorAsync(CloseEditorAsync));
+        var back = EditorIcon("‹", mode == "preview" || mode == "content" && _editorInspect ? "Back" : "Close", HandleEditorBack);
         bar.AddView(back, Dp(48), -2);
         var heading = Label(UiText.Get("AuthoringMobileEditor"), 17, true);
         heading.SetSingleLine();
@@ -24,6 +24,7 @@ public sealed partial class MainActivity
         bar.AddView(provider, Dp(48), -2);
         var save = Action(UiText.Get("AuthoringMobileSave"), () => _ = RunEditorAsync(SaveEditorFileAsync), gold: true);
         save.ContentDescription = UiText.Get("AuthoringSave");
+        save.Enabled = _editor!.HasDocument || mode == "manifest";
         bar.AddView(save, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(4) });
         var more = EditorMenu("⋮", "AuthoringMobileMore", ["AuthoringOpen", "AuthoringManifest"], index =>
             index == 0 ? OpenEditorFileAsync() : SelectEditorMode("manifest"));

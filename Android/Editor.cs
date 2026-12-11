@@ -28,8 +28,11 @@ public sealed partial class MainActivity
     private readonly List<View> _editorControls = [];
     private string _editorMode = "assistant";
     private string? _editorPage;
-    private int _editorBlock;
+    private string? _expandedEditorPage;
+    private int _editorBlock = -1;
+    private bool _editorInspect;
     private string _editorPrompt = "";
+    private bool _editorResultReady;
     private bool _editorImages;
     private EditorBack? _editorBack;
 
@@ -37,12 +40,15 @@ public sealed partial class MainActivity
     {
         StopVideos();
         _editorReader = _active;
-        _editor = new AuthoringEditorSession();
+        _editor = new AuthoringEditorSession(startEmpty: true);
         if (_publication is { } publication) _editor.Open(publication);
         _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
         _editorPrompt = "";
+        _editorResultReady = false;
         _editorPage = null;
-        _editorBlock = 0;
+        _expandedEditorPage = null;
+        _editorBlock = -1;
+        _editorInspect = false;
         _editorImages = false;
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
@@ -67,6 +73,8 @@ public sealed partial class MainActivity
             if (_history.Count > 0) Return();
             else SwitchEditor("content");
         }
+        else if (_editorJob is null && _editorMode == "content" && _editorInspect)
+            _ = RunEditorAsync(() => { ShowEditorStructure(); return Task.CompletedTask; });
         else _ = RunEditorAsync(CloseEditorAsync);
     }
 
@@ -109,9 +117,13 @@ public sealed partial class MainActivity
         {
             case "assistant": BuildAssistant(panel); break;
             case "manifest": BuildManifest(panel); break;
-            case "preview":
+            case "preview" when _editorPreview is not null:
                 BuildReaderSurface(panel);
                 RenderActive();
+                break;
+            case "preview":
+                panel.SetPadding(Dp(16), Dp(16), Dp(16), 0);
+                AddEmptyEditor(panel);
                 break;
             default:
                 var scroll = new ScrollView(this) { FillViewport = true };
@@ -130,7 +142,7 @@ public sealed partial class MainActivity
     {
         if (mode == _editorMode) return;
         _editorCommit?.Invoke();
-        if (mode == "preview")
+        if (mode == "preview" && _editor!.HasDocument)
         {
             var publication = _editor!.Preview();
             _active = _editorPreview = new ReaderTab
@@ -181,117 +193,225 @@ public sealed partial class MainActivity
     private void BuildContent(LinearLayout panel)
     {
         var draft = _editor!;
-        var document = draft.Document;
-        var page = document.Pages.FirstOrDefault(item => item.Id == _editorPage) ?? document.Pages[0];
-        _editorPage = page.Id;
-        var editable = AuthoringEditorSession.BlocksForEditing(page).ToArray();
-        int blockIndex = _editorBlock = Math.Clamp(_editorBlock, 0, Math.Max(0, editable.Length - 1));
-        var navigation = Row();
-        var pagePicker = Action(page.Title + "  ▾", () =>
-            ChooseEditorItem("AuthoringSelectedPage", document.Pages.Select(item => item.Title).ToArray(), index =>
-            {
-                _editorPage = document.Pages[index].Id;
-                _editorBlock = _editorRow = 0;
-            }));
-        pagePicker.ContentDescription = $"{UiText.Get("AuthoringSelectedPage")} · {page.Title}";
-        pagePicker.SetSingleLine();
-        pagePicker.Ellipsize = TextUtils.TruncateAt.End;
-        navigation.AddView(pagePicker, new LinearLayout.LayoutParams(0, -2, 1));
-        var add = EditorMenu(UiText.Get("AuthoringMobileAdd"), "AuthoringMobileAdd", ["AuthoringAddPage", "AuthoringAddText", "AuthoringMobileInsertImage"], AddContentAsync);
-        navigation.AddView(add, new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(8) });
-        var options = new List<string> { "AuthoringMobileTitles" };
-        var block = editable.ElementAtOrDefault(blockIndex);
-        if (block?.Type == "table") options.Add("AuthoringTableAvailableWidth");
-        if (block is not null) options.Add("AuthoringDeleteBlock");
-        var pageLabel = Label(UiText.Format("AuthoringMobilePageNumber", Array.IndexOf(document.Pages, page) + 1, document.Pages.Length), 13, true, Muted);
-        panel.AddView(pageLabel);
-        panel.AddView(navigation, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(5), BottomMargin = Dp(16) });
-        if (block is not null && (editable.Length > 1 || block.Type is not ("text" or "table" or "link")))
+        if (!draft.HasDocument)
         {
-            var blockPicker = Action(EditorBlockCaption(block) + "  ▾", () =>
-                ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
-                    $"{index + 1}. {EditorBlockCaption(item)}").ToArray(), index => { _editorBlock = index; _editorRow = 0; }));
-            blockPicker.ContentDescription = $"{UiText.Get("AuthoringSelectedBlock")} · {EditorBlockCaption(block)}";
-            blockPicker.SetSingleLine();
-            blockPicker.Ellipsize = TextUtils.TruncateAt.End;
-            panel.AddView(blockPicker, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(12) });
+            AddEmptyEditor(panel);
+            panel.AddView(EditorButton("AuthoringAddPage", AddEditorPage), new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(12) });
+            return;
         }
-        var text = block?.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
-        var blockTitle = block?.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
-        var target = block?.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
+
+        var document = draft.Document;
+        var page = document.Pages.FirstOrDefault(item => item.Id == _editorPage);
+        var blocks = page is null ? [] : AuthoringEditorSession.BlocksForEditing(page).ToArray();
+        var block = _editorBlock >= 0 ? blocks.ElementAtOrDefault(_editorBlock) : null;
+        if (!_editorInspect)
+        {
+            BuildEditorStructure(panel, document);
+            return;
+        }
+
+        var structure = EditorButton("AuthoringStructure", ShowEditorStructure);
+        panel.AddView(structure, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = Dp(12) });
+        string heading = block?.Type switch
+        {
+            "text" => UiText.Get("AuthoringSelectedText"),
+            "table" => UiText.Get("AuthoringSelectedTable"),
+            not null => EditorBlockCaption(block),
+            _ => page?.Title ?? UiText.Get("AuthoringDocument")
+        };
+        panel.AddView(Label(heading, 20, true));
+        if (page is null)
+        {
+            var title = EditField(panel, "AuthoringTitleLabel", document.Title);
+            var description = EditField(panel, "AuthoringMobileDescription", document.Description ?? "", multiline: true);
+            _editorCommit = () =>
+            {
+                if (title.Text != document.Title || description.Text != (document.Description ?? ""))
+                    draft.UpdateDocument(title.Text ?? "", description.Text ?? "");
+            };
+        }
+        else if (block is null)
+        {
+            var title = EditField(panel, "AuthoringTitleLabel", page.Title);
+            _editorCommit = () => draft.UpdateContent(document.Title, page.Id, title.Text ?? "", -1, "");
+        }
+        else BuildEditorBlock(panel, document, page, block);
+
+        var apply = EditorButton("AuthoringApply", () =>
+        {
+            _editorCommit?.Invoke();
+            HideEditorKeyboard();
+            RenderEditor("content");
+            EditorStatus(UiText.Get("AuthoringApplied"));
+        });
+        panel.AddView(apply, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(8), BottomMargin = Dp(10) });
+        if (page is not null && block is null)
+        {
+            AddEditorPair(panel, EditorButton("AuthoringAddText", () => AddEditorText(page.Id)),
+                EditorButton("AuthoringMobileInsertImage", () => InsertEditorImageAsync(page.Id)), top: 0);
+        }
+        if (page is not null && block is not null)
+        {
+            panel.AddView(EditorButton("AuthoringDeleteBlock", () =>
+            {
+                draft.RemoveBlock(page.Id, _editorBlock, addPlaceholder: false);
+                    _editorBlock = -1;
+                RenderEditor("content");
+            }), -2, -2);
+        }
+    }
+
+    private void AddEmptyEditor(LinearLayout panel)
+    {
+        panel.AddView(Label(UiText.Get("AuthoringBegin"), 20, true));
+    }
+
+    private void BuildEditorStructure(LinearLayout panel, Document document)
+    {
+        var heading = Row();
+        heading.AddView(Label(UiText.Get("AuthoringStructure"), 18, true), new LinearLayout.LayoutParams(0, -2, 1));
+        heading.AddView(EditorButton("AuthoringAddPage", AddEditorPage), -2, -2);
+        panel.AddView(heading, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(12) });
+        AddNode(panel, document.Title, 0, () => SelectEditorNode(null, -1), bold: true);
+        foreach (var page in document.Pages)
+        {
+            var nodes = Row();
+            nodes.SetPadding(Dp(12), 0, 0, 0);
+            bool expanded = page.Id == _expandedEditorPage;
+            var expand = EditorIcon(expanded ? "▾" : "▸", expanded ? "AuthoringMobileCollapsePage" : "AuthoringMobileExpandPage", () =>
+            {
+                _expandedEditorPage = expanded ? null : page.Id;
+                RenderEditor("content");
+            }, 17);
+            expand.ContentDescription += " · " + page.Title;
+            nodes.AddView(expand, Dp(48), -2);
+            var name = StructureNode(page.Title, () => SelectEditorNode(page.Id, -1), bold: true);
+            nodes.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            panel.AddView(nodes);
+            if (!expanded) continue;
+            int index = 0;
+            AddBlocks(page.Blocks, depth: 0);
+
+            void AddBlocks(Block[] items, int depth)
+            {
+                foreach (var item in items)
+                {
+                    int selected = index++;
+                    AddNode(panel, EditorBlockCaption(item), 2 + Math.Min(depth, 4), () => SelectEditorNode(page.Id, selected));
+                    if (item.Blocks is { Length: > 0 } children) AddBlocks(children, depth + 1);
+                }
+            }
+        }
+    }
+
+    private void AddNode(LinearLayout panel, string title, int depth, Action select, bool bold = false)
+    {
+        var node = StructureNode(title, select, bold);
+        panel.AddView(node, new LinearLayout.LayoutParams(-1, -2) { MarginStart = Dp(depth * 16) });
+    }
+
+    private Button StructureNode(string title, Action select, bool bold)
+    {
+        var node = TabAction(title, select);
+        node.Gravity = GravityFlags.CenterVertical | GravityFlags.Start;
+        node.SetTextColor(Color(Ink));
+        if (bold) node.SetTypeface(node.Typeface, global::Android.Graphics.TypefaceStyle.Bold);
+        return node;
+    }
+
+    private void SelectEditorNode(string? page, int block)
+    {
+        _editorPage = page;
+        if (page is not null) _expandedEditorPage = page;
+        _editorBlock = block;
+        _editorRow = 0;
+        _editorInspect = true;
+        RenderEditor("content");
+    }
+
+    private void ShowEditorStructure()
+    {
+        _editorCommit?.Invoke();
+        _editorInspect = false;
+        HideEditorKeyboard();
+        RenderEditor("content");
+    }
+
+    private void BuildEditorBlock(LinearLayout panel, Document document, Page page, Block block)
+    {
+        var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
+        var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         EditText[]? cells = null;
         int row = -1;
-        if (block?.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
+        int blockIndex = _editorBlock;
+        if (block.Type == "table")
         {
-            row = _editorRow = Math.Clamp(_editorRow, 0, data.Rows.Length - 1);
-            panel.AddView(Action(UiText.Get("AuthoringSelectTableRow") + " · " + AuthoringTable.RowLabel(row, data), () =>
-                ChooseEditorItem("AuthoringSelectTableRow", Enumerable.Range(0, data.Rows.Length)
-                    .Select(index => AuthoringTable.RowLabel(index, data)).ToArray(), index => _editorRow = index)));
-            cells = data.Fields.Select((field, index) =>
+            if (block.Style?.MaxWidth is not null) panel.AddView(EditorButton("AuthoringTableAvailableWidth", () =>
             {
-                var cell = new EditText(this) { Text = AuthoringTable.Value(data, row, index), ContentDescription = field.Label };
-                panel.AddView(Label(field.Label));
-                AddEditorField(panel, cell);
-                return cell;
-            }).ToArray();
-        }
-        _editorCommit = () => UpdateContent(document.Title, page.Title);
-        var more = EditorMenu("⋮", "AuthoringMobileContentOptions", options.ToArray(), ContentOptionAsync);
-        more.TextSize = 22;
-        navigation.AddView(more, Dp(48), -2);
-
-        void UpdateContent(string title, string pageTitle) => draft.UpdateContent(title, page.Id, pageTitle, block is null ? -1 : blockIndex,
-            text?.Text ?? "", blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
-
-        async Task AddContentAsync(int item)
-        {
-            _editorCommit?.Invoke();
-            switch (item)
+                _editorCommit?.Invoke();
+                _editor!.ResetTableWidth(page.Id, blockIndex);
+                RenderEditor("content");
+            }), -2, -2);
+            if (document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
             {
-                case 0:
-                    _editorPage = draft.AddPage();
-                    _editorBlock = 0;
-                    break;
-                case 1:
-                    _editorBlock = draft.AddText(page.Id);
-                    break;
-                case 2:
-                    if (await PickEditorFilesAsync("image/*", types: AuthoringAttachment.ImageMimeTypes) is not [var uri]) return;
-                    var image = await ReadEditorAttachmentAsync(uri, imagesOnly: true);
-                    draft.Attach(image);
-                    _editorBlock = draft.InsertImage(page.Id, image);
-                    break;
+                row = _editorRow = Math.Clamp(_editorRow, 0, data.Rows.Length - 1);
+                panel.AddView(Action(UiText.Get("AuthoringSelectTableRow") + " · " + AuthoringTable.RowLabel(row, data), () =>
+                    ChooseEditorItem("AuthoringSelectTableRow", Enumerable.Range(0, data.Rows.Length)
+                        .Select(index => AuthoringTable.RowLabel(index, data)).ToArray(), index => _editorRow = index)));
+                cells = data.Fields.Select((field, index) =>
+                {
+                    var cell = new EditText(this) { Text = AuthoringTable.Value(data, row, index), ContentDescription = field.Label };
+                    panel.AddView(Label(field.Label));
+                    AddEditorField(panel, cell);
+                    return cell;
+                }).ToArray();
             }
-            _editorRow = 0;
-            RenderEditor("content");
         }
+        _editorCommit = () => _editor!.UpdateContent(document.Title, page.Id, page.Title, blockIndex, text?.Text ?? "",
+            blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
+    }
 
-        Task ContentOptionAsync(int item)
-        {
-            _editorCommit?.Invoke();
-            if (item == 0)
+    private void AddEditorPage() => ShowContentEntry("AuthoringAddPage", addingPage: true, (title, text) =>
+    {
+        string id = _editor!.AddPage(title, text);
+        SelectEditorNode(id, -1);
+    });
+
+    private void AddEditorText(string page) => ShowContentEntry("AuthoringAddText", addingPage: false, (_, text) =>
+        SelectEditorNode(page, _editor!.AddText(page, text)));
+
+    private async Task InsertEditorImageAsync(string page)
+    {
+        _editorCommit?.Invoke();
+        if (await PickEditorFilesAsync("image/*", types: AuthoringAttachment.ImageMimeTypes) is not [var uri]) return;
+        var image = await ReadEditorAttachmentAsync(uri, imagesOnly: true);
+        _editor!.Attach(image);
+        SelectEditorNode(page, _editor.InsertImage(page, image));
+    }
+
+    private void ShowContentEntry(string title, bool addingPage, Action<string, string> insert)
+    {
+        _editorCommit?.Invoke();
+        var fields = Column();
+        fields.SetPadding(Dp(16), Dp(8), Dp(16), 0);
+        var heading = addingPage ? EditField(fields, "AuthoringPageTitle", "") : null;
+        var text = EditField(fields, "AuthoringTextLabel", "", multiline: true);
+        var scroll = new ScrollView(this);
+        scroll.AddView(fields);
+        var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get(title))!.SetView(scroll)!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!
+            .SetPositiveButton(UiText.Get("AuthoringMobileAdd"), (_, _) => _ = RunEditorAsync(() =>
             {
-                var fields = Column();
-                fields.SetPadding(Dp(16), Dp(12), Dp(16), 0);
-                var title = EditField(fields, "AuthoringDocumentTitle", document.Title);
-                var pageTitle = EditField(fields, "AuthoringPageTitle", page.Title);
-                var scroll = new ScrollView(this);
-                scroll.AddView(fields);
-                new AlertDialog.Builder(this).SetTitle(UiText.Get("AuthoringMobileTitles"))!.SetView(scroll)!
-                    .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!
-                    .SetPositiveButton(UiText.Get("AuthoringMobileSave"), (_, _) => _ = RunEditorAsync(() =>
-                    {
-                        UpdateContent(title.Text ?? "", pageTitle.Text ?? "");
-                        RenderEditor("content");
-                        return Task.CompletedTask;
-                    }))!.Show();
+                insert(heading?.Text?.Trim() ?? "", text.Text?.Trim() ?? "");
                 return Task.CompletedTask;
-            }
-            if (options[item] == "AuthoringTableAvailableWidth") draft.ResetTableWidth(page.Id, blockIndex);
-            else draft.RemoveBlock(page.Id, blockIndex);
-            RenderEditor("content");
-            return Task.CompletedTask;
-        }
+            }))!.Create()!;
+        dialog.Show();
+        var add = dialog.GetButton((int)DialogButtonType.Positive)!;
+        void UpdateButton() => add.Enabled = (heading is null || !string.IsNullOrWhiteSpace(heading.Text)) && !string.IsNullOrWhiteSpace(text.Text);
+        if (heading is not null) heading.TextChanged += (_, _) => UpdateButton();
+        text.TextChanged += (_, _) => UpdateButton();
+        UpdateButton();
     }
 
     private void ChooseEditorItem(string title, string[] items, Action<int> select)
@@ -310,14 +430,18 @@ public sealed partial class MainActivity
 
     private void BuildManifest(LinearLayout panel)
     {
-        var manifest = EditField(panel, "AuthoringManifest", AuthoringDraft.Manifest(_editor!.Document), multiline: true);
+        string original = _editor!.HasDocument ? AuthoringDraft.Manifest(_editor.Document) : "";
+        var manifest = EditField(panel, "AuthoringManifest", original, multiline: true);
         panel.SetPadding(Dp(16), Dp(16), Dp(16), Dp(12));
         manifest.SetMinLines(1);
         var space = (LinearLayout.LayoutParams)manifest.LayoutParameters!;
         space.Height = 0;
         space.Weight = 1;
         manifest.LayoutParameters = space;
-        _editorCommit = () => _editor.Apply(manifest.Text ?? "");
+        _editorCommit = () =>
+        {
+            if (manifest.Text != original) _editor.Apply(manifest.Text ?? "");
+        };
         panel.AddView(EditorButton("AuthoringApplyManifest", () =>
         {
             _editorCommit();
@@ -351,6 +475,12 @@ public sealed partial class MainActivity
         }
         foreach (var message in draft.History)
             AddMessage(message.Role == "user", message.Content);
+        if (_editorResultReady)
+        {
+            var result = EditorButton("AuthoringMobileViewResult", () => SwitchEditor("preview"));
+            StyleAction(result, primary: true);
+            thread.AddView(result, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(10) });
+        }
 
         bool attachedImages = draft.Attachments.Any(attachment => attachment.Image is not null);
         bool supportsImages = connection.Provider?.SupportsImageInput == true;
@@ -432,8 +562,15 @@ public sealed partial class MainActivity
             {
                 var reply = await draft.SendAsync(provider, message, _editorImages, _editorJob.Token, stage => activityText.Text = stage);
                 _editorPrompt = "";
+                if (reply.Document is not null)
+                {
+                    _editorResultReady = true;
+                    _editorPage = _expandedEditorPage = null;
+                    _editorBlock = -1;
+                    _editorInspect = false;
+                }
                 RenderEditor("assistant");
-                EditorStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady"));
+                if (reply.Document is null) EditorStatus(UiText.Get("AuthoringAnswerReceived"));
             }
             finally
             {
@@ -595,8 +732,11 @@ public sealed partial class MainActivity
         await WithEditorFileAsync(uri, (path, token) => Task.Run(() => _editor!.Open(path), token), Package.MaxArchiveBytes, openingDraft: true);
         LeaveEditorPreview();
         _editorPage = null;
-        _editorBlock = 0;
+        _expandedEditorPage = null;
+        _editorBlock = -1;
+        _editorInspect = false;
         _editorPrompt = _editor!.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
+        _editorResultReady = false;
         RenderEditor("content");
         EditorStatus(_editor.HasHtmlSource ? UiText.Format("AuthoringImported", EditorFileName(uri)) : UiText.Get("AuthoringOpened"));
     }

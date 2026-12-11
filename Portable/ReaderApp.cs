@@ -42,8 +42,6 @@ public class ReaderApp : Application
     protected virtual IAuthoringKeyStore? CreateAuthoringKeyStore() => null;
     protected virtual Func<string, Task<bool>>? CreateDocumentExporter() => null;
 
-    protected Control? WorkspaceView => _workspace;
-
     protected Task OpenDocumentInSingleViewAsync(string path) => _workspace?.OpenPathAsync(path) ?? Task.CompletedTask;
     protected void VerifyEditor(string path) =>
         (_workspace ?? throw new InvalidOperationException("The reader workspace has not loaded.")).VerifyEditor(path);

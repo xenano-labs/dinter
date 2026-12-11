@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      apple_silicon_release:
+        description: Published release tag to verify on Apple Silicon
+        required: false
+        type: string
   workflow_call:
     secrets:
       DINTER_ANDROID_KEYSTORE_BASE64:
@@ -21,6 +26,7 @@ permissions:
 
 jobs:
   format:
+    if: inputs.apple_silicon_release == ''
     name: Format and compatibility
     runs-on: ubuntu-latest
     steps:
@@ -35,6 +41,7 @@ jobs:
       - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dint"
 
   examples:
+    if: inputs.apple_silicon_release == ''
     name: Bilingual release examples
     runs-on: ubuntu-latest
     steps:
@@ -52,6 +59,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: inputs.apple_silicon_release == ''
     name: Windows x64 # Required status check on main.
     runs-on: windows-latest
     steps:
@@ -85,6 +93,7 @@ jobs:
           if-no-files-found: ignore
 
   desktop:
+    if: inputs.apple_silicon_release == ''
     name: Desktop ${{ matrix.runtime }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -147,18 +156,38 @@ jobs:
   apple-silicon:
     name: Verify the Apple Silicon installer
     needs: desktop
-    runs-on: macos-26
+    if: always() && !cancelled() && (needs.desktop.result == 'success' || inputs.apple_silicon_release != '')
+    runs-on: macos-15
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.apple_silicon_release == ''
         with:
           name: desktop-osx-arm64
+      - name: Download the published Apple Silicon package
+        if: inputs.apple_silicon_release != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DINTER_RELEASE: ${{ inputs.apple_silicon_release }}
+        run: |
+          [[ "$DINTER_RELEASE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,80}$ ]]
+          asset=Dinter-macOS-Apple-Silicon.zip
+          release="$(gh release view "$DINTER_RELEASE" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
+          digest="$(jq -er --arg asset "$asset" 'select(.isDraft == false) | .assets[] | select(.name == $asset) | .digest' <<< "$release")"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          curl --fail --location --silent --show-error --output "$asset" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$DINTER_RELEASE/$asset"
+          printf 'Release %s · %s\n' "$DINTER_RELEASE" "$digest"
+          printf '%s  %s\n' "${digest#sha256:}" "$asset" | shasum -a 256 -c -
       - name: Unpack and verify the macOS editor
         run: |
+          test "$(uname -m)" = arm64
           ditto -x -k Dinter-macOS-Apple-Silicon.zip "$RUNNER_TEMP/dinter"
           "$RUNNER_TEMP/dinter/Dinter.app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/Dinter-editor-verification.dint"
           test -s "$RUNNER_TEMP/Dinter-editor-verification.dint"
 
   android:
+    if: inputs.apple_silicon_release == ''
     name: Android compile # Required status check on main.
     runs-on: ubuntu-latest
     steps:
@@ -238,7 +267,7 @@ jobs:
 
   ios:
     name: iOS simulator
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true'
+    if: inputs.apple_silicon_release == '' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || vars.DINTER_NATIVE_IOS == 'true')
     runs-on: xcode-27
     timeout-minutes: 25
     env:
@@ -287,14 +316,17 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           echo 'Installing Dinter'
           xcrun simctl install "$device" "$DINTER_IOS_BUNDLE"
+          container="$(xcrun simctl get_app_container "$device" app.dinter.reader data)"
+          document="$container/Documents/Dinter-editor-verification.dint"
+          trace="$container/Documents/Dinter-editor-verification.log"
+          rm -f -- "$document" "$trace"
           for attempt in 1 2 3; do
-            if launch="$(xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader --verify-editor 2>&1)"; then
+            if launch="$(SIMCTL_CHILD_DINTER_VERIFY_EDITOR=1 xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader --verify-editor 2>&1)"; then
               echo "$launch"
               pid="${launch##*: }"
-              container="$(xcrun simctl get_app_container "$device" app.dinter.reader data)"
               for editor_attempt in {1..24}; do
-                if [[ -s "$container/Documents/Dinter-editor-verification.dint" ]]; then
-                  cp "$container/Documents/Dinter-editor-verification.dint" "$evidence/"
+                if [[ -s "$document" && -s "$trace" ]] && grep -qFx 'The editor saved and reopened the document.' "$trace"; then
+                  cp "$document" "$trace" "$evidence/"
                   xcrun simctl io "$device" screenshot "$evidence/editor.png"
                   exit 0
                 fi
@@ -311,6 +343,10 @@ jobs:
                 sleep 5
                 continue
               fi
+            fi
+            if [[ -f "$trace" ]]; then
+              cp "$trace" "$evidence/"
+              cat "$trace"
             fi
             tail -100 "$evidence/stdout.txt" "$evidence/stderr.txt" || true
             xcrun simctl spawn "$device" log show --last 5m --style compact \

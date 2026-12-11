@@ -86,7 +86,7 @@
               <StackPanel>
                 <TextBlock x:Name="SelectionLabel" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
                 <StackPanel x:Name="Fields">
-                  <Label Content="{Binding [AuthoringTitleLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemTitle}" Padding="0,0,0,4"/>
+                  <Label x:Name="ItemTitleLabel" Content="{Binding [AuthoringTitleLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemTitle}" Padding="0,0,0,4"/>
                   <TextBox x:Name="ItemTitle" TextWrapping="Wrap" Margin="0,0,0,9"/>
                   <Label x:Name="BodyLabel" Content="{Binding [AuthoringTextLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemText}" Padding="0,0,0,4"/>
                   <TextBox x:Name="ItemText" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="260"

@@ -641,6 +641,9 @@
   <data name="AuthoringImagesLocalOnly" xml:space="preserve"><value>You can insert images into the document. Sending them requires a model with confirmed vision support.</value></data>
   <data name="AuthoringCheckingReply" xml:space="preserve"><value>Checking the reply and its references.</value></data>
   <data name="AuthoringSelectTableRow" xml:space="preserve"><value>Data row</value></data>
+  <data name="AuthoringTableCaption" xml:space="preserve"><value>Table · {0}</value></data>
+  <data name="AuthoringSelectedTable" xml:space="preserve"><value>Edit table</value></data>
+  <data name="AuthoringSelectedText" xml:space="preserve"><value>Edit text</value></data>
   <data name="AuthoringTableAvailableWidth" xml:space="preserve"><value>Use the available width</value></data>
   <data name="AuthoringRowNumber" xml:space="preserve"><value>Row {0}</value></data>
   <data name="AuthoringInvalidTableValue" xml:space="preserve"><value>“{0}” requires a {1} value. Use true or false for a boolean.</value></data>

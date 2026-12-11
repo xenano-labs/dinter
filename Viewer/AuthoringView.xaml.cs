@@ -387,17 +387,11 @@ public partial class AuthoringView : UserControl, IDisposable
         {
             var block = blocks[i];
             int[] path = [..ancestor, i];
-            string label = BlockLabel(block);
+            string label = AuthoringEditorSession.BlockCaption(block);
             var child = TreeEntry(label, new(page, path));
             parent.Items.Add(child);
             if (block.Blocks is { } nested) AddTreeBlocks(child, nested, page, path);
         }
-    }
-
-    private static string BlockLabel(Block block)
-    {
-        string label = block.Title ?? block.Text?.Split('\n')[0] ?? block.Type;
-        return label.Length > 60 ? label[..57] + "…" : label;
     }
 
     private void Structure_Changed(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -427,12 +421,20 @@ public partial class AuthoringView : UserControl, IDisposable
         ItemTitle.Text = _title;
         ItemText.Text = _text;
         LinkTarget.Text = _target;
+        ItemTitle.Visibility = ItemTitleLabel.Visibility = block is { Type: "text" } && string.IsNullOrWhiteSpace(block.Title)
+            ? Visibility.Collapsed : Visibility.Visible;
         ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
             block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
         LinkFields.Visibility = block?.Type == "link" ? Visibility.Visible : Visibility.Collapsed;
         LoadTable(block?.Type == "table" ? block.Dataset : null);
-        SelectionLabel.Text = selection is null ? UiText.Get("AuthoringBegin") :
-            block is not null ? UiText.Get("AuthoringSelectedBlock") : page is not null ? UiText.Get("AuthoringSelectedPage") : UiText.Get("AuthoringDocument");
+        SelectionLabel.Text = UiText.Get(selection is null ? "AuthoringBegin" : block?.Type switch
+        {
+            "table" => "AuthoringSelectedTable",
+            "text" => "AuthoringSelectedText",
+            not null => "AuthoringSelectedBlock",
+            _ when page is not null => "AuthoringSelectedPage",
+            _ => "AuthoringDocument"
+        });
         AddTextButton.IsEnabled = InsertImage.IsEnabled = page is not null;
         DeleteBlock.IsEnabled = block is not null;
     }
@@ -540,7 +542,7 @@ public partial class AuthoringView : UserControl, IDisposable
         {
             var header = (TextBlock)_selected!.Header;
             header.Text = node.Page == -1 ? UiText.Get("AuthoringDocument") : node.Path.Length == 0 ? updated.Pages[node.Page].Title :
-                BlockLabel(GetBlock(updated, node));
+                AuthoringEditorSession.BlockCaption(GetBlock(updated, node));
             _manifest = AuthoringDraft.Manifest(updated);
             ManifestText.Text = _manifest;
         }

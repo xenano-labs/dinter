@@ -78,6 +78,13 @@ public sealed class AuthoringEditorSession
 
     public static IEnumerable<Block> BlocksForEditing(Page page) => global::Documentos.Document.Walk(page.Blocks);
 
+    public static string BlockCaption(Block block)
+    {
+        string title = block.Title ?? block.Text?.Split('\n', 2)[0] ?? block.Type;
+        if (title.Length > 60) title = title[..57] + "…";
+        return block.Type == "table" ? UiText.Format("AuthoringTableCaption", title) : title;
+    }
+
     public void ResetTableWidth(string id, int index)
     {
         var pages = Document.Pages.ToArray();

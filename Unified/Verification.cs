@@ -205,9 +205,10 @@ internal static class Verification
         var page = (TreeViewItem)root.Items[0];
         page.IsExpanded = true;
         var table = page.Items.OfType<TreeViewItem>().First(node =>
-            node.Header is TextBlock heading && heading.Text == "Comparativa de ejemplo");
+            node.Header is TextBlock heading && heading.Text == UiText.Format("AuthoringTableCaption", "Comparativa de ejemplo"));
         table.IsSelected = true;
-        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2,
+        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2 &&
+            editor.SelectionLabel.Text == UiText.Get("AuthoringSelectedTable"),
             "Al seleccionar una tabla, el editor expone sus filas");
         editor.TableCells.Children.OfType<TextBox>().First().Text = "Compañía revisada a mano";
         editor.TableRows.SelectedIndex = 1;

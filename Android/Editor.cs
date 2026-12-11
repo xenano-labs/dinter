@@ -183,9 +183,9 @@ public sealed partial class MainActivity
             })));
         var pageTitle = EditField(panel, "AuthoringPageTitle", page.Title);
         var block = editable[blockIndex];
-        panel.AddView(Action(UiText.Get("AuthoringSelectedBlock") + " · " + (block.Title ?? block.Type), () =>
+        panel.AddView(Action(AuthoringEditorSession.BlockCaption(block), () =>
             ChooseEditorItem("AuthoringSelectedBlock", editable.Select((item, index) =>
-                $"{index + 1}. {item.Title ?? item.Type}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
+                $"{index + 1}. {AuthoringEditorSession.BlockCaption(item)}").ToArray(), index => { _editorBlock = index; _editorRow = 0; })));
         var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
         var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;

@@ -131,7 +131,7 @@ internal sealed class EditorView : UserControl, IDisposable
             Array.IndexOf(document.Pages, page));
         var pageTitle = Field(panel, "AuthoringPageTitle", page.Title);
         var blocks = Select(panel, "AuthoringSelectedBlock", editable.Select((item, index) =>
-            $"{index + 1}. {item.Title ?? item.Type}").ToArray(), _blockIndex);
+            $"{index + 1}. {AuthoringEditorSession.BlockCaption(item)}").ToArray(), _blockIndex);
         var block = editable[_blockIndex];
         var text = block.Type == "text" ? Field(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
         var blockTitle = block.Type is "table" or "link" ? Field(panel, "AuthoringTitleLabel", block.Title ?? "") : null;

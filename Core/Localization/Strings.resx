@@ -808,9 +808,10 @@
   <data name="AuthoringMobileCollapsePage" xml:space="preserve"><value>Hide page blocks</value></data>
   <data name="AuthoringLastBlock" xml:space="preserve"><value>A page needs at least one block. Add another block before deleting this one.</value></data>
   <data name="AuthoringMobileChatWelcome" xml:space="preserve"><value>What would you like to create?</value></data>
-  <data name="AuthoringMobileMessageHint" xml:space="preserve"><value>Describe a document or ask for a change</value></data>
+  <data name="AuthoringMobileMessageHint" xml:space="preserve"><value>Describe what to create</value></data>
   <data name="AuthoringMobilePrivacy" xml:space="preserve"><value>Your message, draft and attached text go to the selected provider.</value></data>
   <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Attachments ({0})</value></data>
   <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="AuthoringMobileViewResult" xml:space="preserve"><value>View result</value></data>
+  <data name="AuthoringMobileNoDraft" xml:space="preserve"><value>The document will appear here after you create it in the assistant.</value></data>
 </root>

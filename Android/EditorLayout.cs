@@ -2,6 +2,7 @@ using Android.Text;
 using Android.Views;
 using Android.Views.InputMethods;
 using Android.Widget;
+using Android.Graphics.Drawables;
 using Documentos;
 
 namespace Dinter.Mobile;
@@ -13,7 +14,7 @@ public sealed partial class MainActivity
         var chrome = Column();
         chrome.SetBackgroundColor(Color(Surface));
         var bar = Row();
-        bar.SetPadding(Dp(8), Dp(4), Dp(8), Dp(4));
+        bar.SetPadding(Dp(4), 0, Dp(4), 0);
         var back = EditorIcon("‹", mode == "preview" || mode == "content" && _editorInspect ? "Back" : "Close", HandleEditorBack);
         bar.AddView(back, Dp(48), -2);
         var heading = Label(UiText.Get("AuthoringMobileEditor"), 17, true);
@@ -23,6 +24,7 @@ public sealed partial class MainActivity
         var provider = EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowEditorProviders, 14);
         bar.AddView(provider, Dp(48), -2);
         var save = Action(UiText.Get("AuthoringMobileSave"), () => _ = RunEditorAsync(SaveEditorFileAsync), gold: true);
+        StyleEditorAction(save, gold: true);
         save.ContentDescription = UiText.Get("AuthoringSave");
         save.Enabled = _editor!.HasDocument || mode == "manifest";
         bar.AddView(save, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(4) });
@@ -34,7 +36,7 @@ public sealed partial class MainActivity
         _editorControls.AddRange([back, save, more]);
 
         var modes = Row();
-        modes.SetPadding(Dp(8), 0, Dp(8), Dp(8));
+        modes.SetPadding(Dp(8), 0, Dp(8), 0);
         AddMode("assistant", "AuthoringAssistantName");
         AddMode("content", "AuthoringContent");
         AddMode("preview", "AuthoringPreview");
@@ -46,13 +48,27 @@ public sealed partial class MainActivity
 
         void AddMode(string value, string label)
         {
-            var tab = EditorButton(label, () => SwitchEditor(value));
-            if (value == mode) StyleAction(tab, primary: true);
+            var tab = TabAction(UiText.Get(label), () => _ = RunEditorAsync(() => SelectEditorMode(value)));
             tab.Selected = value == mode;
-            tab.SetPaddingRelative(Dp(4), Dp(8), Dp(4), Dp(8));
-            modes.AddView(tab, new LinearLayout.LayoutParams(0, -1, 1) { MarginStart = Dp(3), MarginEnd = Dp(3) });
+            tab.TextSize = 13;
+            tab.SetTextColor(Color(tab.Selected ? Accent : Muted));
+            tab.SetPaddingRelative(Dp(3), Dp(3), Dp(3), Dp(3));
+            var slot = Column();
+            slot.AddView(tab, -1, -2);
+            var indicator = new View(this);
+            indicator.SetBackgroundColor(Color(tab.Selected ? Accent : Surface));
+            slot.AddView(indicator, new LinearLayout.LayoutParams(-1, Dp(2)) { MarginStart = Dp(8), MarginEnd = Dp(8) });
+            modes.AddView(slot, new LinearLayout.LayoutParams(0, -2, 1));
             _editorControls.Add(tab);
         }
+    }
+
+    private void StyleEditorAction(Button button, bool primary = false, bool gold = false)
+    {
+        StyleAction(button, primary: primary, gold: gold);
+        button.Background = new InsetDrawable(button.Background!, 0, Dp(6), 0, Dp(6));
+        button.SetPaddingRelative(Dp(10), 0, Dp(10), 0);
+        button.TextSize = 13;
     }
 
     private Task SelectEditorMode(string mode)
@@ -111,7 +127,7 @@ public sealed partial class MainActivity
         panel.AddView(row, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(top) });
     }
 
-    private void AddEditorField(LinearLayout panel, EditText field, int top = 6)
+    private void AddEditorField(LinearLayout panel, EditText field, int top = 6, int bottom = 12)
     {
         field.Background = FocusedField();
         field.SetPadding(Dp(12), Dp(9), Dp(12), Dp(9));
@@ -119,6 +135,6 @@ public sealed partial class MainActivity
         field.SetHintTextColor(Color(Muted));
         field.TextSize = 16;
         field.SetMinimumHeight(Dp(48));
-        panel.AddView(field, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(top), BottomMargin = Dp(12) });
+        panel.AddView(field, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(top), BottomMargin = Dp(bottom) });
     }
 }

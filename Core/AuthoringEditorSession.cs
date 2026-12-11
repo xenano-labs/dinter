@@ -55,11 +55,11 @@ public sealed class AuthoringEditorSession
 
     public void Apply(string manifest) => Apply(AuthoringDraft.ParseManifest(manifest));
 
-    public string AddPage(string? title = null, string? content = null)
+    public string AddPage()
     {
         string id = "page-" + Guid.NewGuid().ToString("N");
         var document = _draft.Definition ?? new Document(Contract.Format, Contract.Version, UiText.Get("AuthoringNewDocument"), []);
-        Apply(document with { Pages = [.. document.Pages, NewPage(id, title ?? UiText.Get("AuthoringNewPage"), content)] });
+        Apply(document with { Pages = [.. document.Pages, NewPage(id, UiText.Get("AuthoringNewPage"))] });
         return id;
     }
 
@@ -221,8 +221,8 @@ public sealed class AuthoringEditorSession
         _conversation = Guid.NewGuid().ToString("N");
     }
 
-    private static Page NewPage(string id, string title, string? content = null) =>
-        new(id, title, [new Block("text", Text: content ?? UiText.Get("AuthoringPageBody"))]);
+    private static Page NewPage(string id, string title) =>
+        new(id, title, [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
 
     public static string BlockText(Block block) =>
         block.Text ?? string.Concat(block.Spans?.Select(span => span.Text) ?? []);

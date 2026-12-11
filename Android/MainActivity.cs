@@ -393,7 +393,9 @@ public sealed partial class MainActivity : Activity
             bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),
                 index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, UiText.Get("Section")),
                 new LinearLayout.LayoutParams(0, -2, 1));
-        bar.AddView(Action(UiText.Get("Search"), SearchDocument),
+        var search = Action(UiText.Get("Search"), SearchDocument);
+        if (_editorPreview is not null) StyleEditorAction(search);
+        bar.AddView(search,
             new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(6) });
         _navigation.AddView(bar);
         LinearLayout body = Column();

@@ -220,9 +220,9 @@ internal static class AuthoringChecks
     {
         var empty = new AuthoringEditorSession(startEmpty: true);
         Require(!empty.HasDocument && !empty.IsDirty, "Opening an empty editor creates no document or example page");
-        string onlyPage = empty.AddPage("First page", "Text entered by the author");
-        Require(empty.Document.Pages.Single().Blocks.Single().Text == "Text entered by the author",
-            "Manual creation uses the entered text without inserting example content");
+        const string onlyPage = "first";
+        empty.Apply(AuthoringDraft.Manifest(new Document(Contract.Format, Contract.Version, "Draft",
+            [new(onlyPage, "First page", [new("text", Text: "Text entered by the author")])])));
         try
         {
             empty.RemoveBlock(onlyPage, 0, addPlaceholder: false);

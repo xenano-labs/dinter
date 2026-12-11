@@ -12,23 +12,25 @@ Dinter te permite crear con la riqueza de un sitio web, sin programar ni usar un
 
 ## Instalación por plataforma
 
-Dinter 2.1.4 Preview permite crear, editar y guardar documentos en Windows, Linux y Android. Elige el paquete correspondiente a tu plataforma.
+Dinter 2.1.5 Preview permite crear, editar y guardar documentos en Windows, Linux y Android. Elige el paquete correspondiente a tu plataforma.
 
 | Plataforma | Edición y descarga |
 |---|---|
-| Windows x64 | [Instalador EXE de Dinter 2.1.4](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Windows-x64-Setup-2.1.4.exe) |
-| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-amd64.deb) y [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-arm64.deb) |
-| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Android-preview.apk). Se instala por separado de la beta. |
+| Windows x64 | [Instalador EXE de Dinter 2.1.5](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Windows-x64-Setup-2.1.5.exe) |
+| Linux | [DEB amd64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-amd64.deb) y [DEB arm64](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-arm64.deb) |
+| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Android-preview.apk). Se instala por separado de la beta. |
+
+Android requiere una instalación limpia al pasar de la Preview 2.1.4 a la 2.1.5 por el cambio de firma del APK. Guarda los documentos que quieras conservar en el almacenamiento compartido antes de sustituir esa Preview.
 
 **macOS, iOS y iPadOS están en desarrollo.**
 
-Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.4](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.4-preview) o sigue la [guía de compilación](docs/release.md).
+Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.5](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.5-preview) o sigue la [guía de compilación](docs/release.md).
 
 ## Crea tu primer documento interactivo
 
-1. Usa **Proveedor de IA** en la barra superior para conectarte o elegir un modelo y pulsa **Editor con IA**. En Windows, el editor se abre en una pestaña nueva. Si pides cambiar de proveedor mientras se está generando una respuesta, la configuración se abre cuando termina.
+1. Conecta un proveedor. En Android, pulsa **IA** en el lector y el chat se abrirá en una pestaña al conectar. En Windows y Linux, usa **Proveedor de IA** y abre **Editor con IA**. Si pides cambiar de proveedor durante una respuesta, la configuración se abre cuando termina.
 2. Describe qué quieres crear y qué podrá hacer el lector. Por ejemplo, pide un informe de producción con una tabla ordenable, un filtro por estado y un total que se recalcule al filtrar. Usa **Adjuntar archivos** para documentos y datos o **Adjuntar imágenes** para incorporar imágenes. Después pulsa **Enviar**.
-3. Ajusta el borrador en **Contenido** y prueba las interacciones en **Vista previa**. Puedes editar la definición completa en **Manifiesto**.
+3. Prueba las interacciones en **Vista previa**. En Android, abre la vista previa desde **Ver resultado** en el chat y encuentra **Contenido** y **Manifiesto** en el menú **⋮**. Usa **Contenido** para ajustar el borrador o **Manifiesto** para editar la definición completa.
 4. Pulsa **Guardar .dint** para validar y empaquetar el documento. Comparte el archivo para que sus destinatarios lo exploren en Dinter sin necesidad de conectar un proveedor de IA.
 
 La [guía de autoría](docs/llm.es.md) explica cómo conectar Ollama, OpenAI, Anthropic o Google Gemini y cómo usar los adjuntos. El editor incorpora la [skill de autoría](.agents/skills/dinter-documents/SKILL.md) y el [esquema .dint](Spec/manifest.schema.json).

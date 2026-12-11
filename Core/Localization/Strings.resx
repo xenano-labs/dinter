@@ -796,4 +796,21 @@
   <data name="AuthoringIncompleteResponse" xml:space="preserve">
     <value>The model did not complete its response. You can try again or choose another model.</value>
   </data>
+  <data name="AuthoringMobileEditor" xml:space="preserve"><value>Editor</value></data>
+  <data name="AuthoringMobileAI" xml:space="preserve"><value>AI</value></data>
+  <data name="AuthoringMobileSave" xml:space="preserve"><value>Save</value></data>
+  <data name="AuthoringMobileMore" xml:space="preserve"><value>Editor options</value></data>
+  <data name="AuthoringMobileAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="AuthoringMobileInsertImage" xml:space="preserve"><value>Insert image</value></data>
+  <data name="AuthoringMobileImage" xml:space="preserve"><value>Image</value></data>
+  <data name="AuthoringMobileDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AuthoringMobileExpandPage" xml:space="preserve"><value>Show page blocks</value></data>
+  <data name="AuthoringMobileCollapsePage" xml:space="preserve"><value>Hide page blocks</value></data>
+  <data name="AuthoringLastBlock" xml:space="preserve"><value>A page needs at least one block. Add another block before deleting this one.</value></data>
+  <data name="AuthoringMobileChatWelcome" xml:space="preserve"><value>What would you like to create?</value></data>
+  <data name="AuthoringMobileMessageHint" xml:space="preserve"><value>Describe what to create</value></data>
+  <data name="AuthoringMobilePrivacy" xml:space="preserve"><value>Your message, draft and attached text go to the selected provider.</value></data>
+  <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Attachments ({0})</value></data>
+  <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="AuthoringMobileViewResult" xml:space="preserve"><value>View result</value></data>
 </root>

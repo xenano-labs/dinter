@@ -12,23 +12,25 @@ Dinter gives you the richness of a website without writing code or using an IDE.
 
 ## Installation by platform
 
-Dinter 2.1.4 Preview can create, edit and save documents on Windows, Linux and Android. Choose the package for your platform.
+Dinter 2.1.5 Preview can create, edit and save documents on Windows, Linux and Android. Choose the package for your platform.
 
 | Platform | Edition and download |
 |---|---|
-| Windows x64 | [Dinter 2.1.4 EXE installer](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Windows-x64-Setup-2.1.4.exe) |
-| Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Linux-arm64.deb) |
-| 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.4-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
+| Windows x64 | [Dinter 2.1.5 EXE installer](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Windows-x64-Setup-2.1.5.exe) |
+| Linux | [amd64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-amd64.deb) and [arm64 DEB](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Linux-arm64.deb) |
+| 64-bit Android 8 and later | [Dinter Preview APK](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Dinter-Android-preview.apk). Installs separately from the beta. |
+
+Android requires a clean installation when upgrading from the 2.1.4 Preview because the APK signature has changed. Keep any documents you want to retain in shared storage before replacing that Preview.
 
 **macOS, iOS and iPadOS are in development.**
 
-See the [2.1.4 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.4-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
+See the [2.1.5 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.5-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
 
 ## Create your first interactive document
 
-1. Use **AI provider** in the app toolbar to connect or choose a model, then select **AI editor**. In Windows, the editor opens in a new tab. If you request a provider change during a response, the settings open after the response finishes.
+1. Connect a provider. On Android, select **AI** in the reader to open the chat in a tab when the connection succeeds. On Windows and Linux, use **AI provider**, then open **AI editor**. If you request a provider change during a response, settings open when it finishes.
 2. Describe what you want to create and what readers should be able to do. For example, ask for a production report with a sortable table, a status filter and a total that recalculates when the table is filtered. Use **Attach files** for documents and data, or **Attach images** for pictures. Then select **Send**.
-3. Adjust the draft in **Content** and try the interactions in **Preview**. You can edit the full definition in **Manifest**.
+3. Try the interactions in **Preview**. On Android, select **View result** in the chat to open the preview, and find **Content** and **Manifest** in the **⋮** menu. Use **Content** to adjust the draft or **Manifest** to edit the full definition.
 4. Select **Save .dint** to validate and package the document. Share the file so recipients can explore it in Dinter without connecting an AI provider.
 
 The [authoring guide](docs/llm.en.md) explains how to connect Ollama, OpenAI, Anthropic or Google Gemini and how to use attachments. The editor includes the [authoring skill](.agents/skills/dinter-documents/SKILL.md) and the [Dint schema](Spec/manifest.schema.json).

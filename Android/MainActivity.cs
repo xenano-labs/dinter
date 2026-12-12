@@ -17,6 +17,9 @@ namespace Dinter.Mobile;
     Theme = "@style/DinterTheme", Icon = "@drawable/dinter")]
 [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
     DataMimeType = "application/vnd.dinter.document", DataScheme = "content")]
+// Some senders use a generic MIME type and an opaque URI. OpenAsync validates the package contents.
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault],
+    DataMimeType = "application/octet-stream", DataScheme = "content")]
 public sealed partial class MainActivity : Activity
 {
     private const int PickRequest = 17;

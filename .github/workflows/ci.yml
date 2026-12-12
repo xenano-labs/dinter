@@ -216,6 +216,10 @@ jobs:
           "$signer" verify "$apk"
           badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
           grep -F "package: name='app.dinter.reader.preview'" <<< "$badging"
+          manifest="$("$(dirname "$signer")/aapt" dump xmltree "$apk" AndroidManifest.xml)"
+          mime_types="$(grep -F 'android:mimeType' <<< "$manifest")"
+          grep -F '"application/vnd.dinter.document"' <<< "$mime_types"
+          grep -F '"application/octet-stream"' <<< "$mime_types"
           mkdir -p ../output/android-preview
           cp -- "$apk" ../output/android-preview/Dinter-Android-preview.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

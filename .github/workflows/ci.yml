@@ -20,6 +20,10 @@ on:
         required: false
       DINTER_ANDROID_KEY_PASSWORD:
         required: false
+      DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:
+        required: false
+      DINTER_ANDROID_PREVIEW_STORE_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -205,27 +209,64 @@ jobs:
         run: dotnet workload restore
       - working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
-      - name: Build and verify an installable preview APK
+      - name: Build and verify the Android test APK
         working-directory: Android
         shell: bash
         run: |
-          publish="$RUNNER_TEMP/android-preview"
-          dotnet publish -c Release -p:DinterAndroidPreview=true -p:AndroidPackageFormats=apk -o "$publish"
-          apk="$publish/app.dinter.reader.preview-Signed.apk"
+          publish="$RUNNER_TEMP/android-verification"
+          dotnet publish -c Release -p:DinterAndroidVerification=true -p:AndroidPackageFormats=apk -o "$publish"
+          apk="$publish/app.dinter.reader.verification-Signed.apk"
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$signer" verify "$apk"
           badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
-          grep -F "package: name='app.dinter.reader.preview'" <<< "$badging"
+          grep -F "package: name='app.dinter.reader.verification'" <<< "$badging"
           manifest="$("$(dirname "$signer")/aapt" dump xmltree "$apk" AndroidManifest.xml)"
           mime_types="$(grep -F 'android:mimeType' <<< "$manifest")"
           grep -F '"application/vnd.dinter.document"' <<< "$mime_types"
           grep -F '"application/octet-stream"' <<< "$mime_types"
-          mkdir -p ../output/android-preview
-          cp -- "$apk" ../output/android-preview/Dinter-Android-preview.apk
+          mkdir -p ../output/android-verification
+          cp -- "$apk" ../output/android-verification/Dinter-Android-verification.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-verification
-          path: output/android-preview/Dinter-Android-preview.apk
+          path: output/android-verification/Dinter-Android-verification.apk
+          if-no-files-found: error
+      - name: Sign the tagged preview APK with its permanent key
+        if: github.ref_type == 'tag'
+        id: android-preview-signing
+        working-directory: Android
+        env:
+          DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64: ${{ secrets.DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64 }}
+          DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -z "$DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64" && -z "$DINTER_ANDROID_PREVIEW_STORE_PASSWORD" ]]; then
+            echo 'Android Preview signing is not configured. This run will not publish a Preview APK.'
+            exit 0
+          fi
+          : "${DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:?Missing Android Preview signing keystore}"
+          : "${DINTER_ANDROID_PREVIEW_STORE_PASSWORD:?Missing Android Preview keystore password}"
+          key="$(mktemp --suffix=.p12 "$RUNNER_TEMP/dinter-preview.XXXXXX")"
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s' "$DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$key"
+          unset DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64
+          publish="$RUNNER_TEMP/android-preview-signed"
+          dotnet publish -c Release -p:DinterAndroidPreview=true -p:AndroidPackageFormats=apk \
+            "-p:AndroidSigningKeyStore=$key" -p:AndroidSigningKeyAlias=dinter-preview \
+            -p:AndroidSigningStorePass=env:DINTER_ANDROID_PREVIEW_STORE_PASSWORD \
+            -p:AndroidSigningKeyPass=env:DINTER_ANDROID_PREVIEW_STORE_PASSWORD -o "$publish"
+          apk="$publish/app.dinter.preview-Signed.apk"
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          fingerprints="$("$signer" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort -u)"
+          [[ "$fingerprints" == "$(tr -d '\r\n' < preview-cert.sha256)" ]]
+          mkdir -p ../output/android-preview-signed
+          cp -- "$apk" ../output/android-preview-signed/Dinter-Android-preview.apk
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+      - if: steps.android-preview-signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-preview-signed
+          path: output/android-preview-signed/Dinter-Android-preview.apk
           if-no-files-found: error
       - name: Sign the tagged beta APK with its existing key
         if: github.ref_type == 'tag'

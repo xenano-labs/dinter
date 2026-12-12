@@ -30,6 +30,8 @@ jobs:
       DINTER_ANDROID_KEY_ALIAS: ${{ secrets.DINTER_ANDROID_KEY_ALIAS }}
       DINTER_ANDROID_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_STORE_PASSWORD }}
       DINTER_ANDROID_KEY_PASSWORD: ${{ secrets.DINTER_ANDROID_KEY_PASSWORD }}
+      DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64: ${{ secrets.DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64 }}
+      DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
 
   release:
     needs: build
@@ -46,7 +48,7 @@ jobs:
           shopt -s nullglob
           cp -- artifacts/windows-x64/*.exe artifacts/windows-x64/*.zip \
             artifacts/desktop-linux-*/*.deb artifacts/bilingual-examples/*.dint \
-            artifacts/android-beta-signed/*.apk release/
+            artifacts/android-beta-signed/*.apk artifacts/android-preview-signed/*.apk release/
           cd release
           assets=(*.exe *.deb *.zip *.dint *.apk)
           sha256sum -- "${assets[@]}" > SHA256SUMS.txt

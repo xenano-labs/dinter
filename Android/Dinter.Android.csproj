@@ -19,9 +19,21 @@
     <ApplicationTitle>Dinter Beta</ApplicationTitle>
   </PropertyGroup>
   <PropertyGroup Condition="'$(DinterAndroidPreview)' == 'true'">
-    <ApplicationId>app.dinter.reader.preview</ApplicationId>
-    <ApplicationTitle>Dinter Preview</ApplicationTitle>
+    <ApplicationId>app.dinter.preview</ApplicationId>
+    <ApplicationTitle>Dinter $(DinterVersion) Preview</ApplicationTitle>
+    <AndroidKeyStore>true</AndroidKeyStore>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(DinterAndroidVerification)' == 'true'">
+    <ApplicationId>app.dinter.reader.verification</ApplicationId>
+    <ApplicationTitle>Dinter Verification</ApplicationTitle>
+  </PropertyGroup>
+  <Target Name="RequireAndroidPreviewSigning" BeforeTargets="PrepareForBuild"
+          Condition="'$(DinterAndroidPreview)' == 'true'">
+    <Error Condition="'$(DinterAndroidVerification)' == 'true' or '$(DinterAndroidBeta)' == 'true'"
+           Text="Build the Android distribution Preview separately from the Verification and Beta packages." />
+    <Error Condition="'$(AndroidKeyStore)' != 'true' or '$(AndroidSigningKeyStore)' == '' or '$(AndroidSigningKeyAlias)' == '' or '$(AndroidSigningStorePass)' == '' or '$(AndroidSigningKeyPass)' == ''"
+           Text="Android Preview distribution requires the Dinter Preview signing key. Use DinterAndroidVerification for local checks." />
+  </Target>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
     <AndroidAsset Include="../Core/AttachmentNotices.txt" Link="Assets/AttachmentNotices.txt" />

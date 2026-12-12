@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <DinterVersion>2.1.6</DinterVersion>
-    <DinterBuildNumber>14</DinterBuildNumber>
+    <DinterVersion>2.1.7</DinterVersion>
+    <DinterBuildNumber>15</DinterBuildNumber>
     <Version>$(DinterVersion)</Version>
     <Product>Dinter</Product>
     <Nullable>enable</Nullable>

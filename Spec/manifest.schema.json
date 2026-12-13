@@ -88,6 +88,7 @@
       "anyOf": [
         { "properties": { "type": { "const": "chart" } } },
         { "required": ["chart"] },
+        { "required": ["resource"], "properties": { "type": { "const": "video" } } },
         { "required": ["text"], "properties": { "type": { "const": "text" }, "text": { "pattern": "^\\s*$" } } },
         { "required": ["spans"], "properties": { "spans": { "contains": {
           "anyOf": [{ "required": ["page"] }, { "required": ["url"] }]
@@ -396,7 +397,7 @@
         },
         "resource": {
           "type": "string",
-          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][aA][vV])$"
+          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][aA][vV]|[mM][pP]4)$"
         }
       },
       "required": [
@@ -544,10 +545,15 @@
             }
           },
           "then": {
-            "required": ["title", "url"],
-            "properties": {
-              "url": { "pattern": "^[hH][tT][tT][pP][sS]://[^/?#]+/[^?#]+\\.[mM][pP]4([?#].*)?$" }
-            }
+            "required": ["title"],
+            "oneOf": [
+              { "required": ["url"], "not": { "required": ["resource"] }, "properties": {
+                  "url": { "pattern": "^[hH][tT][tT][pP][sS]://[^/?#]+/[^?#]+\\.[mM][pP]4([?#].*)?$" }
+              } },
+              { "required": ["resource"], "not": { "anyOf": [{ "required": ["url"] }, { "required": ["offlineBytes"] }] }, "properties": {
+                  "resource": { "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.[mM][pP]4$" }
+              } }
+            ]
           }
         },
         {

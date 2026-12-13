@@ -11,7 +11,8 @@ namespace Documentos.Viewer;
 internal sealed class DocumentVideo : StackPanel
 {
     private static string Ready => UiText.Get("VideoReady");
-    private readonly Uri _source;
+    private readonly Uri? _source;
+    private readonly byte[]? _embedded;
     private readonly MediaElement _media = new()
     {
         LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, IsHitTestVisible = false
@@ -36,10 +37,11 @@ internal sealed class DocumentVideo : StackPanel
     private string? _localVideo;
     private readonly OfflineVideo? _offline;
 
-    internal DocumentVideo(Block block, Func<Uri, CancellationToken, Task<string>>? download = null)
+    internal DocumentVideo(Block block, Func<Uri, CancellationToken, Task<string>>? download = null, byte[]? embedded = null)
     {
         MaxWidth = 720;
-        _source = new Uri(block.Url!, UriKind.Absolute);
+        _embedded = embedded;
+        _source = embedded is null ? new Uri(block.Url!, UriKind.Absolute) : null;
         AutomationProperties.SetName(_media, block.Title);
         AutomationProperties.SetName(_placeholder, UiText.Get("PlayVideo"));
         AutomationProperties.SetName(_position, UiText.Get("VideoPosition"));
@@ -183,13 +185,12 @@ internal sealed class DocumentVideo : StackPanel
         _play.Content = UiText.Get("CancelLoad");
         _placeholder.Content = "×";
         AutomationProperties.SetName(_placeholder, UiText.Get("CancelVideoLoad"));
-        _status.Text = UiText.Get("DownloadingVideo");
+        _status.Text = UiText.Get(_embedded is null ? "DownloadingVideo" : "OpeningVideo");
         try
         {
             string? saved = _offline?.SavedPath;
-            string path = saved ?? await (download is null
-                ? VideoTransfer.DownloadAsync(_source, pending.Token)
-                : download(_source, pending.Token));
+            string path = saved ?? await (_embedded is { } content ? OfflineVideo.StageEmbeddedAsync(content, Path.GetTempPath(), pending.Token) :
+                download is null ? VideoTransfer.DownloadAsync(_source!, pending.Token) : download(_source!, pending.Token));
             if (pending.IsCancellationRequested)
             {
                 if (saved is null) VideoTransfer.Delete(path);

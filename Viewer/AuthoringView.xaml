@@ -5,6 +5,52 @@
         Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
         AllowDrop="True" PreviewDragOver="Files_DragOver" PreviewDrop="Files_Drop">
+  <UserControl.Resources>
+    <Style x:Key="ToolTile" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="78"/>
+      <Setter Property="MinHeight" Value="58"/>
+      <Setter Property="Margin" Value="0,0,5,6"/>
+      <Setter Property="Padding" Value="3,5"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="ContentTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <StackPanel>
+              <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="Segoe MDL2 Assets"
+                         FontSize="17" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+              <TextBlock Text="{Binding}" TextAlignment="Center"/>
+            </StackPanel>
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="AssistantToggle" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+      <Setter Property="Background" Value="{StaticResource Paper}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource Soft}"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Focus}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Focus}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CanvasCard" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Margin" Value="0,0,0,7"/>
+    </Style>
+  </UserControl.Resources>
   <Grid Background="{StaticResource Canvas}">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
@@ -15,7 +61,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <ToggleButton x:Name="AssistantButton" Content="{Binding [AuthoringAssistant], Source={x:Static ui:ReaderLanguage.Current}}"
-                        Click="Assistant_Click" Padding="9,5" Margin="0,0,9,0"/>
+                        Click="Assistant_Click" Style="{StaticResource AssistantToggle}" Padding="12,6" Margin="0,0,9,0"/>
           <Button x:Name="UndoDraft" Content="{Binding [PresentationUndo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Undo_Click" Margin="0,0,6,0"/>
           <Button x:Name="RedoDraft" Content="{Binding [PresentationRedo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Redo_Click" Margin="0,0,6,0"/>
           <Button x:Name="RecoverDraft" Content="{Binding [PresentationRecover], Source={x:Static ui:ReaderLanguage.Current}}" Click="Recover_Click" Margin="0,0,6,0"/>
@@ -84,46 +130,132 @@
       <GridSplitter x:Name="AssistantSplitter" Grid.Column="1" Width="6" Visibility="Collapsed" HorizontalAlignment="Center" Background="Transparent"/>
       <TabControl Grid.Column="2" x:Name="Modes" SelectionChanged="Modes_Changed">
         <TabItem Header="{Binding [AuthoringContent], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="ContentMode">
-          <Grid Margin="10">
+          <Grid x:Name="ContentWorkspace" Margin="10" SizeChanged="ContentWorkspace_SizeChanged">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="0.9*"/>
-              <ColumnDefinition Width="1.1*"/>
+              <ColumnDefinition x:Name="ToolboxColumn" Width="218"/><ColumnDefinition Width="*"/>
+              <ColumnDefinition x:Name="InspectorColumn" Width="256"/>
             </Grid.ColumnDefinitions>
-            <TreeView x:Name="Structure" SelectedItemChanged="Structure_Changed" Margin="0,0,10,0" Padding="5"
-                      BorderBrush="{StaticResource Line}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                      AutomationProperties.Name="{Binding [AuthoringStructure], Source={x:Static ui:ReaderLanguage.Current}}"/>
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-              <StackPanel>
-                <TextBlock x:Name="SelectionLabel" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
+            <Border x:Name="Toolbox" Grid.Row="1" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="8" Padding="9" Margin="0,0,10,0">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding [AuthoringToolbox], Source={x:Static ui:ReaderLanguage.Current}}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                  <WrapPanel x:Name="InsertionTools">
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE7C3;" x:Name="AddPageTool" Content="{Binding [AuthoringToolPage], Source={x:Static ui:ReaderLanguage.Current}}" Click="AddPage_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE8D2;" x:Name="HeadingTool" Content="{Binding [AuthoringToolHeading], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertHeading_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE96D;" x:Name="AddTextButton" Content="{Binding [AuthoringToolText], Source={x:Static ui:ReaderLanguage.Current}}" Click="AddText_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xEB9F;" x:Name="InsertImage" Content="{Binding [AuthoringToolImage], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertImage_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE8B7;" x:Name="LinkTool" Content="{Binding [AuthoringToolLink], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertLink_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE8A5;" x:Name="SectionTool" Content="{Binding [AuthoringToolSection], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertSection_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE80A;" x:Name="TableTool" Content="{Binding [AuthoringToolTable], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertTable_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE999;" x:Name="ChartTool" Content="{Binding [AuthoringToolChart], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertChart_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE767;" x:Name="AudioTool" Content="{Binding [AuthoringToolAudio], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertAudio_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE8B2;" x:Name="VideoTool" Content="{Binding [AuthoringToolVideo], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertVideo_Click"/>
+                    <Button Style="{StaticResource ToolTile}" Tag="&#xE768;" x:Name="YouTubeTool" Content="{Binding [AuthoringToolYouTube], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertYouTube_Click"/>
+                  </WrapPanel>
+                  <Button x:Name="ImportTableTool" Content="{Binding [AuthoringImportTable], Source={x:Static ui:ReaderLanguage.Current}}" Click="ImportTable_Click" HorizontalAlignment="Left" Margin="0,1,6,4"/>
+                  <Button x:Name="UseAttachedImage" Visibility="Collapsed" Content="{Binding [AuthoringInsertImage], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertAttachedImage_Click" HorizontalAlignment="Left" Margin="0,2,6,4"/>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+            <ScrollViewer x:Name="CanvasScroll" Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8"
+                      MaxWidth="960" Padding="20,16" Margin="0,0,2,4">
+                <StackPanel>
+                  <TextBlock x:Name="CanvasPage" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,13"/>
+                  <StackPanel x:Name="CanvasBefore"/>
+                  <Border Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,8">
+                    <StackPanel>
+                      <TextBlock x:Name="SelectionLabel" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <StackPanel x:Name="Fields">
                   <Label x:Name="ItemTitleLabel" Content="{Binding [AuthoringTitleLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemTitle}" Padding="0,0,0,4"/>
                   <TextBox x:Name="ItemTitle" TextWrapping="Wrap" Margin="0,0,0,9"/>
                   <Label x:Name="BodyLabel" Content="{Binding [AuthoringTextLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemText}" Padding="0,0,0,4"/>
-                  <TextBox x:Name="ItemText" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="260"
-                           VerticalScrollBarVisibility="Auto" Margin="0,0,0,9"/>
-                  <WrapPanel x:Name="RichTextActions"/>
+                  <WrapPanel x:Name="RichTextActions" Margin="0,0,0,3"/>
+                  <TextBox x:Name="ItemText" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="122" MaxHeight="330"
+                           FontSize="16" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" Margin="0,0,0,9"/>
                   <StackPanel x:Name="LinkFields">
                     <Label Content="{Binding [AuthoringTargetLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=LinkTarget}" Padding="0,0,0,4"/>
                     <TextBox x:Name="LinkTarget" Margin="0,0,0,9"/>
                   </StackPanel>
                   <StackPanel x:Name="TableFields" Visibility="Collapsed">
-                    <Button x:Name="TableWidth" Content="{Binding [AuthoringTableAvailableWidth], Source={x:Static ui:ReaderLanguage.Current}}" Click="TableWidth_Click" HorizontalAlignment="Left"/>
-                    <Label Content="{Binding [AuthoringSelectTableRow], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=TableRows}"/>
-                    <ComboBox x:Name="TableRows" SelectionChanged="TableRow_Changed" Margin="0,0,0,9"/>
-                    <StackPanel x:Name="TableCells"/>
+                    <WrapPanel Margin="0,0,0,5">
+                      <Button x:Name="AddTableRow" Content="{Binding [PresentationAddRow], Source={x:Static ui:ReaderLanguage.Current}}" Click="AddTableRow_Click" Margin="0,0,5,4"/>
+                      <Button x:Name="RemoveTableRow" Content="{Binding [PresentationRemoveRow], Source={x:Static ui:ReaderLanguage.Current}}" Click="RemoveTableRow_Click" Margin="0,0,5,4"/>
+                      <Button Content="{Binding [AuthoringTableColumns], Source={x:Static ui:ReaderLanguage.Current}}" Click="TableColumns_Click" Margin="0,0,5,4"/>
+                      <Button Content="{Binding [AuthoringImportTable], Source={x:Static ui:ReaderLanguage.Current}}" Click="ImportTableRows_Click" Margin="0,0,5,4"/>
+                      <Button x:Name="TableWidth" Content="{Binding [AuthoringTableAvailableWidth], Source={x:Static ui:ReaderLanguage.Current}}" Click="TableWidth_Click" Margin="0,0,5,4"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="TableGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              CanUserSortColumns="False" HeadersVisibility="Column" SelectionMode="Single" SelectionUnit="CellOrRowHeader"
+                              SelectedCellsChanged="TableGrid_SelectedCellsChanged" FontSize="14" MinHeight="100" MaxHeight="360"
+                              RowHeight="30" ColumnHeaderHeight="32" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}"
+                              BorderBrush="{StaticResource Line}" Background="{StaticResource Paper}" AlternatingRowBackground="{StaticResource Canvas}"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              AutomationProperties.Name="{Binding [AuthoringEditTableCells], Source={x:Static ui:ReaderLanguage.Current}}">
+                      <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                          <Setter Property="Background" Value="{StaticResource Soft}"/>
+                          <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                          <Setter Property="FontWeight" Value="SemiBold"/>
+                          <Setter Property="Padding" Value="8,0"/>
+                        </Style>
+                      </DataGrid.ColumnHeaderStyle>
+                    </DataGrid>
                   </StackPanel>
                   <Button Content="{Binding [AuthoringApply], Source={x:Static ui:ReaderLanguage.Current}}" Click="ApplyFields_Click" HorizontalAlignment="Left" Margin="0,0,0,15"/>
                 </StackPanel>
-                <WrapPanel x:Name="StructureActions">
-                  <Button Content="{Binding [AuthoringAddPage], Source={x:Static ui:ReaderLanguage.Current}}" Click="AddPage_Click" Margin="0,0,6,6"/>
-                  <Button x:Name="AddTextButton" Content="{Binding [AuthoringAddText], Source={x:Static ui:ReaderLanguage.Current}}" Click="AddText_Click" Margin="0,0,6,6"/>
-                  <Button x:Name="InsertImage" Content="{Binding [AuthoringInsertImage], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertImage_Click" Margin="0,0,6,6"/>
-                  <Button x:Name="DeleteBlock" Content="{Binding [AuthoringDeleteBlock], Source={x:Static ui:ReaderLanguage.Current}}" Click="DeleteBlock_Click" Margin="0,0,6,6"/>
-                </WrapPanel>
-                <WrapPanel x:Name="PresentationActions"/>
-                <TextBlock x:Name="ImportedNotes" Foreground="{StaticResource Muted}" Margin="0,10,0,0"/>
-              </StackPanel>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel x:Name="CanvasAfter"/>
+                  <TextBlock x:Name="ImportedNotes" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
             </ScrollViewer>
+            <Border x:Name="Inspector" Grid.Row="1" Grid.Column="2" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="8" Padding="9" Margin="10,0,0,0">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                  <Expander x:Name="Outline" Header="{Binding [AuthoringStructure], Source={x:Static ui:ReaderLanguage.Current}}" IsExpanded="True" Margin="0,0,0,12">
+                    <TreeView x:Name="Structure" SelectedItemChanged="Structure_Changed" Margin="0,6,0,0" Padding="3"
+                              MinHeight="78" MaxHeight="240" BorderBrush="{StaticResource Line}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              AutomationProperties.Name="{Binding [AuthoringStructure], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                  </Expander>
+                  <StackPanel x:Name="Attributes">
+                    <DockPanel Margin="0,0,0,4">
+                      <Button x:Name="ApplyAttributes" DockPanel.Dock="Right" Content="{Binding [AuthoringApplyStyle], Source={x:Static ui:ReaderLanguage.Current}}" Click="ApplyAttributes_Click" Padding="7,3"/>
+                      <TextBlock Text="{Binding [AuthoringAttributes], Source={x:Static ui:ReaderLanguage.Current}}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Label Content="{Binding [AuthoringBlockWidth], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ElementWidth}"/>
+                    <TextBox x:Name="ElementWidth"/>
+                    <WrapPanel Margin="0,5,0,3">
+                      <Button Content="{Binding [AuthoringWidthCompact], Source={x:Static ui:ReaderLanguage.Current}}" Tag="320" Click="WidthPreset_Click" Margin="0,0,4,4" Padding="6,4"/>
+                      <Button Content="{Binding [AuthoringWidthWide], Source={x:Static ui:ReaderLanguage.Current}}" Tag="640" Click="WidthPreset_Click" Margin="0,0,4,4" Padding="6,4"/>
+                      <Button Content="{Binding [AuthoringWidthAuto], Source={x:Static ui:ReaderLanguage.Current}}" Tag="" Click="WidthPreset_Click" Margin="0,0,4,4" Padding="6,4"/>
+                    </WrapPanel>
+                    <Label Content="{Binding [PresentationFontSize], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ElementFontSize}"/>
+                    <TextBox x:Name="ElementFontSize"/>
+                    <Label Content="{Binding [PresentationForeground], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ElementInk}"/>
+                    <TextBox x:Name="ElementInk" MaxLength="7"/>
+                    <Label Content="{Binding [PresentationBackground], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ElementFill}"/>
+                    <TextBox x:Name="ElementFill" MaxLength="7"/>
+                    <Label Content="{Binding [PresentationAlignment], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ElementAlignment}"/>
+                    <ComboBox x:Name="ElementAlignment" SelectedValuePath="Tag">
+                      <ComboBoxItem Tag="" Content="{Binding [AuthoringWidthAuto], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                      <ComboBoxItem Tag="left" Content="{Binding [AuthoringAlignLeft], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                      <ComboBoxItem Tag="center" Content="{Binding [AuthoringAlignCenter], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                      <ComboBoxItem Tag="right" Content="{Binding [AuthoringAlignRight], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                      <ComboBoxItem Tag="justify" Content="{Binding [AuthoringAlignJustify], Source={x:Static ui:ReaderLanguage.Current}}"/>
+                    </ComboBox>
+                  </StackPanel>
+                  <WrapPanel x:Name="PresentationActions"/>
+                  <Button x:Name="DeleteBlock" Content="{Binding [AuthoringDeleteBlock], Source={x:Static ui:ReaderLanguage.Current}}" Click="DeleteBlock_Click" HorizontalAlignment="Left" Margin="0,0,6,6"/>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
           </Grid>
         </TabItem>
         <TabItem Header="{Binding [AuthoringPreview], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="PreviewMode">

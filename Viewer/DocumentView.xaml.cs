@@ -351,7 +351,7 @@ public partial class DocumentView : UserControl, IDisposable
             "chart" => RenderChart(block),
             "section" => RenderSection(block),
             "image" => RenderImage(block),
-            "video" => Card(new DocumentVideo(block), 11),
+            "video" => Card(new DocumentVideo(block, embedded: block.Resource is { } video ? _resources[video] : null), 11),
             "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
                 Action(block.Title!, () => new YouTubeWindow(Window.GetWindow(this)!, youtube, block.Title!, () => Follow(block)).ShowDialog()),

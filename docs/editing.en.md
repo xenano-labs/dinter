@@ -2,10 +2,16 @@
 
 Select **Editor** from the reader to edit the current document or start a draft. You can edit without connecting a provider. Open the AI assistant in the same editor when you want help.
 
+On Windows, use the toolbox to insert an element on the selected page. Select other blocks on the page or in **Document structure**. Set maximum width, type size, colours and alignment under **Properties**.
+
+- **Table** opens an editable grid. **Import CSV or Excel** creates a table using the first row as headers. From an existing table, the same action appends rows if the headers match. For Excel files, choose a sheet. The import runs locally without AI.
+- Use **Image**, **Audio** and **Video** to add PNG/JPEG, WAV and MP4. Before embedding audio or video, Dinter shows the resource size and an estimate before compression. Save to see the file's final size. A **YouTube** link plays online.
+- To ask an agent to extract information from a PDF, document or image, attach the file in **Authoring assistant** and enter your request. The chat includes the selected page or block as context and lets you review the proposal before applying it.
+
 1. Select a page or block. Change its fields and select **Apply**, or switch views to commit the changes. Windows and Android offer a document tree. The desktop editor offers page and block pickers.
 2. Select text and use **Bold**, **Italic**, **Code** or **Highlight**. Use **Text link** to enter a page ID or HTTP(S) URL. Clear the destination to remove a link from the selection.
 3. Use **Move up**, **Move down** or **Group with next** to order and combine blocks. Use **Style** to set appearance and group columns and spacing. On Windows, select the document to find the theme commands. On Android, select a page.
-4. Add a table or chart. Use **Dataset** to edit column labels, types and units or add a column. Add and select rows to edit their cells. Use **Chart** to choose a dataset, text category and numeric measure.
+4. Use **Dataset** to edit column labels, types and units or add a column. Use **Chart** to choose a dataset, text category and numeric measure.
 5. Use **Undo** or **Redo** and select **Preview** to check the document with the same renderer that opens the saved file. Save it as `.dint` and reopen it to continue editing.
 
 Dinter keeps a local checkpoint of applied edits and removes it when you save. **Recover last draft** opens the most recent valid checkpoint from a previous session. Pending text in a field and the chat history are outside the checkpoint.

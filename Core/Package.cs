@@ -8,8 +8,8 @@ public static class Package
     public const string Manifest = "manifest.json";
     public const long MaxArchiveBytes = 256L * 1024 * 1024;
     private const int MaxManifest = 4 * 1024 * 1024;
-    internal const int MaxResource = 24 * 1024 * 1024;
-    private const int MaxTotal = 64 * 1024 * 1024;
+    public const int MaxResource = 24 * 1024 * 1024;
+    public const int MaxTotal = 64 * 1024 * 1024;
 
     public static (uint Width, uint Height) ReadPngDimensions(ReadOnlySpan<byte> png)
     {
@@ -30,7 +30,8 @@ public static class Package
         long total = 0;
         foreach ((string name, long length) in index)
         {
-            Contract.Need(name == Manifest || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true), $"Entrada de paquete no admitida: {name}.");
+            Contract.Need(name == Manifest || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true, video: true),
+                $"Entrada de paquete no admitida: {name}.");
             Contract.Need(length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
             total += length;
         }
@@ -134,9 +135,12 @@ public static class Package
         return current;
     }
 
-    internal static void ValidateResource(string name, byte[] content)
+    public static void ValidateResource(string name, byte[] content)
     {
         if (Contract.ResourcePath(name, audio: true)) WaveAudio.Validate(content);
+        else if (Contract.ResourcePath(name, video: true))
+            Contract.Need(content.Length is >= 12 and <= MaxResource && content.AsSpan(4, 4).SequenceEqual("ftyp"u8),
+                UiText.Get("AuthoringEmbeddedVideoInvalid"));
         else ValidateImage(name, content);
     }
 

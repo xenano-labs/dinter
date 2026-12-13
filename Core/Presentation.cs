@@ -26,6 +26,7 @@ public static class DocumentPresentation
                 index++;
                 string path = $"{page.Id}/{block.Id ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                 if (block.Type == "chart" || block.Chart is not null) losses.Add($"{path}: chart");
+                if (block is { Type: "video", Resource: not null }) losses.Add($"{path}: vídeo incrustado");
                 if (block.Spans?.Any(span => span is not null && (span.Url is not null || span.Page is not null)) == true)
                     losses.Add($"{path}: enlaces en texto");
                 if (block.Type == "text" && string.IsNullOrWhiteSpace(block.Text))

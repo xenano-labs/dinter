@@ -57,28 +57,10 @@ public partial class AuthoringView
         int index = block is null ? -1 : Array.FindIndex(AuthoringEditorSession.BlocksForEditing(page).ToArray(),
             item => ReferenceEquals(item, block));
         Style(block is null ? "PresentationPageStyle" : "PresentationStyle", "local", page.Id, index);
-        if (block is null || block.Type is "group" or "section")
-        {
-            Add("PresentationAddChart", () => Change(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: true)));
-            Add("PresentationAddTable", () => Change(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false)));
-        }
         if (block is null) return;
         if (block.Type == "chart")
             Add("PresentationChart", () => ShowForm("PresentationChart", doc =>
                 AuthoringPresentation.Chart(doc, page.Id, index, GetBlock(doc, node))));
-        if (block.Type is "chart" or "table")
-        {
-            string dataset = block.Dataset!;
-            Add("PresentationDataset", () => ShowForm("PresentationDataset", doc => AuthoringPresentation.Dataset(doc, dataset)));
-            Add("PresentationAddRow", () =>
-            {
-                CommitEdits();
-                _tableRow = _draft.Definition!.Datasets[dataset].Rows.Length;
-                Apply(AuthoringPresentation.ChangeRow(_draft.Definition, dataset, _tableRow, add: true), node);
-            });
-            if (_tableRow >= 0)
-                Add("PresentationRemoveRow", () => Change(doc => AuthoringPresentation.ChangeRow(doc, dataset, _tableRow, add: false)));
-        }
         Add("PresentationMoveUp", () => Move(-1));
         Add("PresentationMoveDown", () => Move(1));
         Add("PresentationGroup", () => Change(doc => AuthoringPresentation.GroupWithNext(doc, page.Id, index)));

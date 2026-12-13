@@ -9,7 +9,7 @@ Dinter is a native editor for interactive documents. Create reports, manuals and
 ## What you can do with the editor
 
 - **Design visually.** Arrange pages and blocks, format text, link sections and apply a theme. Combine text, images and audio in the same document.
-- **Make data explorable.** Edit datasets and create tables readers can sort and filter, metrics that recalculate and bar charts.
+- **Present interactive data.** Edit datasets and create tables readers can sort and filter, metrics that recalculate and bar charts.
 - **Review before sharing.** Try the interactions in preview, undo or redo edits and recover your last local draft.
 - **Create by hand or with AI.** Use the editor controls directly or connect a provider to draft from your instructions and files.
 

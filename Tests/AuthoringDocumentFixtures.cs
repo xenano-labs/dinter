@@ -61,6 +61,26 @@ internal static class AuthoringDocumentFixtures
         return path;
     }
 
+    public static string WriteTableWorkbook(string path)
+    {
+        using var workbook = SpreadsheetDocument.Create(path, SpreadsheetDocumentType.Workbook);
+        var part = workbook.AddWorkbookPart();
+        var information = part.AddNewPart<WorksheetPart>();
+        var data = part.AddNewPart<WorksheetPart>();
+        part.Workbook = new Sheet.Workbook(new Sheet.Sheets(
+            new Sheet.Sheet { Id = part.GetIdOfPart(information), Name = "Notes", SheetId = 1 },
+            new Sheet.Sheet { Id = part.GetIdOfPart(data), Name = "Sales", SheetId = 2 }));
+        information.Worksheet = new Sheet.Worksheet(new Sheet.SheetData(new Sheet.Row(Cell("Notes"))));
+        data.Worksheet = new Sheet.Worksheet(new Sheet.SheetData(
+            new Sheet.Row(Cell("Product"), Cell("Quantity"), Cell("Confirmed")),
+            new Sheet.Row(Cell("Desk"), new Sheet.Cell { CellValue = new Sheet.CellValue("7.5"), DataType = Sheet.CellValues.Number },
+                new Sheet.Cell { CellValue = new Sheet.CellValue("1"), DataType = Sheet.CellValues.Boolean })));
+        return path;
+
+        static Sheet.Cell Cell(string value) => new() { DataType = Sheet.CellValues.InlineString,
+            InlineString = new Sheet.InlineString(new Sheet.Text(value)) };
+    }
+
     public static string WritePresentation(string path)
     {
         using var presentation = PresentationDocument.Create(path, PresentationDocumentType.Presentation);

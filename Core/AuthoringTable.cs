@@ -28,14 +28,7 @@ public static class AuthoringTable
             Field field = data.Fields[index];
             string value = values[index];
             if (value == Value(data, row, index)) continue;
-            updates[field.Id] = field.Type switch
-            {
-                "text" => JsonSerializer.SerializeToElement(value),
-                _ when string.IsNullOrWhiteSpace(value) => JsonSerializer.SerializeToElement<object?>(null),
-                "number" when TryNumber(value, out var number) => JsonSerializer.SerializeToElement(number),
-                "boolean" when bool.TryParse(value, out bool flag) => JsonSerializer.SerializeToElement(flag),
-                _ => throw new InvalidDataException(UiText.Format("AuthoringInvalidTableValue", field.Label, field.Type))
-            };
+            updates[field.Id] = ParseCell(field, value);
         }
         if (updates.Count == 0) return document;
         var rows = data.Rows.ToArray();
@@ -48,6 +41,15 @@ public static class AuthoringTable
         };
         return document with { Data = datasets };
     }
+
+    internal static JsonElement ParseCell(Field field, string value) => field.Type switch
+    {
+        "text" => JsonSerializer.SerializeToElement(value),
+        _ when string.IsNullOrWhiteSpace(value) => JsonSerializer.SerializeToElement<object?>(null),
+        "number" when TryNumber(value, out var number) => JsonSerializer.SerializeToElement(number),
+        "boolean" when bool.TryParse(value, out bool flag) => JsonSerializer.SerializeToElement(flag),
+        _ => throw new InvalidDataException(UiText.Format("AuthoringInvalidTableValue", field.Label, field.Type))
+    };
 
     private static bool TryNumber(string value, out decimal number) =>
         decimal.TryParse(value, System.Globalization.NumberStyles.Float,

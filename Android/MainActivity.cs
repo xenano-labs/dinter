@@ -38,6 +38,7 @@ public sealed partial class MainActivity : Activity
     private readonly List<Action> _refresh = [];
     private readonly List<VideoView> _videos = [];
     private readonly List<(global::Android.Media.MediaPlayer Player, string File)> _audio = [];
+    private readonly List<string> _embeddedVideos = [];
 
     private sealed class ReaderTab
     {
@@ -480,6 +481,12 @@ public sealed partial class MainActivity : Activity
     {
         foreach (VideoView video in _videos) video.StopPlayback();
         _videos.Clear();
+        foreach (string file in _embeddedVideos)
+        {
+            try { File.Delete(file); }
+            catch (IOException) { }
+        }
+        _embeddedVideos.Clear();
         foreach (var (player, file) in _audio)
         {
             player.Release();

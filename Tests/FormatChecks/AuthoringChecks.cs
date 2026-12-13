@@ -171,8 +171,26 @@ internal static class AuthoringChecks
             await VerifyEditorSessionAsync(directory, imported, source, attachment, sample);
             await VerifyProviderSessionAsync(directory);
             await VerifyAssistedEditingAsync();
+            VerifySpreadsheetImport(directory);
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void VerifySpreadsheetImport(string directory)
+    {
+        string csv = Path.Combine(directory, "sales.csv");
+        File.WriteAllText(csv, "Product;Quantity;Confirmed\nDesk;12.5;true\nChair;2;false\n");
+        var imported = AuthoringSpreadsheet.Read(csv, 0, CancellationToken.None);
+        Require(imported.Fields.Select(field => field.Type).SequenceEqual(["text", "number", "boolean"]) &&
+            imported.Rows[0]["column-2"].GetDecimal() == 12.5m, "CSV produces typed cells without a provider");
+        string path = AuthoringDocumentFixtures.WriteTableWorkbook(Path.Combine(directory, "sales.xlsx"));
+        var sheets = AuthoringSpreadsheet.Sheets(path, CancellationToken.None);
+        var worksheet = AuthoringSpreadsheet.Read(path, 1, CancellationToken.None);
+        Require(sheets.SequenceEqual(["Notes", "Sales"]) && worksheet.Rows[0]["column-2"].GetDecimal() == 7.5m &&
+            worksheet.Rows[0]["column-3"].GetBoolean(), "Excel preserves the selected sheet and types");
+        var combined = AuthoringSpreadsheet.Append(imported, worksheet, [0, 1, 2]);
+        Require(combined.Rows.Length == 3 && combined.Rows[2]["column-1"].GetString() == "Desk" &&
+            imported.Rows.Length == 2, "Appending Excel data to an existing table keeps the previous rows");
     }
 
     private static void VerifyDocumentAttachments(string directory)

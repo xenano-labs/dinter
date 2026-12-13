@@ -1,10 +1,12 @@
 using System.ComponentModel;
+using System.Data;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -31,11 +33,13 @@ public partial class AuthoringView : UserControl, IDisposable
     private bool _loadingTable;
     private string? _tableDataset;
     private int _tableRow = -1;
+    private DataTable? _tableData;
 
     internal AuthoringView(string? path, AuthoringConnection connection)
     {
         _authoring = connection;
         InitializeComponent();
+        Attachments.SelectionChanged += (_, _) => RefreshAttachedImageTool();
         _draft.EnableRecovery(AuthoringDraft.DefaultRecoveryDirectory);
         _authoring.Changed += ConnectionChanged;
         ConnectionChanged(this, EventArgs.Empty);
@@ -79,11 +83,9 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private Node? Selection => _selected?.Tag as Node;
     private bool Pending => ManifestText.Text != _manifest || ItemTitle.Text != _title ||
-        ItemText.Text != _text || LinkTarget.Text != _target || TableChanged;
+        ItemText.Text != _text || LinkTarget.Text != _target || TableChanged || AttributeChanges;
 
-    private bool TableChanged => _tableDataset is { } dataset && _tableRow >= 0 &&
-        TableCells.Children.OfType<TextBox>().Select((cell, index) =>
-            cell.Text != AuthoringTable.Value(_draft.Definition!.Datasets[dataset], _tableRow, index)).Any(changed => changed);
+    private bool TableChanged => _tableData?.Rows.Cast<DataRow>().Any(row => row.RowState == DataRowState.Modified) == true;
 
     public void Dispose()
     {
@@ -155,7 +157,8 @@ public partial class AuthoringView : UserControl, IDisposable
         _draft.ClearRecovery();
         _draftPath = path;
         _dirty = false;
-        SetStatus(UiText.Format("AuthoringSaved", Path.GetFileName(path)));
+        SetStatus(UiText.Format("AuthoringSaved", Path.GetFileName(path)) + " · " +
+            UiText.Format("AuthoringSavedSize", MiB(new FileInfo(path).Length)));
     }
 
     private void ConnectionChanged(object? sender, EventArgs e)
@@ -208,6 +211,7 @@ public partial class AuthoringView : UserControl, IDisposable
             bool shareImages = ShareImages.IsChecked == true && provider.SupportsImageInput;
             using var snapshot = _draft.SnapshotForAssistant();
             var baseline = snapshot.Definition;
+            var selection = Selection;
             _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
             var token = _request.Token;
             _runningProvider = provider;
@@ -217,6 +221,16 @@ public partial class AuthoringView : UserControl, IDisposable
             var (context, images) = await Task.Run(() =>
             {
                 var payload = snapshot.BuildContext(shareImages, out var attachments);
+                if (baseline is not null && selection is { Page: >= 0 })
+                {
+                    var fields = payload.EnumerateObject().ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);
+                    fields.Add("selection", JsonSerializer.SerializeToElement(new
+                    {
+                        page = baseline.Pages[selection.Page].Id,
+                        blockPath = selection.Path.Length == 0 ? null : selection.Path
+                    }));
+                    payload = JsonSerializer.SerializeToElement(fields);
+                }
                 return (payload, attachments);
             }, token);
             bool initialImport = !_authored && message == UiText.Get("AuthoringInitialPrompt");
@@ -506,23 +520,25 @@ public partial class AuthoringView : UserControl, IDisposable
         ItemTitle.Text = _title;
         ItemText.Text = _text;
         LinkTarget.Text = _target;
-        ItemTitle.Visibility = ItemTitleLabel.Visibility = block is { Type: "text" } && string.IsNullOrWhiteSpace(block.Title)
+        bool heading = block is { Type: "text" } && RichTextEditing.IsTitleText(block);
+        ItemTitle.Visibility = ItemTitleLabel.Visibility = block is { Type: "text" } && (heading || string.IsNullOrWhiteSpace(block.Title))
             ? Visibility.Collapsed : Visibility.Visible;
         ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
             block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
-        LinkFields.Visibility = block?.Type == "link" ? Visibility.Visible : Visibility.Collapsed;
+        LinkFields.Visibility = block is { Type: "link" } or { Type: "video", Resource: null } ? Visibility.Visible : Visibility.Collapsed;
         TableWidth.Visibility = block?.Type == "table" && block.Style?.MaxWidth is not null ? Visibility.Visible : Visibility.Collapsed;
         LoadTable(block?.Type is "table" or "chart" ? block.Dataset : null);
         LoadPresentationActions(page, block);
         SelectionLabel.Text = UiText.Get(selection is null ? "AuthoringBegin" : block?.Type switch
         {
             "table" => "AuthoringSelectedTable",
-            "text" => "AuthoringSelectedText",
+            "text" => heading ? "AuthoringToolHeading" : "AuthoringSelectedText",
             not null => "AuthoringSelectedBlock",
             _ when page is not null => "AuthoringSelectedPage",
             _ => "AuthoringDocument"
         });
-        AddTextButton.IsEnabled = InsertImage.IsEnabled = page is not null;
+        LoadWorkspace(document, selection, page, block);
+        InsertionTools.IsEnabled = ImportTableTool.IsEnabled = document is not null;
         DeleteBlock.IsEnabled = block is not null;
     }
 
@@ -534,42 +550,60 @@ public partial class AuthoringView : UserControl, IDisposable
             int row = dataset == _tableDataset ? _tableRow : 0;
             _tableDataset = dataset;
             _tableRow = -1;
-            TableCells.Children.Clear();
-            TableRows.ItemsSource = null;
+            TableGrid.ItemsSource = null;
+            TableGrid.Columns.Clear();
+            _tableData = null;
             TableFields.Visibility = dataset is null ? Visibility.Collapsed : Visibility.Visible;
             if (dataset is null) return;
             var data = _draft.Definition!.Datasets[dataset];
-            TableRows.ItemsSource = Enumerable.Range(0, data.Rows.Length).Select(index => AuthoringTable.RowLabel(index, data));
-            if (data.Rows.Length == 0) return;
-            _tableRow = TableRows.SelectedIndex = Math.Clamp(row, 0, data.Rows.Length - 1);
-            LoadTableCells(data);
+            var cells = new DataTable();
+            foreach (var field in data.Fields)
+            {
+                cells.Columns.Add(field.Id, typeof(string));
+                TableGrid.Columns.Add(new DataGridTextColumn
+                {
+                    Header = field.Label, Binding = new Binding($"[{field.Id}]") { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged },
+                    MinWidth = 105, Width = new(1, DataGridLengthUnitType.Star)
+                });
+            }
+            for (int index = 0; index < data.Rows.Length; index++)
+                cells.Rows.Add(data.Fields.Select((_, field) => (object)AuthoringTable.Value(data, index, field)).ToArray());
+            cells.AcceptChanges();
+            _tableData = cells;
+            TableGrid.ItemsSource = cells.DefaultView;
+            if (data.Rows.Length > 0) _tableRow = TableGrid.SelectedIndex = Math.Clamp(row, 0, data.Rows.Length - 1);
+            RemoveTableRow.IsEnabled = _tableRow >= 0;
         }
         finally { _loadingTable = false; }
     }
 
-    private void LoadTableCells(Dataset data)
+    private void TableGrid_SelectedCellsChanged(object sender, SelectedCellsChangedEventArgs e)
     {
-        TableCells.Children.Clear();
-        for (int i = 0; i < data.Fields.Length; i++)
-        {
-            var input = new TextBox { Text = AuthoringTable.Value(data, _tableRow, i), TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 8) };
-            TableCells.Children.Add(new Label { Content = data.Fields[i].Label, Target = input });
-            TableCells.Children.Add(input);
-        }
+        if (_loadingTable) return;
+        var item = e.AddedCells.Count > 0 ? e.AddedCells[0].Item : TableGrid.CurrentItem;
+        _tableRow = item is not null ? TableGrid.Items.IndexOf(item) : TableGrid.SelectedIndex;
+        RemoveTableRow.IsEnabled = _tableRow >= 0;
     }
 
-    private void TableRow_Changed(object sender, SelectionChangedEventArgs e)
+    private void AddTableRow_Click(object sender, RoutedEventArgs e) => Run(() =>
     {
-        if (_loadingTable || _tableDataset is not { } dataset || TableRows.SelectedIndex < 0 || TableRows.SelectedIndex == _tableRow) return;
-        int next = TableRows.SelectedIndex;
-        if (Run(() => CommitEdits(refreshTree: false)))
-        {
-            _tableRow = next;
-            LoadTable(dataset);
-        }
-        else TableRows.SelectedIndex = _tableRow;
-    }
+        CommitEdits();
+        if (_tableDataset is not { } dataset) return;
+        _tableRow = _draft.Definition!.Datasets[dataset].Rows.Length;
+        Apply(AuthoringPresentation.ChangeRow(_draft.Definition, dataset, _tableRow, add: true), Selection);
+        if (TableGrid.SelectedItem is not { } row || TableGrid.Columns.Count == 0) return;
+        TableGrid.ScrollIntoView(row, TableGrid.Columns[0]);
+        TableGrid.CurrentCell = new DataGridCellInfo(row, TableGrid.Columns[0]);
+        TableGrid.Focus();
+        TableGrid.BeginEdit();
+    });
+
+    private void RemoveTableRow_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        CommitEdits();
+        if (_tableDataset is not { } dataset || _tableRow < 0) return;
+        Apply(AuthoringPresentation.ChangeRow(_draft.Definition!, dataset, _tableRow, add: false), Selection);
+    });
 
     private void TableWidth_Click(object sender, RoutedEventArgs e) => Run(() =>
     {
@@ -609,6 +643,11 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void CommitEdits(bool refreshTree = true)
     {
+        if (_tableData is not null)
+        {
+            TableGrid.CommitEdit(DataGridEditingUnit.Cell, true);
+            TableGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        }
         if (ManifestText.Text != _manifest)
         {
             Apply(AuthoringDraft.ParseManifest(ManifestText.Text), null);
@@ -620,16 +659,29 @@ public partial class AuthoringView : UserControl, IDisposable
         var updated = node.Page == -1 ? document with { Title = title ?? "", Description = ItemText.Text } :
             ChangePage(document, node.Page, page => node.Path.Length == 0 ? page with { Title = title ?? "" } :
                 page with { Blocks = ChangeBlocks(page.Blocks, node.Path, block => UpdateBlock(document, block, title)) });
-        if (TableChanged && _tableDataset is { } dataset)
-            updated = AuthoringTable.Edit(updated, dataset, _tableRow, TableCells.Children.OfType<TextBox>().Select(cell => cell.Text).ToArray());
+        if (TableChanged && _tableDataset is { } dataset && _tableData is { } cells)
+        {
+            for (int row = 0; row < cells.Rows.Count; row++)
+                if (cells.Rows[row].RowState == DataRowState.Modified)
+                    updated = AuthoringTable.Edit(updated, dataset, row, cells.Rows[row].ItemArray.Select(cell => (string)cell!).ToArray());
+        }
+        bool attributesChanged = AttributeChanges;
+        if (attributesChanged)
+        {
+            var style = ReadAttributes();
+            updated = ChangePage(updated, node.Page, page => node.Path.Length == 0 ? page with { Style = style } :
+                page with { Blocks = ChangeBlocks(page.Blocks, node.Path, block => block with { Style = style }) });
+        }
         if (updated.Version == Contract.Version && updated.AllBlocks().Any(block =>
             block.Type == "text" && string.IsNullOrWhiteSpace(block.Text)))
             updated = DocumentPresentation.Upgrade(updated);
+        if (attributesChanged) Contract.Validate(updated);
         _draft.Apply(updated);
         _dirty = true;
         if (refreshTree) Refresh(node);
         else
         {
+            _tableData?.AcceptChanges();
             var header = (TextBlock)_selected!.Header;
             header.Text = node.Page == -1 ? UiText.Get("AuthoringDocument") : node.Path.Length == 0 ? updated.Pages[node.Page].Title :
                 AuthoringEditorSession.BlockCaption(GetBlock(updated, node));
@@ -648,9 +700,12 @@ public partial class AuthoringView : UserControl, IDisposable
                 ? block with { Title = title, Page = target, Url = null }
                 : block with { Title = title, Page = null, Url = target };
         }
+        if (block is { Type: "video", Resource: null })
+            return block with { Title = title, Text = ItemText.Text, Url = LinkTarget.Text.Trim(),
+                OfflineBytes = LinkTarget.Text.Trim() == block.Url ? block.OfflineBytes : null };
         string? text = ItemText.Text == _text ? block.Text : ItemText.Text;
-        if (block.Type == "text" && block.Title == block.Text && ItemText.Text == _text)
-            text = title ?? block.Text;
+        if (block.Type == "text" && RichTextEditing.IsTitleText(block))
+            title = string.IsNullOrWhiteSpace(text) ? null : text;
         if (block.Type == "text")
             return (ItemText.Text == _text && text == block.Text ? block : RichTextEditing.Replace(block, text ?? "")) with { Title = title };
         return block with { Title = title, Text = text };
@@ -674,8 +729,21 @@ public partial class AuthoringView : UserControl, IDisposable
         Apply(document with { Pages = [..document.Pages, page] }, new(document.Pages.Length, []));
     });
 
-    private void AddText_Click(object sender, RoutedEventArgs e) => Run(() => AppendBlock(new Block("text", Text: UiText.Get("AuthoringNewText"))));
-    private void InsertImage_Click(object sender, RoutedEventArgs e) => Run(() =>
+    private void AddText_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        AppendBlock(new Block("text", Text: UiText.Get("AuthoringNewText")));
+        ItemText.Focus();
+        ItemText.SelectAll();
+    });
+
+    private void InsertImage_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = CreateAttachmentDialog(images: true);
+        picker.Multiselect = false;
+        if (picker.ShowDialog(Window.GetWindow(this)) == true) Run(() => InsertLocalImage(picker.FileName));
+    }
+
+    private void InsertAttachedImage_Click(object sender, RoutedEventArgs e) => Run(() =>
     {
         if (Attachments.SelectedItem is not AuthoringAttachment { Resource: { } resource } attachment)
             throw new InvalidDataException(UiText.Get("AuthoringSelectImage"));
@@ -685,9 +753,7 @@ public partial class AuthoringView : UserControl, IDisposable
     private void AppendBlock(Block block)
     {
         CommitEdits();
-        if (Selection is not { Page: >= 0 } node || _draft.Definition is not { } document) return;
-        int index = document.Pages[node.Page].Blocks.Length;
-        Apply(ChangePage(document, node.Page, page => page with { Blocks = [..page.Blocks, block] }), new(node.Page, [index]));
+        if (_draft.Definition is { } document) InsertPreparedBlock(document, block);
     }
 
     private void DeleteBlock_Click(object sender, RoutedEventArgs e) => Run(() =>

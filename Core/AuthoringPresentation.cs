@@ -81,6 +81,18 @@ public static class AuthoringPresentation
 
     public static Document AddDataBlock(Document document, string pageId, int parentIndex, bool chart)
     {
+        var (withData, block) = CreateDataBlock(document, chart);
+        if (parentIndex >= 0)
+        {
+            var parent = Document.Walk(withData.Pages.First(page => page.Id == pageId).Blocks).ElementAt(parentIndex);
+            if (parent.Type is "group" or "section")
+                return Replace(withData, pageId, parentIndex, item => item with { Blocks = [..item.Blocks!, block] });
+        }
+        return UpdatePage(withData, pageId, page => page with { Blocks = [..page.Blocks, block] });
+    }
+
+    public static (Document Document, Block Block) CreateDataBlock(Document document, bool chart)
+    {
         if (chart) document = DocumentPresentation.Upgrade(document);
         string suffix = Guid.NewGuid().ToString("N");
         string id = "data-" + suffix;
@@ -91,13 +103,7 @@ public static class AuthoringPresentation
             ? new Block("chart", Id: "chart-" + suffix, Title: UiText.Get("PresentationChart"), Dataset: id,
                 Chart: new("category", "value"))
             : new Block("table", Id: "table-" + suffix, Title: UiText.Get("AuthoringSelectedTable"), Dataset: id, Sort: true);
-        if (parentIndex >= 0)
-        {
-            var parent = Document.Walk(document.Pages.First(page => page.Id == pageId).Blocks).ElementAt(parentIndex);
-            if (parent.Type is "group" or "section")
-                return Replace(withData, pageId, parentIndex, item => item with { Blocks = [..item.Blocks!, block] });
-        }
-        return UpdatePage(withData, pageId, page => page with { Blocks = [..page.Blocks, block] });
+        return (withData, block);
     }
 
     public static Document ChangeRow(Document document, string dataset, int index, bool add)

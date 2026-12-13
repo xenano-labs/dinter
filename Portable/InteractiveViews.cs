@@ -72,7 +72,7 @@ public sealed partial class ReaderView
                 {
                     string file = Path.Combine(Path.GetTempPath(), $"Dinter-{Guid.NewGuid():N}.wav");
                     File.WriteAllBytes(file, content);
-                    _audioFiles.Add(file);
+                    _temporaryMediaFiles.Add(file);
                     path = file;
                 }
                 using var item = await top.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
@@ -100,6 +100,35 @@ public sealed partial class ReaderView
         var view = new StackPanel { Spacing = 6 };
         view.Children.Add(Text(block.Title!, 18, bold: true));
         if (!string.IsNullOrWhiteSpace(block.Text)) view.Children.Add(Text(block.Text));
+        if (block.Resource is { } name)
+        {
+            byte[] content = _interactive!.Resources[name];
+            string? path = null;
+            view.Children.Add(Button(UiText.Get("PlayVideo"), async () =>
+            {
+                try
+                {
+                    if (path is null)
+                    {
+                        string file = await OfflineVideo.StageEmbeddedAsync(content, Path.GetTempPath(), CancellationToken.None);
+                        if (_disposed) { File.Delete(file); return; }
+                        _temporaryMediaFiles.Add(path = file);
+                    }
+                    if (_playLocalVideo is not null)
+                    {
+                        if (!_playLocalVideo(path)) Notice(UiText.Get("VideoPlaybackFailed"));
+                    }
+                    else if (TopLevel.GetTopLevel(this) is { } top)
+                    {
+                        using var item = await top.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+                        if (item is null || !await top.Launcher.LaunchFileAsync(item)) Notice(UiText.Get("VideoPlaybackFailed"));
+                    }
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+                { Notice(UiText.Get("VideoPlaybackFailed")); }
+            }));
+            return view;
+        }
         view.Children.Add(Button(UiText.Get("OpenVideo"), async () => await OpenLinkAsync(block.Url!)));
         if (block.OfflineBytes.HasValue)
         {

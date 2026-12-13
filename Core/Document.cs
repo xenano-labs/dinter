@@ -254,8 +254,14 @@ public static class Contract
                     resources.Add(block.Resource);
                     break;
                 case "video":
-                    Need(!string.IsNullOrWhiteSpace(block.Title) && TryVideoUrl(block.Url, out _),
-                        "Un vídeo requiere título y una URL HTTPS absoluta a un archivo MP4.");
+                    Need(!string.IsNullOrWhiteSpace(block.Title), "Un vídeo requiere un título.");
+                    if (block.Resource is { } videoFile)
+                    {
+                        Need(block.Url is null && block.OfflineBytes is null && ResourcePath(videoFile, video: true),
+                            "Un vídeo incrustado requiere un MP4 local sin URL ni offlineBytes.");
+                        resources.Add(videoFile);
+                    }
+                    else Need(TryVideoUrl(block.Url, out _), "Un vídeo externo requiere una URL HTTPS absoluta a un archivo MP4.");
                     break;
                 case "link":
                     Need(!string.IsNullOrWhiteSpace(block.Title) && (block.Page is not null) != (block.Url is not null),
@@ -384,14 +390,19 @@ public static class Contract
     private static bool ValidId(string? text) => !string.IsNullOrWhiteSpace(text)
         && text.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 
-    internal static bool ResourcePath(string path, bool audio = false)
+    internal static bool ResourcePath(string path, bool audio = false, bool video = false)
     {
         string[] parts = path.Split('/');
         return parts.Length >= 2 && parts[0] == "recursos"
             && parts.Skip(1).All(part => part.Length > 0 && part is not "." and not ".." && part.All(character =>
                 char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_'))
-            && (audio ? Path.GetExtension(path).Equals(".wav", StringComparison.OrdinalIgnoreCase) :
-                Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg");
+            && (Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".wav" => audio,
+                ".mp4" => video,
+                ".png" or ".jpg" or ".jpeg" => !audio && !video,
+                _ => false
+            });
     }
 
     internal static void Need([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)

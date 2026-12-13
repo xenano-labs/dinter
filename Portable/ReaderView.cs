@@ -22,7 +22,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly List<Action> _refresh = [];
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
-    private readonly List<string> _audioFiles = [];
+    private readonly List<string> _temporaryMediaFiles = [];
     private readonly Func<byte[], IDisposable?>? _playAudio;
     private readonly Func<YouTubeVideo, string, Task<bool>>? _playYouTube;
     private readonly Func<string, bool>? _playLocalVideo;
@@ -289,7 +289,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         OpenInWorkspace = null;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         _brandIcon?.Dispose();
-        foreach (string file in _audioFiles)
+        foreach (string file in _temporaryMediaFiles)
         {
             try { File.Delete(file); }
             catch (IOException) { }

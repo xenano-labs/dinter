@@ -1,4 +1,5 @@
 using System.IO;
+using System.Data;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -117,6 +118,7 @@ internal static class Verification
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
             await VerifyAuthoringAsync(interactive, html, folder);
             await VerifyResponsiveTableAsync(folder);
+            await VerifyToolboxAsync(interactive, folder);
             int examplesOpened = exampleDirectory is null ? 0 : VerifyPresentation(exampleDirectory, folder);
 
             if (audioExample is not null)
@@ -267,12 +269,11 @@ internal static class Verification
         var table = page.Items.OfType<TreeViewItem>().First(node =>
             node.Header is TextBlock heading && heading.Text == UiText.Format("AuthoringTableCaption", "Comparativa de ejemplo"));
         table.IsSelected = true;
-        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableRows.Items.Count == 2 &&
+        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableGrid.Items.Count == 2 &&
             editor.SelectionLabel.Text == UiText.Get("AuthoringSelectedTable"),
             "Al seleccionar una tabla, el editor expone sus filas");
-        editor.TableCells.Children.OfType<TextBox>().First().Text = "Compañía revisada a mano";
-        editor.TableRows.SelectedIndex = 1;
-        editor.TableCells.Children.OfType<TextBox>().First().Text = "Segunda compañía revisada";
+        ((DataRowView)editor.TableGrid.Items[0])[0] = "Compañía revisada a mano";
+        ((DataRowView)editor.TableGrid.Items[1])[0] = "Segunda compañía revisada";
         string saved = Path.Combine(folder, "tabla-editada.dint");
         editor.SaveTo(saved, replace: File.Exists(saved));
         Require(Package.Open(saved).Definition.Datasets.Values.Single().Rows.Select(row => row.Values.First().GetString())
@@ -296,6 +297,73 @@ internal static class Verification
                 }
             }
         }
+    }
+
+    private static async Task VerifyToolboxAsync(string interactive, string folder)
+    {
+        var connection = new AuthoringConnection();
+        using var editor = new AuthoringView(null, connection);
+        bool agentSawSelection = false;
+        await connection.ConnectAsync(new("Ollama", "http://127.0.0.1:11434", "prueba"), new TurnStub((turn, _) =>
+        {
+            agentSawSelection = turn.Message == "Sugiere un título más claro" && turn.Context.GetProperty("selection").GetProperty("page").GetString() == "page-1" &&
+                turn.Context.GetProperty("selection").GetProperty("blockPath")[0].GetInt32() == 0;
+            return Task.FromResult(new AuthoringReply("Título sugerido", null));
+        }), CancellationToken.None);
+        editor.Prompt.Text = "Sugiere un título más claro";
+        await editor.SendAsync();
+        Require(agentSawSelection, "El chat conserva la petición libre e informa al agente del bloque seleccionado");
+        void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+        Click(editor.AddPageTool);
+        Click(editor.HeadingTool);
+        editor.ItemText.Text = "Ventas del trimestre";
+        Click(editor.TableTool);
+        Require(editor.TableGrid.Items.Count == 1 && editor.TableGrid.Columns.Count == 2, "La caja inserta una tabla lista para editar");
+        var first = (DataRowView)editor.TableGrid.Items[0];
+        first[0] = "Tienda A";
+        first[1] = "42";
+        Click(editor.AddTableRow);
+        ((DataRowView)editor.TableGrid.Items[1])[0] = "Tienda B";
+        ((DataRowView)editor.TableGrid.Items[1])[1] = "26.5";
+        editor.ElementWidth.Text = "640";
+        editor.ElementFill.Text = "#E8F1EA";
+        Click(editor.ApplyAttributes);
+        Capture(editor, folder, "editor-caja-herramientas", 1260, 900);
+
+        string csv = Path.Combine(folder, "ventas.csv");
+        File.WriteAllText(csv, "Producto;Unidades;Enviado\nMesa;12;true\nSilla;4;false\n");
+        editor.ApplySpreadsheet(AuthoringSpreadsheet.Read(csv, 0, CancellationToken.None), "Ventas importadas", append: false);
+        Require(editor.TableGrid.Items.Count == 2 && editor.TableGrid.Columns.Count == 3, "El CSV genera columnas y filas sin agente");
+        Capture(editor, folder, "editor-tabla-importada", 1260, 900);
+        editor.ApplySpreadsheet(AuthoringSpreadsheet.Read(csv, 0, CancellationToken.None), "", append: true);
+        Require(editor.TableGrid.Items.Count == 4, "Un CSV con los mismos encabezados añade filas a la tabla sin reemplazar sus datos");
+
+        string sampleFolder = Path.GetDirectoryName(interactive)!;
+        string wav = Path.Combine(sampleFolder, "recursos", "cover-description.wav");
+        string video = Path.Combine(sampleFolder, "..", "media", "ladera-solar.mp4");
+        var image = Package.Open(interactive).Resources.First(entry => entry.Key.EndsWith(".png", StringComparison.Ordinal));
+        string imageFile = Path.Combine(folder, "imagen-local.png");
+        File.WriteAllBytes(imageFile, image.Value);
+        editor.InsertLocalImage(imageFile);
+        editor.InsertEmbeddedMedia(wav, audio: true, "Narración", "Descripción de la ilustración.");
+        editor.InsertEmbeddedMedia(video, audio: false, "Vídeo incluido", "Demostración.");
+        string saved = Path.Combine(folder, "documento-caja-herramientas.dint");
+        editor.SaveTo(saved, replace: File.Exists(saved));
+        var package = Package.Open(saved);
+        var blocks = package.Definition.Pages[1].Blocks;
+        Require(blocks.Any(block => block is { Type: "text", Title: "Ventas del trimestre", Text: "Ventas del trimestre" }) &&
+            blocks.Any(block => block is { Type: "table", Style: { MaxWidth: 640, Background: "#E8F1EA" } }) &&
+            package.Definition.Datasets.Values.Any(data => data.Rows.Any(row => row.Values.Any(value =>
+                value.ValueKind == System.Text.Json.JsonValueKind.Number && value.GetDecimal() == 26.5m))),
+            "El encabezado, los valores de la tabla y los atributos se conservan al reabrir el documento");
+        Require(blocks.Any(block => block is { Type: "image", Resource: not null }) &&
+            blocks.Any(block => block is { Type: "audio", Resource: not null }) &&
+            blocks.Single(block => block.Type == "video") is { Resource: { } path, Url: null } &&
+            package.Resources[path].SequenceEqual(File.ReadAllBytes(video)), "El documento lleva la imagen, el WAV y el MP4 para uso desconectado");
+        Require(DocumentPresentation.Version1Losses(package.Definition).Any(loss => loss.Contains("vídeo incrustado", StringComparison.Ordinal)),
+            "La conversión a v1 informa de la incompatibilidad del vídeo incrustado");
+        editor.Modes.SelectedItem = editor.PreviewMode;
+        Require(editor.PreviewHost.Content is DocumentView, "El documento multimedia puede abrirse en la vista previa nativa");
     }
 
     private static async Task VerifyAuthoringAsync(string sample, string html, string folder)

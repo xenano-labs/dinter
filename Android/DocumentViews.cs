@@ -429,20 +429,36 @@ public sealed partial class MainActivity
     {
         var panel = Column();
         panel.AddView(Label(block.Title!, 20, true));
-        panel.AddView(Label(UiText.Get("PlaybackOnline"), 13, color: Muted));
+        panel.AddView(Label(UiText.Get(block.Resource is null ? "PlaybackOnline" : "AuthoringEmbeddedMedia"), 13, color: Muted));
         var video = new VideoView(this) { Visibility = ViewStates.Gone, ContentDescription = block.Title };
         var media = new MediaController(this);
         var play = Action(UiText.Get("Play"), () => { });
         OfflineVideo? offline = block.OfflineBytes.HasValue
             ? new OfflineVideo(block, System.IO.Path.Combine(FilesDir!.AbsolutePath, "OfflineVideos")) : null;
-        play.Click += (_, _) =>
+        string? stagedVideo = null;
+        play.Click += async (_, _) =>
         {
             play.Enabled = false;
             play.Text = UiText.Get("OpeningVideo");
             video.Visibility = ViewStates.Visible;
             video.SetMediaController(media);
-            if (offline?.SavedPath is { } local) video.SetVideoPath(local);
-            else video.SetVideoURI(Uri.Parse(block.Url!));
+            try
+            {
+                if (block.Resource is { } name)
+                {
+                    if (stagedVideo is null)
+                    {
+                        string file = await OfflineVideo.StageEmbeddedAsync(_publication!.Resources[name], CacheDir!.AbsolutePath, CancellationToken.None);
+                        if (!video.IsAttachedToWindow) { System.IO.File.Delete(file); return; }
+                        _embeddedVideos.Add(stagedVideo = file);
+                    }
+                    video.SetVideoPath(stagedVideo);
+                }
+                else if (offline?.SavedPath is { } local) video.SetVideoPath(local);
+                else video.SetVideoURI(Uri.Parse(block.Url!));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or Java.Lang.IllegalStateException)
+            { ResetVideo(); }
         };
         video.Prepared += (_, _) =>
         {
@@ -452,12 +468,16 @@ public sealed partial class MainActivity
         video.Error += (_, args) =>
         {
             args.Handled = true;
+            ResetVideo();
+        };
+        void ResetVideo()
+        {
             video.Visibility = ViewStates.Gone;
             play.Text = UiText.Get("Play");
             play.Enabled = true;
             play.Visibility = ViewStates.Visible;
             Toast.MakeText(this, UiText.Get("VideoPlaybackFailed"), ToastLength.Short)!.Show();
-        };
+        }
         panel.AddView(play);
         if (offline is not null)
         {
@@ -522,8 +542,9 @@ public sealed partial class MainActivity
 
     private View Styled(View view, BlockStyle? style)
     {
-        var wrapper = Column();
+        var wrapper = style?.MaxWidth is { } width ? new WidthLimitedColumn(this, Dp(width)) : Column();
         var layout = new LinearLayout.LayoutParams(-1, -2);
+        if (style?.MaxWidth is not null) layout.Gravity = GravityFlags.CenterHorizontal;
         if (style?.Margin is { } margin)
             layout.SetMargins(Dp(margin[3]), Dp(margin[0]), Dp(margin[1]), Dp(margin[2]));
         else layout.BottomMargin = Dp(9);
@@ -534,6 +555,26 @@ public sealed partial class MainActivity
             wrapper.Background = Background(style.Background, style.BorderColor, style.Radius ?? 0, style.BorderWidth ?? 0);
         wrapper.AddView(view, -1, -2);
         return wrapper;
+    }
+
+    private sealed class WidthLimitedColumn : LinearLayout
+    {
+        private readonly int _maximumWidth;
+
+        public WidthLimitedColumn(global::Android.Content.Context context, int maximumWidth) : base(context)
+        {
+            Orientation = Orientation.Vertical;
+            _maximumWidth = maximumWidth;
+        }
+
+        protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
+        {
+            var mode = MeasureSpec.GetMode(widthMeasureSpec);
+            if (mode == MeasureSpecMode.Unspecified || MeasureSpec.GetSize(widthMeasureSpec) > _maximumWidth)
+                widthMeasureSpec = MeasureSpec.MakeMeasureSpec(_maximumWidth,
+                    mode == MeasureSpecMode.Unspecified ? MeasureSpecMode.AtMost : mode);
+            base.OnMeasure(widthMeasureSpec, heightMeasureSpec);
+        }
     }
 
     private GradientDrawable Background(string? fill, string? stroke, double radius, double strokeWidth = 1)

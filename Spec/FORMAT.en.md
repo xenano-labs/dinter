@@ -35,7 +35,9 @@ An audio block uses a title, a transcript in text and a resource under recursos/
 
 ### Video
 
-Use a `link` block for a YouTube share URL. Readers with the official player open it on demand, and other readers can still follow the link. An MP4 `video` block uses a direct HTTPS URL without credentials. Only include `offlineBytes` when you have permission to distribute the MP4. Supply its exact size in bytes, up to 128 MiB. The reader shows the size before saving a local copy. Readers that do not recognise `offlineBytes` require a manifest without that field.
+Use a `link` block for a YouTube share URL. Readers with the official player open it on demand, and other readers can still follow the link. An external MP4 `video` block uses a direct HTTPS URL without credentials. Only include `offlineBytes` when you have permission to distribute the MP4. Supply its exact size in bytes, up to 128 MiB. The reader shows the size before saving a local copy.
+
+With a reader that supports embedded MP4, a v2 `video` block can use a `resource` path under `recursos/` in place of `url`. The file travels in the document and plays offline. The normal package limits apply, including 24 MiB per media resource and 64 MiB total. An embedded video omits `offlineBytes` and cannot be exported to v1.
 
 ## Input fields
 

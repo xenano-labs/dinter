@@ -32,6 +32,17 @@ public sealed class OfflineVideo
     public string Size => UiText.Format("OfflineVideoSize", _size);
     public string? SavedPath => File.Exists(_file) && new FileInfo(_file).Length == _size ? _file : null;
 
+    public static async Task<string> StageEmbeddedAsync(byte[] content, string directory, CancellationToken token)
+    {
+        string path = Path.Combine(directory, $"Dinter-{Guid.NewGuid():N}.mp4");
+        try
+        {
+            await File.WriteAllBytesAsync(path, content, token).ConfigureAwait(false);
+            return path;
+        }
+        catch { File.Delete(path); throw; }
+    }
+
     public async Task SaveAsync(CancellationToken cancellation, HttpMessageInvoker? transport = null)
     {
         if (SavedPath is not null) return;

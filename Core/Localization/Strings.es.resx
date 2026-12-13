@@ -875,4 +875,49 @@
   <data name="PresentationSwitchDraft" xml:space="preserve"><value>Antes de editar el documento seleccionado</value></data>
   <data name="PresentationKeepDraft" xml:space="preserve"><value>Conservar este borrador</value></data>
   <data name="PresentationDiscardDraft" xml:space="preserve"><value>Descartar este borrador</value></data>
+  <data name="AuthoringToolbox" xml:space="preserve"><value>Herramientas</value></data>
+  <data name="AuthoringToolPage" xml:space="preserve"><value>Página</value></data>
+  <data name="AuthoringToolHeading" xml:space="preserve"><value>Encabezado</value></data>
+  <data name="AuthoringToolText" xml:space="preserve"><value>Texto</value></data>
+  <data name="AuthoringToolImage" xml:space="preserve"><value>Imagen</value></data>
+  <data name="AuthoringToolLink" xml:space="preserve"><value>Enlace</value></data>
+  <data name="AuthoringToolSection" xml:space="preserve"><value>Sección</value></data>
+  <data name="AuthoringToolTable" xml:space="preserve"><value>Tabla</value></data>
+  <data name="AuthoringToolChart" xml:space="preserve"><value>Gráfico</value></data>
+  <data name="AuthoringToolAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="AuthoringToolVideo" xml:space="preserve"><value>Vídeo</value></data>
+  <data name="AuthoringToolYouTube" xml:space="preserve"><value>YouTube</value></data>
+  <data name="AuthoringToolInsert" xml:space="preserve"><value>Insertar</value></data>
+  <data name="AuthoringLinkPage" xml:space="preserve"><value>Página del documento</value></data>
+  <data name="AuthoringLinkExternal" xml:space="preserve"><value>URL externa (opcional)</value></data>
+  <data name="AuthoringAttributes" xml:space="preserve"><value>Propiedades</value></data>
+  <data name="AuthoringBlockWidth" xml:space="preserve"><value>Ancho máximo</value></data>
+  <data name="AuthoringWidthCompact" xml:space="preserve"><value>320</value></data>
+  <data name="AuthoringWidthWide" xml:space="preserve"><value>640</value></data>
+  <data name="AuthoringWidthAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="AuthoringAlignLeft" xml:space="preserve"><value>Izquierda</value></data>
+  <data name="AuthoringAlignCenter" xml:space="preserve"><value>Centrado</value></data>
+  <data name="AuthoringAlignRight" xml:space="preserve"><value>Derecha</value></data>
+  <data name="AuthoringAlignJustify" xml:space="preserve"><value>Justificado</value></data>
+  <data name="AuthoringImportTable" xml:space="preserve"><value>Importar CSV o Excel</value></data>
+  <data name="AuthoringEditTableCells" xml:space="preserve"><value>Celdas de la tabla</value></data>
+  <data name="AuthoringSpreadsheetEmpty" xml:space="preserve"><value>La hoja está vacía.</value></data>
+  <data name="AuthoringSpreadsheetColumn" xml:space="preserve"><value>Columna {0}</value></data>
+  <data name="AuthoringSpreadsheetSheet" xml:space="preserve"><value>Hoja de cálculo</value></data>
+  <data name="AuthoringSpreadsheetMatch" xml:space="preserve"><value>Los encabezados deben coincidir con las columnas de la tabla. Para otros encabezados, importa el archivo como una tabla nueva.</value></data>
+  <data name="AuthoringImportSelectionChanged" xml:space="preserve"><value>La página o el bloque ha cambiado. Selecciona dónde quieres importar la tabla y vuelve a intentarlo.</value></data>
+  <data name="AuthoringEmbedVideo" xml:space="preserve"><value>Incrustar MP4 local</value></data>
+  <data name="AuthoringLinkVideo" xml:space="preserve"><value>Enlazar MP4</value></data>
+  <data name="AuthoringVideoAddress" xml:space="preserve"><value>URL HTTPS directa al MP4</value></data>
+  <data name="AuthoringYouTubeAddress" xml:space="preserve"><value>URL del vídeo de YouTube</value></data>
+  <data name="AuthoringEmbeddedMedia" xml:space="preserve"><value>Incluido en el documento. Disponible sin conexión.</value></data>
+  <data name="AuthoringEmbedSize" xml:space="preserve"><value>El archivo añade {0} MiB. El documento tendrá alrededor de {1} MiB antes de comprimir. Al guardar verás su tamaño final.</value></data>
+  <data name="AuthoringMediaLimit" xml:space="preserve"><value>Usa un archivo del tipo indicado de hasta {0} MiB.</value></data>
+  <data name="AuthoringMediaTotalLimit" xml:space="preserve"><value>El documento supera el límite de {0} MiB de contenido.</value></data>
+  <data name="AuthoringMediaTranscript" xml:space="preserve"><value>Transcripción o descripción del audio</value></data>
+  <data name="AuthoringMediaDescription" xml:space="preserve"><value>Descripción (opcional)</value></data>
+  <data name="AuthoringSavedSize" xml:space="preserve"><value>{0} MiB</value></data>
+  <data name="AuthoringEmbeddedVideoInvalid" xml:space="preserve"><value>El archivo debe ser un MP4 válido de hasta 24 MiB.</value></data>
+  <data name="AuthoringTableColumns" xml:space="preserve"><value>Columnas</value></data>
+  <data name="AuthoringApplyStyle" xml:space="preserve"><value>Aplicar</value></data>
 </root>

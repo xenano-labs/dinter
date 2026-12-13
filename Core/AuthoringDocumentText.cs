@@ -46,7 +46,7 @@ internal sealed class AuthoringDocumentText(string name, CancellationToken token
         return text;
     }
 
-    private static void ValidateOfficePackage(Stream stream, string name)
+    internal static void ValidateOfficePackage(Stream stream, string name)
     {
         using (var zip = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true))
         {

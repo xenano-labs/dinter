@@ -59,7 +59,7 @@ Un bloque de tipo audio contiene un título, una transcripción en text y una ru
 | `table` | `id`, `title`, `dataset`, `columns`, `filters`, `details`, `sort`, `compare`, `search` | Se pueden ordenar las columnas, seleccionar filas y buscar dentro de la tabla activando las opciones correspondientes. La búsqueda también actualiza sus indicadores. |
 | `metric` | `title`, `table`, `operation`, `field` | Recalcula `count`, `sum`, `min`, `max` o `average`. Salvo `count`, requiere un campo numérico. |
 | `image` | `resource`, `text` | Imagen local y descripción visible. |
-| `video` | `title`, `url`, `text` y `offlineBytes` opcionales | `url` es un enlace HTTPS absoluto directo a un MP4, sin credenciales. |
+| `video` | `title`, `url` o `resource`, `text` y `offlineBytes` opcionales | `url` enlaza a un MP4 por HTTPS. En v2, `resource` incrusta un MP4 local para reproducirlo sin conexión. |
 | `link` | `title`, `page` o `url` | Navega a una página o abre una URL HTTP(S) sin credenciales en el navegador habitual al pulsar. |
 
 Cada filtro liga `field` a un `selector`. Varios filtros se combinan con Y. Un selector con valor `null` desactiva su filtro. Las comparaciones de texto del filtro se hacen sobre el valor exacto. Los indicadores calculan sobre todas las filas que coinciden, aunque la tabla esté paginada. Se omiten los valores numéricos ausentes. Si no queda ningún valor, el indicador muestra un guion. El detalle muestra los campos listados en `details`, o todos los campos si se omite. La selección de filas para comparar se conserva al cambiar los filtros. La búsqueda incluye texto y datos de todas las páginas e ignora mayúsculas y tildes.
@@ -88,6 +88,8 @@ Las tablas importadas admiten búsqueda. Dentro de una sección con una sola tab
 El bloque `video` guarda la URL. Al pulsar Reproducir, el visor descarga un MP4 temporal de hasta 128 MiB por HTTPS y lo entrega al reproductor nativo de Windows. La descarga necesita conexión. El archivo temporal se elimina al dejar el panel de vídeo. Para generarlo desde HTML, el importador busca una fuente MP4 por HTTPS en `<video src>` o `<source src>`.
 
 Para YouTube, usa la URL de Compartir en un bloque `link`. Los visores con reproductor oficial lo abren a petición del usuario. Los demás visores pueden seguir el enlace. Para un MP4 que tengas permiso de distribuir, `offlineBytes` indica el tamaño exacto en bytes (hasta 128 MiB). El lector muestra el tamaño antes de guardar una copia local. Si el lector no reconoce `offlineBytes`, usa un manifiesto que omita ese campo.
+
+Los lectores que admiten MP4 incrustado abren un `video` v2 con `resource` bajo `recursos/`. El archivo viaja dentro del documento. Se mantienen los límites de 24 MiB por recurso y 64 MiB en total. El bloque omite `url` y `offlineBytes`. La exportación a v1 indica esta incompatibilidad.
 
 `manifest.schema.json` describe la estructura para herramientas de autoría. El comando de validación verifica además los identificadores únicos, las referencias entre elementos, los tipos de los datos y las entradas reales del paquete.
 

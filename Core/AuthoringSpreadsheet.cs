@@ -72,6 +72,8 @@ public static class AuthoringSpreadsheet
         var stream = file.OpenRead();
         try
         {
+            if (file.Extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+                AuthoringDocumentText.ValidateOfficePackage(stream, file.Name);
             return file.Extension.Equals(".csv", StringComparison.OrdinalIgnoreCase)
                 ? ExcelReaderFactory.CreateCsvReader(stream)
                 : ExcelReaderFactory.CreateReader(stream);

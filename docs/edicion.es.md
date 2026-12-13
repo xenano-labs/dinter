@@ -10,4 +10,6 @@ Abre el editor y entra en **Contenido**. En Android, el lápiz del lector abre l
 
 Dinter conserva una copia local de los cambios aplicados y retira esa copia cuando guardas el documento. **Recuperar último borrador** abre la copia válida más reciente de una sesión anterior. Las pulsaciones en un campo que siga pendiente de aplicar y el historial de chat quedan fuera de la copia.
 
+En Android, al pasar a editar otro documento puedes guardar, conservar o descartar el borrador actual. Si lo conservas, el lápiz vuelve a abrirlo al regresar a su documento.
+
 Los documentos v1 se abren y se editan normalmente. Los temas, enlaces dentro del texto, bloques de texto vacíos y gráficos requieren un lector 2.2 o posterior. [Especificación del formato](../Spec/ESPECIFICACION.md#presentación-nativa-v2) · [Ejemplos](../Examples/README.es.md)

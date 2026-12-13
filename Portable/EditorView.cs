@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
@@ -515,6 +516,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _lifetime.Cancel();
         _lifetime.Dispose();
         _preview?.Dispose();
+        _draft.Dispose();
     }
 
     internal void VerifyEditing(string path)
@@ -537,6 +539,8 @@ internal sealed partial class EditorView : UserControl, IDisposable
 
         string page = reopened.Definition.Pages[0].Id;
         _draft.Edit(document => AuthoringPresentation.Format(document, page, 0, 0, 6, "bold"));
+        _draft.Edit(document => AuthoringPresentation.Format(document, page, 0, 0, 6, "link", page));
+        _draft.Edit(document => document with { Theme = new(Text: new(Foreground: "#FFFFFF", Background: "#17352E")) });
         _draft.Edit(document => AuthoringPresentation.AddDataBlock(document, page, -1, chart: true));
         string dataset = _draft.Document.Datasets.Keys.Single();
         _draft.Edit(document => AuthoringPresentation.ChangeRow(document, dataset, 0, add: true));
@@ -544,6 +548,11 @@ internal sealed partial class EditorView : UserControl, IDisposable
         Render("preview");
         if (_preview?.GetLogicalDescendants().OfType<TextBlock>().Any(label => label.Text == "Estación · -12") != true)
             throw new InvalidDataException("The shared editor preview did not render the signed chart value.");
+        var link = _preview.GetLogicalDescendants().OfType<TextBlock>()
+            .SelectMany(label => label.Inlines?.OfType<InlineUIContainer>() ?? []).Single();
+        if (link.Child is not Button { Content: TextBlock { Foreground: ISolidColorBrush foreground } } ||
+            foreground.Color != Colors.White)
+            throw new InvalidDataException("The inline link did not keep the document's light foreground.");
         string v2Path = Path.ChangeExtension(path, ".v2.dint");
         _draft.Save(v2Path, replace: true);
         _draft.MarkSaved();

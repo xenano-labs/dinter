@@ -14,6 +14,8 @@ public sealed partial class MainActivity
 {
     private const int EditorPickerRequest = 19;
     private AuthoringEditorSession? _editor;
+    private string _editorSource = "";
+    private readonly Dictionary<string, AuthoringEditorSession> _parkedEditors = new(StringComparer.Ordinal);
     private bool _editorVisible;
     private AuthoringProviderSession? _editorConnection;
     private ReaderTab? _editorReader;
@@ -38,7 +40,80 @@ public sealed partial class MainActivity
 
     private void ShowEditor() => ShowEditor("assistant");
 
-    private void ShowVisualEditor() => ShowEditor("content");
+    private void ShowVisualEditor() => _ = RunEditorAsync(SwitchVisualEditorAsync);
+
+    private async Task SwitchVisualEditorAsync()
+    {
+        if (_editorVisible) return;
+        var target = _active;
+        // A tab with a source URI and no publication is still loading.
+        if (target.Document is null && target.Source is not null) return;
+        string source = target.Source?.ToString() ?? target.BlankEditorId;
+        if (_editor is { } current && _editorSource != source)
+        {
+            bool keep = current.CanUndo || current.CanRedo;
+            if (current.IsDirty || current.Attachments.Count > 0)
+            {
+                var choice = await ChooseDraftSwitchAsync(current.HasDocument);
+                if (choice == DraftSwitch.Cancel || _destroyed || !ReferenceEquals(target, _active)) return;
+                if (choice == DraftSwitch.Save && !await SaveEditorFileAsync()) return;
+                if (_destroyed || !ReferenceEquals(target, _active)) return;
+                keep = choice != DraftSwitch.Discard;
+                if (!keep)
+                {
+                    current.ClearRecovery();
+                    if (current.RecoveryError is not null) { EditorStatus(""); return; }
+                }
+            }
+            if (keep)
+            {
+                if (_parkedEditors.Remove(_editorSource, out var previous)) previous.Dispose();
+                _parkedEditors.Add(_editorSource, current);
+            }
+            else current.Dispose();
+            _editor = null;
+        }
+        if (_editor is null)
+        {
+            _editorSource = source;
+            if (!_parkedEditors.Remove(source, out _editor))
+            {
+                _editor = CreateEditorSession();
+                if (target.Document is { } publication) _editor.Open(publication);
+                else _editor.AddPage();
+            }
+            ResetEditorSelection();
+        }
+        ShowEditor(_editor.HasDocument ? "content" : "assistant");
+    }
+
+    private enum DraftSwitch { Save, Keep, Discard, Cancel }
+
+    private async Task<DraftSwitch> ChooseDraftSwitchAsync(bool canSave)
+    {
+        (DraftSwitch Choice, string Label)[] options = canSave
+            ? [(DraftSwitch.Save, "AuthoringSave"), (DraftSwitch.Keep, "PresentationKeepDraft"), (DraftSwitch.Discard, "PresentationDiscardDraft")]
+            : [(DraftSwitch.Keep, "PresentationKeepDraft"), (DraftSwitch.Discard, "PresentationDiscardDraft")];
+        var result = new TaskCompletionSource<DraftSwitch>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get("PresentationSwitchDraft"))!
+            .SetItems(options.Select(option => UiText.Get(option.Label)).ToArray(), (_, e) => result.TrySetResult(options[e.Which].Choice))!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => result.TrySetResult(DraftSwitch.Cancel))!.Create()!;
+        dialog.DismissEvent += (_, _) => result.TrySetResult(DraftSwitch.Cancel);
+        dialog.Show();
+        return await result.Task;
+    }
+
+    private AuthoringEditorSession CreateEditorSession() => new(startEmpty: true,
+        recoveryDirectory: Path.Combine(FilesDir!.AbsolutePath, "drafts"));
+
+    private void ResetEditorSelection()
+    {
+        _editorPage = _expandedEditorPage = null;
+        _editorBlock = -1;
+        _editorRow = 0;
+        _editorPrompt = "";
+        _editorInspect = _editorImages = false;
+    }
 
     private void ShowEditor(string mode)
     {
@@ -46,14 +121,7 @@ public sealed partial class MainActivity
         StopVideos();
         _active.Scroll = _scroll.ScrollY;
         _editorReader = _active;
-        _editor ??= new AuthoringEditorSession(startEmpty: true,
-            recoveryDirectory: Path.Combine(FilesDir!.AbsolutePath, "drafts"));
-        if (mode == "content" && !_editor.HasDocument)
-        {
-            if (_active.Document is { } publication) _editor.Open(publication);
-            else _editor.AddPage();
-            _editorInspect = false;
-        }
+        if (_editor is null && !_parkedEditors.Remove("", out _editor)) _editor = CreateEditorSession();
         _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
         _editorVisible = true;
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
@@ -742,6 +810,7 @@ public sealed partial class MainActivity
         if (!await CanDiscardEditorAsync("AuthoringOpen")) return;
         if (await PickForEditorAsync("*/*") is not { } uri) return;
         await WithEditorFileAsync(uri, (path, token) => Task.Run(() => _editor!.Open(path), token), Package.MaxArchiveBytes, openingDraft: true);
+        _editorSource = uri.ToString()!;
         LeaveEditorPreview();
         _editorPage = null;
         _expandedEditorPage = null;
@@ -752,7 +821,7 @@ public sealed partial class MainActivity
         EditorStatus(_editor.HasHtmlSource ? UiText.Format("AuthoringImported", EditorFileName(uri)) : UiText.Get("AuthoringOpened"));
     }
 
-    private async Task SaveEditorFileAsync()
+    private async Task<bool> SaveEditorFileAsync()
     {
         _editorCommit?.Invoke();
         var folder = Directory.CreateTempSubdirectory("dinter-output-");
@@ -761,7 +830,7 @@ public sealed partial class MainActivity
         {
             var token = _editorJob!.Token;
             await Task.Run(() => _editor!.Save(path), token);
-            if (await PickForEditorAsync("application/vnd.dinter.document", save: true) is not { } uri) return;
+            if (await PickForEditorAsync("application/vnd.dinter.document", save: true) is not { } uri) return false;
             using (Stream destination = ContentResolver!.OpenOutputStream(uri, "wt") ??
                 throw new IOException(UiText.Get("FileProviderError")))
             using (Stream source = File.OpenRead(path))
@@ -771,6 +840,7 @@ public sealed partial class MainActivity
             }
             _editor!.MarkSaved();
             EditorStatus(UiText.Format("AuthoringSaved", EditorFileName(uri)));
+            return true;
         }
         finally { folder.Delete(true); }
     }
@@ -836,15 +906,14 @@ public sealed partial class MainActivity
         if (!await CanDiscardEditorAsync("Close")) return;
         if (!_editorVisible) _active.Scroll = _scroll.ScrollY;
         LeaveEditorPreview();
+        _editor!.Dispose();
         _editor = null;
+        _editorSource = "";
         _editorVisible = false;
         _editorCommit = null;
         _editorControls.Clear();
         _editorReader = null;
-        _editorPrompt = "";
-        _editorPage = _expandedEditorPage = null;
-        _editorBlock = -1;
-        _editorInspect = _editorImages = false;
+        ResetEditorSelection();
         UnregisterEditorBack();
         BuildShell();
         RenderActive();
@@ -933,6 +1002,8 @@ public sealed partial class MainActivity
             notice.Text = value;
             notice.Visibility = string.IsNullOrEmpty(value) ? ViewStates.Gone : ViewStates.Visible;
         }
+        else if (!_destroyed && !string.IsNullOrEmpty(value))
+            Toast.MakeText(this, value, ToastLength.Short)?.Show();
     }
 
     private EditText EditField(LinearLayout panel, string label, string text, bool multiline = false, bool secret = false)

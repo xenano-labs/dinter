@@ -41,6 +41,7 @@ public sealed partial class MainActivity : Activity
 
     private sealed class ReaderTab
     {
+        internal string BlankEditorId { get; } = $"draft:{Guid.NewGuid():N}";
         internal Uri? Source { get; set; }
         internal PublishedDocument? Document { get; set; }
         internal ReaderSession? Session { get; set; }
@@ -106,6 +107,8 @@ public sealed partial class MainActivity : Activity
         _destroyed = true;
         _editorJob?.Cancel();
         _editorPick?.TrySetResult([]);
+        _editor?.Dispose();
+        foreach (var editor in _parkedEditors.Values) editor.Dispose();
         UnregisterEditorBack();
         StopVideos();
         base.OnDestroy();

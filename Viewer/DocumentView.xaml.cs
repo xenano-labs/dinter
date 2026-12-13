@@ -457,10 +457,11 @@ public partial class DocumentView : UserControl, IDisposable
     private StackPanel RenderText(Block block)
     {
         var content = new StackPanel();
-        if (!string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
-        if (block.Text != block.Title || _document!.Version == Contract.PresentationVersion)
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && !string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
+        if (block.Text is not null)
         {
-            TextBlock paragraph = Text(block.Text!, 14);
+            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, 14);
             if (block.Text?.Length == 0) paragraph.MinHeight = (block.Style?.FontSize ?? 14) * 1.2;
             if (block.Spans is { Length: > 0 })
             {

@@ -10,4 +10,6 @@ Open the editor and select **Content**. On Android, the reader's pencil opens th
 
 Dinter keeps a local checkpoint of applied edits and removes it when you save. **Recover last draft** opens the most recent valid checkpoint from a previous session. Pending text in a field and the chat history are outside the checkpoint.
 
+On Android, switching to edit another document lets you save, keep or discard the current draft. A kept draft opens again when you return to its document and select the pencil.
+
 You can open and edit v1 documents. Themes, inline text links, blank text blocks and charts require Dinter 2.2 or newer. [Format specification](../Spec/FORMAT.en.md#native-presentation-in-version-2) · [Examples](../Examples/README.md)

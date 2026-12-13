@@ -867,4 +867,7 @@
   <data name="PresentationGroup" xml:space="preserve"><value>Agrupar con el siguiente</value></data>
   <data name="PresentationMoveUp" xml:space="preserve"><value>Subir</value></data>
   <data name="PresentationMoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="PresentationSwitchDraft" xml:space="preserve"><value>Antes de editar el documento seleccionado</value></data>
+  <data name="PresentationKeepDraft" xml:space="preserve"><value>Conservar este borrador</value></data>
+  <data name="PresentationDiscardDraft" xml:space="preserve"><value>Descartar este borrador</value></data>
 </root>

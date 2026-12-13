@@ -54,6 +54,7 @@ public partial class AuthoringView : UserControl, IDisposable
         _authoring.Changed -= ConnectionChanged;
         _request?.Cancel();
         _preview?.Dispose();
+        _draft.Dispose();
     }
 
     internal bool ConfirmDiscard(Window? owner) => !(_dirty || Pending) ||

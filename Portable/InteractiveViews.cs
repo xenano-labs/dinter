@@ -183,9 +183,10 @@ public sealed partial class ReaderView
     private StackPanel TextContent(Block block)
     {
         var content = new StackPanel { Spacing = 5 };
-        if (block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
         if (block.Text is null && block.Spans is null) return content;
-        var label = Text(block.Text ?? "", styled: block.Style);
+        var label = Text(block.Text ?? "", heading ? 19 : 16, bold: heading, styled: block.Style);
         if (block.Text?.Length == 0) label.MinHeight = label.FontSize * 1.2;
         if (block.Spans is { Length: > 0 })
         {
@@ -204,7 +205,7 @@ public sealed partial class ReaderView
                 {
                     var link = new Button
                     {
-                        Content = new TextBlock { Inlines = new InlineCollection { run },
+                        Content = new TextBlock { Inlines = new InlineCollection { run }, Foreground = label.Foreground,
                             TextWrapping = TextWrapping.Wrap, TextDecorations = TextDecorations.Underline },
                         Padding = new Thickness(1, 0), Background = Brushes.Transparent
                     };

@@ -1,6 +1,6 @@
 namespace Documentos;
 
-public sealed class AuthoringEditorSession
+public sealed class AuthoringEditorSession : IDisposable
 {
     private AuthoringDraft _draft = new();
     private readonly bool _startEmpty;
@@ -38,6 +38,7 @@ public sealed class AuthoringEditorSession
     public void NewDocument()
     {
         string title = UiText.Get("AuthoringNewDocument");
+        _draft.Dispose();
         _draft = new AuthoringDraft();
         if (_recoveryDirectory is { } directory) _draft.EnableRecovery(directory);
         if (!_startEmpty)
@@ -69,8 +70,8 @@ public sealed class AuthoringEditorSession
 
     public void Edit(Func<Document, Document> update) => Apply(update(Document));
 
-    public void Undo() => Restore(_draft.Undo);
-    public void Redo() => Restore(_draft.Redo);
+    public bool Undo() => Restore(_draft.Undo);
+    public bool Redo() => Restore(_draft.Redo);
 
     public bool RecoverLatest()
     {
@@ -81,10 +82,16 @@ public sealed class AuthoringEditorSession
         return true;
     }
 
-    private void Restore(Func<bool> restore)
+    private bool Restore(Func<bool> restore)
     {
-        if (restore()) _includeDraft = IsDirty = true;
+        if (!restore()) return false;
+        _includeDraft = IsDirty = true;
+        return true;
     }
+
+    public void Dispose() => _draft.Dispose();
+
+    public void ClearRecovery() => _draft.ClearRecovery();
 
     public string AddPage()
     {

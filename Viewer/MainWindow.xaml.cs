@@ -106,11 +106,11 @@ public partial class MainWindow : Window
         var view = new DocumentView
         {
             OpenInWorkspace = OpenDocumentAsync,
-            EditInWorkspace = async path =>
+            EditInWorkspace = path =>
             {
-                if (_authoring.Provider is null && !await ShowProviderSettingsAsync()) return;
                 AddTab(new AuthoringView(path, _authoring),
                     path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor");
+                return Task.CompletedTask;
             }
         };
         return AddTab(view, null, "NewDocumentTab");

@@ -57,7 +57,7 @@ public sealed record AuthoringAttachment(string Name, string? Text, string? Reso
     }
 }
 
-public sealed class AuthoringDraft
+public sealed class AuthoringDraft : IDisposable
 {
     public const int ContextLimit = 200_000;
     public static string DefaultRecoveryDirectory => Environment.GetEnvironmentVariable("DINTER_DRAFT_DIRECTORY") ??
@@ -67,8 +67,10 @@ public sealed class AuthoringDraft
     private readonly List<AuthoringAttachment> _attachments = [];
     private readonly List<Document?> _undo = [];
     private readonly List<Document?> _redo = [];
+    private readonly object _recoveryGate = new();
     private string? _recoveryDirectory;
-    private string? _checkpoint;
+    private FileStream? _checkpointLease;
+    private bool _disposed;
     public Document? Definition { get; private set; }
     public bool CanUndo => _undo.Count > 0;
     public bool CanRedo => _redo.Count > 0;
@@ -98,7 +100,7 @@ public sealed class AuthoringDraft
         _assets.Clear();
         _undo.Clear();
         _redo.Clear();
-        _checkpoint = null;
+        lock (_recoveryGate) ReleaseCheckpoint();
         RecoveryError = null;
         foreach (var (name, bytes) in resources) _assets.Add(name, bytes);
         Definition = definition;
@@ -142,9 +144,16 @@ public sealed class AuthoringDraft
 
     public void Detach(AuthoringAttachment attachment)
     {
-        if (_attachments.Remove(attachment) && attachment.Resource is { } resource &&
-            !_undo.Concat(_redo).Append(Definition).OfType<Document>()
-                .Any(document => document.AllBlocks().Any(block => block.Resource == resource)))
+        if (_attachments.Remove(attachment) && attachment.Resource is not null) PruneAssets();
+    }
+
+    private void PruneAssets()
+    {
+        var resources = _undo.Concat(_redo).Append(Definition).OfType<Document>()
+            .SelectMany(document => document.AllBlocks()).Select(block => block.Resource)
+            .Concat(_attachments.Select(attachment => attachment.Resource)).OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var resource in _assets.Keys.Where(name => !resources.Contains(name)).ToArray())
             _assets.Remove(resource);
     }
 
@@ -165,9 +174,10 @@ public sealed class AuthoringDraft
     {
         AssetsFor(document);
         if (Definition is { } current && Manifest(current) == Manifest(document)) return;
-        Remember(_undo, Definition);
+        bool prune = Remember(_undo, Definition) || _redo.Count > 0;
         _redo.Clear();
         Definition = document;
+        if (prune) PruneAssets();
         Checkpoint();
     }
 
@@ -177,63 +187,112 @@ public sealed class AuthoringDraft
     private bool Restore(List<Document?> from, List<Document?> to)
     {
         if (from.Count == 0) return false;
-        Remember(to, Definition);
+        bool prune = Remember(to, Definition);
         Definition = from[^1];
         from.RemoveAt(from.Count - 1);
+        if (prune) PruneAssets();
         if (Definition is null) ClearRecovery();
         else Checkpoint();
         return true;
     }
 
-    private static void Remember(List<Document?> stack, Document? document)
+    private static bool Remember(List<Document?> stack, Document? document)
     {
         stack.Add(document);
-        if (stack.Count > 40) stack.RemoveAt(0);
+        if (stack.Count <= 40) return false;
+        stack.RemoveAt(0);
+        return true;
     }
 
-    public void EnableRecovery(string directory) => _recoveryDirectory = directory;
+    public void EnableRecovery(string directory)
+    {
+        string fullPath = Path.GetFullPath(directory);
+        lock (_recoveryGate)
+        {
+            if (_recoveryDirectory == fullPath) return;
+            ReleaseCheckpoint();
+            _recoveryDirectory = fullPath;
+        }
+    }
 
     public bool RecoverLatest()
     {
-        if (_recoveryDirectory is not { } directory || !Directory.Exists(directory)) return false;
-        foreach (var file in new DirectoryInfo(directory).EnumerateFiles("draft-*.dint")
-            .Where(file => file.FullName != _checkpoint).OrderByDescending(file => file.LastWriteTimeUtc))
+        lock (_recoveryGate)
         {
-            PublishedDocument publication;
-            string claimed = Path.Combine(directory, $"draft-{Guid.NewGuid():N}.dint");
-            try
+            if (_disposed || _recoveryDirectory is not { } directory || !Directory.Exists(directory)) return false;
+            foreach (var file in new DirectoryInfo(directory).EnumerateFiles("draft-*.dint")
+                .OrderByDescending(file => file.LastWriteTimeUtc))
             {
-                publication = Package.Open(file.FullName);
-                File.Move(file.FullName, claimed);
+                FileStream? lease = null;
+                try
+                {
+                    if (_checkpointLease?.Name == file.FullName + ".lock") continue;
+                    lease = OpenCheckpointLease(file.FullName);
+                    var publication = Package.Open(file.FullName);
+                    Load(publication.Definition, publication.Resources, null, []);
+                    _checkpointLease = lease;
+                    lease = null;
+                    return true;
+                }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException) { }
+                finally { lease?.Dispose(); }
             }
-            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException) { continue; }
-            Load(publication.Definition, publication.Resources, null, []);
-            _checkpoint = claimed;
-            return true;
+            return false;
         }
-        return false;
     }
 
     public void ClearRecovery()
     {
-        if (_checkpoint is not { } file) return;
-        try { File.Delete(file); _checkpoint = RecoveryError = null; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { RecoveryError = error.Message; }
+        lock (_recoveryGate)
+        {
+            if (_checkpointLease is not { } lease) return;
+            string lockPath = lease.Name;
+            try
+            {
+                File.Delete(lockPath[..^".lock".Length]);
+                ReleaseCheckpoint();
+                File.Delete(lockPath);
+                RecoveryError = null;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { RecoveryError = error.Message; }
+        }
     }
 
     private void Checkpoint()
     {
-        if (_recoveryDirectory is not { } directory) return;
-        try
+        lock (_recoveryGate)
         {
-            Directory.CreateDirectory(directory);
-            _checkpoint ??= Path.Combine(directory, $"draft-{Guid.NewGuid():N}.dint");
-            Save(_checkpoint, replace: true);
-            RecoveryError = null;
+            if (_disposed || _recoveryDirectory is not { } directory) return;
+            try
+            {
+                Directory.CreateDirectory(directory);
+                _checkpointLease ??= OpenCheckpointLease(Path.Combine(directory, $"draft-{Guid.NewGuid():N}.dint"));
+                Save(_checkpointLease.Name[..^".lock".Length], replace: true);
+                RecoveryError = null;
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                RecoveryError = error.Message;
+            }
         }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+    }
+
+    // The package can be atomically replaced while its owner holds this separate, process-wide lease.
+    private static FileStream OpenCheckpointLease(string checkpoint) =>
+        new(checkpoint + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+    private void ReleaseCheckpoint()
+    {
+        _checkpointLease?.Dispose();
+        _checkpointLease = null;
+    }
+
+    public void Dispose()
+    {
+        lock (_recoveryGate)
         {
-            RecoveryError = error.Message;
+            _disposed = true;
+            ReleaseCheckpoint();
         }
     }
 

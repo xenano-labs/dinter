@@ -11,7 +11,6 @@ public static class AuthoringPresentation
     public static Document Format(Document document, string pageId, int index, int start, int end,
         string command, string? target = null)
     {
-        document = DocumentPresentation.Upgrade(document);
         if (command == "link")
         {
             target = target?.Trim();
@@ -19,7 +18,8 @@ public static class AuthoringPresentation
             else if (document.Pages.Any(page => page.Id == target)) command = "page";
             else command = "url";
         }
-        return Replace(document, pageId, index, block => RichTextEditing.Format(block, start, end, command, target));
+        var formatted = Replace(document, pageId, index, block => RichTextEditing.Format(block, start, end, command, target));
+        return target is not null && command is ("page" or "url") ? DocumentPresentation.Upgrade(formatted) : formatted;
     }
 
     public static Document Replace(Document document, string pageId, int index, Func<Block, Block> update) =>

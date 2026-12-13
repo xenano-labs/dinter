@@ -867,4 +867,7 @@
   <data name="PresentationGroup" xml:space="preserve"><value>Group with next</value></data>
   <data name="PresentationMoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="PresentationMoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="PresentationSwitchDraft" xml:space="preserve"><value>Before editing the selected document</value></data>
+  <data name="PresentationKeepDraft" xml:space="preserve"><value>Keep this draft</value></data>
+  <data name="PresentationDiscardDraft" xml:space="preserve"><value>Discard this draft</value></data>
 </root>

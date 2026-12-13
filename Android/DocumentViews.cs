@@ -106,7 +106,8 @@ public sealed partial class MainActivity
     private LinearLayout TextContent(Block block)
     {
         LinearLayout content = Column();
-        if (block.Title is { } title) content.AddView(Label(title, 20, true));
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && block.Title is { } title) content.AddView(Label(title, 20, true));
         if (block.Spans is { Length: > 0 } spans)
         {
             var value = new SpannableStringBuilder();
@@ -126,13 +127,13 @@ public sealed partial class MainActivity
                     value.SetSpan(new TextLink(() => Follow(new("link", Page: span.Page, Url: span.Url))),
                         start, end, SpanTypes.ExclusiveExclusive);
             }
-            TextView label = Label("", style: block.Style);
+            TextView label = Label("", heading ? 20 : 16, heading, style: block.Style);
             label.SetText(value, TextView.BufferType.Spannable);
             if (spans.Any(span => span.Page is not null || span.Url is not null))
                 label.MovementMethod = global::Android.Text.Method.LinkMovementMethod.Instance;
             content.AddView(label);
         }
-        else if (block.Text is { } text) content.AddView(Label(text, style: block.Style));
+        else if (block.Text is { } text) content.AddView(Label(text, heading ? 20 : 16, heading, style: block.Style));
         return content;
     }
 

@@ -7,10 +7,10 @@ namespace Dinter.Portable;
 
 internal sealed partial class EditorView
 {
-    private void RestoreEdit(Action restore)
+    private void RestoreEdit(Func<bool> restore)
     {
         Commit();
-        restore();
+        if (!restore()) return;
         Render("content");
         RecoveryStatus();
     }

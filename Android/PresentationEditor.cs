@@ -9,8 +9,11 @@ public sealed partial class MainActivity
     private Task RestoreEditorAsync(bool redo)
     {
         _editorCommit?.Invoke();
-        if (redo) _editor!.Redo();
-        else _editor!.Undo();
+        if (!(redo ? _editor!.Redo() : _editor!.Undo()))
+        {
+            EditorStatus("");
+            return Task.CompletedTask;
+        }
         LeaveEditorPreview();
         _editorInspect = false;
         RenderEditor(_editor.HasDocument ? "content" : "assistant");
@@ -22,6 +25,7 @@ public sealed partial class MainActivity
     {
         if (!await CanDiscardEditorAsync("PresentationRecover")) return;
         if (!_editor!.RecoverLatest()) { EditorStatus(UiText.Get("PresentationNoRecovery")); return; }
+        _editorSource = "";
         LeaveEditorPreview();
         _editorPage = _expandedEditorPage = null;
         _editorBlock = -1;

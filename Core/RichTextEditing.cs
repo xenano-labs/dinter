@@ -1,9 +1,12 @@
 using System.Globalization;
+using System.Text;
 
 namespace Documentos;
 
 public static class RichTextEditing
 {
+    public static bool IsTitleText(Block block) => !string.IsNullOrWhiteSpace(block.Title) && block.Text == block.Title;
+
     public static string Text(Block block) => Normalize(block.Spans is { Length: > 0 } spans
         ? string.Concat(spans.Select(span => span.Text)) : block.Text ?? "");
 
@@ -103,13 +106,26 @@ public static class RichTextEditing
     private static Block WithSpans(Block block, string text, IEnumerable<TextSpan> spans)
     {
         var compact = new List<TextSpan>();
+        TextSpan? current = null;
+        StringBuilder? run = null;
         foreach (var span in spans)
         {
-            if (compact.Count > 0 && (compact[^1] with { Text = span.Text }) == span)
-                compact[^1] = span with { Text = compact[^1].Text + span.Text };
-            else compact.Add(span);
+            if (current is not null && (span with { Text = current.Text }) == current)
+            {
+                (run ??= new StringBuilder(current.Text)).Append(span.Text);
+                continue;
+            }
+            FinishRun();
+            current = span;
         }
+        FinishRun();
         return block with { Text = text, Spans = compact.Count == 0 || compact.Count == 1 && compact[0] == new TextSpan(text)
             ? null : compact.ToArray() };
+
+        void FinishRun()
+        {
+            if (current is not null) compact.Add(run is null ? current : current with { Text = run.ToString() });
+            run = null;
+        }
     }
 }

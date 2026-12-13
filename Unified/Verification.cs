@@ -219,6 +219,13 @@ internal static class Verification
             .SelectMany(text => text.Inlines.OfType<Run>()).Any(run => run.FontStyle == FontStyles.Italic),
             "La vista previa utiliza el visor y muestra el formato guardado");
         Capture(editor, folder, "presentacion-vista-previa");
+        var importedHeading = new Document(Contract.Format, 1, "Test",
+            [new("heading", "Page", [new("text", Title: "Heading", Text: "Heading")])]);
+        var richHeading = AuthoringPresentation.Format(importedHeading, "heading", 0, 0, 7, "italic");
+        reader.ShowAuthoringPreview(DocumentPresentation.Upgrade(richHeading), new Dictionary<string, byte[]>());
+        var heading = Nodes(reader.ContentHost).OfType<TextBlock>().Single(label => label.Text == "Heading");
+        Require(heading.Inlines.OfType<Run>().Single().FontStyle == FontStyles.Italic,
+            "El encabezado migrado aparece una sola vez y conserva el formato del fragmento");
         return paths.Length;
     }
 
@@ -340,12 +347,14 @@ internal static class Verification
         catch (HttpRequestException) { }
         Require(connection.Provider is null && workspace.ProviderButton.IsEnabled,
             "Una conexión fallida conserva el lector");
-        await connection.ConnectAsync(choice, provider, CancellationToken.None);
         var source = workspace.ActiveView;
         source.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, source.EditButton));
         Require(tabs.Items.Count == 2 && tabs.SelectedContent is AuthoringView &&
-            ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "Editor con IA abre una pestaña en la misma ventana");
+            ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "El editor abre una pestaña sin proveedor");
         var editor = (AuthoringView)tabs.SelectedContent;
+        Require(settingsOpened == 1 && editor.SaveDraft.IsEnabled && !editor.Send.IsEnabled,
+            "El acceso directo conserva la edición y limita solo el envío al proveedor");
+        await connection.ConnectAsync(choice, provider, CancellationToken.None);
         string image = Path.Combine(folder, "muestra-solar.png");
         File.WriteAllBytes(image, Package.Open(sample).Resources.First(
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);

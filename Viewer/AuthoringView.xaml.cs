@@ -14,11 +14,13 @@ namespace Documentos.Viewer;
 public partial class AuthoringView : UserControl, IDisposable
 {
     private sealed record Node(int Page, int[] Path);
-    private readonly AuthoringDraft _draft = new();
+    private readonly AuthoringDraft _draft = AuthoringDraft.CreateBlank();
     private readonly List<AuthoringMessage> _history = [];
     private readonly AuthoringConnection _authoring;
     private IAuthoringProvider? _provider;
     private IAuthoringProvider? _runningProvider;
+    private AuthoringProposal? _proposal;
+    private bool _previewingProposal;
     private string _conversation = Guid.NewGuid().ToString("N");
     private CancellationTokenSource? _request;
     private DocumentView? _preview;
@@ -37,8 +39,42 @@ public partial class AuthoringView : UserControl, IDisposable
         _draft.EnableRecovery(AuthoringDraft.DefaultRecoveryDirectory);
         _authoring.Changed += ConnectionChanged;
         ConnectionChanged(this, EventArgs.Empty);
-        Refresh(null);
+        Refresh(new(0, [0]));
         if (path is not null) Run(() => Open(path));
+    }
+
+    internal async Task RestoreProviderAsync()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        try { await _authoring.RestoreAsync(timeout.Token); }
+        catch (OperationCanceledException) { }
+        catch (Exception error) when (IsEditorError(error)) { ProviderLabel.ToolTip = error.Message; }
+    }
+
+    private async void Assistant_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previewingProposal && AssistantButton.IsChecked == true)
+        {
+            _previewingProposal = false;
+            Modes.SelectedItem = ContentMode;
+        }
+        LayoutAssistant();
+        if (AssistantButton.IsChecked == true) await RestoreProviderAsync();
+    }
+
+    private void EditingArea_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutAssistant();
+
+    private void LayoutAssistant()
+    {
+        if (Modes is null || AssistantPanel is null) return;
+        bool show = AssistantButton.IsChecked == true;
+        bool split = show && EditingArea.ActualWidth >= 860;
+        AssistantColumn.Width = new GridLength(split ? 350 : 0);
+        SplitterColumn.Width = new GridLength(split ? 8 : 0);
+        AssistantPanel.SetValue(Grid.ColumnProperty, split ? 0 : 2);
+        AssistantPanel.Visibility = show && (split || !_previewingProposal) ? Visibility.Visible : Visibility.Collapsed;
+        AssistantSplitter.Visibility = split ? Visibility.Visible : Visibility.Collapsed;
+        Modes.Visibility = !show || split || _previewingProposal ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private Node? Selection => _selected?.Tag as Node;
@@ -73,6 +109,7 @@ public partial class AuthoringView : UserControl, IDisposable
     internal void Open(string path)
     {
         _draft.Open(path);
+        SetProposal(null);
         _draftPath = Contract.IsDocumentPath(path) ? path : null;
         _conversation = Guid.NewGuid().ToString("N");
         _history.Clear();
@@ -169,6 +206,8 @@ public partial class AuthoringView : UserControl, IDisposable
             CommitEdits();
             var provider = ProviderForTurn();
             bool shareImages = ShareImages.IsChecked == true && provider.SupportsImageInput;
+            using var snapshot = _draft.SnapshotForAssistant();
+            var baseline = snapshot.Definition;
             _request = new CancellationTokenSource(TimeSpan.FromMinutes(10));
             var token = _request.Token;
             _runningProvider = provider;
@@ -177,7 +216,7 @@ public partial class AuthoringView : UserControl, IDisposable
             ShowChatActivity("AuthoringPreparingRequest");
             var (context, images) = await Task.Run(() =>
             {
-                var payload = _draft.BuildContext(shareImages, out var attachments);
+                var payload = snapshot.BuildContext(shareImages, out var attachments);
                 return (payload, attachments);
             }, token);
             bool initialImport = !_authored && message == UiText.Get("AuthoringInitialPrompt");
@@ -186,19 +225,15 @@ public partial class AuthoringView : UserControl, IDisposable
             var reply = await AuthoringGeneration.GenerateAsync(provider, turn, token, SetChatActivity);
             token.ThrowIfCancellationRequested();
             ShowChatActivity("AuthoringCheckingReply");
-            reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, initialImport, token), token);
-            if (reply.Document is not null)
-            {
-                _dirty = true;
-                _authored = true;
-                Refresh(null);
-            }
+            reply = await Task.Run(() => snapshot.ApplyProviderReply(reply, turn, initialImport, token), token);
+            token.ThrowIfCancellationRequested();
+            if (reply.Document is { } document) SetProposal(new(_draft, baseline, document));
             _history.Add(new("user", message));
             _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
             Prompt.Clear();
             AddMessage(UiText.Get("AuthoringAssistantName"), reply.Message);
             pendingMessage = null;
-            SetStatus(reply.Document is null ? UiText.Get("AuthoringAnswerReceived") : UiText.Get("AuthoringDraftReady"));
+            SetStatus(UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringProposalReady"));
         }
         catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringSendCancelled")); }
         catch (HttpRequestException) when (_request?.IsCancellationRequested == true)
@@ -222,6 +257,39 @@ public partial class AuthoringView : UserControl, IDisposable
             SetBusy(false);
         }
     }
+
+    private void SetProposal(AuthoringProposal? proposal)
+    {
+        _proposal = proposal;
+        ProposalActions.Visibility = proposal is null ? Visibility.Collapsed : Visibility.Visible;
+        if (!_previewingProposal) return;
+        _previewingProposal = false;
+        Modes.SelectedItem = ContentMode;
+        LayoutAssistant();
+    }
+
+    private void ProposalPreview_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        if (_proposal is null) return;
+        CommitEdits();
+        _previewingProposal = true;
+        Modes.SelectedItem = PreviewMode;
+        UpdatePreview();
+        LayoutAssistant();
+    });
+
+    private void ProposalApply_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        if (_proposal is not { } proposal) return;
+        CommitEdits();
+        proposal.Apply();
+        _dirty = _authored = true;
+        SetProposal(null);
+        Refresh(null);
+        SetStatus(UiText.Get("AuthoringDraftReady"));
+    });
+
+    private void ProposalDiscard_Click(object sender, RoutedEventArgs e) => SetProposal(null);
 
     private void ShowChatActivity(string key) => SetChatActivity(UiText.Get(key));
 
@@ -320,6 +388,7 @@ public partial class AuthoringView : UserControl, IDisposable
         {
             CommitEdits();
             if (Modes.SelectedItem == PreviewMode) UpdatePreview();
+            else if (_previewingProposal) { _previewingProposal = false; LayoutAssistant(); }
         })) return;
 
         _updating = true;
@@ -329,6 +398,14 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void UpdatePreview()
     {
+        if (_previewingProposal && _proposal is { } proposal)
+        {
+            var preview = proposal.Preview();
+            _preview ??= new DocumentView();
+            _preview.ShowAuthoringPreview(preview.Definition, preview.Resources);
+            PreviewHost.Content = _preview;
+            return;
+        }
         if (_draft.Definition is not { } document)
         {
             PreviewHost.Content = null;
@@ -645,8 +722,9 @@ public partial class AuthoringView : UserControl, IDisposable
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        foreach (var control in new UIElement[] { AttachFiles, AttachImages, RemoveFile, Attachments, Prompt, OpenDraft, Modes })
+        foreach (var control in new UIElement[] { AttachFiles, AttachImages, RemoveFile, Attachments, Prompt, OpenDraft, ProposalActions })
             control.IsEnabled = !busy;
+        Modes.IsEnabled = !busy || _runningProvider is not null;
         Send.IsEnabled = !busy && _authoring.Provider is not null;
         ShowImageSharing(busy);
         CancelRequest.IsEnabled = busy;

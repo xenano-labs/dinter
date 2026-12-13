@@ -11,7 +11,9 @@ Dinter is a native editor for interactive documents. Create reports, manuals and
 - **Design visually.** Arrange pages and blocks, format text, link sections and apply a theme. Combine text, images and audio in the same document.
 - **Present interactive data.** Edit datasets and create tables readers can sort and filter, metrics that recalculate and bar charts.
 - **Review before sharing.** Try the interactions in preview, undo or redo edits and recover your last local draft.
-- **Create by hand or with AI.** Use the editor controls directly or connect a provider to draft from your instructions and files.
+- **Combine manual editing and AI.** Open **Editor** from the reader to start a document or edit a file. Ask for ideas, a first draft or specific changes in the same workspace. Review AI proposals before applying them.
+
+On Windows and Linux, the assistant opens alongside the editor when there is room. On Android, switch between **Editor** and **AI** within the same draft. You can edit without setting up a provider. If you connect one, Dinter remembers the model and keeps the key in the system’s secure credential store.
 
 The visual editing, themes and bar charts described here are part of **Dinter 2.2.0**, currently a release candidate. [Visual editing guide](docs/editing.en.md) · [AI authoring guide](docs/llm.en.md)
 

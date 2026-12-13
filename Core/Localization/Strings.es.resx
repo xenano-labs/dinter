@@ -796,6 +796,11 @@
   <data name="AuthoringIncompleteResponse" xml:space="preserve">
     <value>El modelo no completó la respuesta. Puedes volver a solicitar el borrador o cambiar de modelo.</value>
   </data>
+  <data name="AuthoringProposalReady" xml:space="preserve"><value>Hay una propuesta de la IA lista para revisar.</value></data>
+  <data name="AuthoringProposalPreview" xml:space="preserve"><value>Ver propuesta</value></data>
+  <data name="AuthoringProposalApply" xml:space="preserve"><value>Aplicar propuesta</value></data>
+  <data name="AuthoringProposalDiscard" xml:space="preserve"><value>Descartar propuesta</value></data>
+  <data name="AuthoringProposalStale" xml:space="preserve"><value>El borrador cambió desde que enviaste la solicitud. Pide otra propuesta para conservar tus cambios.</value></data>
   <data name="AuthoringMobileEditor" xml:space="preserve"><value>Editor</value></data>
   <data name="AuthoringMobileAI" xml:space="preserve"><value>IA</value></data>
   <data name="AuthoringMobileSave" xml:space="preserve"><value>Guardar</value></data>

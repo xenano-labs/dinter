@@ -32,7 +32,7 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
     {
         var selectors = _form.Children.OfType<ComboBox>().ToArray();
         return selectors.Length == 2 && selectors[0].ItemCount == AuthoringProviderSession.Services.Count &&
-            selectors[1].SelectedIndex == 0;
+            selectors[1].SelectedIndex >= 0;
     }
 
     internal void Close() => _close();
@@ -54,23 +54,25 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
         panel.Children.Add(keyGroup);
         var model = Select(panel, "AuthoringModelLabel", [UiText.Get("AuthoringAutomatic")], 0);
         IReadOnlyList<AuthoringModel> models = [];
-        void ResetModels()
+        void SetModels(IReadOnlyList<AuthoringModel> available, string? selected)
         {
-            models = [];
-            model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") };
-            model.SelectedIndex = 0;
+            models = available;
+            model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") }.Concat(models.Select(item => item.Label)).ToArray();
+            model.SelectedIndex = Array.FindIndex(models.ToArray(), item => item.Id == selected) + 1;
         }
         void Update()
         {
-            bool cloud = options[provider.SelectedIndex].Cloud is not null;
+            var service = options[provider.SelectedIndex];
+            bool cloud = service.Cloud is not null;
             endpointGroup.IsVisible = !cloud;
             keyGroup.IsVisible = cloud;
             key.Text = "";
-            ResetModels();
+            if (service == _connection.Service && _connection.SelectedModel is { } saved) SetModels([saved], saved.Id);
+            else SetModels([], null);
         }
         provider.SelectionChanged += (_, _) => Update();
-        endpoint.TextChanged += (_, _) => ResetModels();
-        key.TextChanged += (_, _) => ResetModels();
+        endpoint.TextChanged += (_, _) => SetModels([], null);
+        key.TextChanged += (_, _) => SetModels([], null);
         Update();
 
         async Task Configure(bool connect)
@@ -86,8 +88,7 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
                 _close();
                 return;
             }
-            model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") }.Concat(models.Select(item => item.Label)).ToArray();
-            model.SelectedIndex = Array.FindIndex(models.ToArray(), item => item.Id == requested) + 1;
+            SetModels(models, requested);
             _status.Text = UiText.Format("AuthoringModelsLoaded", models.Count);
         }
         var tools = new WrapPanel();

@@ -56,6 +56,9 @@
               <Button x:Name="ProviderButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,4,10,4"
                       Padding="12,4" MinHeight="30" Click="Provider_Click"
                       Content="{Binding [AuthoringProviderAccess], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              <Button x:Name="EditorButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,4,0,4"
+                      Padding="12,4" MinHeight="30" Click="Editor_Click"
+                      Content="{Binding [AuthoringEditor], Source={x:Static ui:ReaderLanguage.Current}}"/>
               <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
                 <StackPanel Orientation="Horizontal" Margin="10,0,10,0">
                   <ItemsPresenter/>

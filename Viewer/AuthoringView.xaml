@@ -14,6 +14,8 @@
     <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="18,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <ToggleButton x:Name="AssistantButton" Content="{Binding [AuthoringAssistant], Source={x:Static ui:ReaderLanguage.Current}}"
+                        Click="Assistant_Click" Padding="9,5" Margin="0,0,9,0"/>
           <Button x:Name="UndoDraft" Content="{Binding [PresentationUndo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Undo_Click" Margin="0,0,6,0"/>
           <Button x:Name="RedoDraft" Content="{Binding [PresentationRedo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Redo_Click" Margin="0,0,6,0"/>
           <Button x:Name="RecoverDraft" Content="{Binding [PresentationRecover], Source={x:Static ui:ReaderLanguage.Current}}" Click="Recover_Click" Margin="0,0,6,0"/>
@@ -23,13 +25,13 @@
         <TextBlock Text="{Binding [EditorTitle], Source={x:Static ui:ReaderLanguage.Current}}" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>
-    <Grid Grid.Row="1" Margin="14">
+    <Grid x:Name="EditingArea" Grid.Row="1" Margin="14" SizeChanged="EditingArea_SizeChanged">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="350" MinWidth="280"/>
-        <ColumnDefinition Width="8"/>
-        <ColumnDefinition Width="*" MinWidth="440"/>
+        <ColumnDefinition x:Name="AssistantColumn" Width="0"/>
+        <ColumnDefinition x:Name="SplitterColumn" Width="0"/>
+        <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
-      <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14">
+      <Border x:Name="AssistantPanel" Visibility="Collapsed" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -51,6 +53,11 @@
             </ScrollViewer>
           </DockPanel>
           <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <WrapPanel x:Name="ProposalActions" Visibility="Collapsed" Margin="0,0,0,6">
+              <Button Content="{Binding [AuthoringProposalPreview], Source={x:Static ui:ReaderLanguage.Current}}" Click="ProposalPreview_Click" Margin="0,0,5,4"/>
+              <Button x:Name="ApplyProposalButton" Content="{Binding [AuthoringProposalApply], Source={x:Static ui:ReaderLanguage.Current}}" Click="ProposalApply_Click" Margin="0,0,5,4"/>
+              <Button Content="{Binding [AuthoringProposalDiscard], Source={x:Static ui:ReaderLanguage.Current}}" Click="ProposalDiscard_Click" Margin="0,0,5,4"/>
+            </WrapPanel>
             <WrapPanel Margin="0,0,0,5">
               <Button x:Name="AttachFiles" Content="{Binding [AuthoringAttach], Source={x:Static ui:ReaderLanguage.Current}}" Click="Attach_Click" Margin="0,0,6,4"/>
               <Button x:Name="AttachImages" Content="{Binding [AuthoringAttachImages], Source={x:Static ui:ReaderLanguage.Current}}" Click="Attach_Click" Margin="0,0,6,4"/>
@@ -74,7 +81,7 @@
           </StackPanel>
         </Grid>
       </Border>
-      <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" Background="Transparent"/>
+      <GridSplitter x:Name="AssistantSplitter" Grid.Column="1" Width="6" Visibility="Collapsed" HorizontalAlignment="Center" Background="Transparent"/>
       <TabControl Grid.Column="2" x:Name="Modes" SelectionChanged="Modes_Changed">
         <TabItem Header="{Binding [AuthoringContent], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="ContentMode">
           <Grid Margin="10">

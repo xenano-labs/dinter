@@ -340,6 +340,12 @@ internal static class Verification
         providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
         Require(settingsOpened == 1 && workspace.DocumentCount == 1 && connection.Provider is null,
             "El acceso de la barra abre la configuración sin crear una pestaña de editor");
+        var editorButton = workspace.EditorButton;
+        editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
+        Require(tabs.SelectedContent is AuthoringView blank && blank.SaveDraft.IsEnabled && !blank.Send.IsEnabled &&
+            blank.Structure.Items.Count == 1 && blank.ItemText.Visibility == Visibility.Visible && settingsOpened == 1,
+            "El botón Editor abre un borrador editable desde el inicio sin proveedor");
+        workspace.CloseActiveTab();
         Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.IsEnabled, "El lector conserva el acceso al proveedor");
         var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");
         var provider = new AuthoringStub();
@@ -348,10 +354,14 @@ internal static class Verification
         Require(connection.Provider is null && workspace.ProviderButton.IsEnabled,
             "Una conexión fallida conserva el lector");
         var source = workspace.ActiveView;
-        source.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, source.EditButton));
+        editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
         Require(tabs.Items.Count == 2 && tabs.SelectedContent is AuthoringView &&
             ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "El editor abre una pestaña sin proveedor");
         var editor = (AuthoringView)tabs.SelectedContent;
+        Require(editor.AssistantPanel.Visibility == Visibility.Collapsed, "El asistente se puede mantener cerrado mientras se edita");
+        editor.AssistantButton.IsChecked = true;
+        editor.AssistantButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.AssistantButton));
+        Require(editor.AssistantPanel.Visibility == Visibility.Visible, "El asistente se abre dentro de la misma pestaña de editor");
         Require(settingsOpened == 1 && editor.SaveDraft.IsEnabled && !editor.Send.IsEnabled,
             "El acceso directo conserva la edición y limita solo el envío al proveedor");
         await connection.ConnectAsync(choice, provider, CancellationToken.None);
@@ -373,8 +383,10 @@ internal static class Verification
         Require(editor.Send.IsEnabled && editor.Prompt.Text.Contains("HTML", StringComparison.Ordinal),
             "Importación de HTML prepara la primera consulta");
         await editor.SendAsync();
-        Require(editor.EditorStatus.Text.StartsWith("Borrador validado", StringComparison.Ordinal) && provider.SawSource,
-            "El modelo simulado recibe los enlaces del HTML y devuelve un borrador válido");
+        Require(editor.ProposalActions.Visibility == Visibility.Visible && provider.SawSource,
+            "El modelo simulado recibe los enlaces del HTML y devuelve una propuesta para revisar");
+        editor.ApplyProposalButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.ApplyProposalButton));
+        Require(editor.EditorStatus.Text.StartsWith("Borrador validado", StringComparison.Ordinal), "El usuario aplica la propuesta al mismo borrador");
 
         var delayed = new TaskCompletionSource<AuthoringReply>();
         CancellationToken previousTurn = default;
@@ -460,7 +472,7 @@ internal static class Verification
         Require(await workspace.OpenDocumentAsync(output) && tabs.Items.Count == 3 && tabs.SelectedContent is DocumentView,
             "Abrir otro documento con el editor seleccionado usa una pestaña de lectura");
         var savedReader = workspace.ActiveView;
-        savedReader.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, savedReader.EditButton));
+        editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
         Require(tabs.SelectedContent is AuthoringView reopened && reopened.ItemTitle.Text == saved.Definition.Title,
             "Reabrir el borrador guardado en otra pestaña de edición");
         workspace.CloseActiveTab();

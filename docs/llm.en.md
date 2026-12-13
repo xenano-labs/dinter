@@ -4,9 +4,9 @@
 
 ## Author in the Dinter editor
 
-1. Use **AI provider** to connect a provider or choose a model. On Android, select **AI** in the reader and the chat opens as a tab when the connection succeeds. In the desktop apps, open **Editor** to start writing.
+1. Open **Editor** to start your draft. Select **Assistant** on desktop or **AI** on Android. Use **AI provider** to choose a provider and model if you haven't saved one yet.
 2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Add your source material, then select **Send**.
-3. Try the document in **Preview**. On Android, select **View result** in the chat and open **Content** from the **⋮** menu to edit the draft. Select **Save .dint** to validate and package it.
+3. Select **Preview proposal** before applying it to your draft. You can keep editing while the assistant responds. If the draft has changed since you sent the request, ask for a new proposal to keep your edits. Select **Save .dint** to validate and package the result.
 
 ### Connection and attachments
 

@@ -61,6 +61,11 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
 
     public CloudAuthoringProvider WithModel(string id) => new(service, _key, id, _client) { _available = this._available };
 
+    internal CloudAuthoringProvider WithSavedModel(AuthoringModel saved) => new(service, _key, saved.Id, _client)
+    {
+        _available = [saved]
+    };
+
     public async Task ConnectAsync(CancellationToken token)
     {
         var available = _available ?? await ListModelsAsync(token);

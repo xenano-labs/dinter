@@ -796,6 +796,11 @@
   <data name="AuthoringIncompleteResponse" xml:space="preserve">
     <value>The model did not complete its response. You can try again or choose another model.</value>
   </data>
+  <data name="AuthoringProposalReady" xml:space="preserve"><value>An AI proposal is ready to review.</value></data>
+  <data name="AuthoringProposalPreview" xml:space="preserve"><value>Preview proposal</value></data>
+  <data name="AuthoringProposalApply" xml:space="preserve"><value>Apply proposal</value></data>
+  <data name="AuthoringProposalDiscard" xml:space="preserve"><value>Discard proposal</value></data>
+  <data name="AuthoringProposalStale" xml:space="preserve"><value>The draft changed after you sent the request. Ask for a new proposal to keep your edits.</value></data>
   <data name="AuthoringMobileEditor" xml:space="preserve"><value>Editor</value></data>
   <data name="AuthoringMobileAI" xml:space="preserve"><value>AI</value></data>
   <data name="AuthoringMobileSave" xml:space="preserve"><value>Save</value></data>

@@ -175,8 +175,7 @@ public partial class AuthoringConnectionWindow : Window
         try
         {
             AuthoringCredentials.Delete(service);
-            if (_connection.Choice?.Service == service && _connection.Provider is { } connected)
-                _connection.Invalidate(connected);
+            _connection.Forget(service);
             ApiKey.Clear();
             UpdateProvider();
         }

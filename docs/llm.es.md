@@ -4,9 +4,9 @@
 
 ## Crea desde el editor de Dinter
 
-1. Usa **Proveedor de IA** para conectar un proveedor o elegir un modelo. En Android, el botón **IA** del lector abre la conexión y el chat aparece como una pestaña al conectar. En las aplicaciones de escritorio, abre **Editor** para empezar a escribir.
+1. Pulsa **Editor** para abrir el borrador. Abre **Asistente** en escritorio o **IA** en Android. Usa **Proveedor de IA** para elegir un proveedor y un modelo si aún no tienes uno guardado.
 2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Añade el material de partida y pulsa **Enviar**.
-3. Prueba el documento en **Vista previa**. En Android, pulsa **Ver resultado** en el chat y abre **Contenido** desde el menú **⋮** si quieres editar el borrador. Pulsa **Guardar .dint** para validarlo y empaquetarlo.
+3. Usa **Ver propuesta** antes de aplicarla al borrador. Puedes seguir editando mientras llega la respuesta. Si has cambiado el borrador desde el envío, pide otra propuesta para conservar tus cambios. Pulsa **Guardar .dint** para validar y empaquetar el resultado.
 
 ### Conexión y adjuntos
 

@@ -148,7 +148,10 @@ public sealed partial class MainActivity : Activity
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
         if (!_editorVisible)
+        {
+            tabs.AddView(EditorIcon("✎", "AuthoringEditor", ShowVisualEditor, 19), Dp(48), -2);
             tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowReaderProviders, 14), Dp(48), -2);
+        }
         strip.AddView(tabs);
         var divider = new View(this);
         divider.SetBackgroundColor(Color(Line));
@@ -432,7 +435,7 @@ public sealed partial class MainActivity : Activity
         LinearLayout body = Column();
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
-        _content.AddView(Styled(body, page.Style));
+        _content.AddView(Styled(body, DocumentPresentation.PageStyle(_publication!.Definition, page)));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>

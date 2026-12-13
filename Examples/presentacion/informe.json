@@ -1,0 +1,184 @@
+{
+  "format": "interactive-document",
+  "version": 2,
+  "title": "Informe visual de energía",
+  "description": "Desviación semanal de energía respecto al plan, con una medición pendiente.",
+  "theme": {
+    "page": {
+      "background": "#F0F6F7",
+      "padding": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "text": {
+      "foreground": "#173840"
+    },
+    "group": {
+      "background": "#FFFFFF",
+      "padding": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "borderColor": "#BCD9DA",
+      "borderWidth": 1,
+      "radius": 12
+    }
+  },
+  "pages": [
+    {
+      "id": "balance",
+      "title": "Balance semanal",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "La desviación es la energía medida menos la energía planificada. Consulta el método para interpretar el cero y las mediciones pendientes.",
+          "spans": [
+            {
+              "text": "La desviación",
+              "bold": true
+            },
+            {
+              "text": " es la energía medida menos la energía planificada. Consulta el "
+            },
+            {
+              "text": "método",
+              "page": "metodo"
+            },
+            {
+              "text": " para interpretar el cero y las mediciones pendientes."
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 320,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "chart",
+              "id": "desviacion",
+              "title": "Desviación por sector",
+              "dataset": "balance",
+              "chart": {
+                "category": "sector",
+                "value": "diferencia",
+                "positiveColor": "#087767",
+                "negativeColor": "#AE3A2D"
+              }
+            },
+            {
+              "type": "chart",
+              "id": "pendientes",
+              "title": "Desviación en la próxima semana",
+              "dataset": "proxima",
+              "chart": {
+                "category": "sector",
+                "value": "diferencia"
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "lecturas",
+          "title": "Lecturas de referencia",
+          "dataset": "balance",
+          "sort": true,
+          "search": true
+        }
+      ]
+    },
+    {
+      "id": "metodo",
+      "title": "Método de lectura",
+      "blocks": [
+        {
+          "type": "text",
+          "title": "Cómo leer la escala",
+          "text": "Las barras a la izquierda representan lecturas por debajo del plan. El cero indica que la medición coincide con el plan.\n\nUn guion largo indica que la medición está pendiente.",
+          "spans": [
+            {
+              "text": "Las barras a la izquierda",
+              "bold": true
+            },
+            {
+              "text": " representan lecturas por debajo del plan. El cero indica que la medición coincide con el plan.\n\nUn "
+            },
+            {
+              "text": "guion largo",
+              "italic": true
+            },
+            {
+              "text": " indica que la medición está pendiente."
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Volver al balance",
+          "page": "balance"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "balance": {
+      "fields": [
+        {
+          "id": "sector",
+          "label": "Sector",
+          "type": "text"
+        },
+        {
+          "id": "diferencia",
+          "label": "Desviación",
+          "type": "number",
+          "unit": "MWh"
+        }
+      ],
+      "rows": [
+        {
+          "sector": "Norte",
+          "diferencia": 26
+        },
+        {
+          "sector": "Centro",
+          "diferencia": -17
+        },
+        {
+          "sector": "Sur",
+          "diferencia": 0
+        },
+        {
+          "sector": "Este"
+        }
+      ]
+    },
+    "proxima": {
+      "fields": [
+        {
+          "id": "sector",
+          "label": "Sector",
+          "type": "text"
+        },
+        {
+          "id": "diferencia",
+          "label": "Desviación",
+          "type": "number",
+          "unit": "MWh"
+        }
+      ],
+      "rows": []
+    }
+  }
+}

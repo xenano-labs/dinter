@@ -4,7 +4,7 @@
 
 ## Crea desde el editor de Dinter
 
-1. Usa **Proveedor de IA** para conectar un proveedor o elegir un modelo. En Android, el botón **IA** del lector abre la conexión y el chat aparece como una pestaña al conectar. En las aplicaciones de escritorio, abre **Editor con IA** para empezar a escribir.
+1. Usa **Proveedor de IA** para conectar un proveedor o elegir un modelo. En Android, el botón **IA** del lector abre la conexión y el chat aparece como una pestaña al conectar. En las aplicaciones de escritorio, abre **Editor** para empezar a escribir.
 2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Añade el material de partida y pulsa **Enviar**.
 3. Prueba el documento en **Vista previa**. En Android, pulsa **Ver resultado** en el chat y abre **Contenido** desde el menú **⋮** si quieres editar el borrador. Pulsa **Guardar .dint** para validarlo y empaquetarlo.
 
@@ -31,7 +31,7 @@ Adjunta los archivos que quieres usar y describe qué debe poder hacer el destin
 
 > Crea `Informe.dint` con los archivos adjuntos. Usa la hoja de datos para una tabla ordenable, un filtro por estado y un total que se recalcule con las filas visibles. Resume el PDF en una vista de contexto e incluye la imagen de portada. Conserva los valores y las unidades del origen. Prepara los recursos, genera y valida el archivo y devuélvemelo listo para abrir en Dinter.
 
-Si el asistente necesita instrucciones sobre el formato, comparte la [especificación pública](../Spec/ESPECIFICACION.md), el [esquema v1](../Spec/manifest.schema.json) o el [ejemplo completo](../Examples/ladera/manifest.json). La [skill dinter-documents](../.agents/skills/dinter-documents/SKILL.md) reúne las instrucciones para crear el documento de principio a fin, incluido el estilo, el empaquetado y la validación. Puedes activarla en un asistente que admita skills o adjuntar el archivo `SKILL.md` como instrucciones.
+Comparte la especificación, el esquema v1 y v2 o un ejemplo como referencia de formato. La skill dinter-documents incluye instrucciones de estilo, empaquetado y validación. Puedes activarla en un asistente que admita skills o adjuntar el archivo `SKILL.md`. [Especificación](../Spec/ESPECIFICACION.md) · [Esquema](../Spec/manifest.schema.json) · [Ejemplos](../Examples/README.es.md) · [Skill dinter-documents](../.agents/skills/dinter-documents/SKILL.md)
 
 ### Qué es `manifest.json`
 
@@ -100,7 +100,7 @@ Esta salida expone los datos, los bloques, las relaciones y el inventario de rec
 
 ## Creación para integraciones
 
-Si automatizas la creación con un programa, el [esquema v1](../Spec/manifest.schema.json) define el manifiesto y la [especificación](../Spec/ESPECIFICACION.md) describe cómo empaquetarlo junto con los recursos. Puedes usar tu propio empaquetador. Si prefieres la CLI de Dinter, con el SDK de .NET instalado ejecuta estos comandos desde la raíz del repositorio. Usa un nombre de salida nuevo y valida el archivo después de empaquetarlo correctamente.
+Si automatizas la creación con un programa, el esquema define ambas versiones del manifiesto y la especificación describe cómo empaquetarlo con los recursos. Puedes usar tu propio empaquetador. Para usar la CLI de Dinter, instala el SDK de .NET y ejecuta estos comandos desde la raíz del repositorio. Usa un nombre de salida nuevo y valida el archivo después de empaquetarlo. [Esquema](../Spec/manifest.schema.json) · [Especificación](../Spec/ESPECIFICACION.md)
 
 ~~~sh
 dotnet run --project Tool -- empaquetar ./manifest.json ./Informe.dint

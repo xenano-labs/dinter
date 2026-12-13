@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Documentos;
 
 public sealed record Document(string Format, int Version, string Title, Page[] Pages,
-    Dictionary<string, Dataset>? Data = null, string? Description = null)
+    Dictionary<string, Dataset>? Data = null, string? Description = null, DocumentTheme? Theme = null)
 {
     [JsonIgnore] public IReadOnlyDictionary<string, Dataset> Datasets => Data ?? EmptyData;
     private static readonly Dictionary<string, Dataset> EmptyData = new(StringComparer.Ordinal);
@@ -38,7 +38,8 @@ public sealed record FlowLayout(int Columns = 0, double MinimumWidth = 160, doub
         return (int)Math.Clamp(Math.Floor((width + Gap) / step), 1, limit);
     }
 }
-public sealed record TextSpan(string Text, bool? Bold = null, bool? Italic = null, bool? Code = null, bool? Highlight = null);
+public sealed record TextSpan(string Text, bool? Bold = null, bool? Italic = null, bool? Code = null, bool? Highlight = null,
+    string? Page = null, string? Url = null);
 public sealed record Dataset(Field[] Fields, Dictionary<string, JsonElement>[] Rows);
 public sealed record Field(string Id, string Label, string Type, string? Unit = null);
 public sealed record SelectionOption(string Label, JsonElement Value);
@@ -52,7 +53,7 @@ public sealed record Block(string Type, string? Id = null, string? Title = null,
     TextSpan[]? Spans = null, double? Minimum = null, double? Maximum = null, double? Value = null,
     string? InputKind = null, string? Placeholder = null, string? Initial = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Clearable = false,
-    long? OfflineBytes = null);
+    long? OfflineBytes = null, ChartSpec? Chart = null);
 
 public sealed record PublishedDocument(Document Definition, IReadOnlyDictionary<string, byte[]> Resources, byte[] Manifest);
 
@@ -64,6 +65,7 @@ public static class Contract
     public static bool IsDocumentPath(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is Extension or LegacyExtension;
     public const int Version = 1;
+    public const int PresentationVersion = 2;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = false,
@@ -88,8 +90,7 @@ public static class Contract
             if (!json.RootElement.TryGetProperty("version", out var version)
                 || version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int number))
                 throw new InvalidDataException("Falta una versión de formato válida.");
-            if (number != Version)
-                throw new InvalidDataException($"Versión {number} incompatible. Esta aplicación admite la versión {Version}.");
+            CheckVersion(number);
             return JsonSerializer.Deserialize<Document>(content, Json)
                 ?? throw new InvalidDataException("La definición está vacía.");
         }
@@ -118,6 +119,8 @@ public static class Contract
 
     public static HashSet<string> Validate(Document document)
     {
+        Need(document.Format == Format, "La definición no identifica un documento interactivo.");
+        CheckVersion(document.Version);
         Need(!string.IsNullOrWhiteSpace(document.Title), "Falta el título del documento.");
         Need(document.Pages is { Length: > 0 }, "El documento necesita al menos una página.");
         ValidateData(document.Datasets);
@@ -147,8 +150,12 @@ public static class Contract
                     break;
             }
         }
+        DocumentPresentation.Validate(document, pages);
         return resources;
     }
+
+    private static void CheckVersion(int version) =>
+        Need(version is Version or PresentationVersion, $"Versión {version} incompatible. Esta aplicación admite las versiones 1 y 2.");
 
     private static void ValidateData(IReadOnlyDictionary<string, Dataset> data)
     {
@@ -187,7 +194,7 @@ public static class Contract
             switch (block.Type)
             {
                 case "text":
-                    Need(!string.IsNullOrWhiteSpace(block.Text), "El bloque de texto está vacío.");
+                    Need(block.Text is not null, "Falta el texto del bloque.");
                     Need(block.Spans is null || block.Spans.Length > 0 &&
                         block.Spans.All(span => span is not null && !string.IsNullOrEmpty(span.Text)),
                         "Los fragmentos de texto deben contener texto.");
@@ -232,6 +239,8 @@ public static class Contract
                     break;
                 case "metric":
                     Need(!string.IsNullOrWhiteSpace(block.Title), "Un indicador requiere un título.");
+                    break;
+                case "chart":
                     break;
                 case "image":
                     Need(block.Resource is not null && ResourcePath(block.Resource) && !string.IsNullOrWhiteSpace(block.Text),
@@ -299,13 +308,14 @@ public static class Contract
         resources.Add(block.Resource);
     }
 
-    private static void ValidateStyle(BlockStyle? style)
+    internal static bool IsColor(string? color) => color is null || color.Length == 7 && color[0] == '#'
+        && color.Skip(1).All(char.IsAsciiHexDigit);
+
+    internal static void ValidateStyle(BlockStyle? style)
     {
         if (style is null) return;
-        static bool Color(string? color) => color is null || color.Length == 7 && color[0] == '#'
-            && color.AsSpan(1).ToArray().All(char.IsAsciiHexDigit);
         static bool Insets(double[]? edges) => edges is null || edges.Length == 4 && edges.All(edge => edge is >= 0 and <= 120);
-        Need(Color(style.Foreground) && Color(style.Background) && Color(style.BorderColor) && Color(style.TableHeaderBackground),
+        Need(IsColor(style.Foreground) && IsColor(style.Background) && IsColor(style.BorderColor) && IsColor(style.TableHeaderBackground),
             "Los colores de estilo deben usar #RRGGBB.");
         Need(Insets(style.Padding) && Insets(style.Margin) && style.BorderWidth is null or (>= 0 and <= 12) &&
             style.Radius is null or (>= 0 and <= 80) && style.FontSize is null or (>= 8 and <= 100) &&

@@ -1,4 +1,4 @@
-Dinter · formato .dint, versión 1
+Dinter · formato .dint, versiones 1 y 2
 
 1. Ejecuta Dinter-Windows-x64-Setup.exe en Windows x64 y pulsa Instalar.
 2. Abre un archivo .dint. También se admiten los ejemplos antiguos .dinter.

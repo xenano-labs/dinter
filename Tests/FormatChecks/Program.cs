@@ -80,6 +80,7 @@ try
 }
 finally { Environment.SetEnvironmentVariable("DINTER_LANGUAGE", priorLocale); }
 BoundaryChecks.Run();
+PresentationChecks.Run();
 Console.WriteLine("OK: package, interactive calculations, search, input boundaries and localised UI catalogues.");
 
 static void Need(bool condition, string check)

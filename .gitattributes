@@ -2,6 +2,7 @@
 *.cs text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+Examples/presentacion/*.json text eol=lf
 *.sh text eol=lf
 LICENSE whitespace=-blank-at-eol
 *.dint binary

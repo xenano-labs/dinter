@@ -1,0 +1,161 @@
+using Android.App;
+using Android.Widget;
+using Documentos;
+
+namespace Dinter.Mobile;
+
+public sealed partial class MainActivity
+{
+    private Task RestoreEditorAsync(bool redo)
+    {
+        _editorCommit?.Invoke();
+        if (redo) _editor!.Redo();
+        else _editor!.Undo();
+        LeaveEditorPreview();
+        _editorInspect = false;
+        RenderEditor(_editor.HasDocument ? "content" : "assistant");
+        EditorStatus(UiText.Get("AuthoringApplied"));
+        return Task.CompletedTask;
+    }
+
+    private async Task RecoverEditorAsync()
+    {
+        if (!await CanDiscardEditorAsync("PresentationRecover")) return;
+        if (!_editor!.RecoverLatest()) { EditorStatus(UiText.Get("PresentationNoRecovery")); return; }
+        LeaveEditorPreview();
+        _editorPage = _expandedEditorPage = null;
+        _editorBlock = -1;
+        _editorInspect = false;
+        RenderEditor("content");
+        EditorStatus(UiText.Get("PresentationRecovered"));
+    }
+
+    private void AddTextTools(LinearLayout panel, EditText text, string page, int index)
+    {
+        AddEditorPair(panel, EditorButton("PresentationBold", () => FormatAsync("bold")),
+            EditorButton("PresentationItalic", () => FormatAsync("italic")), top: 0);
+        AddEditorPair(panel, EditorButton("PresentationCode", () => FormatAsync("code")),
+            EditorButton("PresentationHighlight", () => FormatAsync("highlight")), top: 0);
+        panel.AddView(EditorButton("PresentationLink", () => FormatAsync("link")), -2, -2);
+
+        Task FormatAsync(string command)
+        {
+            string value = text.Text ?? "";
+            int first = Math.Max(0, Math.Min(text.SelectionStart, text.SelectionEnd));
+            int last = Math.Max(0, Math.Max(text.SelectionStart, text.SelectionEnd));
+            int start = RichTextEditing.Normalize(value[..first]).Length;
+            int end = RichTextEditing.Normalize(value[..last]).Length;
+            if (command == "link")
+                return ShowPresentationInspectorAsync("PresentationLink", doc => new([new("PresentationTextLinkTarget", "")],
+                    values => AuthoringPresentation.Format(doc, page, index, start, end, command, values[0])));
+            ChangePresentation(doc => AuthoringPresentation.Format(doc, page, index, start, end, command));
+            return Task.CompletedTask;
+        }
+    }
+
+    private void AddPresentationTools(LinearLayout panel, Page page, Block? block, int index, int row)
+    {
+        Style(block is null ? "PresentationPageStyle" : "PresentationStyle", "local", index);
+        if (block is null)
+        {
+            Style("PresentationThemePage", "themePage", -1);
+            Style("PresentationThemeText", "themeText", -1);
+            Style("PresentationThemeGroup", "themeGroup", -1);
+        }
+        if (block is null || block.Type is "group" or "section")
+        {
+            AddEditorPair(panel,
+                EditorButton("PresentationAddChart", () => ChangePresentation(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: true))),
+                EditorButton("PresentationAddTable", () => ChangePresentation(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false))));
+        }
+        if (block is null) return;
+        if (block.Type == "chart")
+            Add("PresentationChart", doc => AuthoringPresentation.Chart(doc, page.Id, index,
+                AuthoringEditorSession.BlocksForEditing(doc.Pages.First(item => item.Id == page.Id)).ElementAt(index)));
+        if (block.Type is "chart" or "table")
+        {
+            string dataset = block.Dataset!;
+            Add("PresentationDataset", doc => AuthoringPresentation.Dataset(doc, dataset));
+            panel.AddView(EditorButton("PresentationAddRow", () => ChangePresentation(doc =>
+            {
+                _editorRow = doc.Datasets[dataset].Rows.Length;
+                return AuthoringPresentation.ChangeRow(doc, dataset, _editorRow, add: true);
+            })), -2, -2);
+            if (row >= 0)
+                panel.AddView(EditorButton("PresentationRemoveRow", () => ChangePresentation(doc =>
+                    AuthoringPresentation.ChangeRow(doc, dataset, row, add: false))), -2, -2);
+        }
+        AddEditorPair(panel, EditorButton("PresentationMoveUp", () => Move(-1)),
+            EditorButton("PresentationMoveDown", () => Move(1)));
+        panel.AddView(EditorButton("PresentationGroup", () => ChangePresentation(doc =>
+            AuthoringPresentation.GroupWithNext(doc, page.Id, index))), -2, -2);
+
+        void Move(int offset) => ChangePresentation(doc =>
+        {
+            var selected = AuthoringEditorSession.BlocksForEditing(doc.Pages.First(item => item.Id == page.Id)).ElementAt(index);
+            var revised = AuthoringPresentation.Move(doc, page.Id, index, offset);
+            _editorBlock = Array.FindIndex(AuthoringEditorSession.BlocksForEditing(revised.Pages.First(item => item.Id == page.Id)).ToArray(),
+                item => ReferenceEquals(item, selected));
+            return revised;
+        });
+        void Style(string key, string scope, int position) =>
+            Add(key, doc => AuthoringPresentation.Style(doc, page.Id, position, scope));
+        void Add(string key, Func<Document, PresentationInspector> create) =>
+            panel.AddView(EditorButton(key, () => ShowPresentationInspectorAsync(key, create)), -2, -2);
+    }
+
+    private void ChangePresentation(Func<Document, Document> update)
+    {
+        _editorCommit?.Invoke();
+        _editor!.Edit(update);
+        HideEditorKeyboard();
+        RenderEditor("content");
+        EditorStatus(UiText.Get("AuthoringApplied"));
+    }
+
+    private async Task ShowPresentationInspectorAsync(string key, Func<Document, PresentationInspector> create)
+    {
+        _editorCommit?.Invoke();
+        HideEditorKeyboard();
+        var inspector = create(_editor!.Document);
+        var form = Column();
+        form.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        var readers = inspector.Fields.Select(field =>
+        {
+            if (field.Choices is { } choices)
+            {
+                var dropDown = EditorSelect(form, field.Label, choices);
+                dropDown.SetSelection(Math.Max(0, Array.IndexOf(choices, field.Value)));
+                return (Func<string>)(() => choices[dropDown.SelectedItemPosition]);
+            }
+            var input = EditField(form, field.Label, field.Value);
+            return () => input.Text ?? "";
+        }).ToArray();
+        var error = Label("", 14, color: "#A43F33");
+        error.AccessibilityLiveRegion = global::Android.Views.AccessibilityLiveRegion.Polite;
+        form.AddView(error);
+        var scroll = new ScrollView(this);
+        scroll.AddView(form);
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get(key))!.SetView(scroll)!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!.Create()!;
+        form.AddView(Action(UiText.Get("AuthoringApply"), () =>
+        {
+            try
+            {
+                _editor.Edit(_ => inspector.Apply(readers.Select(read => read()).ToArray()));
+                completion.TrySetResult(true);
+                dialog.Dismiss();
+            }
+            catch (Exception exception) when (exception is InvalidDataException or ArgumentException)
+            { error.Text = exception.Message; }
+        }));
+        dialog.DismissEvent += (_, _) => completion.TrySetResult(false);
+        dialog.Show();
+        if (await completion.Task)
+        {
+            RenderEditor("content");
+            EditorStatus(UiText.Get("AuthoringApplied"));
+        }
+    }
+}

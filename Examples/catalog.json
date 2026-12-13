@@ -1,0 +1,77 @@
+[
+  {
+    "manifest": "ladera/manifest.json",
+    "asset": "Ladera-Solar.es.dint",
+    "tracked": "ladera/Ladera-Solar.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "ladera-en/manifest.json",
+    "asset": "Ladera-Solar.en.dint",
+    "tracked": "ladera-en/Ladera-Solar.en.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "marea/es/manifest.json",
+    "asset": "Marea-Norte.es.dint",
+    "tracked": "marea/es/Marea-Norte.es.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "marea/en/manifest.json",
+    "asset": "Marea-Norte.en.dint",
+    "tracked": "marea/en/Marea-Norte.en.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "inputs/manifest.es.json",
+    "asset": "Inputs.es.dint",
+    "tracked": "inputs/Inputs.es.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "inputs/manifest.en.json",
+    "asset": "Inputs.en.dint",
+    "tracked": "inputs/Inputs.en.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "lotes/manifest.json",
+    "asset": "Seguimiento-Lotes.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "rendimiento/manifest.json",
+    "asset": "Rendimiento-Procesos.dint",
+    "format": 1,
+    "minimumReader": "2.1.7"
+  },
+  {
+    "manifest": "presentacion/manual.json",
+    "asset": "Manual-Puesta-en-Marcha.dint",
+    "tracked": "presentacion/Manual-Puesta-en-Marcha.dint",
+    "format": 2,
+    "minimumReader": "2.2.0"
+  },
+  {
+    "manifest": "presentacion/dossier.json",
+    "asset": "Dossier-Ribera.dint",
+    "tracked": "presentacion/Dossier-Ribera.dint",
+    "format": 2,
+    "minimumReader": "2.2.0"
+  },
+  {
+    "manifest": "presentacion/informe.json",
+    "asset": "Informe-Energia.dint",
+    "tracked": "presentacion/Informe-Energia.dint",
+    "format": 2,
+    "minimumReader": "2.2.0"
+  }
+]

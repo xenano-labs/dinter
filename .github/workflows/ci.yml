@@ -41,24 +41,25 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet run --project Tests/FormatChecks -c Release
-      - run: dotnet run --project Tool -c Release -- pack Examples/ladera/manifest.json "${{ runner.temp }}/ladera.dint"
-      - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dint"
 
   examples:
     if: inputs.apple_silicon_release == ''
-    name: Bilingual release examples
+    name: Reproduce and validate examples
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - run: |
-          mkdir -p output/examples
-          cp Examples/ladera/Ladera-Solar.dint output/examples/Ladera-Solar.es.dint
-          cp Examples/ladera-en/Ladera-Solar.en.dint output/examples/Ladera-Solar.en.dint
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: python scripts/build-examples.py --output output/examples
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: bilingual-examples
+          name: release-examples
           path: output/examples/*.dint
           if-no-files-found: error
 
@@ -86,7 +87,7 @@ jobs:
         with:
           name: windows-x64
           path: |
-            output/windows/Dinter-Windows-x64-Setup.exe
+            output/windows/Dinter-Windows-x64-Setup-*.exe
             output/windows/Dinter-Windows-x64-portable.zip
           if-no-files-found: error
       - if: always()
@@ -240,10 +241,6 @@ jobs:
           DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
         shell: bash
         run: |
-          if [[ -z "$DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64" && -z "$DINTER_ANDROID_PREVIEW_STORE_PASSWORD" ]]; then
-            echo 'Android Preview signing is not configured. This run will not publish a Preview APK.'
-            exit 0
-          fi
           : "${DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:?Missing Android Preview signing keystore}"
           : "${DINTER_ANDROID_PREVIEW_STORE_PASSWORD:?Missing Android Preview keystore password}"
           key="$(mktemp --suffix=.p12 "$RUNNER_TEMP/dinter-preview.XXXXXX")"
@@ -259,6 +256,10 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           fingerprints="$("$signer" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort -u)"
           [[ "$fingerprints" == "$(tr -d '\r\n' < preview-cert.sha256)" ]]
+          version="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
+          build="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterBuildNumber"))')"
+          badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
+          grep -F "package: name='app.dinter.preview' versionCode='$build' versionName='$version'" <<< "$badging"
           mkdir -p ../output/android-preview-signed
           cp -- "$apk" ../output/android-preview-signed/Dinter-Android-preview.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"
@@ -300,6 +301,8 @@ jobs:
           [[ ${#files[@]} -eq 1 ]]
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$signer" verify "${files[0]}"
+          badging="$("$(dirname "$signer")/aapt" dump badging "${files[0]}")"
+          grep -F "package: name='app.dinter.reader.beta'" <<< "$badging"
           mkdir -p ../output/android
           cp -- "${files[0]}" ../output/android/Dinter-Android-beta.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"

@@ -36,13 +36,24 @@ public sealed partial class MainActivity
     private bool _editorImages;
     private EditorBack? _editorBack;
 
-    private void ShowEditor()
+    private void ShowEditor() => ShowEditor("assistant");
+
+    private void ShowVisualEditor() => ShowEditor("content");
+
+    private void ShowEditor(string mode)
     {
         if (_editorVisible) return;
         StopVideos();
         _active.Scroll = _scroll.ScrollY;
         _editorReader = _active;
-        _editor ??= new AuthoringEditorSession(startEmpty: true);
+        _editor ??= new AuthoringEditorSession(startEmpty: true,
+            recoveryDirectory: Path.Combine(FilesDir!.AbsolutePath, "drafts"));
+        if (mode == "content" && !_editor.HasDocument)
+        {
+            if (_active.Document is { } publication) _editor.Open(publication);
+            else _editor.AddPage();
+            _editorInspect = false;
+        }
         _editorConnection ??= new AuthoringProviderSession(new AndroidAuthoringKeys(ApplicationContext!));
         _editorVisible = true;
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
@@ -50,7 +61,7 @@ public sealed partial class MainActivity
             _editorBack = new EditorBack(HandleEditorBack);
             OnBackInvokedDispatcher?.RegisterOnBackInvokedCallback(0, _editorBack);
         }
-        RenderEditor("assistant");
+        RenderEditor(mode);
     }
 
     public override void OnBackPressed()
@@ -229,6 +240,7 @@ public sealed partial class MainActivity
         {
             var title = EditField(panel, "AuthoringTitleLabel", page.Title);
             _editorCommit = () => draft.UpdateContent(document.Title, page.Id, title.Text ?? "", -1, "");
+            AddPresentationTools(panel, page, null, -1, -1);
         }
         else BuildEditorBlock(panel, document, page, block);
 
@@ -262,6 +274,7 @@ public sealed partial class MainActivity
         panel.AddView(Label(UiText.Get("AuthoringStructure"), 16, true),
             new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(8) });
         AddNode(panel, document.Title, 0, () => SelectEditorNode(null, -1), bold: true);
+        panel.AddView(EditorButton("AuthoringAddPage", () => SelectEditorNode(_editor!.AddPage(), -1)), -2, -2);
         foreach (var page in document.Pages)
         {
             var nodes = Row();
@@ -329,14 +342,16 @@ public sealed partial class MainActivity
     private void BuildEditorBlock(LinearLayout panel, Document document, Page page, Block block)
     {
         var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
-        var blockTitle = block.Type is "table" or "link" ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        if (text is not null) AddTextTools(panel, text, page.Id, _editorBlock);
+        var blockTitle = block.Type is "table" or "chart" or "link" or "group" or "section"
+            ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         EditText[]? cells = null;
         int row = -1;
         int blockIndex = _editorBlock;
-        if (block.Type == "table")
+        if (block.Type is "table" or "chart")
         {
-            if (block.Style?.MaxWidth is not null) panel.AddView(EditorButton("AuthoringTableAvailableWidth", () =>
+            if (block.Type == "table" && block.Style?.MaxWidth is not null) panel.AddView(EditorButton("AuthoringTableAvailableWidth", () =>
             {
                 _editorCommit?.Invoke();
                 _editor!.ResetTableWidth(page.Id, blockIndex);
@@ -359,6 +374,7 @@ public sealed partial class MainActivity
         }
         _editorCommit = () => _editor!.UpdateContent(document.Title, page.Id, page.Title, blockIndex, text?.Text ?? "",
             blockTitle?.Text?.Trim(), target?.Text?.Trim(), row, cells?.Select(cell => cell.Text ?? "").ToArray());
+        AddPresentationTools(panel, page, block, blockIndex, row);
     }
 
     private void AddEditorText(string page) => ShowContentEntry(text =>
@@ -910,6 +926,8 @@ public sealed partial class MainActivity
 
     private void EditorStatus(string value)
     {
+        if (_editor?.RecoveryError is { } recovery)
+            value += "\n" + UiText.Format("PresentationRecoveryError", recovery);
         if (!_destroyed && (_providerNotice ?? _editorNotice) is { } notice)
         {
             notice.Text = value;

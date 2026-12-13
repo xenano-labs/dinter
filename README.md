@@ -26,6 +26,8 @@ On Android, the 2.1.7 Preview installs alongside earlier Previews. Starting with
 
 See the [2.1.7 preview release](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.7-preview) for the packages and checksums, or follow the [build guide](docs/release.md).
 
+**Dinter 2.2.0 is the release candidate on this branch.** It adds themes, inline links, bar charts and visual editing with undo history. The table above links to the published 2.1.7 Preview. The v2 examples require a reader built from the candidate. [Example catalogue](Examples/README.md) · [Visual editing](docs/editing.en.md)
+
 ## Create your first interactive document
 
 1. Connect a provider. On Android, select **AI** in the reader to open the chat in a tab when the connection succeeds. On Windows and Linux, use **AI provider**, then open **AI editor**. If you request a provider change during a response, settings open when it finishes.

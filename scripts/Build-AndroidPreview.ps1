@@ -43,7 +43,18 @@ try {
     if ($certificates.Count -ne 1 -or $certificates[0] -ne $expected) {
         throw 'The APK certificate does not match the Dinter Preview release certificate.'
     }
-    Write-Output $apk
+    [xml]$settings = Get-Content -Raw -LiteralPath (Join-Path $repo 'Directory.Build.props')
+    $version = $settings.Project.PropertyGroup.DinterVersion
+    $expectedBuild = $settings.Project.PropertyGroup.DinterBuildNumber
+    if ($PSBoundParameters.ContainsKey('BuildNumber')) { $expectedBuild = $BuildNumber }
+    $aapt = Join-Path $signer.Directory.Parent.FullName 'aapt.exe'
+    $badging = & $aapt dump badging $apk
+    if ($LASTEXITCODE -ne 0 -or !($badging -like "package: name='app.dinter.preview' versionCode='$expectedBuild' versionName='$version'*")) {
+        throw 'The APK identity or version differs from the Dinter Preview configuration.'
+    }
+    $installer = Join-Path $output 'Dinter-Android-preview.apk'
+    Copy-Item -LiteralPath $apk -Destination $installer -Force
+    Write-Output $installer
 } finally {
     Pop-Location
     $env:DINTER_ANDROID_PREVIEW_STORE_PASSWORD = $previousPassword

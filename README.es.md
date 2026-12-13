@@ -26,6 +26,8 @@ En Android, la Preview 2.1.7 se instala junto a las Preview anteriores. A partir
 
 Consulta los paquetes y sus sumas de verificación en la [vista previa 2.1.7](https://github.com/xenano-labs/dinter/releases/tag/dinter-2.1.7-preview) o sigue la [guía de compilación](docs/release.md).
 
+**Dinter 2.2.0 es la versión candidata de esta rama.** Añade temas, enlaces dentro de texto, gráficos de barras y edición visual con historial. Los instaladores de la tabla corresponden a la Preview publicada 2.1.7. Los ejemplos v2 requieren un lector compilado a partir de la candidata. [Catálogo de ejemplos](Examples/README.es.md) · [Edición visual](docs/edicion.es.md)
+
 ## Crea tu primer documento interactivo
 
 1. Conecta un proveedor. En Android, pulsa **IA** en el lector y el chat se abrirá en una pestaña al conectar. En Windows y Linux, usa **Proveedor de IA** y abre **Editor con IA**. Si pides cambiar de proveedor durante una respuesta, la configuración se abre cuando termina.

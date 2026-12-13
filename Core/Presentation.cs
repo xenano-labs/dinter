@@ -1,0 +1,155 @@
+using System.Text.Json;
+
+namespace Documentos;
+
+public sealed record DocumentTheme(BlockStyle? Page = null, BlockStyle? Text = null, BlockStyle? Group = null);
+
+public sealed record ChartSpec(string Category, string Value, int Limit = 12,
+    string? PositiveColor = null, string? NegativeColor = null);
+
+public sealed record ChartPoint(string Label, string Value, double Start, double End, int Sign);
+
+public sealed record ChartDisplay(double Zero, string PositiveColor, string NegativeColor,
+    IReadOnlyList<ChartPoint> Points, int HiddenRows);
+
+public static class DocumentPresentation
+{
+    public static IReadOnlyList<string> Version1Losses(Document document)
+    {
+        var losses = new List<string>();
+        if (document.Theme is not null) losses.Add("theme");
+        foreach (var page in document.Pages)
+        {
+            int index = 0;
+            foreach (var block in Document.Walk(page.Blocks))
+            {
+                index++;
+                string path = $"{page.Id}/{block.Id ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                if (block.Type == "chart" || block.Chart is not null) losses.Add($"{path}: chart");
+                if (block.Spans?.Any(span => span is not null && (span.Url is not null || span.Page is not null)) == true)
+                    losses.Add($"{path}: enlaces en texto");
+                if (block.Type == "text" && string.IsNullOrWhiteSpace(block.Text))
+                    losses.Add($"{path}: texto vacío");
+            }
+        }
+        return losses;
+    }
+
+    public static Document ToVersion1(Document document)
+    {
+        Contract.Validate(document);
+        RequireVersion1(document);
+        return document with { Version = Contract.Version };
+    }
+
+    public static Document Upgrade(Document document) => document.Version == Contract.PresentationVersion ? document :
+        document with { Version = Contract.PresentationVersion, Pages = document.Pages.Select(page => page with
+        {
+            Blocks = page.Blocks.Select(UpgradeBlock).ToArray()
+        }).ToArray() };
+
+    private static Block UpgradeBlock(Block block) => block.Type == "text" ? RichTextEditing.Canonicalize(block) :
+        block with { Spans = null, Blocks = block.Blocks?.Select(UpgradeBlock).ToArray() };
+
+    private static void RequireVersion1(Document document)
+    {
+        var losses = Version1Losses(document);
+        Contract.Need(losses.Count == 0, "Incompatible con v1: " + string.Join(", ", losses));
+    }
+
+    internal static void Validate(Document document, HashSet<string> pages)
+    {
+        if (document.Version == Contract.Version)
+        {
+            RequireVersion1(document);
+            return;
+        }
+
+        if (document.Theme is { } theme)
+        {
+            Contract.ValidateStyle(theme.Page);
+            Contract.ValidateStyle(theme.Text);
+            Contract.ValidateStyle(theme.Group);
+        }
+        foreach (var block in document.AllBlocks())
+        {
+            if (block.Spans is { } spans)
+            {
+                Contract.Need(block.Type == "text" && string.Concat(spans.Select(span => span?.Text)) == block.Text,
+                    "Los fragmentos v2 deben reproducir exactamente el contenido del bloque de texto.");
+                foreach (var span in spans)
+                {
+                    Contract.Need(span is not null && (span.Page is null || span.Url is null),
+                        "Un enlace de texto admite un solo destino.");
+                    if (span.Page is { } page)
+                        Contract.Need(pages.Contains(page), $"El fragmento enlaza a una página inexistente: {page}.");
+                    if (span.Url is { } url)
+                        Contract.Need(Contract.TryWebLink(url, out _), "Los enlaces de texto usan HTTP o HTTPS sin credenciales.");
+                }
+            }
+            if (block.Type == "chart") ValidateChart(document, block);
+            else Contract.Need(block.Chart is null, "Solo los gráficos admiten configuración chart.");
+        }
+    }
+
+    private static void ValidateChart(Document document, Block block)
+    {
+        Contract.Need(!string.IsNullOrWhiteSpace(block.Title) && block.Chart is { Limit: >= 1 and <= 60 } &&
+            Contract.IsColor(block.Chart.PositiveColor) && Contract.IsColor(block.Chart.NegativeColor),
+            "El gráfico requiere título, límite de 1 a 60 filas y colores #RRGGBB.");
+        Contract.Need(block.Dataset is not null && document.Datasets.TryGetValue(block.Dataset, out _),
+            $"Origen de datos inexistente en el gráfico {block.Title}.");
+        var data = document.Datasets[block.Dataset];
+        var chart = block.Chart!;
+        Contract.Need(data.Fields.Any(field => field.Id == chart.Category && field.Type == "text") &&
+            data.Fields.Any(field => field.Id == chart.Value && field.Type == "number"),
+            $"El gráfico {block.Title} requiere una categoría de texto y una medida numérica.");
+    }
+
+    public static BlockStyle? PageStyle(Document document, Page page) => Merge(document.Theme?.Page, page.Style);
+
+    public static BlockStyle? BlockStyle(Document document, Block block) => Merge(block.Type switch
+    {
+        "text" => document.Theme?.Text,
+        "group" => document.Theme?.Group,
+        _ => null
+    }, block.Style);
+
+    private static BlockStyle? Merge(BlockStyle? defaults, BlockStyle? local)
+    {
+        if (defaults is null) return local;
+        if (local is null) return defaults;
+        return new(local.Foreground ?? defaults.Foreground, local.Background ?? defaults.Background,
+            local.BorderColor ?? defaults.BorderColor, local.BorderWidth ?? defaults.BorderWidth,
+            local.Radius ?? defaults.Radius, local.FontSize ?? defaults.FontSize,
+            local.FontFamily ?? defaults.FontFamily, local.FontWeight ?? defaults.FontWeight,
+            local.Italic ?? defaults.Italic, local.Alignment ?? defaults.Alignment, local.Padding ?? defaults.Padding,
+            local.Margin ?? defaults.Margin, local.MaxWidth ?? defaults.MaxWidth,
+            local.TableHeaderBackground ?? defaults.TableHeaderBackground, local.Layout ?? defaults.Layout);
+    }
+
+    public static ChartDisplay Chart(Document document, Block block)
+    {
+        var spec = block.Chart!;
+        var data = document.Datasets[block.Dataset!];
+        var labels = data.Fields.First(field => field.Id == spec.Category);
+        var values = data.Fields.First(field => field.Id == spec.Value);
+        var rows = data.Rows.Take(spec.Limit).Select((row, index) => new VisibleRow(index, row)).ToArray();
+        var numbers = rows.Select(row => row.Value(values.Id))
+            .Select(value => value.ValueKind == JsonValueKind.Number ? (double?)value.GetDouble() : null).ToArray();
+        var minimum = Math.Min(0, numbers.Min() ?? 0);
+        var maximum = Math.Max(0, numbers.Max() ?? 0);
+        double Scale(double number) => minimum == maximum ? 0.5 : (number - minimum) / (maximum - minimum);
+        double zero = Scale(0);
+        var points = rows.Select((row, index) =>
+        {
+            var label = row.Value(labels.Id);
+            var value = row.Value(values.Id);
+            double position = numbers[index] is { } number ? Scale(number) : zero;
+            return new ChartPoint(string.IsNullOrWhiteSpace(label.ValueKind == JsonValueKind.String ? label.GetString() : null)
+                    ? $"#{index + 1}" : label.GetString()!, ReaderSession.Display(value, values),
+                Math.Min(zero, position), Math.Max(zero, position), Math.Sign(numbers[index] ?? 0));
+        }).ToArray();
+        return new(zero, spec.PositiveColor ?? "#16715C", spec.NegativeColor ?? "#A43F33", points, data.Rows.Length - rows.Length);
+    }
+}

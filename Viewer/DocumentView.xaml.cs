@@ -314,7 +314,7 @@ public partial class DocumentView : UserControl, IDisposable
         _sections.Clear();
         AddBlocks(body, page.Blocks);
         RefreshData();
-        Show(ApplyStyle(body, page.Style, styleText: false), () => PresentPage(page, showBack));
+        Show(ApplyStyle(body, DocumentPresentation.PageStyle(_document!, page), styleText: false), () => PresentPage(page, showBack));
     }
 
     private void AddBlocks(Panel body, Block[] blocks)
@@ -343,6 +343,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private FrameworkElement Render(Block block)
     {
+        block = block with { Style = DocumentPresentation.BlockStyle(_document!, block) };
         FrameworkElement element = block.Type switch
         {
             "text" => RenderText(block),
@@ -353,6 +354,7 @@ public partial class DocumentView : UserControl, IDisposable
             "input" => RenderInput(block),
             "table" => RenderTable(block),
             "metric" => RenderMetric(block),
+            "chart" => RenderChart(block),
             "section" => RenderSection(block),
             "image" => RenderImage(block),
             "video" => Card(new DocumentVideo(block), 11),
@@ -455,27 +457,63 @@ public partial class DocumentView : UserControl, IDisposable
     private StackPanel RenderText(Block block)
     {
         var content = new StackPanel();
-        if (!string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
-        if (block.Text != block.Title)
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && !string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
+        if (block.Text is not null)
         {
-            TextBlock paragraph = Text(block.Text!, 14);
-            if (block.Spans is { Length: > 0 } spans)
+            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, 14);
+            if (block.Text?.Length == 0) paragraph.MinHeight = (block.Style?.FontSize ?? 14) * 1.2;
+            if (block.Spans is { Length: > 0 })
             {
                 paragraph.Inlines.Clear();
-                foreach (TextSpan span in spans)
+                foreach (TextSpan span in RichTextEditing.RenderSpans(block))
                 {
-                    if (span.Text == "\n") { paragraph.Inlines.Add(new LineBreak()); continue; }
                     var run = new Run(span.Text);
                     if (span.Bold == true) run.FontWeight = FontWeights.Bold;
                     if (span.Italic == true) run.FontStyle = FontStyles.Italic;
                     if (span.Code == true) run.FontFamily = new FontFamily("Consolas");
                     if (span.Highlight == true) run.Background = Brushes.LightGoldenrodYellow;
-                    paragraph.Inlines.Add(run);
+                    if (span.Page is not null || span.Url is not null)
+                    {
+                        var link = new Hyperlink(run);
+                        link.Click += (_, _) => Follow(new("link", Page: span.Page, Url: span.Url));
+                        paragraph.Inlines.Add(link);
+                    }
+                    else paragraph.Inlines.Add(run);
                 }
             }
             content.Children.Add(paragraph);
         }
         return content;
+    }
+
+    private StackPanel RenderChart(Block block)
+    {
+        var chart = DocumentPresentation.Chart(_document!, block);
+        var panel = new StackPanel();
+        panel.Children.Add(Text(block.Title!, 19, "Ink", true, 6));
+        if (chart.Points.Count == 0) panel.Children.Add(Text(UiText.Get("PresentationEmptyChart"), 14));
+        foreach (var point in chart.Points)
+        {
+            panel.Children.Add(Text($"{point.Label} · {point.Value}", 14, bottom: 3));
+            var track = new System.Windows.Controls.Canvas { Height = 14, Background = BrushOf("Soft"),
+                Margin = new Thickness(0, 0, 0, 8), ClipToBounds = true };
+            var bar = new System.Windows.Shapes.Rectangle { Height = 14,
+                Fill = CssBrush(point.Sign < 0 ? chart.NegativeColor : chart.PositiveColor) };
+            var axis = new System.Windows.Shapes.Rectangle { Height = 14, Width = 1, Fill = BrushOf("Ink") };
+            track.Children.Add(bar);
+            track.Children.Add(axis);
+            track.SizeChanged += (_, _) =>
+            {
+                double width = track.ActualWidth;
+                bar.Width = (point.End - point.Start) * width;
+                System.Windows.Controls.Canvas.SetLeft(bar, point.Start * width);
+                System.Windows.Controls.Canvas.SetLeft(axis, Math.Max(0, Math.Min(width - 1, chart.Zero * width)));
+            };
+            panel.Children.Add(track);
+        }
+        if (chart.HiddenRows > 0) panel.Children.Add(Text(UiText.Format("PresentationHiddenRows", chart.HiddenRows), 14));
+        return panel;
     }
 
     private Border RenderSelector(Block block)

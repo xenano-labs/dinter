@@ -7,12 +7,19 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs args)
     {
         base.OnStartup(args);
+        if (args.Args is ["--verify-installer-name"])
+        {
+            Shutdown(Setup.IsSetup(Environment.ProcessPath!) ? 0 : 1);
+            return;
+        }
         if (args.Args is ["--verify", var interactive, var html, var folder, .. var examples]
-            && examples.Length <= 1)
+            && examples.Length <= 2)
         {
             Environment.SetEnvironmentVariable("DINTER_LANGUAGE", "es");
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(await Verification.RunAsync(interactive, html, folder, examples.FirstOrDefault()));
+            string? audioExample = examples.FirstOrDefault();
+            Shutdown(await Verification.RunAsync(interactive, html, folder, audioExample == "-" ? null : audioExample,
+                examples.ElementAtOrDefault(1)));
             return;
         }
         if (args.Args is ["--desinstalar"] && Setup.IsInstalledExecutable(Environment.ProcessPath!))

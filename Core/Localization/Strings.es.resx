@@ -205,7 +205,7 @@
     <value>Conectar IA</value>
   </data>
   <data name="AuthoringEditor" xml:space="preserve">
-    <value>Editor con IA</value>
+    <value>Editor</value>
   </data>
   <data name="OpenHtml" xml:space="preserve">
     <value>Abrir HTML</value>
@@ -813,4 +813,61 @@
   <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Adjuntos ({0})</value></data>
   <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="AuthoringMobileViewResult" xml:space="preserve"><value>Ver resultado</value></data>
+  <data name="PresentationEmptyChart" xml:space="preserve"><value>No hay filas para mostrar</value></data>
+  <data name="PresentationHiddenRows" xml:space="preserve"><value>{0} filas más</value></data>
+  <data name="PresentationSelectText" xml:space="preserve"><value>Selecciona texto para aplicar formato.</value></data>
+  <data name="PresentationGroupNeedsNext" xml:space="preserve"><value>Selecciona un bloque que tenga otro a continuación fuera de la lista de pestañas.</value></data>
+  <data name="PresentationCategory" xml:space="preserve"><value>Campo de categoría</value></data>
+  <data name="PresentationMeasure" xml:space="preserve"><value>Campo numérico</value></data>
+  <data name="PresentationChart" xml:space="preserve"><value>Gráfico</value></data>
+  <data name="PresentationDataset" xml:space="preserve"><value>Conjunto de datos</value></data>
+  <data name="PresentationFieldLabel" xml:space="preserve"><value>Nombre de columna</value></data>
+  <data name="PresentationUnit" xml:space="preserve"><value>Unidad</value></data>
+  <data name="PresentationType" xml:space="preserve"><value>Tipo de dato</value></data>
+  <data name="PresentationNewField" xml:space="preserve"><value>Nombre de columna nueva</value></data>
+  <data name="PresentationLimit" xml:space="preserve"><value>Máximo de filas</value></data>
+  <data name="PresentationPositive" xml:space="preserve"><value>Color de la barra positiva</value></data>
+  <data name="PresentationNegative" xml:space="preserve"><value>Color de la barra negativa</value></data>
+  <data name="PresentationForeground" xml:space="preserve"><value>Color del texto (#RRGGBB)</value></data>
+  <data name="PresentationBackground" xml:space="preserve"><value>Fondo (#RRGGBB)</value></data>
+  <data name="PresentationBorder" xml:space="preserve"><value>Color del borde (#RRGGBB)</value></data>
+  <data name="PresentationBorderWidth" xml:space="preserve"><value>Grosor del borde</value></data>
+  <data name="PresentationRadius" xml:space="preserve"><value>Radio de esquina</value></data>
+  <data name="PresentationFontSize" xml:space="preserve"><value>Tamaño de letra</value></data>
+  <data name="PresentationFontFamily" xml:space="preserve"><value>Familia tipográfica</value></data>
+  <data name="PresentationFontWeight" xml:space="preserve"><value>Grosor de letra (100–900)</value></data>
+  <data name="PresentationAlignment" xml:space="preserve"><value>Alineación del texto</value></data>
+  <data name="PresentationMaxWidth" xml:space="preserve"><value>Ancho máximo</value></data>
+  <data name="PresentationColumns" xml:space="preserve"><value>Columnas</value></data>
+  <data name="PresentationMinWidth" xml:space="preserve"><value>Ancho mínimo de columna</value></data>
+  <data name="PresentationGap" xml:space="preserve"><value>Separación</value></data>
+  <data name="PresentationReverse" xml:space="preserve"><value>Orden inverso</value></data>
+  <data name="PresentationInvalidNumber" xml:space="preserve"><value>Número no válido: {0}</value></data>
+  <data name="PresentationUndo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="PresentationRedo" xml:space="preserve"><value>Rehacer</value></data>
+  <data name="PresentationRecover" xml:space="preserve"><value>Recuperar último borrador</value></data>
+  <data name="PresentationRecovered" xml:space="preserve"><value>Borrador recuperado.</value></data>
+  <data name="PresentationNoRecovery" xml:space="preserve"><value>No hay un borrador anterior que recuperar.</value></data>
+  <data name="PresentationRecoveryError" xml:space="preserve"><value>No se pudo actualizar la recuperación del borrador: {0}</value></data>
+  <data name="PresentationBold" xml:space="preserve"><value>Negrita</value></data>
+  <data name="PresentationItalic" xml:space="preserve"><value>Cursiva</value></data>
+  <data name="PresentationCode" xml:space="preserve"><value>Código</value></data>
+  <data name="PresentationHighlight" xml:space="preserve"><value>Resaltar</value></data>
+  <data name="PresentationLink" xml:space="preserve"><value>Enlace de texto</value></data>
+  <data name="PresentationTextLinkTarget" xml:space="preserve"><value>Id. de página o dirección web (vacío para quitar)</value></data>
+  <data name="PresentationStyle" xml:space="preserve"><value>Estilo</value></data>
+  <data name="PresentationPageStyle" xml:space="preserve"><value>Estilo de página</value></data>
+  <data name="PresentationThemePage" xml:space="preserve"><value>Tema · página</value></data>
+  <data name="PresentationThemeText" xml:space="preserve"><value>Tema · texto</value></data>
+  <data name="PresentationThemeGroup" xml:space="preserve"><value>Tema · grupos</value></data>
+  <data name="PresentationAddChart" xml:space="preserve"><value>Añadir gráfico</value></data>
+  <data name="PresentationAddTable" xml:space="preserve"><value>Añadir tabla</value></data>
+  <data name="PresentationAddRow" xml:space="preserve"><value>Añadir fila</value></data>
+  <data name="PresentationRemoveRow" xml:space="preserve"><value>Quitar fila</value></data>
+  <data name="PresentationGroup" xml:space="preserve"><value>Agrupar con el siguiente</value></data>
+  <data name="PresentationMoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="PresentationMoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="PresentationSwitchDraft" xml:space="preserve"><value>Antes de editar el documento seleccionado</value></data>
+  <data name="PresentationKeepDraft" xml:space="preserve"><value>Conservar este borrador</value></data>
+  <data name="PresentationDiscardDraft" xml:space="preserve"><value>Descartar este borrador</value></data>
 </root>

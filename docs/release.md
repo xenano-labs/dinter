@@ -1,8 +1,8 @@
 # Build and verify Dinter · Compilar y verificar Dinter
 
-The product version and mobile build number are defined in [Directory.Build.props](../Directory.Build.props). The document format has its own version. Dinter 2.1 reads interactive v1 documents and saves new files in the same format.
+The product and mobile build numbers come from [Directory.Build.props](../Directory.Build.props). Dinter 2.2 opens v1 and v2 documents. The format version is independent of the product version.
 
-La versión del producto y el número de compilación móvil están en [Directory.Build.props](../Directory.Build.props). El formato tiene su propia versión. Dinter 2.1 abre documentos interactivos v1 y guarda los nuevos archivos con el mismo formato.
+La versión del producto y el número de compilación móvil están en [Directory.Build.props](../Directory.Build.props). Dinter 2.2 abre formatos v1 y v2. La versión del formato es independiente de la del producto.
 
 ## Windows x64
 
@@ -18,15 +18,19 @@ Find the installer, portable ZIP and SHA-256 checksums in `artifacts/release/win
 
 El instalador, el ZIP portátil y sus SHA-256 quedan en `artifacts/release/windows`. La prueba abre un ejemplo incluido, comprueba el lector sin conexión y recorre la importación, edición, vista previa y guardado con un proveedor simulado. También verifica la copia de instalación y las asociaciones con una sección aislada del registro, cuando Windows permite crearla. El resultado queda en `verification/resultado.txt`.
 
+The script runs the versioned installer executable in name-verification mode. Generate every catalogue package with `python scripts/build-examples.py` and add `-ExampleDirectory ./artifacts/examples` to open all of them during the Windows test.
+
+El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir los once paquetes durante la prueba de Windows.
+
 For Microsoft Store, run the [MSIX workflow](../.github/workflows/store-msix.yml) on `main` with the Partner Center identity variables and a Store package version ending in `.0`. It builds an unsigned submission package.
 
 Para Microsoft Store, ejecuta el [workflow de MSIX](../.github/workflows/store-msix.yml) desde `main` con las variables de identidad de Partner Center y una versión de paquete acabada en `.0`. El paquete para envío se genera sin firma.
 
 ## Linux and macOS · Linux y macOS
 
-The CI matrix builds self-contained desktop packages. macOS packages are development artifacts. For a local build, publish the desired runtime and package it with Python. Packaging Mac bundles requires Pillow. Launch validation belongs on the target operating system.
+CI builds self-contained Linux packages. macOS is in development and builds locally. Publish the desired runtime and package it with Python. Packaging Mac bundles requires Pillow. Check the app on the target operating system.
 
-La matriz de CI genera paquetes de escritorio con el runtime incluido. Los paquetes de macOS son artefactos de desarrollo. Para construir un paquete local, publica el runtime que corresponda y empaqueta con Python. El paquete de macOS requiere Pillow. Comprueba el arranque en el sistema de destino.
+CI genera paquetes de Linux con el runtime incluido. macOS está en desarrollo y se compila localmente. Publica el runtime que corresponda y empaqueta con Python. El paquete de macOS requiere Pillow. Comprueba el arranque en el sistema de destino.
 
 ```sh
 dotnet publish Desktop/Desktop.csproj -c Release -r linux-x64 --self-contained -o artifacts/publish/linux-x64
@@ -50,20 +54,20 @@ Tagged CI builds publish the Android beta APK when the repository has all four s
 
 Las compilaciones de etiquetas adjuntan el APK beta si el repositorio tiene configurados esos cuatro secretos para la clave existente. El workflow verifica la firma del APK antes de adjuntarlo.
 
-The public Android Preview uses `app.dinter.preview` starting with 2.1.7. It can coexist with older Previews. Future Preview APKs must match the signing certificate in [`Android/preview-cert.sha256`](../Android/preview-cert.sha256). Tagged builds use `DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64` and `DINTER_ANDROID_PREVIEW_STORE_PASSWORD` when configured. On Windows, [`Build-AndroidPreview.ps1`](../scripts/Build-AndroidPreview.ps1) can sign locally with the existing DPAPI recovery file and verifies that same certificate.
+The public Android Preview uses `app.dinter.preview` starting with 2.1.7. It can coexist with older Previews. Tagged builds require `DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64` and `DINTER_ANDROID_PREVIEW_STORE_PASSWORD`. CI checks the application ID, both version numbers and the pinned certificate. The Windows signing script uses the existing DPAPI recovery file and verifies the same certificate. [Certificate fingerprint](../Android/preview-cert.sha256) · [Local signing script](../scripts/Build-AndroidPreview.ps1)
 
-La Preview pública de Android usa `app.dinter.preview` desde la 2.1.7 y puede instalarse junto a las Preview anteriores. Los APK futuros deben coincidir con el certificado de firma de [`Android/preview-cert.sha256`](../Android/preview-cert.sha256). La compilación de etiquetas usa `DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64` y `DINTER_ANDROID_PREVIEW_STORE_PASSWORD` cuando están configurados. En Windows, [`Build-AndroidPreview.ps1`](../scripts/Build-AndroidPreview.ps1) permite firmar localmente con el archivo de recuperación DPAPI existente y verifica ese mismo certificado.
+La Preview pública de Android usa `app.dinter.preview` desde la 2.1.7 y puede instalarse junto a las Preview anteriores. La compilación de etiquetas exige `DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64` y `DINTER_ANDROID_PREVIEW_STORE_PASSWORD`. Comprueba el identificador de aplicación, ambos números de versión y el certificado fijado. El script de Windows usa el archivo de recuperación DPAPI existente y verifica el mismo certificado. [Huella del certificado](../Android/preview-cert.sha256) · [Script de firma local](../scripts/Build-AndroidPreview.ps1)
 
 ## Release assets · Archivos de publicación
 
-CI installs each Linux DEB and runs the editor from each unpacked macOS app. It verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity and an Android verification APK (`app.dinter.reader.verification`). The public Android Preview comes from the signing step for tagged releases or from the local signing script.
+CI installs each Linux DEB, verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity and an Android verification APK (`app.dinter.reader.verification`). The public Android Preview comes from the signing step for tagged releases or from the local signing script.
 
-CI instala cada DEB de Linux y ejecuta el editor de cada aplicación de macOS tras extraerla. Comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba y un APK de verificación de Android (`app.dinter.reader.verification`). La Preview pública de Android se genera en el paso de firma de las publicaciones etiquetadas o mediante el script de firma local.
+CI instala cada DEB de Linux, comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba y un APK de verificación de Android (`app.dinter.reader.verification`). La Preview pública de Android se genera en el paso de firma de las publicaciones etiquetadas o mediante el script de firma local.
 
 The iOS simulator runs only through the [manual development workflow](../.github/workflows/ios-development.yml), independently of pull requests and releases.
 
 El simulador de iOS se ejecuta mediante el [workflow manual de desarrollo](../.github/workflows/ios-development.yml), de forma independiente de los pull requests y las publicaciones.
 
-The [release workflow](../.github/workflows/release.yml) validates that the tag matches the product version and comes from `main`, runs CI and assembles a draft release with the Windows and Linux packages, signed Android Beta and Preview APKs when configured, bilingual examples and checksums.
+The release workflow verifies the tag and its ancestry on `main`. It assembles a draft with Windows and Linux packages, the required signed Android Preview, the optional signed Android Beta and the example catalogue. It derives filenames, download links, sizes and SHA-256 from the assembled files and checks GitHub's uploaded asset metadata. A maintainer can publish the draft after approval. [Release workflow](../.github/workflows/release.yml) · [Example catalogue](../Examples/README.md)
 
-El [workflow de publicación](../.github/workflows/release.yml) comprueba que la etiqueta corresponde a la versión del producto y sale de `main`, ejecuta CI y prepara un borrador de release con los paquetes de Windows y Linux, los APK Beta y Preview firmados de Android cuando están configurados, los ejemplos bilingües y las sumas de verificación.
+El workflow de publicación comprueba la etiqueta y su ascendencia en `main`. Prepara un borrador con los paquetes de Windows y Linux, la Preview de Android firmada obligatoria, la beta de Android firmada opcional y el catálogo de ejemplos. Genera nombres, enlaces, tamaños y SHA-256 a partir de los archivos del borrador y los coteja con GitHub. Un mantenedor puede publicar el borrador tras la aprobación. [Workflow de publicación](../.github/workflows/release.yml) · [Catálogo de ejemplos](../Examples/README.es.md)

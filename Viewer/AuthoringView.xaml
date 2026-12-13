@@ -14,6 +14,9 @@
     <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="18,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="UndoDraft" Content="{Binding [PresentationUndo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Undo_Click" Margin="0,0,6,0"/>
+          <Button x:Name="RedoDraft" Content="{Binding [PresentationRedo], Source={x:Static ui:ReaderLanguage.Current}}" Click="Redo_Click" Margin="0,0,6,0"/>
+          <Button x:Name="RecoverDraft" Content="{Binding [PresentationRecover], Source={x:Static ui:ReaderLanguage.Current}}" Click="Recover_Click" Margin="0,0,6,0"/>
           <Button x:Name="OpenDraft" Content="{Binding [AuthoringOpen], Source={x:Static ui:ReaderLanguage.Current}}" Click="Open_Click" Margin="0,0,9,0"/>
           <Button x:Name="SaveDraft" Content="{Binding [AuthoringSave], Source={x:Static ui:ReaderLanguage.Current}}" Click="Save_Click" Style="{StaticResource Primary}" IsEnabled="False"/>
         </StackPanel>
@@ -91,12 +94,13 @@
                   <Label x:Name="BodyLabel" Content="{Binding [AuthoringTextLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=ItemText}" Padding="0,0,0,4"/>
                   <TextBox x:Name="ItemText" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="260"
                            VerticalScrollBarVisibility="Auto" Margin="0,0,0,9"/>
+                  <WrapPanel x:Name="RichTextActions"/>
                   <StackPanel x:Name="LinkFields">
                     <Label Content="{Binding [AuthoringTargetLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=LinkTarget}" Padding="0,0,0,4"/>
                     <TextBox x:Name="LinkTarget" Margin="0,0,0,9"/>
                   </StackPanel>
                   <StackPanel x:Name="TableFields" Visibility="Collapsed">
-                    <Button Content="{Binding [AuthoringTableAvailableWidth], Source={x:Static ui:ReaderLanguage.Current}}" Click="TableWidth_Click" HorizontalAlignment="Left"/>
+                    <Button x:Name="TableWidth" Content="{Binding [AuthoringTableAvailableWidth], Source={x:Static ui:ReaderLanguage.Current}}" Click="TableWidth_Click" HorizontalAlignment="Left"/>
                     <Label Content="{Binding [AuthoringSelectTableRow], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=TableRows}"/>
                     <ComboBox x:Name="TableRows" SelectionChanged="TableRow_Changed" Margin="0,0,0,9"/>
                     <StackPanel x:Name="TableCells"/>
@@ -109,6 +113,7 @@
                   <Button x:Name="InsertImage" Content="{Binding [AuthoringInsertImage], Source={x:Static ui:ReaderLanguage.Current}}" Click="InsertImage_Click" Margin="0,0,6,6"/>
                   <Button x:Name="DeleteBlock" Content="{Binding [AuthoringDeleteBlock], Source={x:Static ui:ReaderLanguage.Current}}" Click="DeleteBlock_Click" Margin="0,0,6,6"/>
                 </WrapPanel>
+                <WrapPanel x:Name="PresentationActions"/>
                 <TextBlock x:Name="ImportedNotes" Foreground="{StaticResource Muted}" Margin="0,10,0,0"/>
               </StackPanel>
             </ScrollViewer>

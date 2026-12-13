@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Manifiesto .dint, versión 1",
+  "title": "Manifiesto .dint, versiones 1 y 2",
   "type": "object",
   "properties": {
     "format": {
       "const": "interactive-document"
     },
     "version": {
-      "const": 1
+      "enum": [1, 2]
     },
     "title": {
       "type": "string",
@@ -16,6 +16,7 @@
     "description": {
       "type": "string"
     },
+    "theme": { "$ref": "#/$defs/theme" },
     "pages": {
       "type": "array",
       "items": {
@@ -40,8 +41,65 @@
     "pages"
   ],
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "version": { "const": 1 } } },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["theme"] },
+            { "properties": { "pages": { "contains": { "properties": {
+              "blocks": { "contains": { "$ref": "#/$defs/requiresV2" } }
+            } } } } }
+          ]
+        }
+      },
+      "else": {
+        "properties": { "pages": { "items": { "properties": {
+          "blocks": { "items": { "$ref": "#/$defs/checkV2" } }
+        } } } }
+      }
+    }
+  ],
   "$defs": {
     "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": { "$ref": "#/$defs/style" },
+        "text": { "$ref": "#/$defs/style" },
+        "group": { "$ref": "#/$defs/style" }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "required": ["category", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "category": { "$ref": "#/$defs/id" },
+        "value": { "$ref": "#/$defs/id" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "positiveColor": { "$ref": "#/$defs/color" },
+        "negativeColor": { "$ref": "#/$defs/color" }
+      }
+    },
+    "requiresV2": {
+      "anyOf": [
+        { "properties": { "type": { "const": "chart" } } },
+        { "required": ["chart"] },
+        { "required": ["text"], "properties": { "type": { "const": "text" }, "text": { "pattern": "^\\s*$" } } },
+        { "required": ["spans"], "properties": { "spans": { "contains": {
+          "anyOf": [{ "required": ["page"] }, { "required": ["url"] }]
+        } } } },
+        { "required": ["blocks"], "properties": { "blocks": { "contains": { "$ref": "#/$defs/requiresV2" } } } }
+      ]
+    },
+    "checkV2": {
+      "properties": { "blocks": { "items": { "$ref": "#/$defs/checkV2" } } },
+      "if": { "required": ["spans"] },
+      "then": { "properties": { "type": { "const": "text" } } }
+    },
     "style": {
       "type": "object",
       "additionalProperties": false,
@@ -82,8 +140,11 @@
         "bold": { "type": "boolean" },
         "italic": { "type": "boolean" },
         "code": { "type": "boolean" },
-        "highlight": { "type": "boolean" }
-      }
+        "highlight": { "type": "boolean" },
+        "page": { "$ref": "#/$defs/id" },
+        "url": { "type": "string", "pattern": "^[hH][tT][tT][pP][sS]?://" }
+      },
+      "not": { "required": ["page", "url"] }
     },
     "edges": {
       "type": "array", "minItems": 4, "maxItems": 4,
@@ -226,6 +287,7 @@
         "style": { "$ref": "#/$defs/style" },
         "search": { "type": "boolean" },
         "spans": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/span" } },
+        "chart": { "$ref": "#/$defs/chart" },
         "minimum": { "type": "number" },
         "maximum": { "type": "number" },
         "value": { "type": "number" },
@@ -245,6 +307,7 @@
             "input",
             "table",
             "metric",
+            "chart",
             "image",
             "audio",
             "video",
@@ -259,8 +322,7 @@
           "minLength": 1
         },
         "text": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "blocks": {
           "type": "array",
@@ -342,6 +404,11 @@
       ],
       "additionalProperties": false,
       "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "chart" } } },
+          "then": { "required": ["title", "dataset", "chart"] },
+          "else": { "not": { "required": ["chart"] } }
+        },
         {
           "if": { "properties": { "type": { "const": "input" } } },
           "then": {

@@ -1,6 +1,6 @@
 # Dinter format overview
 
-The reader dispatches by the structure of the package, using the manifest at its root. The [.dint v1 JSON Schema](manifest.schema.json) and the [full project specification in Spanish](ESPECIFICACION.md) document the authoring contract. See the [example manifest](../Examples/ladera/manifest.json).
+The reader dispatches by the structure of the package, using the manifest at its root. See the [v1 and v2 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
 
 ## Binary container
 
@@ -46,6 +46,17 @@ An `input` block requires `id`, `title` and `inputKind`. Use `text`, `multiline`
 - A table filter can reference the input ID using `filters[].selector`. Match a numeric, boolean or text input to the corresponding dataset field type. The filter uses exact equality and ignores an empty text or number entry. Readers keep values in the session while navigating and leave the published .dint file read-only.
 
 These blocks require a viewer that supports `input`. [English example](../Examples/inputs/manifest.en.json) · [Spanish example](../Examples/inputs/manifest.es.json)
+
+## Native presentation in version 2
+
+The manifest uses `format: "interactive-document"` and `version: 2`. V2 uses the same native container revision and resource rules. Dinter 2.2 accepts v1 and legacy `.dinter` directly. A document saved after a simple v1 edit keeps its manifest version. Applying a v2-only feature upgrades the saved document.
+
+- `theme.page`, `theme.text` and `theme.group` supply default styles for pages, text and responsive groups. A local style overrides each corresponding property. The existing `style.layout` controls the column limit, minimum width, gap and order. The layout fits the available width and stacks as needed.
+- Text blocks may be blank. If `spans` is present, concatenating the nonempty fragments must exactly reproduce `text`, including line breaks. A fragment supports bold, italic, code and highlight, plus one optional link. Use `page` for an existing page ID or `url` for an absolute HTTP(S) URL without credentials.
+- A `chart` block requires a title, an existing `dataset` and a `chart` object. Set `category` to a text field ID and `value` to a numeric field ID. Values show the field's optional `unit`. Fields also support boolean data for tables and filters. An omitted or null numeric value appears as an em dash. A missing category uses the row number.
+- Bar charts include zero in their common scale and display negative values to its left. `limit` defaults to 12 and accepts 1–60 rows. The reader reports remaining rows. `positiveColor` and `negativeColor` accept `#RRGGBB`. Charts use the dataset's source order and show an explicit empty state. A table filter on the same dataset affects that table and its metrics.
+
+Run `dinter export-v1 source.dint compatible.dint` to produce a separate v1 package. The tool lists incompatible content by page and block and refuses the export if it contains a theme, chart, inline link or blank text block.
 
 ## File associations and provenance
 

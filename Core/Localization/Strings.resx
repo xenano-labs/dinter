@@ -205,7 +205,7 @@
     <value>Connect AI</value>
   </data>
   <data name="AuthoringEditor" xml:space="preserve">
-    <value>AI editor</value>
+    <value>Editor</value>
   </data>
   <data name="OpenHtml" xml:space="preserve">
     <value>Open HTML</value>
@@ -813,4 +813,61 @@
   <data name="AuthoringMobileAttachmentCount" xml:space="preserve"><value>Attachments ({0})</value></data>
   <data name="AuthoringMobileRemoveAttachment" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="AuthoringMobileViewResult" xml:space="preserve"><value>View result</value></data>
+  <data name="PresentationEmptyChart" xml:space="preserve"><value>No rows to display</value></data>
+  <data name="PresentationHiddenRows" xml:space="preserve"><value>{0} more rows</value></data>
+  <data name="PresentationSelectText" xml:space="preserve"><value>Select text to format.</value></data>
+  <data name="PresentationGroupNeedsNext" xml:space="preserve"><value>Select a block with a following sibling outside the tab list.</value></data>
+  <data name="PresentationCategory" xml:space="preserve"><value>Category field</value></data>
+  <data name="PresentationMeasure" xml:space="preserve"><value>Numeric field</value></data>
+  <data name="PresentationChart" xml:space="preserve"><value>Chart</value></data>
+  <data name="PresentationDataset" xml:space="preserve"><value>Dataset</value></data>
+  <data name="PresentationFieldLabel" xml:space="preserve"><value>Column label</value></data>
+  <data name="PresentationUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="PresentationType" xml:space="preserve"><value>Data type</value></data>
+  <data name="PresentationNewField" xml:space="preserve"><value>New column name</value></data>
+  <data name="PresentationLimit" xml:space="preserve"><value>Maximum rows</value></data>
+  <data name="PresentationPositive" xml:space="preserve"><value>Positive bar color</value></data>
+  <data name="PresentationNegative" xml:space="preserve"><value>Negative bar color</value></data>
+  <data name="PresentationForeground" xml:space="preserve"><value>Text color (#RRGGBB)</value></data>
+  <data name="PresentationBackground" xml:space="preserve"><value>Background (#RRGGBB)</value></data>
+  <data name="PresentationBorder" xml:space="preserve"><value>Border color (#RRGGBB)</value></data>
+  <data name="PresentationBorderWidth" xml:space="preserve"><value>Border width</value></data>
+  <data name="PresentationRadius" xml:space="preserve"><value>Corner radius</value></data>
+  <data name="PresentationFontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="PresentationFontFamily" xml:space="preserve"><value>Font family</value></data>
+  <data name="PresentationFontWeight" xml:space="preserve"><value>Font weight (100–900)</value></data>
+  <data name="PresentationAlignment" xml:space="preserve"><value>Text alignment</value></data>
+  <data name="PresentationMaxWidth" xml:space="preserve"><value>Maximum width</value></data>
+  <data name="PresentationColumns" xml:space="preserve"><value>Columns</value></data>
+  <data name="PresentationMinWidth" xml:space="preserve"><value>Minimum column width</value></data>
+  <data name="PresentationGap" xml:space="preserve"><value>Gap</value></data>
+  <data name="PresentationReverse" xml:space="preserve"><value>Reverse order</value></data>
+  <data name="PresentationInvalidNumber" xml:space="preserve"><value>Invalid number: {0}</value></data>
+  <data name="PresentationUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="PresentationRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="PresentationRecover" xml:space="preserve"><value>Recover last draft</value></data>
+  <data name="PresentationRecovered" xml:space="preserve"><value>Draft recovered.</value></data>
+  <data name="PresentationNoRecovery" xml:space="preserve"><value>No previous draft to recover.</value></data>
+  <data name="PresentationRecoveryError" xml:space="preserve"><value>Draft recovery could not be updated: {0}</value></data>
+  <data name="PresentationBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="PresentationItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="PresentationCode" xml:space="preserve"><value>Code</value></data>
+  <data name="PresentationHighlight" xml:space="preserve"><value>Highlight</value></data>
+  <data name="PresentationLink" xml:space="preserve"><value>Text link</value></data>
+  <data name="PresentationTextLinkTarget" xml:space="preserve"><value>Page ID or web address (empty to remove)</value></data>
+  <data name="PresentationStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="PresentationPageStyle" xml:space="preserve"><value>Page style</value></data>
+  <data name="PresentationThemePage" xml:space="preserve"><value>Theme · page</value></data>
+  <data name="PresentationThemeText" xml:space="preserve"><value>Theme · text</value></data>
+  <data name="PresentationThemeGroup" xml:space="preserve"><value>Theme · groups</value></data>
+  <data name="PresentationAddChart" xml:space="preserve"><value>Add chart</value></data>
+  <data name="PresentationAddTable" xml:space="preserve"><value>Add table</value></data>
+  <data name="PresentationAddRow" xml:space="preserve"><value>Add row</value></data>
+  <data name="PresentationRemoveRow" xml:space="preserve"><value>Remove row</value></data>
+  <data name="PresentationGroup" xml:space="preserve"><value>Group with next</value></data>
+  <data name="PresentationMoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="PresentationMoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="PresentationSwitchDraft" xml:space="preserve"><value>Before editing the selected document</value></data>
+  <data name="PresentationKeepDraft" xml:space="preserve"><value>Keep this draft</value></data>
+  <data name="PresentationDiscardDraft" xml:space="preserve"><value>Discard this draft</value></data>
 </root>

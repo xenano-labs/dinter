@@ -12,6 +12,7 @@ public sealed partial class ReaderView
 {
     private Control Render(Block block)
     {
+        block = block with { Style = DocumentPresentation.BlockStyle(_interactive!.Definition, block) };
         Control view = block.Type switch
         {
             "text" => TextContent(block),
@@ -29,6 +30,7 @@ public sealed partial class ReaderView
             "selector" => Selector(block),
             "input" => Input(block),
             "metric" => Metric(block),
+            "chart" => ChartView(block),
             "progress" => Progress(block),
             "table" => Table(block),
             _ => Text(block.Title ?? block.Type),
@@ -181,23 +183,72 @@ public sealed partial class ReaderView
     private StackPanel TextContent(Block block)
     {
         var content = new StackPanel { Spacing = 5 };
-        if (block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
         if (block.Text is null && block.Spans is null) return content;
-        var label = Text(block.Text ?? "", styled: block.Style);
-        if (block.Spans is { Length: > 0 } spans)
+        var label = Text(block.Text ?? "", heading ? 19 : 16, bold: heading, styled: block.Style);
+        if (block.Text?.Length == 0) label.MinHeight = label.FontSize * 1.2;
+        if (block.Spans is { Length: > 0 })
         {
             label.Text = null;
-            foreach (TextSpan span in spans)
-                label.Inlines!.Add(new Run(span.Text)
+            foreach (TextSpan span in RichTextEditing.RenderSpans(block))
+            {
+                var run = new Run(span.Text)
                 {
                     FontWeight = span.Bold == true ? FontWeight.Bold : label.FontWeight,
                     FontStyle = span.Italic == true ? FontStyle.Italic : label.FontStyle,
                     Background = span.Highlight == true ? Brush("#F6D98A") : null,
                     FontFamily = span.Code == true ? new FontFamily("monospace") : label.FontFamily
-                });
+                };
+                if (span.Page is null && span.Url is null) label.Inlines!.Add(run);
+                else
+                {
+                    var link = new Button
+                    {
+                        Content = new TextBlock { Inlines = new InlineCollection { run }, Foreground = label.Foreground,
+                            TextWrapping = TextWrapping.Wrap, TextDecorations = TextDecorations.Underline },
+                        Padding = new Thickness(1, 0), Background = Brushes.Transparent
+                    };
+                    link.Click += async (_, _) =>
+                    {
+                        if (span.Page is { } page) Navigate(page);
+                        else await OpenLinkAsync(span.Url!);
+                    };
+                    label.Inlines!.Add(new InlineUIContainer { Child = link });
+                    label.SizeChanged += (_, args) => link.MaxWidth = Math.Max(1, args.NewSize.Width);
+                }
+            }
         }
         content.Children.Add(label);
         return content;
+    }
+
+    private StackPanel ChartView(Block block)
+    {
+        var chart = DocumentPresentation.Chart(_interactive!.Definition, block);
+        var panel = new StackPanel { Spacing = 5 };
+        panel.Children.Add(Text(block.Title!, 19, bold: true));
+        if (chart.Points.Count == 0) panel.Children.Add(Text(UiText.Get("PresentationEmptyChart"), 14));
+        foreach (var point in chart.Points)
+        {
+            panel.Children.Add(Text($"{point.Label} · {point.Value}", 14));
+            var track = new Canvas { Height = 14, Background = Brush("#E8F1EA"), ClipToBounds = true };
+            var bar = new Avalonia.Controls.Shapes.Rectangle { Height = 14,
+                Fill = Brush(point.Sign < 0 ? chart.NegativeColor : chart.PositiveColor) };
+            var axis = new Avalonia.Controls.Shapes.Rectangle { Height = 14, Width = 1, Fill = Brush(Ink) };
+            track.Children.Add(bar);
+            track.Children.Add(axis);
+            track.SizeChanged += (_, args) =>
+            {
+                double width = args.NewSize.Width;
+                bar.Width = (point.End - point.Start) * width;
+                Canvas.SetLeft(bar, point.Start * width);
+                Canvas.SetLeft(axis, Math.Max(0, Math.Min(width - 1, chart.Zero * width)));
+            };
+            panel.Children.Add(track);
+        }
+        if (chart.HiddenRows > 0) panel.Children.Add(Text(UiText.Format("PresentationHiddenRows", chart.HiddenRows), 14));
+        return panel;
     }
 
     private StackPanel Picture(Block block)

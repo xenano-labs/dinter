@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Documentos;
@@ -10,7 +12,7 @@ using static Dinter.Portable.EditorControls;
 
 namespace Dinter.Portable;
 
-internal sealed class EditorView : UserControl, IDisposable
+internal sealed partial class EditorView : UserControl, IDisposable
 {
     private static readonly FilePickerFileType DinterFile = new("Dinter")
     {
@@ -18,7 +20,7 @@ internal sealed class EditorView : UserControl, IDisposable
         AppleUniformTypeIdentifiers = ["app.dinter.document"]
     };
 
-    private readonly AuthoringEditorSession _draft = new();
+    private readonly AuthoringEditorSession _draft = new(recoveryDirectory: AuthoringDraft.DefaultRecoveryDirectory);
     private readonly AuthoringProviderSession _connection;
     private readonly Func<ReaderView> _reader;
     private readonly Func<string, Task<bool>>? _export;
@@ -53,6 +55,9 @@ internal sealed class EditorView : UserControl, IDisposable
         }));
         _actions.Children.Add(Button("AuthoringOpen", OpenAsync));
         _actions.Children.Add(Button("AuthoringSave", SaveAsync, primary: true));
+        _actions.Children.Add(Button("PresentationUndo", () => RestoreEdit(_draft.Undo)));
+        _actions.Children.Add(Button("PresentationRedo", () => RestoreEdit(_draft.Redo)));
+        _actions.Children.Add(Button("PresentationRecover", RecoverAsync));
         _modes.Children.Add(Button("AuthoringContent", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
@@ -134,11 +139,13 @@ internal sealed class EditorView : UserControl, IDisposable
             $"{index + 1}. {AuthoringEditorSession.BlockCaption(item)}").ToArray(), _blockIndex);
         var block = editable[_blockIndex];
         var text = block.Type == "text" ? Field(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
-        var blockTitle = block.Type is "table" or "link" ? Field(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
+        if (text is not null) AddTextTools(panel, text, page.Id, _blockIndex);
+        var blockTitle = block.Type is "table" or "chart" or "link" or "group" or "section"
+            ? Field(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? Field(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         TextBox[]? cells = null;
         int row = -1;
-        if (block.Type == "table" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
+        if (block.Type is "table" or "chart" && document.Datasets[block.Dataset!] is { Rows.Length: > 0 } data)
         {
             row = _rowIndex = Math.Clamp(_rowIndex, 0, data.Rows.Length - 1);
             var rows = Select(panel, "AuthoringSelectTableRow", Enumerable.Range(0, data.Rows.Length)
@@ -162,6 +169,7 @@ internal sealed class EditorView : UserControl, IDisposable
         });
         blocks.SelectionChanged += (_, _) => SelectContent(blocks, index, () => { _blockIndex = blocks.SelectedIndex; _rowIndex = 0; });
         var tools = new WrapPanel();
+        AddPresentationTools(tools, page, block, index, row);
         if (block.Type == "table") tools.Children.Add(Button("AuthoringTableAvailableWidth", () =>
         {
             Commit();
@@ -508,10 +516,12 @@ internal sealed class EditorView : UserControl, IDisposable
         _lifetime.Cancel();
         _lifetime.Dispose();
         _preview?.Dispose();
+        _draft.Dispose();
     }
 
     internal void VerifyEditing(string path)
     {
+        _draft.SetRecoveryDirectory(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "test-recovery"));
         Render("content");
         var fields = EditorPanel().Children.OfType<TextBox>().ToArray();
         if (fields.Length != 3) throw new InvalidOperationException("The content editor did not render its fields.");
@@ -526,6 +536,29 @@ internal sealed class EditorView : UserControl, IDisposable
         if (reopened.Definition.Title != "Dinter editor verification" ||
             reopened.Definition.Pages[0].Blocks[0].Text != "Edited in the installed application")
             throw new InvalidDataException("The installed editor did not preserve the edits when saving.");
+
+        string page = reopened.Definition.Pages[0].Id;
+        _draft.Edit(document => AuthoringPresentation.Format(document, page, 0, 0, 6, "bold"));
+        _draft.Edit(document => AuthoringPresentation.Format(document, page, 0, 0, 6, "link", page));
+        _draft.Edit(document => document with { Theme = new(Text: new(Foreground: "#FFFFFF", Background: "#17352E")) });
+        _draft.Edit(document => AuthoringPresentation.AddDataBlock(document, page, -1, chart: true));
+        string dataset = _draft.Document.Datasets.Keys.Single();
+        _draft.Edit(document => AuthoringPresentation.ChangeRow(document, dataset, 0, add: true));
+        _draft.Edit(document => AuthoringTable.Edit(document, dataset, 0, ["Estación", "-12"]));
+        Render("preview");
+        if (_preview?.GetLogicalDescendants().OfType<TextBlock>().Any(label => label.Text == "Estación · -12") != true)
+            throw new InvalidDataException("The shared editor preview did not render the signed chart value.");
+        var link = _preview.GetLogicalDescendants().OfType<TextBlock>()
+            .SelectMany(label => label.Inlines?.OfType<InlineUIContainer>() ?? []).Single();
+        if (link.Child is not Button { Content: TextBlock { Foreground: ISolidColorBrush foreground } } ||
+            foreground.Color != Colors.White)
+            throw new InvalidDataException("The inline link did not keep the document's light foreground.");
+        string v2Path = Path.ChangeExtension(path, ".v2.dint");
+        _draft.Save(v2Path, replace: true);
+        _draft.MarkSaved();
+        if (Package.Open(v2Path).Definition is not { Version: Contract.PresentationVersion } verified ||
+            verified.Pages[0].Blocks[0].Spans?[0].Bold != true)
+            throw new InvalidDataException("The shared editor did not reopen the v2 draft with the applied formatting.");
     }
 
     private StackPanel EditorPanel() => (StackPanel)((ScrollViewer)_body.Content!).Content!;

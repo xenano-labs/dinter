@@ -57,13 +57,24 @@ public sealed record AuthoringAttachment(string Name, string? Text, string? Reso
     }
 }
 
-public sealed class AuthoringDraft
+public sealed class AuthoringDraft : IDisposable
 {
     public const int ContextLimit = 200_000;
+    public static string DefaultRecoveryDirectory => Environment.GetEnvironmentVariable("DINTER_DRAFT_DIRECTORY") ??
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dinter", "drafts");
     private static readonly Regex WebAddress = new("https?://[^\\s<>\"'`]+", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);
     private readonly Dictionary<string, byte[]> _assets = new(StringComparer.Ordinal);
     private readonly List<AuthoringAttachment> _attachments = [];
+    private readonly List<Document?> _undo = [];
+    private readonly List<Document?> _redo = [];
+    private readonly object _recoveryGate = new();
+    private string? _recoveryDirectory;
+    private FileStream? _checkpointLease;
+    private bool _disposed;
     public Document? Definition { get; private set; }
+    public bool CanUndo => _undo.Count > 0;
+    public bool CanRedo => _redo.Count > 0;
+    public string? RecoveryError { get; private set; }
     public AuthoringAttachment? Source { get; private set; }
     public IReadOnlyList<AuthoringAttachment> Attachments => _attachments;
     public IReadOnlyList<string> ImportNotes { get; private set; } = [];
@@ -87,6 +98,10 @@ public sealed class AuthoringDraft
     {
         _attachments.Clear();
         _assets.Clear();
+        _undo.Clear();
+        _redo.Clear();
+        lock (_recoveryGate) ReleaseCheckpoint();
+        RecoveryError = null;
         foreach (var (name, bytes) in resources) _assets.Add(name, bytes);
         Definition = definition;
         Source = source;
@@ -129,8 +144,16 @@ public sealed class AuthoringDraft
 
     public void Detach(AuthoringAttachment attachment)
     {
-        if (_attachments.Remove(attachment) && attachment.Resource is { } resource &&
-            Definition?.AllBlocks().Any(block => block.Resource == resource) != true)
+        if (_attachments.Remove(attachment) && attachment.Resource is not null) PruneAssets();
+    }
+
+    private void PruneAssets()
+    {
+        var resources = _undo.Concat(_redo).Append(Definition).OfType<Document>()
+            .SelectMany(document => document.AllBlocks()).Select(block => block.Resource)
+            .Concat(_attachments.Select(attachment => attachment.Resource)).OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var resource in _assets.Keys.Where(name => !resources.Contains(name)).ToArray())
             _assets.Remove(resource);
     }
 
@@ -150,7 +173,127 @@ public sealed class AuthoringDraft
     public void Apply(Document document)
     {
         AssetsFor(document);
+        if (Definition is { } current && Manifest(current) == Manifest(document)) return;
+        bool prune = Remember(_undo, Definition) || _redo.Count > 0;
+        _redo.Clear();
         Definition = document;
+        if (prune) PruneAssets();
+        Checkpoint();
+    }
+
+    public bool Undo() => Restore(_undo, _redo);
+    public bool Redo() => Restore(_redo, _undo);
+
+    private bool Restore(List<Document?> from, List<Document?> to)
+    {
+        if (from.Count == 0) return false;
+        bool prune = Remember(to, Definition);
+        Definition = from[^1];
+        from.RemoveAt(from.Count - 1);
+        if (prune) PruneAssets();
+        if (Definition is null) ClearRecovery();
+        else Checkpoint();
+        return true;
+    }
+
+    private static bool Remember(List<Document?> stack, Document? document)
+    {
+        stack.Add(document);
+        if (stack.Count <= 40) return false;
+        stack.RemoveAt(0);
+        return true;
+    }
+
+    public void EnableRecovery(string directory)
+    {
+        string fullPath = Path.GetFullPath(directory);
+        lock (_recoveryGate)
+        {
+            if (_recoveryDirectory == fullPath) return;
+            ReleaseCheckpoint();
+            _recoveryDirectory = fullPath;
+        }
+    }
+
+    public bool RecoverLatest()
+    {
+        lock (_recoveryGate)
+        {
+            if (_disposed || _recoveryDirectory is not { } directory || !Directory.Exists(directory)) return false;
+            foreach (var file in new DirectoryInfo(directory).EnumerateFiles("draft-*.dint")
+                .OrderByDescending(file => file.LastWriteTimeUtc))
+            {
+                FileStream? lease = null;
+                try
+                {
+                    if (_checkpointLease?.Name == file.FullName + ".lock") continue;
+                    lease = OpenCheckpointLease(file.FullName);
+                    var publication = Package.Open(file.FullName);
+                    Load(publication.Definition, publication.Resources, null, []);
+                    _checkpointLease = lease;
+                    lease = null;
+                    return true;
+                }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException) { }
+                finally { lease?.Dispose(); }
+            }
+            return false;
+        }
+    }
+
+    public void ClearRecovery()
+    {
+        lock (_recoveryGate)
+        {
+            if (_checkpointLease is not { } lease) return;
+            string lockPath = lease.Name;
+            try
+            {
+                File.Delete(lockPath[..^".lock".Length]);
+                ReleaseCheckpoint();
+                File.Delete(lockPath);
+                RecoveryError = null;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { RecoveryError = error.Message; }
+        }
+    }
+
+    private void Checkpoint()
+    {
+        lock (_recoveryGate)
+        {
+            if (_disposed || _recoveryDirectory is not { } directory) return;
+            try
+            {
+                Directory.CreateDirectory(directory);
+                _checkpointLease ??= OpenCheckpointLease(Path.Combine(directory, $"draft-{Guid.NewGuid():N}.dint"));
+                Save(_checkpointLease.Name[..^".lock".Length], replace: true);
+                RecoveryError = null;
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                RecoveryError = error.Message;
+            }
+        }
+    }
+
+    // The package can be atomically replaced while its owner holds this separate, process-wide lease.
+    private static FileStream OpenCheckpointLease(string checkpoint) =>
+        new(checkpoint + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+    private void ReleaseCheckpoint()
+    {
+        _checkpointLease?.Dispose();
+        _checkpointLease = null;
+    }
+
+    public void Dispose()
+    {
+        lock (_recoveryGate)
+        {
+            _disposed = true;
+            ReleaseCheckpoint();
+        }
     }
 
     public AuthoringReply ApplyProviderReply(AuthoringReply reply, AuthoringTurn turn, bool initialHtmlImport, CancellationToken token = default)
@@ -160,7 +303,10 @@ public sealed class AuthoringDraft
 
         var known = new HashSet<string>(StringComparer.Ordinal);
         foreach (var block in Definition?.AllBlocks() ?? [])
-            if (Contract.TryWebLink(block.Url, out var address) && !IsExampleHost(address.IdnHost)) known.Add(address.AbsoluteUri);
+        {
+            RememberExisting(block.Url);
+            foreach (var span in block.Spans ?? []) RememberExisting(span.Url);
+        }
         foreach (var message in turn.History.Where(message => message.Role == "user")) ReadLinks(message.Content);
         ReadLinks(turn.Message);
         ReadLinks(Source?.Text);
@@ -194,6 +340,11 @@ public sealed class AuthoringDraft
             if (Contract.TryWebLink(url, out var address)) known.Add(address.AbsoluteUri);
         }
 
+        void RememberExisting(string? url)
+        {
+            if (Contract.TryWebLink(url, out var address) && !IsExampleHost(address.IdnHost)) known.Add(address.AbsoluteUri);
+        }
+
         void ReadLinks(string? text)
         {
             if (text is null) return;
@@ -215,6 +366,15 @@ public sealed class AuthoringDraft
                 removed = true;
                 return null;
             }
+            if (block.Spans is { } spans)
+                block = block with { Spans = spans.Select(span =>
+                {
+                    if (!(span.Page is { } target && excludedPages.Contains(target)) &&
+                        !(span.Url is { } destination && (!Contract.TryWebLink(destination, out var address) ||
+                            !known.Contains(address.AbsoluteUri)))) return span;
+                    removed = true;
+                    return span with { Url = null, Page = null };
+                }).ToArray() };
             if (block.Blocks is not { Length: > 0 } children) return block;
             var kept = new List<Block>();
             int selected = 0;
@@ -246,12 +406,14 @@ public sealed class AuthoringDraft
                 original.AllBlocks().Any(block => block.Resource is { } resource && !resources.ContainsKey(resource)))
                 throw new InvalidDataException(UiText.Get("AuthoringImportPreserved"));
         }
-        Definition = document;
+        Apply(document);
     }
 
     private static IEnumerable<(string? Page, string? Url)> LinkTargets(Document document) =>
-        document.AllBlocks().Where(block => block.Type == "link").Select(block =>
-            (block.Page, Contract.TryWebLink(block.Url, out var url) ? url.AbsoluteUri : null));
+        document.AllBlocks().SelectMany(block => (block.Spans ?? []).Select(span => (span.Page, span.Url))
+            .Concat(block.Type == "link" ? [(block.Page, block.Url)] : []))
+            .Where(target => target.Page is not null || target.Url is not null)
+            .Select(target => (target.Page, Contract.TryWebLink(target.Url, out var url) ? url.AbsoluteUri : null));
 
     public void Save(string path, bool replace = false) => Package.Pack(
         Definition ?? throw new InvalidOperationException("Todavía no hay un documento para guardar."),

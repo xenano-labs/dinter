@@ -39,11 +39,19 @@ public sealed partial class MainActivity
             bar.AddView(save, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(4) });
             _editorControls.Add(save);
         }
-        string[] options = hasDocument ? ["AuthoringOpen", "AuthoringContent", "AuthoringManifest"] : ["AuthoringOpen"];
-        var more = EditorMenu("⋮", "AuthoringMobileMore", options, index => index switch
+        string[] options = hasDocument
+            ? ["AuthoringOpen", "AuthoringContent", "AuthoringPreview", "AuthoringAssistant", "AuthoringManifest",
+                "PresentationUndo", "PresentationRedo", "PresentationRecover"]
+            : ["AuthoringOpen", "PresentationRecover", "PresentationRedo"];
+        var more = EditorMenu("⋮", "AuthoringMobileMore", options, index => options[index] switch
         {
-            1 => SelectEditorMode("content"),
-            2 => SelectEditorMode("manifest"),
+            "AuthoringContent" => SelectEditorMode("content"),
+            "AuthoringPreview" => SelectEditorMode("preview"),
+            "AuthoringAssistant" => SelectEditorMode("assistant"),
+            "AuthoringManifest" => SelectEditorMode("manifest"),
+            "PresentationUndo" => RestoreEditorAsync(redo: false),
+            "PresentationRedo" => RestoreEditorAsync(redo: true),
+            "PresentationRecover" => RecoverEditorAsync(),
             _ => OpenEditorFileAsync()
         });
         more.TextSize = 22;
@@ -82,8 +90,7 @@ public sealed partial class MainActivity
         if (block.Type != "text") return AuthoringEditorSession.BlockCaption(block);
         string kind = UiText.Get("AuthoringTextLabel").TrimStart('_');
         string firstLine = AuthoringEditorSession.BlockText(block).Trim().Split('\n', 2)[0].TrimEnd();
-        if (firstLine.Length > 60) firstLine = firstLine[..57] + "…";
-        return firstLine.Length == 0 ? kind : $"{kind} · {firstLine}";
+        return firstLine.Length == 0 ? kind : $"{kind} · {AuthoringEditorSession.ShortCaption(firstLine)}";
     }
 
     private Button EditorIcon(string text, string label, Action click, float size = 25)

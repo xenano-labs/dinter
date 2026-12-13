@@ -4,7 +4,7 @@
 
 ## Author in the Dinter editor
 
-1. Use **AI provider** to connect a provider or choose a model. On Android, select **AI** in the reader and the chat opens as a tab when the connection succeeds. In the desktop apps, open **AI editor** to start writing.
+1. Use **AI provider** to connect a provider or choose a model. On Android, select **AI** in the reader and the chat opens as a tab when the connection succeeds. In the desktop apps, open **Editor** to start writing.
 2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Add your source material, then select **Send**.
 3. Try the document in **Preview**. On Android, select **View result** in the chat and open **Content** from the **⋮** menu to edit the draft. Select **Save .dint** to validate and package it.
 
@@ -31,7 +31,7 @@ Attach the files you want to use and describe what the reader should be able to 
 
 > Create `Report.dint` from the attached files. Use the spreadsheet for a sortable table, a status filter and a total that recalculates for the visible rows. Summarise the PDF in a background view and include the cover image. Preserve the source values and units. Prepare the assets, build and validate the file, and return it ready to open in Dinter.
 
-If the assistant needs instructions for the format, share the [public specification](../Spec/FORMAT.en.md), the [v1 schema](../Spec/manifest.schema.json) or the [complete example](../Examples/ladera-en/manifest.json). The [dinter-documents skill](../.agents/skills/dinter-documents/SKILL.md) covers the entire authoring workflow, including styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions.
+Share the specification, v1 and v2 schema or an example when the assistant needs format instructions. The dinter-documents skill covers styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions. [Specification](../Spec/FORMAT.en.md) · [Schema](../Spec/manifest.schema.json) · [Examples](../Examples/README.md) · [Dinter documents skill](../.agents/skills/dinter-documents/SKILL.md)
 
 ### What `manifest.json` does
 
@@ -99,7 +99,7 @@ This output includes data, blocks, their relationships and the asset inventory. 
 
 ## Authoring for integrations
 
-If you automate authoring in software, use the [v1 schema](../Spec/manifest.schema.json) for the manifest and the [specification](../Spec/FORMAT.en.md) for packaging it with its assets. You can use your own packer. If you choose the Dinter CLI, install the .NET SDK and run these commands from the repository root. Choose a fresh output filename and validate the file after successful packaging.
+For automated authoring, the schema defines both manifest versions and the specification defines how to package the resources. To use the Dinter CLI, install the .NET SDK and run these commands from the repository root. Choose a fresh output filename and validate the file after packaging. [Schema](../Spec/manifest.schema.json) · [Specification](../Spec/FORMAT.en.md)
 
 ~~~sh
 dotnet run --project Tool -- pack ./manifest.json ./Report.dint

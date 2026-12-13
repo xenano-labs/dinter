@@ -1,0 +1,159 @@
+{
+  "format": "interactive-document",
+  "version": 2,
+  "title": "Manual de puesta en marcha",
+  "description": "Guía de aceptación de una estación de medida ficticia.",
+  "theme": {
+    "page": {
+      "background": "#F2F6F4",
+      "padding": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "text": {
+      "foreground": "#19372E"
+    },
+    "group": {
+      "background": "#FFFFFF",
+      "padding": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "borderColor": "#C7DED4",
+      "borderWidth": 1,
+      "radius": 12
+    }
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": "Puesta en marcha",
+      "blocks": [
+        {
+          "type": "text",
+          "title": "Antes de encender",
+          "text": "Reúne la hoja de inventario y reserva 15 minutos. Si falla una comprobación, abre el diagnóstico.",
+          "spans": [
+            {
+              "text": "Reúne la hoja de inventario",
+              "bold": true
+            },
+            {
+              "text": " y reserva 15 minutos. Si falla una comprobación, abre el "
+            },
+            {
+              "text": "diagnóstico",
+              "page": "diagnostico"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 260,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "section",
+              "title": "1 · Comprueba el montaje",
+              "default": 1,
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Confirma que el identificador de la carcasa coincide con el de la hoja de inventario."
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "2 · Comprueba la lectura",
+              "default": 1,
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Enciende la estación. Espera al primer valor y confirma que la unidad es °C."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "input",
+          "id": "montaje-verificado",
+          "title": "Montaje comprobado",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "link",
+          "title": "Ver diagnóstico",
+          "page": "diagnostico"
+        }
+      ]
+    },
+    {
+      "id": "diagnostico",
+      "title": "Diagnóstico",
+      "blocks": [
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "title": "Pantalla vacía",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Comprueba la conexión y repite el arranque. Si la pantalla sigue vacía, anota el identificador y escala la incidencia."
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "title": "Lectura inesperada",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Comprueba la unidad.\n\nAnota la primera lectura válida y conserva la anterior para comparar.",
+                  "spans": [
+                    {
+                      "text": "Comprueba la unidad.",
+                      "bold": true
+                    },
+                    {
+                      "text": "\n\nAnota la "
+                    },
+                    {
+                      "text": "primera lectura válida",
+                      "highlight": true
+                    },
+                    {
+                      "text": " y conserva la anterior para comparar."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Volver a la lista de comprobación",
+          "page": "inicio"
+        }
+      ]
+    }
+  ]
+}

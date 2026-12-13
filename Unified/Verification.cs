@@ -14,6 +14,8 @@ using Documentos.Viewer;
 using Documentos;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
+using Hyperlink = System.Windows.Documents.Hyperlink;
+using Run = System.Windows.Documents.Run;
 
 namespace Dinter.Unified;
 
@@ -36,9 +38,11 @@ internal static class Verification
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);
 
-    internal static async Task<int> RunAsync(string interactive, string html, string folder, string? audioExample)
+    internal static async Task<int> RunAsync(string interactive, string html, string folder, string? audioExample,
+        string? exampleDirectory)
     {
         Directory.CreateDirectory(folder);
+        Environment.SetEnvironmentVariable("DINTER_DRAFT_DIRECTORY", Path.Combine(folder, "recovery"));
         string log = Path.Combine(folder, "resultado.txt");
         try
         {
@@ -113,6 +117,7 @@ internal static class Verification
             Require(before.SequenceEqual(new[] { Hash(interactive), Hash(html) }), "Archivos en solo lectura");
             await VerifyAuthoringAsync(interactive, html, folder);
             await VerifyResponsiveTableAsync(folder);
+            int examplesOpened = exampleDirectory is null ? 0 : VerifyPresentation(exampleDirectory, folder);
 
             if (audioExample is not null)
             {
@@ -135,6 +140,7 @@ internal static class Verification
             Require(Hash(installed) == Hash(executable) && Setup.OpenCommand(installed) == $"\"{installed}\" \"%1\"",
                 "Copia exacta y comando de apertura con rutas entrecomilladas");
             Require(Setup.IsSetup("Dinter-Windows-x64-Setup.exe") &&
+                Setup.IsSetup($"Dinter-Windows-x64-Setup-{DinterProduct.Version}.exe") &&
                 Setup.IsSetup("Dinter-Windows-x64-Setup (1).exe") &&
                 Setup.IsSetup("Instalar-Dinter-2.0 (1).exe") && !Setup.IsSetup(installed) &&
                 Setup.ShouldSetClassDefault(Setup.BetaId) && !Setup.ShouldSetClassDefault("Otro.Visor"),
@@ -159,7 +165,8 @@ internal static class Verification
                 "Confirmación de la instalación");
 
             File.WriteAllText(log, "OK · lector sin IA, cambio de proveedor con una consulta en curso, adjuntos PDF y Word, " +
-                "autoría, revisión y guardado, apertura y arrastre de HTML, gestión de pestañas e instalación. " + registry);
+                "autoría, revisión y guardado, apertura y arrastre de HTML, gestión de pestañas e instalación. " +
+                $"Ejemplos abiertos en el visor: {examplesOpened}. " + registry);
             return 0;
         }
         catch (Exception error)
@@ -167,6 +174,59 @@ internal static class Verification
             File.WriteAllText(log, error.ToString());
             return 1;
         }
+    }
+
+    private static int VerifyPresentation(string examples, string folder)
+    {
+        string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
+        using var reader = new DocumentView();
+        foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        string report = paths.Single(path => Path.GetFileName(path) == "Informe-Energia.dint");
+        Require(reader.TryOpen(report), "Apertura del informe v2");
+        Capture(reader.Surface, folder, "presentacion-informe", 1180, 900);
+        Capture(reader.Surface, folder, "presentacion-informe-estrecho", 620, 1000);
+        Require(Nodes(reader.ContentHost).OfType<TextBlock>().Any(label => label.Text == "Centro · -17 MWh") &&
+            Nodes(reader.ContentHost).OfType<TextBlock>().Any(label => label.Text == "Sur · 0 MWh") &&
+            Nodes(reader.ContentHost).OfType<TextBlock>().Any(label => label.Text == "Este · —") &&
+            Nodes(reader.ContentHost).OfType<TextBlock>().Any(label => label.Text == UiText.Get("PresentationEmptyChart")),
+            "El lector dibuja valores negativos, cero, ausentes y gráficos vacíos");
+        var link = Nodes(reader.ContentHost).OfType<TextBlock>()
+            .SelectMany(text => text.Inlines.OfType<Hyperlink>()).Single();
+        link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent, link));
+        Require(Nodes(reader.ContentHost).OfType<TextBlock>().Any(label => label.Text == "Método de lectura"),
+            "El enlace dentro del texto abre la página de destino");
+
+        string manual = paths.Single(path => Path.GetFileName(path) == "Manual-Puesta-en-Marcha.dint");
+        using var editor = new AuthoringView(manual, new AuthoringConnection());
+        var tree = (TreeViewItem)editor.Structure.Items[0];
+        var page = (TreeViewItem)tree.Items[0];
+        page.IsExpanded = true;
+        var prose = (TreeViewItem)page.Items[0];
+        prose.IsSelected = true;
+        editor.ItemText.Select(0, 5);
+        var italic = editor.RichTextActions.Children.OfType<Button>()
+            .Single(button => Equals(button.Content, UiText.Get("PresentationItalic")));
+        italic.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, italic));
+        editor.UndoDraft.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.UndoDraft));
+        editor.RedoDraft.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.RedoDraft));
+        string saved = Path.Combine(folder, "manual-v2-editado.dint");
+        editor.SaveTo(saved, replace: File.Exists(saved));
+        Require(Package.Open(saved).Definition.Pages[0].Blocks[0].Spans![0] is { Italic: true, Bold: true },
+            "El editor aplica formato a una selección, deshace, rehace y guarda");
+        Capture(editor, folder, "presentacion-editor");
+        editor.Modes.SelectedItem = editor.PreviewMode;
+        Require(editor.PreviewHost.Content is DocumentView preview && Nodes(preview.ContentHost).OfType<TextBlock>()
+            .SelectMany(text => text.Inlines.OfType<Run>()).Any(run => run.FontStyle == FontStyles.Italic),
+            "La vista previa utiliza el visor y muestra el formato guardado");
+        Capture(editor, folder, "presentacion-vista-previa");
+        var importedHeading = new Document(Contract.Format, 1, "Test",
+            [new("heading", "Page", [new("text", Title: "Heading", Text: "Heading")])]);
+        var richHeading = AuthoringPresentation.Format(importedHeading, "heading", 0, 0, 7, "italic");
+        reader.ShowAuthoringPreview(DocumentPresentation.Upgrade(richHeading), new Dictionary<string, byte[]>());
+        var heading = Nodes(reader.ContentHost).OfType<TextBlock>().Single(label => label.Text == "Heading");
+        Require(heading.Inlines.OfType<Run>().Single().FontStyle == FontStyles.Italic,
+            "El encabezado migrado aparece una sola vez y conserva el formato del fragmento");
+        return paths.Length;
     }
 
     private static async Task VerifyResponsiveTableAsync(string folder)
@@ -287,12 +347,14 @@ internal static class Verification
         catch (HttpRequestException) { }
         Require(connection.Provider is null && workspace.ProviderButton.IsEnabled,
             "Una conexión fallida conserva el lector");
-        await connection.ConnectAsync(choice, provider, CancellationToken.None);
         var source = workspace.ActiveView;
         source.EditButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, source.EditButton));
         Require(tabs.Items.Count == 2 && tabs.SelectedContent is AuthoringView &&
-            ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "Editor con IA abre una pestaña en la misma ventana");
+            ReferenceEquals(((TabItem)tabs.Items[0]).Content, source), "El editor abre una pestaña sin proveedor");
         var editor = (AuthoringView)tabs.SelectedContent;
+        Require(settingsOpened == 1 && editor.SaveDraft.IsEnabled && !editor.Send.IsEnabled,
+            "El acceso directo conserva la edición y limita solo el envío al proveedor");
+        await connection.ConnectAsync(choice, provider, CancellationToken.None);
         string image = Path.Combine(folder, "muestra-solar.png");
         File.WriteAllBytes(image, Package.Open(sample).Resources.First(
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);

@@ -64,6 +64,17 @@ Un bloque de tipo audio contiene un título, una transcripción en text y una ru
 
 Cada filtro liga `field` a un `selector`. Varios filtros se combinan con Y. Un selector con valor `null` desactiva su filtro. Las comparaciones de texto del filtro se hacen sobre el valor exacto. Los indicadores calculan sobre todas las filas que coinciden, aunque la tabla esté paginada. Se omiten los valores numéricos ausentes. Si no queda ningún valor, el indicador muestra un guion. El detalle muestra los campos listados en `details`, o todos los campos si se omite. La selección de filas para comparar se conserva al cambiar los filtros. La búsqueda incluye texto y datos de todas las páginas e ignora mayúsculas y tildes.
 
+### Presentación nativa v2
+
+El manifiesto mantiene `format: "interactive-document"` y usa `version: 2`. Sigue usando la revisión existente del contenedor y las mismas reglas de recursos. Dinter 2.2 abre directamente los documentos v1 y los `.dinter` heredados. Una edición de v1 conserva esa versión hasta que se aplica una función exclusiva de v2.
+
+- `theme.page`, `theme.text` y `theme.group` son estilos predeterminados para las páginas, los bloques de texto y los grupos. El estilo local tiene prioridad propiedad a propiedad. Con `style.layout` se fija el máximo de columnas, el ancho mínimo, la separación y el orden. Las columnas se ajustan al espacio disponible.
+- Un bloque de texto puede estar vacío. Cuando contiene `spans`, concatenar sus fragmentos no vacíos debe reproducir exactamente `text`, incluidos los saltos de línea. Cada fragmento admite negrita, cursiva, código y resaltado, además de un destino opcional. `page` apunta a una página existente y `url` usa HTTP o HTTPS absoluto sin credenciales.
+- Un bloque `chart` exige título, un `dataset` existente y un objeto `chart`. `category` debe identificar un campo `text` y `value` un campo `number`. La etiqueta del valor incluye la `unit` que tenga el campo. Los campos `boolean` siguen disponibles en tablas y filtros. Una medida ausente o nula se muestra como un guion largo y una categoría ausente usa el número de fila.
+- El gráfico de barras usa una escala común que incluye el cero y dispone los valores negativos a su izquierda. `limit` admite de 1 a 60 filas y vale 12 por defecto. El visor indica cuántas quedan fuera. `positiveColor` y `negativeColor` admiten `#RRGGBB`. El gráfico respeta el orden del conjunto de datos y muestra un estado vacío. Los filtros de tabla actúan sobre la tabla y los indicadores asociados.
+
+`dinter exportar-v1 origen.dint compatible.dint` escribe un archivo nuevo si la conversión conserva todo el contenido. Si hay un tema, un gráfico, un enlace dentro del texto o un bloque de texto vacío, el comando identifica los elementos incompatibles y rechaza la exportación.
+
 ### Publicación
 
 Las páginas y bloques admiten un objeto opcional `style` con valores nativos. Los colores usan `#RRGGBB`; las medidas usan píxeles lógicos y los márgenes y rellenos se declaran como cuatro valores en orden superior, derecho, inferior e izquierdo. `hideTitle` permite que una página use como título visible una cabecera que forma parte de sus bloques.

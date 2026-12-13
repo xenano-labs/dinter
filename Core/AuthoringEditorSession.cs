@@ -1,6 +1,6 @@
 namespace Documentos;
 
-public sealed class AuthoringEditorSession
+public sealed class AuthoringEditorSession : IDisposable
 {
     private AuthoringDraft _draft = new();
     private readonly bool _startEmpty;
@@ -10,10 +10,12 @@ public sealed class AuthoringEditorSession
     private int _providerMessages;
     private bool _initialImport;
     private bool _includeDraft;
+    private string? _recoveryDirectory;
 
-    public AuthoringEditorSession(bool startEmpty = false)
+    public AuthoringEditorSession(bool startEmpty = false, string? recoveryDirectory = null)
     {
         _startEmpty = startEmpty;
+        _recoveryDirectory = recoveryDirectory;
         NewDocument();
     }
 
@@ -23,11 +25,22 @@ public sealed class AuthoringEditorSession
     public IReadOnlyList<AuthoringMessage> History => _history;
     public bool IsDirty { get; private set; }
     public bool HasHtmlSource => _draft.Source is not null;
+    public bool CanUndo => _draft.CanUndo;
+    public bool CanRedo => _draft.CanRedo;
+    public string? RecoveryError => _draft.RecoveryError;
+
+    public void SetRecoveryDirectory(string directory)
+    {
+        _recoveryDirectory = directory;
+        _draft.EnableRecovery(directory);
+    }
 
     public void NewDocument()
     {
         string title = UiText.Get("AuthoringNewDocument");
+        _draft.Dispose();
         _draft = new AuthoringDraft();
+        if (_recoveryDirectory is { } directory) _draft.EnableRecovery(directory);
         if (!_startEmpty)
             _draft.Load(new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]),
                 new Dictionary<string, byte[]>(), null, []);
@@ -55,6 +68,31 @@ public sealed class AuthoringEditorSession
 
     public void Apply(string manifest) => Apply(AuthoringDraft.ParseManifest(manifest));
 
+    public void Edit(Func<Document, Document> update) => Apply(update(Document));
+
+    public bool Undo() => Restore(_draft.Undo);
+    public bool Redo() => Restore(_draft.Redo);
+
+    public bool RecoverLatest()
+    {
+        if (!_draft.RecoverLatest()) return false;
+        ResetConversation();
+        _initialImport = false;
+        _includeDraft = IsDirty = true;
+        return true;
+    }
+
+    private bool Restore(Func<bool> restore)
+    {
+        if (!restore()) return false;
+        _includeDraft = IsDirty = true;
+        return true;
+    }
+
+    public void Dispose() => _draft.Dispose();
+
+    public void ClearRecovery() => _draft.ClearRecovery();
+
     public string AddPage()
     {
         string id = "page-" + Guid.NewGuid().ToString("N");
@@ -75,7 +113,7 @@ public sealed class AuthoringEditorSession
         var blocks = ChangeBlock(page.Blocks, blockIndex, block =>
         {
             dataset = block.Dataset;
-            if (block.Type == "text" && text != BlockText(block)) block = block with { Text = text, Spans = null };
+            if (block.Type == "text") block = RichTextEditing.Replace(block, text);
             if (target is not null)
                 block = pages.Any(item => item.Id == target)
                     ? block with { Page = target, Url = null }
@@ -84,6 +122,9 @@ public sealed class AuthoringEditorSession
         });
         pages[index] = page with { Title = pageTitle, Blocks = blocks };
         var revised = Document with { Title = title, Pages = pages };
+        if (revised.Version == Contract.Version && revised.AllBlocks().Any(block =>
+            block.Type == "text" && string.IsNullOrWhiteSpace(block.Text)))
+            revised = DocumentPresentation.Upgrade(revised);
         Apply(cells is not null && dataset is not null ? AuthoringTable.Edit(revised, dataset, row, cells) : revised);
     }
 
@@ -92,8 +133,14 @@ public sealed class AuthoringEditorSession
     public static string BlockCaption(Block block)
     {
         string title = block.Title ?? block.Text?.Split('\n', 2)[0] ?? block.Type;
-        if (title.Length > 60) title = title[..57] + "…";
+        title = ShortCaption(title);
         return block.Type == "table" ? UiText.Format("AuthoringTableCaption", title) : title;
+    }
+
+    public static string ShortCaption(string text)
+    {
+        var elements = new System.Globalization.StringInfo(text);
+        return elements.LengthInTextElements > 60 ? elements.SubstringByTextElements(0, 57) + "…" : text;
     }
 
     public void ResetTableWidth(string id, int index)
@@ -158,7 +205,11 @@ public sealed class AuthoringEditorSession
     public void Detach(AuthoringAttachment attachment) => _draft.Detach(attachment);
 
     public void Save(string path, bool replace = false) => _draft.Save(path, replace);
-    public void MarkSaved() => IsDirty = false;
+    public void MarkSaved()
+    {
+        _draft.ClearRecovery();
+        IsDirty = false;
+    }
     public PublishedDocument Preview() => new(Document, _draft.AssetsFor(Document),
         System.Text.Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(Document)));
 
@@ -224,8 +275,7 @@ public sealed class AuthoringEditorSession
     private static Page NewPage(string id, string title) =>
         new(id, title, [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
 
-    public static string BlockText(Block block) =>
-        block.Text ?? string.Concat(block.Spans?.Select(span => span.Text) ?? []);
+    public static string BlockText(Block block) => RichTextEditing.Text(block);
 }
 
 public static class AuthoringFile

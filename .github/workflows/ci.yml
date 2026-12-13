@@ -5,11 +5,6 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      apple_silicon_release:
-        description: Published release tag to verify on Apple Silicon
-        required: false
-        type: string
   workflow_call:
     secrets:
       DINTER_ANDROID_KEYSTORE_BASE64:
@@ -30,7 +25,6 @@ permissions:
 
 jobs:
   format:
-    if: inputs.apple_silicon_release == ''
     name: Format and compatibility
     runs-on: ubuntu-latest
     steps:
@@ -41,29 +35,28 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet run --project Tests/FormatChecks -c Release
-      - run: dotnet run --project Tool -c Release -- pack Examples/ladera/manifest.json "${{ runner.temp }}/ladera.dint"
-      - run: dotnet run --project Tests/FormatChecks -c Release -- "${{ runner.temp }}/ladera.dint"
 
   examples:
-    if: inputs.apple_silicon_release == ''
-    name: Bilingual release examples
+    name: Reproduce and validate examples
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - run: |
-          mkdir -p output/examples
-          cp Examples/ladera/Ladera-Solar.dint output/examples/Ladera-Solar.es.dint
-          cp Examples/ladera-en/Ladera-Solar.en.dint output/examples/Ladera-Solar.en.dint
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - run: python scripts/build-examples.py --output output/examples
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: bilingual-examples
+          name: release-examples
           path: output/examples/*.dint
           if-no-files-found: error
 
   windows:
-    if: inputs.apple_silicon_release == ''
     name: Windows x64 # Required status check on main.
     runs-on: windows-latest
     steps:
@@ -86,7 +79,7 @@ jobs:
         with:
           name: windows-x64
           path: |
-            output/windows/Dinter-Windows-x64-Setup.exe
+            output/windows/Dinter-Windows-x64-Setup-*.exe
             output/windows/Dinter-Windows-x64-portable.zip
           if-no-files-found: error
       - if: always()
@@ -97,7 +90,6 @@ jobs:
           if-no-files-found: ignore
 
   desktop:
-    if: inputs.apple_silicon_release == ''
     name: Desktop ${{ matrix.runtime }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -112,14 +104,6 @@ jobs:
             runner: ubuntu-24.04-arm
             target: arm64
             file: Dinter-Linux-arm64.deb
-          - runtime: osx-arm64
-            runner: ubuntu-24.04
-            target: mac
-            file: Dinter-macOS-Apple-Silicon.zip
-          - runtime: osx-x64
-            runner: macos-26-intel
-            target: mac
-            file: Dinter-macOS-Intel.zip
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -130,12 +114,9 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
-      - if: matrix.target == 'mac'
-        run: python -m pip install Pillow==11.3.0
       - run: dotnet publish Desktop/Desktop.csproj -c Release -r "${{ matrix.runtime }}" --self-contained -o output/publish
       - run: python Desktop/package.py "${{ matrix.target }}" output/publish "output/${{ matrix.file }}"
       - name: Install and verify the Linux editor
-        if: matrix.target != 'mac'
         env:
           DINTER_PACKAGE: ${{ matrix.file }}
         run: |
@@ -143,55 +124,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb xauth "./output/$DINTER_PACKAGE"
           xvfb-run -a /usr/bin/dinter --verify-editor "$RUNNER_TEMP/Dinter-editor-verification.dint"
           test -s "$RUNNER_TEMP/Dinter-editor-verification.dint"
-      - name: Unpack and verify the macOS editor
-        if: runner.os == 'macOS'
-        env:
-          DINTER_PACKAGE: ${{ matrix.file }}
-        run: |
-          ditto -x -k "output/$DINTER_PACKAGE" "$RUNNER_TEMP/dinter"
-          "$RUNNER_TEMP/dinter/Dinter.app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/Dinter-editor-verification.dint"
-          test -s "$RUNNER_TEMP/Dinter-editor-verification.dint"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: desktop-${{ matrix.runtime }}
           path: output/${{ matrix.file }}
           if-no-files-found: error
 
-  apple-silicon:
-    name: Verify the Apple Silicon installer
-    needs: desktop
-    if: always() && !cancelled() && (needs.desktop.result == 'success' || inputs.apple_silicon_release != '')
-    runs-on: xcode-27
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: inputs.apple_silicon_release == ''
-        with:
-          name: desktop-osx-arm64
-      - name: Download the published Apple Silicon package
-        if: inputs.apple_silicon_release != ''
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DINTER_RELEASE: ${{ inputs.apple_silicon_release }}
-        run: |
-          [[ "$DINTER_RELEASE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,80}$ ]]
-          asset=Dinter-macOS-Apple-Silicon.zip
-          release="$(gh release view "$DINTER_RELEASE" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
-          digest="$(jq -er --arg asset "$asset" 'select(.isDraft == false) | .assets[] | select(.name == $asset) | .digest' <<< "$release")"
-          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          curl --fail --location --silent --show-error --output "$asset" \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/$DINTER_RELEASE/$asset"
-          printf 'Release %s · %s\n' "$DINTER_RELEASE" "$digest"
-          printf '%s  %s\n' "${digest#sha256:}" "$asset" | shasum -a 256 -c -
-      - name: Unpack and verify the macOS editor
-        run: |
-          test "$(uname -m)" = arm64
-          ditto -x -k Dinter-macOS-Apple-Silicon.zip "$RUNNER_TEMP/dinter"
-          "$RUNNER_TEMP/dinter/Dinter.app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/Dinter-editor-verification.dint"
-          test -s "$RUNNER_TEMP/Dinter-editor-verification.dint"
-
   android:
-    if: inputs.apple_silicon_release == ''
     name: Android compile # Required status check on main.
     runs-on: ubuntu-latest
     steps:
@@ -205,8 +144,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - working-directory: Android
-        run: dotnet workload restore
+      - name: Restore the Android workload
+        working-directory: Android
+        # NuGet.org registration requests for Android runtime packs timed out on Actions.
+        run: dotnet workload restore --source https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-public/nuget/v3/index.json --verbosity detailed
       - working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
       - name: Build and verify the Android test APK
@@ -240,10 +181,6 @@ jobs:
           DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
         shell: bash
         run: |
-          if [[ -z "$DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64" && -z "$DINTER_ANDROID_PREVIEW_STORE_PASSWORD" ]]; then
-            echo 'Android Preview signing is not configured. This run will not publish a Preview APK.'
-            exit 0
-          fi
           : "${DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:?Missing Android Preview signing keystore}"
           : "${DINTER_ANDROID_PREVIEW_STORE_PASSWORD:?Missing Android Preview keystore password}"
           key="$(mktemp --suffix=.p12 "$RUNNER_TEMP/dinter-preview.XXXXXX")"
@@ -259,6 +196,10 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           fingerprints="$("$signer" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}' | sort -u)"
           [[ "$fingerprints" == "$(tr -d '\r\n' < preview-cert.sha256)" ]]
+          version="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
+          build="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterBuildNumber"))')"
+          badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
+          grep -F "package: name='app.dinter.preview' versionCode='$build' versionName='$version'" <<< "$badging"
           mkdir -p ../output/android-preview-signed
           cp -- "$apk" ../output/android-preview-signed/Dinter-Android-preview.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"
@@ -300,6 +241,8 @@ jobs:
           [[ ${#files[@]} -eq 1 ]]
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$signer" verify "${files[0]}"
+          badging="$("$(dirname "$signer")/aapt" dump badging "${files[0]}")"
+          grep -F "package: name='app.dinter.reader.beta'" <<< "$badging"
           mkdir -p ../output/android
           cp -- "${files[0]}" ../output/android/Dinter-Android-beta.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"

@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [string]$Output = (Join-Path $PSScriptRoot '../artifacts/release/windows'),
+    [string]$ExampleDirectory = (Join-Path $PSScriptRoot '../Examples'),
     [switch]$Verify
 )
 
@@ -27,13 +28,15 @@ try {
     $binaryVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($application).ProductVersion.Split('+')[0]
     if ($binaryVersion -ne $version) { throw "Expected Dinter $version, assembled $binaryVersion." }
     if ($Verify) {
+        $examples = (Resolve-Path -LiteralPath $ExampleDirectory).Path
         $reports = Join-Path $destination 'verification'
         $null = New-Item -ItemType Directory -Force -Path $reports
         $test = [Diagnostics.ProcessStartInfo]::new($application)
         $test.UseShellExecute = $false
         $test.CreateNoWindow = $true
         foreach ($arg in @('--verify', (Join-Path $root 'Examples/ladera/Ladera-Solar.dint'),
-            (Join-Path $root 'Examples/authoring/guia.html'), $reports)) {
+            (Join-Path $root 'Examples/authoring/guia.html'), $reports,
+            '-', $examples)) {
             $test.ArgumentList.Add($arg)
         }
         $test.Environment['DOTNET_BUNDLE_EXTRACT_BASE_DIR'] = Join-Path $stage.FullName 'bundle'
@@ -47,9 +50,25 @@ try {
         } finally { $process.Dispose() }
     }
 
-    $installer = Join-Path $stage.FullName 'Dinter-Windows-x64-Setup.exe'
+    $installerName = "Dinter-Windows-x64-Setup-$version.exe"
+    $installer = Join-Path $stage.FullName $installerName
     $portable = Join-Path $stage.FullName 'Dinter-Windows-x64-portable.zip'
     Copy-Item -LiteralPath $application -Destination $installer
+    if ($Verify) {
+        $check = [Diagnostics.ProcessStartInfo]::new($installer)
+        $check.UseShellExecute = $false
+        $check.CreateNoWindow = $true
+        $check.ArgumentList.Add('--verify-installer-name')
+        $check.Environment['DOTNET_BUNDLE_EXTRACT_BASE_DIR'] = Join-Path $stage.FullName 'bundle'
+        $process = [Diagnostics.Process]::Start($check)
+        try {
+            if (!$process.WaitForExit(30000)) {
+                $process.Kill()
+                throw 'Installer name verification timed out.'
+            }
+            if ($process.ExitCode -ne 0) { throw "Dinter did not recognize $installerName as an installer." }
+        } finally { $process.Dispose() }
+    }
     Compress-Archive -LiteralPath $application -DestinationPath $portable
     $appHash = (Get-FileHash -LiteralPath $application -Algorithm SHA256).Hash
     $archive = [IO.Compression.ZipFile]::OpenRead($portable)
@@ -69,7 +88,7 @@ try {
         "$hash  $([IO.Path]::GetFileName($asset))"
     }
     $sums | Set-Content -LiteralPath (Join-Path $destination 'SHA256SUMS.windows.txt') -Encoding utf8
-    Get-Item -LiteralPath (Join-Path $destination 'Dinter-Windows-x64-Setup.exe'),
+    Get-Item -LiteralPath (Join-Path $destination $installerName),
         (Join-Path $destination 'Dinter-Windows-x64-portable.zip')
 } finally {
     $checked = (Resolve-Path -LiteralPath $stage.FullName).Path

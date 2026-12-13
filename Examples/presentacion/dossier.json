@@ -1,0 +1,225 @@
+{
+  "format": "interactive-document",
+  "version": 2,
+  "title": "Dossier de proyectos Ribera",
+  "description": "Comparativa ficticia de tres pilotos de restauración fluvial.",
+  "theme": {
+    "page": {
+      "background": "#F6F4EE",
+      "padding": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "text": {
+      "foreground": "#322D24"
+    },
+    "group": {
+      "background": "#FFFFFF",
+      "padding": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "borderColor": "#DAD2BB",
+      "borderWidth": 1,
+      "radius": 10
+    }
+  },
+  "pages": [
+    {
+      "id": "resumen",
+      "title": "Decisión del comité",
+      "blocks": [
+        {
+          "type": "text",
+          "title": "Tres pilotos de restauración",
+          "text": "Decide qué tramo estudiar primero. Consulta la cartera y compara el coste estimado con la superficie prevista.",
+          "spans": [
+            {
+              "text": "Decide qué tramo estudiar primero.",
+              "bold": true
+            },
+            {
+              "text": " Consulta la "
+            },
+            {
+              "text": "cartera",
+              "page": "cartera"
+            },
+            {
+              "text": " y compara el coste estimado con la superficie prevista."
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 270,
+              "gap": 14
+            }
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "title": "Valle",
+              "text": "Acceso por un camino existente. El presupuesto incluye recuperación de la ribera y seguimiento."
+            },
+            {
+              "type": "text",
+              "title": "Molino",
+              "text": "Proyecto pequeño junto al núcleo urbano. La condición previa es completar el permiso de acceso."
+            },
+            {
+              "type": "text",
+              "title": "Prado",
+              "text": "Mayor superficie del dossier. La cartografía preliminar incluye zona de inundación periódica."
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Abrir la cartera",
+          "page": "cartera"
+        }
+      ]
+    },
+    {
+      "id": "cartera",
+      "title": "Cartera y costes",
+      "blocks": [
+        {
+          "type": "selector",
+          "id": "estado",
+          "title": "Estado del piloto",
+          "options": [
+            {
+              "label": "Todos",
+              "value": null
+            },
+            {
+              "label": "Listo",
+              "value": true
+            },
+            {
+              "label": "En estudio",
+              "value": false
+            }
+          ]
+        },
+        {
+          "type": "metric",
+          "title": "Superficie de los pilotos visibles",
+          "table": "pilotos-tabla",
+          "operation": "sum",
+          "field": "superficie"
+        },
+        {
+          "type": "table",
+          "id": "pilotos-tabla",
+          "title": "Registros",
+          "dataset": "pilotos",
+          "columns": [
+            "tramo",
+            "coste",
+            "superficie"
+          ],
+          "details": [
+            "listo",
+            "nota"
+          ],
+          "filters": [
+            {
+              "selector": "estado",
+              "field": "listo"
+            }
+          ],
+          "sort": true,
+          "search": true,
+          "compare": true
+        },
+        {
+          "type": "chart",
+          "title": "Coste estimado de toda la cartera",
+          "dataset": "pilotos",
+          "chart": {
+            "category": "tramo",
+            "value": "coste",
+            "positiveColor": "#5D562D"
+          }
+        },
+        {
+          "type": "text",
+          "title": "Criterio",
+          "text": "El gráfico muestra toda la cartera. El filtro afecta a la tabla y a su indicador de superficie."
+        },
+        {
+          "type": "link",
+          "title": "Volver al resumen",
+          "page": "resumen"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "pilotos": {
+      "fields": [
+        {
+          "id": "tramo",
+          "label": "Tramo",
+          "type": "text"
+        },
+        {
+          "id": "coste",
+          "label": "Coste estimado",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "superficie",
+          "label": "Superficie prevista",
+          "type": "number",
+          "unit": "ha"
+        },
+        {
+          "id": "listo",
+          "label": "Listo",
+          "type": "boolean"
+        },
+        {
+          "id": "nota",
+          "label": "Condición previa",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "tramo": "Valle",
+          "coste": 8400,
+          "superficie": 1.6,
+          "listo": true,
+          "nota": "Confirmar el calendario de seguimiento."
+        },
+        {
+          "tramo": "Molino",
+          "coste": 4200,
+          "superficie": 0.6,
+          "listo": false,
+          "nota": "Completar el permiso de acceso."
+        },
+        {
+          "tramo": "Prado",
+          "coste": 11600,
+          "superficie": 2.4,
+          "listo": true,
+          "nota": "Señalizar la cota de inundación."
+        }
+      ]
+    }
+  }
+}

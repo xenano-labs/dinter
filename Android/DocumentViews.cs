@@ -43,6 +43,7 @@ public sealed partial class MainActivity
 
     private View Render(Block block)
     {
+        block = block with { Style = DocumentPresentation.BlockStyle(_publication!.Definition, block) };
         View view = block.Type switch
         {
             "text" => TextContent(block),
@@ -55,6 +56,7 @@ public sealed partial class MainActivity
             "selector" => Selector(block),
             "input" => Input(block),
             "metric" => Metric(block),
+            "chart" => ChartView(block),
             "table" => Table(block),
             "tabs" => Tabs(block),
             "progress" => Progress(block),
@@ -104,11 +106,12 @@ public sealed partial class MainActivity
     private LinearLayout TextContent(Block block)
     {
         LinearLayout content = Column();
-        if (block.Title is { } title) content.AddView(Label(title, 20, true));
+        bool heading = RichTextEditing.IsTitleText(block);
+        if (!heading && block.Title is { } title) content.AddView(Label(title, 20, true));
         if (block.Spans is { Length: > 0 } spans)
         {
             var value = new SpannableStringBuilder();
-            foreach (TextSpan span in spans)
+            foreach (TextSpan span in RichTextEditing.RenderSpans(block))
             {
                 int start = value.Length();
                 value.Append(span.Text);
@@ -120,13 +123,56 @@ public sealed partial class MainActivity
                         start, end, SpanTypes.ExclusiveExclusive);
                 if (span.Highlight == true) value.SetSpan(new BackgroundColorSpan(Color("#F4DD93")), start, end, SpanTypes.ExclusiveExclusive);
                 if (span.Code == true) value.SetSpan(new TypefaceSpan("monospace"), start, end, SpanTypes.ExclusiveExclusive);
+                if (span.Page is not null || span.Url is not null)
+                    value.SetSpan(new TextLink(() => Follow(new("link", Page: span.Page, Url: span.Url))),
+                        start, end, SpanTypes.ExclusiveExclusive);
             }
-            TextView label = Label("", style: block.Style);
+            TextView label = Label("", heading ? 20 : 16, heading, style: block.Style);
             label.SetText(value, TextView.BufferType.Spannable);
+            if (spans.Any(span => span.Page is not null || span.Url is not null))
+                label.MovementMethod = global::Android.Text.Method.LinkMovementMethod.Instance;
             content.AddView(label);
         }
-        else if (block.Text is { } text) content.AddView(Label(text, style: block.Style));
+        else if (block.Text is { } text) content.AddView(Label(text, heading ? 20 : 16, heading, style: block.Style));
         return content;
+    }
+
+    private sealed class TextLink(Action follow) : ClickableSpan
+    {
+        public override void OnClick(View widget) => follow();
+    }
+
+    private LinearLayout ChartView(Block block)
+    {
+        var chart = DocumentPresentation.Chart(_publication!.Definition, block);
+        var panel = Column();
+        panel.AddView(Label(block.Title!, 19, true));
+        if (chart.Points.Count == 0) panel.AddView(Label(UiText.Get("PresentationEmptyChart"), 14));
+        foreach (var point in chart.Points)
+        {
+            panel.AddView(Label($"{point.Label} · {point.Value}", 14));
+            var track = new ChartTrack(this, chart.Zero, point, Color(Soft), Color(Ink),
+                Color(point.Sign < 0 ? chart.NegativeColor : chart.PositiveColor));
+            panel.AddView(track, new LinearLayout.LayoutParams(-1, Dp(14)) { BottomMargin = Dp(8) });
+        }
+        if (chart.HiddenRows > 0) panel.AddView(Label(UiText.Format("PresentationHiddenRows", chart.HiddenRows), 14));
+        return panel;
+    }
+
+    private sealed class ChartTrack(Context context, double zero, ChartPoint point,
+        global::Android.Graphics.Color background, global::Android.Graphics.Color axis,
+        global::Android.Graphics.Color fill) : View(context)
+    {
+        protected override void OnDraw(global::Android.Graphics.Canvas canvas)
+        {
+            using var brush = new Paint { Color = background };
+            canvas.DrawRect(0, 0, Width, Height, brush);
+            brush.Color = fill;
+            canvas.DrawRect((float)(point.Start * Width), 0, (float)(point.End * Width), Height, brush);
+            brush.Color = axis;
+            float origin = Math.Max(0, Math.Min(Width - 1, (float)(zero * Width)));
+            canvas.DrawRect(origin, 0, origin + 1, Height, brush);
+        }
     }
 
     private LinearLayout ImageContent(Block block)

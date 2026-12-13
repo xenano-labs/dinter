@@ -1,4 +1,5 @@
 using Documentos;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 try
@@ -21,9 +22,25 @@ try
             if (!Contract.IsDocumentPath(file)) throw new InvalidDataException("Se esperaba un documento Dinter.");
             Console.WriteLine($"Válido: {Package.Open(file).Definition.Title}");
             break;
+        case ["export-v1" or "exportar-v1", var input, var output]:
+            var publicationV2 = Package.Open(input);
+            Package.Pack(DocumentPresentation.ToVersion1(publicationV2.Definition), publicationV2.Resources, output);
+            Console.Error.WriteLine($"Documento v1 creado: {output}");
+            break;
         case ["inspeccionar" or "inspect", var file, .. var options]
-            when options.Length == 0 || options.SequenceEqual(["--json"]):
+            when options.Length == 0 || options.SequenceEqual(["--json"]) || options.SequenceEqual(["--canonical"]):
             PublishedDocument publication = Package.Open(file);
+            if (options.SequenceEqual(["--canonical"]))
+            {
+                Contract.WriteJson(Console.OpenStandardOutput(), new
+                {
+                    manifest = publication.Definition,
+                    resources = publication.Resources.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair =>
+                        new { path = pair.Key, sha256 = Convert.ToHexStringLower(SHA256.HashData(pair.Value)) })
+                });
+                Console.WriteLine();
+                break;
+            }
             using (var manifest = JsonDocument.Parse(publication.Manifest))
             Contract.WriteJson(Console.OpenStandardOutput(), new
             {
@@ -37,7 +54,8 @@ try
                 dinter empaquetar <manifest.json> <archivo.dint>
                 dinter reempacar <origen.dint> <destino.dint>
                 dinter validar <archivo.dint>
-                dinter inspeccionar <archivo.dint> [--json]
+                dinter exportar-v1 <origen.dint> <destino.dint>
+                dinter inspeccionar <archivo.dint> [--json|--canonical]
                 """);
             return args.Length == 0 || args.SequenceEqual(["--help"]) ? 0 : 2;
     }

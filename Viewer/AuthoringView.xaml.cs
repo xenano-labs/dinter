@@ -34,6 +34,7 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         _authoring = connection;
         InitializeComponent();
+        _draft.EnableRecovery(AuthoringDraft.DefaultRecoveryDirectory);
         _authoring.Changed += ConnectionChanged;
         ConnectionChanged(this, EventArgs.Empty);
         Refresh(null);
@@ -53,6 +54,7 @@ public partial class AuthoringView : UserControl, IDisposable
         _authoring.Changed -= ConnectionChanged;
         _request?.Cancel();
         _preview?.Dispose();
+        _draft.Dispose();
     }
 
     internal bool ConfirmDiscard(Window? owner) => !(_dirty || Pending) ||
@@ -113,6 +115,7 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         CommitEdits();
         _draft.Save(path, replace);
+        _draft.ClearRecovery();
         _draftPath = path;
         _dirty = false;
         SetStatus(UiText.Format("AuthoringSaved", Path.GetFileName(path)));
@@ -326,7 +329,11 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void UpdatePreview()
     {
-        if (_draft.Definition is not { } document) return;
+        if (_draft.Definition is not { } document)
+        {
+            PreviewHost.Content = null;
+            return;
+        }
         _preview ??= new DocumentView();
         _preview.ShowAuthoringPreview(document, _draft.AssetsFor(document));
         PreviewHost.Content = _preview;
@@ -416,7 +423,8 @@ public partial class AuthoringView : UserControl, IDisposable
         var block = document is not null && selection is { Path.Length: > 0 } ? GetBlock(document, selection) : null;
         var page = selection is { Page: >= 0 } ? document?.Pages[selection.Page] : null;
         _title = block is not null ? block.Title ?? "" : page?.Title ?? document?.Title ?? "";
-        _text = block?.Text ?? (selection is { Page: -1 } ? document?.Description ?? "" : "");
+        _text = block?.Type == "text" ? RichTextEditing.Text(block) :
+            block?.Text ?? (selection is { Page: -1 } ? document?.Description ?? "" : "");
         _target = block?.Page ?? block?.Url ?? "";
         ItemTitle.Text = _title;
         ItemText.Text = _text;
@@ -426,7 +434,9 @@ public partial class AuthoringView : UserControl, IDisposable
         ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
             block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
         LinkFields.Visibility = block?.Type == "link" ? Visibility.Visible : Visibility.Collapsed;
-        LoadTable(block?.Type == "table" ? block.Dataset : null);
+        TableWidth.Visibility = block?.Type == "table" && block.Style?.MaxWidth is not null ? Visibility.Visible : Visibility.Collapsed;
+        LoadTable(block?.Type is "table" or "chart" ? block.Dataset : null);
+        LoadPresentationActions(page, block);
         SelectionLabel.Text = UiText.Get(selection is null ? "AuthoringBegin" : block?.Type switch
         {
             "table" => "AuthoringSelectedTable",
@@ -535,6 +545,9 @@ public partial class AuthoringView : UserControl, IDisposable
                 page with { Blocks = ChangeBlocks(page.Blocks, node.Path, block => UpdateBlock(document, block, title)) });
         if (TableChanged && _tableDataset is { } dataset)
             updated = AuthoringTable.Edit(updated, dataset, _tableRow, TableCells.Children.OfType<TextBox>().Select(cell => cell.Text).ToArray());
+        if (updated.Version == Contract.Version && updated.AllBlocks().Any(block =>
+            block.Type == "text" && string.IsNullOrWhiteSpace(block.Text)))
+            updated = DocumentPresentation.Upgrade(updated);
         _draft.Apply(updated);
         _dirty = true;
         if (refreshTree) Refresh(node);
@@ -561,7 +574,9 @@ public partial class AuthoringView : UserControl, IDisposable
         string? text = ItemText.Text == _text ? block.Text : ItemText.Text;
         if (block.Type == "text" && block.Title == block.Text && ItemText.Text == _text)
             text = title ?? block.Text;
-        return block with { Title = title, Text = text, Spans = text == block.Text ? block.Spans : null };
+        if (block.Type == "text")
+            return (ItemText.Text == _text && text == block.Text ? block : RichTextEditing.Replace(block, text ?? "")) with { Title = title };
+        return block with { Title = title, Text = text };
     }
 
     private void Apply(Document document, Node? focus)
@@ -618,6 +633,11 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void SetStatus(string status, bool error = false)
     {
+        if (!error && _draft.RecoveryError is { } recovery)
+        {
+            status += "\n" + UiText.Format("PresentationRecoveryError", recovery);
+            error = true;
+        }
         EditorStatus.Text = status;
         EditorStatus.Foreground = error ? Brushes.DarkRed : (Brush)FindResource("Muted");
     }
@@ -631,6 +651,9 @@ public partial class AuthoringView : UserControl, IDisposable
         ShowImageSharing(busy);
         CancelRequest.IsEnabled = busy;
         SaveDraft.IsEnabled = !busy && _draft.Definition is not null;
+        UndoDraft.IsEnabled = !busy && (_draft.CanUndo || _draft.Definition is not null);
+        RedoDraft.IsEnabled = !busy && _draft.CanRedo;
+        RecoverDraft.IsEnabled = !busy;
     }
 
     private void ShowImageSharing(bool busy)

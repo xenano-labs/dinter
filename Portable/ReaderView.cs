@@ -226,7 +226,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         var blocks = new StackPanel { Spacing = 10 };
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
-        _body.Children.Add(Styled(blocks, page.Style));
+        _body.Children.Add(Styled(blocks, DocumentPresentation.PageStyle(_interactive!.Definition, page)));
     }
 
     private void BuildPageNavigation(Page page)

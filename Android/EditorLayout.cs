@@ -20,6 +20,7 @@ public sealed partial class MainActivity
         string title = mode switch
         {
             "preview" => "AuthoringPreview",
+            "proposal" => "AuthoringProposalPreview",
             "content" => "AuthoringContent",
             "manifest" => "AuthoringManifest",
             _ => "AuthoringMobileEditor"
@@ -28,10 +29,13 @@ public sealed partial class MainActivity
         heading.SetSingleLine();
         heading.Ellipsize = TextUtils.TruncateAt.End;
         bar.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1) { MarginStart = Dp(8) });
-        var provider = EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowEditorProviders, 14);
-        bar.AddView(provider, Dp(48), -2);
+        string alternateMode = mode == "assistant" ? "content" : "assistant";
+        var switchMode = Action(UiText.Get(mode == "assistant" ? "AuthoringEditor" : "AuthoringMobileAI"),
+            () => _ = RunEditorAsync(() => SelectEditorMode(alternateMode)));
+        StyleEditorAction(switchMode);
+        bar.AddView(switchMode, -2, -2);
         bool hasDocument = _editor!.HasDocument;
-        if (hasDocument)
+        if (hasDocument && mode != "proposal")
         {
             var save = Action(UiText.Get("AuthoringMobileSave"), () => _ = RunEditorAsync(SaveEditorFileAsync));
             StyleEditorAction(save, gold: true);
@@ -41,14 +45,15 @@ public sealed partial class MainActivity
         }
         string[] options = hasDocument
             ? ["AuthoringOpen", "AuthoringContent", "AuthoringPreview", "AuthoringAssistant", "AuthoringManifest",
-                "PresentationUndo", "PresentationRedo", "PresentationRecover"]
-            : ["AuthoringOpen", "PresentationRecover", "PresentationRedo"];
+                "AuthoringProviderAccess", "PresentationUndo", "PresentationRedo", "PresentationRecover"]
+            : ["AuthoringOpen", "AuthoringProviderAccess", "PresentationRecover", "PresentationRedo"];
         var more = EditorMenu("⋮", "AuthoringMobileMore", options, index => options[index] switch
         {
             "AuthoringContent" => SelectEditorMode("content"),
             "AuthoringPreview" => SelectEditorMode("preview"),
             "AuthoringAssistant" => SelectEditorMode("assistant"),
             "AuthoringManifest" => SelectEditorMode("manifest"),
+            "AuthoringProviderAccess" => OpenEditorProviderSettingsAsync(),
             "PresentationUndo" => RestoreEditorAsync(redo: false),
             "PresentationRedo" => RestoreEditorAsync(redo: true),
             "PresentationRecover" => RecoverEditorAsync(),

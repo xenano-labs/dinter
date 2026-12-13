@@ -36,7 +36,7 @@ public partial class DocumentView : UserControl, IDisposable
     private string _query = "";
     private bool _busy;
     internal Func<string, Task<bool>>? OpenInWorkspace { get; set; }
-    internal Func<string?, Task>? EditInWorkspace { get; set; }
+    internal string? DocumentPath => _documentPath;
     internal bool IsBusy => _busy;
     private Action? _rebuild;
     private string? _fileName;
@@ -63,7 +63,6 @@ public partial class DocumentView : UserControl, IDisposable
     {
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
-        EditInWorkspace = null;
     }
 
     private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
@@ -118,11 +117,6 @@ public partial class DocumentView : UserControl, IDisposable
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
 
     private async void ImportHtml_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync(htmlOnly: true);
-
-    private async void Editor_Click(object sender, RoutedEventArgs args)
-    {
-        if (EditInWorkspace is { } edit) await edit(_documentPath);
-    }
 
     internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources)
     {
@@ -250,7 +244,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        OpenButton.IsEnabled = ImportButton.IsEnabled = PublishButton.IsEnabled = EditButton.IsEnabled = !busy;
+        OpenButton.IsEnabled = ImportButton.IsEnabled = PublishButton.IsEnabled = !busy;
     }
 
     private string? ChoosePublishDestination(string source)

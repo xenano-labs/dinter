@@ -169,7 +169,8 @@ internal static class AuthoringChecks
             draft.Save(output, replace: true);
             Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
             await VerifyEditorSessionAsync(directory, imported, source, attachment, sample);
-            await VerifyProviderSessionAsync();
+            await VerifyProviderSessionAsync(directory);
+            await VerifyAssistedEditingAsync();
         }
         finally { Directory.Delete(directory, recursive: true); }
     }
@@ -379,21 +380,25 @@ internal static class AuthoringChecks
         public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => Task.FromResult(respond(turn));
     }
 
-    private static async Task VerifyProviderSessionAsync()
+    private static async Task VerifyProviderSessionAsync(string directory)
     {
         const string key = "test-key-not-a-credential";
         var storage = new EditorKeys();
+        string path = Path.Combine(directory, "authoring-provider.json");
+        var profiles = new AuthoringProviderProfileStore(path);
+        int requests = 0;
         using var client = new HttpClient(new Stub(request =>
         {
+            requests++;
             bool valid = request.Headers.Authorization?.Parameter == key;
             return Task.FromResult(valid
                 ? Json(new { data = new[] { new { id = "gpt-5.7-mini" } } })
                 : new HttpResponseMessage(HttpStatusCode.Unauthorized));
         }));
-        var connection = new AuthoringProviderSession(storage, client);
+        var connection = new AuthoringProviderSession(storage, client, profiles);
         var openai = AuthoringProviderSession.Services.Single(option => option.Cloud == CloudAuthoringService.OpenAI);
         var catalog = await connection.ConfigureAsync(openai, "", key, "", connect: false, CancellationToken.None);
-        Require(catalog.Count == 1 && storage.Value is null && connection.Provider is null,
+        Require(catalog.Count == 1 && storage.Value is null && connection.Provider is null && !File.Exists(path),
             "Refreshing models does not persist the entered key or activate a connection");
         await connection.ConfigureAsync(openai, "", key, "", connect: true, CancellationToken.None);
         Require(connection.Provider is not null && connection.Model == "gpt-5.7-mini" && storage.Value == key,
@@ -405,8 +410,17 @@ internal static class AuthoringChecks
         }
         catch (HttpRequestException) { }
         Require(storage.Value == key && connection.Provider is not null, "A failed connection preserves the previous key and provider");
-        await connection.ForgetAsync(CloudAuthoringService.OpenAI, CancellationToken.None);
-        Require(storage.Value is null && connection.Provider is null, "Forgetting a key disconnects its provider");
+        Require(!File.ReadAllText(path).Contains(key, StringComparison.Ordinal), "The profile stores no API key");
+        var restarted = new AuthoringProviderSession(storage, client, new AuthoringProviderProfileStore(path));
+        Require(restarted.Service == openai && restarted.Model == "gpt-5.7-mini" && restarted.Provider is null,
+            "A new session remembers the service and model before connecting");
+        int before = requests;
+        await restarted.RestoreAsync(CancellationToken.None);
+        Require(restarted.Provider is not null && requests == before,
+            "Reopening the assistant restores the saved cloud provider and key without a network request");
+        await restarted.ForgetAsync(CloudAuthoringService.OpenAI, CancellationToken.None);
+        Require(storage.Value is null && restarted.Provider is null && profiles.Load() is null,
+            "Forgetting the active key removes its profile so later sessions stay disconnected");
     }
 
     private sealed class EditorKeys : IAuthoringKeyStore
@@ -422,6 +436,47 @@ internal static class AuthoringChecks
         {
             Value = null;
             return Task.CompletedTask;
+        }
+    }
+
+    private static async Task VerifyAssistedEditingAsync()
+    {
+        using var editor = new AuthoringEditorSession();
+        string page = editor.Document.Pages[0].Id;
+        editor.UpdateContent("Draft", page, "First page", 0, "Manual starting text");
+        var proposed = editor.Document with { Title = "AI proposal" };
+        var provider = new PendingEditorProvider();
+        var turn = editor.SendAsync(provider, "Suggest a title", false, CancellationToken.None, reviewChanges: true);
+        var request = await provider.Request.Task;
+        Require(request.Context.GetProperty("draft").GetProperty("title").GetString() == "Draft", "The assistant sees the active manual draft");
+        editor.UpdateContent("Manual edit during response", page, "First page", 0, "New text");
+        provider.Reply.SetResult(new("Title suggestion", proposed));
+        await turn;
+        Require(editor.Proposal?.Preview().Definition.Title == "AI proposal" && editor.Document.Title == "Manual edit during response",
+            "Previewing a proposal leaves the current draft intact");
+        try
+        {
+            editor.ApplyProposal();
+            throw new InvalidOperationException("Accepted an outdated proposal");
+        }
+        catch (InvalidDataException error) when (error.Message == UiText.Get("AuthoringProposalStale")) { }
+        editor.DiscardProposal();
+        var latest = editor.Document with { Title = "Confirmed suggestion" };
+        await editor.SendAsync(new EditorProvider(latest), "Suggest another title", false, CancellationToken.None, reviewChanges: true);
+        editor.ApplyProposal();
+        Require(editor.Proposal is null && editor.Document.Title == "Confirmed suggestion" && editor.Undo() &&
+            editor.Document.Title == "Manual edit during response", "Only applying a current proposal writes to the shared, undoable draft");
+    }
+
+    private sealed class PendingEditorProvider : IAuthoringProvider
+    {
+        public TaskCompletionSource<AuthoringTurn> Request { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<AuthoringReply> Reply { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token)
+        {
+            Request.SetResult(turn);
+            return Reply.Task.WaitAsync(token);
         }
     }
 

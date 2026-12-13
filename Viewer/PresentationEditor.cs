@@ -23,6 +23,7 @@ public partial class AuthoringView
     {
         if (!ConfirmDiscard(Window.GetWindow(this))) return;
         if (!_draft.RecoverLatest()) { SetStatus(UiText.Get("PresentationNoRecovery")); return; }
+        SetProposal(null);
         _dirty = true;
         _draftPath = null;
         _authored = true;

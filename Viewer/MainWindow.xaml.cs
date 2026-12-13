@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     private readonly Func<Window, bool> _showProviderSettings;
     private bool _providerSettingsRequested, _closed;
 
-    public MainWindow() : this(new AuthoringConnection()) { }
+    public MainWindow() : this(new AuthoringConnection(AuthoringProviderProfileStore.Local)) { }
 
     internal MainWindow(AuthoringConnection authoring, Func<Window, bool>? showProviderSettings = null)
     {
@@ -56,6 +56,7 @@ public partial class MainWindow : Window
     internal DocumentView ActiveView => SelectedTab.Reader!;
     internal int DocumentCount => _tabs.Count;
     internal Button ProviderButton => (Button)Documents.Template.FindName("ProviderButton", Documents);
+    internal Button EditorButton => (Button)Documents.Template.FindName("EditorButton", Documents);
 
     private async void Provider_Click(object sender, RoutedEventArgs args) => await ShowProviderSettingsAsync();
 
@@ -103,17 +104,16 @@ public partial class MainWindow : Window
 
     private WorkspaceTab AddTab()
     {
-        var view = new DocumentView
-        {
-            OpenInWorkspace = OpenDocumentAsync,
-            EditInWorkspace = path =>
-            {
-                AddTab(new AuthoringView(path, _authoring),
-                    path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor");
-                return Task.CompletedTask;
-            }
-        };
+        var view = new DocumentView { OpenInWorkspace = OpenDocumentAsync };
         return AddTab(view, null, "NewDocumentTab");
+    }
+
+    private void Editor_Click(object sender, RoutedEventArgs args)
+    {
+        if (SelectedTab.Reader is not { IsBusy: false } reader) return;
+        string? path = reader.DocumentPath;
+        var editor = new AuthoringView(path, _authoring);
+        AddTab(editor, path is null ? null : UiText.Format("AuthoringNamedTab", Path.GetFileName(path)), "AuthoringEditor");
     }
 
     private WorkspaceTab AddTab(FrameworkElement content, string? caption, string emptyTitle)

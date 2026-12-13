@@ -46,9 +46,8 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         };
         if (keys is not null)
         {
-            var connection = new AuthoringProviderSession(keys);
+            var connection = new AuthoringProviderSession(keys, profiles: AuthoringProviderProfileStore.Local);
             _edit = TabButton(UiText.Get("AuthoringEditor"), UiText.Get("AuthoringEditor"), () => OpenEditor(connection, export));
-            strip.Children.Add(_edit);
             _provider = TabButton(UiText.Get("AuthoringProviderAccess"), UiText.Get("AuthoringProviderAccess"),
                 () => OpenProviderSettings(connection));
             _provider.Classes.Add("reader");
@@ -69,7 +68,9 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         if (_provider is null) Content = _surface;
         else
         {
-            var toolbar = new Border { Background = Brush.Parse("#F5F6F1"), Child = _provider };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+                Children = { _edit!, _provider } };
+            var toolbar = new Border { Background = Brush.Parse("#F5F6F1"), Child = actions };
             DockPanel.SetDock(toolbar, Dock.Top);
             Content = new DockPanel { Children = { toolbar, _surface } };
         }
@@ -80,6 +81,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
 
     private void OpenEditor(AuthoringProviderSession connection, Func<string, Task<bool>>? export)
     {
+        if (_editor is not null || _settings is not null) return;
         _active.View.SuspendPlayback();
         _editor = new EditorView(connection, _createReader, export, _active.View.Publication, () =>
         {

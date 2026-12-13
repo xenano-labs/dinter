@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
@@ -28,6 +29,8 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private CancellationTokenSource? _pending;
     private readonly ContentControl _body = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch,
         VerticalContentAlignment = VerticalAlignment.Stretch };
+    private readonly ScrollViewer _assistant = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+    private readonly Grid _editingArea = new() { ColumnDefinitions = new("*,0") };
     private readonly TextBlock _status = Label("");
     private readonly WrapPanel _actions = new();
     private readonly WrapPanel _modes = new();
@@ -38,6 +41,9 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private int _rowIndex;
     private string _prompt = "";
     private bool _shareImages;
+    private bool _restoringProvider;
+    private bool _sending;
+    private bool _assistantOpen;
     private Action? _openProviderAfterRequest;
     private string _mode = "content";
 
@@ -61,7 +67,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _modes.Children.Add(Button("AuthoringContent", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
-        _modes.Children.Add(Button("AuthoringAssistant", () => Show("assistant")));
+        _modes.Children.Add(Button("AuthoringAssistant", ToggleAssistant));
         var cancel = Button("Cancel", () => _pending?.Cancel());
         var chrome = new StackPanel
         {
@@ -71,7 +77,11 @@ internal sealed partial class EditorView : UserControl, IDisposable
         cancel.IsVisible = false;
         CancelButton = cancel;
         DockPanel.SetDock(chrome, Dock.Top);
-        Content = new DockPanel { Background = Brush.Parse("#F5F6F1"), Children = { chrome, _body } };
+        _editingArea.Children.Add(_body);
+        _editingArea.Children.Add(_assistant);
+        _editingArea.SizeChanged += (_, _) => LayoutAssistant();
+        Content = new DockPanel { Background = Brush.Parse("#F5F6F1"), Children = { chrome, _editingArea } };
+        LayoutAssistant();
         Show("content");
     }
 
@@ -89,12 +99,50 @@ internal sealed partial class EditorView : UserControl, IDisposable
     internal void RefreshProvider()
     {
         if (_connection.Provider?.SupportsImageInput != true) _shareImages = false;
-        if (_mode == "assistant") Render(_mode);
+        if (_assistantOpen) _assistant.Content = Assistant();
+    }
+
+    private void ToggleAssistant()
+    {
+        Commit();
+        if (_mode == "proposal") Render("content");
+        _assistantOpen = !_assistantOpen;
+        LayoutAssistant();
+        if (!_assistantOpen) return;
+        if (!_sending) _assistant.Content = Assistant();
+        _ = RestoreProviderAsync();
+    }
+
+    private void LayoutAssistant()
+    {
+        bool split = _assistantOpen && _editingArea.Bounds.Width >= 860;
+        _editingArea.ColumnDefinitions[1].Width = new GridLength(split ? 350 : 0);
+        Grid.SetColumn(_assistant, split ? 1 : 0);
+        _assistant.IsVisible = _assistantOpen;
+        _body.IsVisible = !_assistantOpen || split || _mode == "proposal";
+        if (_mode == "proposal" && !split) _assistant.IsVisible = false;
+    }
+
+    private async Task RestoreProviderAsync()
+    {
+        if (_restoringProvider || _connection.Service is null || _connection.Provider is not null) return;
+        _restoringProvider = true;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        try
+        {
+            await _connection.RestoreAsync(timeout.Token);
+            if (_connection.Provider is not null && !_lifetime.IsCancellationRequested) RefreshProvider();
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error) when (IsEditorError(error)) { if (_assistantOpen) _status.Text = error.Message; }
+        finally { _restoringProvider = false; }
     }
 
     private void Show(string mode)
     {
         Commit();
+        if (mode != "proposal" && _editingArea.Bounds.Width < 860) _assistantOpen = false;
         Render(mode);
     }
 
@@ -104,17 +152,17 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _commit = null;
         _preview?.Dispose();
         _preview = null;
-        if (mode == "preview")
+        LayoutAssistant();
+        if (mode is "preview" or "proposal")
         {
             _preview = _reader();
-            _preview.ShowPublication(_draft.Preview());
+            _preview.ShowPublication(mode == "proposal" ? _draft.Proposal!.Preview() : _draft.Preview());
             _body.Content = _preview;
             return;
         }
         var panel = mode switch
         {
             "manifest" => Manifest(),
-            "assistant" => Assistant(),
             _ => EditContent()
         };
         _body.Content = new ScrollViewer
@@ -248,6 +296,26 @@ internal sealed partial class EditorView : UserControl, IDisposable
         foreach (var message in _draft.History)
             panel.Children.Add(Label(UiText.Get(message.Role == "user" ? "AuthoringYou" : "AuthoringAssistantName") +
                 Environment.NewLine + message.Content));
+        if (_draft.Proposal is not null)
+        {
+            var proposal = new WrapPanel();
+            proposal.Children.Add(Button("AuthoringProposalPreview", () => Show("proposal")));
+            proposal.Children.Add(Button("AuthoringProposalApply", () =>
+            {
+                Commit();
+                _draft.ApplyProposal();
+                Render("content");
+                RefreshProvider();
+                _status.Text = UiText.Get("AuthoringDraftReady");
+            }, primary: true));
+            proposal.Children.Add(Button("AuthoringProposalDiscard", () =>
+            {
+                _draft.DiscardProposal();
+                if (_mode == "proposal") Render("content");
+                RefreshProvider();
+            }));
+            panel.Children.Add(proposal);
+        }
         var prompt = Field(panel, "AuthoringMessageLabel", _prompt, multiline: true);
         prompt.TextChanged += (_, _) => _prompt = prompt.Text ?? "";
         bool attachedImages = _draft.Attachments.Any(attachment => attachment.Image is not null);
@@ -273,17 +341,20 @@ internal sealed partial class EditorView : UserControl, IDisposable
         var send = Button("AuthoringSend", async () =>
         {
             if (_connection.Provider is not { } provider || string.IsNullOrWhiteSpace(_prompt)) return;
+            Commit();
             _pending!.CancelAfter(TimeSpan.FromMinutes(10));
             activity.IsVisible = true;
             try
             {
-                var reply = await _draft.SendAsync(provider, _prompt, _shareImages, _pending.Token, stage => activityText.Text = stage);
+                var reply = await _draft.SendAsync(provider, _prompt, _shareImages, _pending.Token, stage => activityText.Text = stage,
+                    reviewChanges: true);
                 _prompt = "";
-                Render("assistant");
-                _status.Text = UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringDraftReady");
+                if (_mode == "proposal" && reply.Document is not null) Render("content");
+                RefreshProvider();
+                _status.Text = UiText.Get(reply.Document is null ? "AuthoringAnswerReceived" : "AuthoringProposalReady");
             }
             finally { activity.IsVisible = false; }
-        }, primary: true);
+        }, primary: true, keepEditing: true);
         send.IsEnabled = _connection.Provider is not null;
         tools.Children.Add(send);
         panel.Children.Add(tools);
@@ -292,7 +363,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
             var row = new WrapPanel { Children = { Label(attachment.Name), Button("AuthoringRemove", () =>
             {
                 _draft.Detach(attachment);
-                Render("assistant");
+                RefreshProvider();
             }) } };
             panel.Children.Add(row);
         }
@@ -326,6 +397,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _blockIndex = 0;
         _prompt = _draft.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
         Render("content");
+        RefreshProvider();
         _status.Text = _draft.HasHtmlSource ? UiText.Format("AuthoringImported", sourceName) : UiText.Get("AuthoringOpened");
     }
 
@@ -343,7 +415,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         finally
         {
             foreach (var file in files) file.Dispose();
-            if (!_lifetime.IsCancellationRequested) Render("assistant");
+            if (!_lifetime.IsCancellationRequested) RefreshProvider();
         }
     }
 
@@ -463,9 +535,10 @@ internal sealed partial class EditorView : UserControl, IDisposable
 
     private void Commit() => _commit?.Invoke();
 
-    private Button Button(string key, Action action) => Button(key, () => { action(); return Task.CompletedTask; });
+    private Button Button(string key, Action action, bool primary = false) =>
+        Button(key, () => { action(); return Task.CompletedTask; }, primary, allowWhileSending: true);
 
-    private Button Button(string key, Func<Task> action, bool primary = false)
+    private Button Button(string key, Func<Task> action, bool primary = false, bool keepEditing = false, bool allowWhileSending = false)
     {
         var button = new Button { Content = UiText.Get(key), Margin = new Thickness(0, 0, 6, 4) };
         button.Classes.Add("reader");
@@ -475,21 +548,28 @@ internal sealed partial class EditorView : UserControl, IDisposable
             if (_pending is not null)
             {
                 if (key == "Cancel") _pending.Cancel();
+                else if (_sending && allowWhileSending)
+                {
+                    try { await action(); }
+                    catch (Exception error) when (IsEditorError(error)) { _status.Text = error.Message; }
+                }
                 return;
             }
-            await RunAsync(action, button);
+            await RunAsync(action, button, keepEditing);
         };
         return button;
     }
 
-    private async Task RunAsync(Func<Task> action, Button? button = null)
+    private async Task RunAsync(Func<Task> action, Button? button = null, bool keepEditing = false)
     {
         using var pending = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
         _pending = pending;
+        _sending = keepEditing;
         try
         {
             if (button is not null) button.IsEnabled = false;
-            _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = false;
+            _actions.IsEnabled = _assistant.IsEnabled = false;
+            _modes.IsEnabled = _body.IsEnabled = keepEditing;
             CancelButton.IsVisible = true;
             await action();
         }
@@ -498,8 +578,9 @@ internal sealed partial class EditorView : UserControl, IDisposable
         finally
         {
             _pending = null;
+            _sending = false;
             if (button is not null) button.IsEnabled = true;
-            _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = true;
+            _actions.IsEnabled = _modes.IsEnabled = _body.IsEnabled = _assistant.IsEnabled = true;
             CancelButton.IsVisible = false;
             var open = _openProviderAfterRequest;
             _openProviderAfterRequest = null;
@@ -523,6 +604,18 @@ internal sealed partial class EditorView : UserControl, IDisposable
     {
         _draft.SetRecoveryDirectory(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "test-recovery"));
         Render("content");
+        ToggleAssistant();
+        _editingArea.Measure(new Size(1000, 600));
+        _editingArea.Arrange(new Rect(0, 0, 1000, 600));
+        LayoutAssistant();
+        if (!_body.IsVisible || !_assistant.IsVisible || Grid.GetColumn(_assistant) != 1)
+            throw new InvalidOperationException("The editor and assistant did not render together at desktop width.");
+        _editingArea.Measure(new Size(550, 600));
+        _editingArea.Arrange(new Rect(0, 0, 550, 600));
+        LayoutAssistant();
+        if (_body.IsVisible || !_assistant.IsVisible || Grid.GetColumn(_assistant) != 0)
+            throw new InvalidOperationException("The assistant did not switch to a single pane at narrow width.");
+        ToggleAssistant();
         var fields = EditorPanel().Children.OfType<TextBox>().ToArray();
         if (fields.Length != 3) throw new InvalidOperationException("The content editor did not render its fields.");
         fields[0].Text = "Dinter editor verification";

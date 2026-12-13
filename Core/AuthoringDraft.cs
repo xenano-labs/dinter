@@ -79,6 +79,16 @@ public sealed class AuthoringDraft : IDisposable
     public IReadOnlyList<AuthoringAttachment> Attachments => _attachments;
     public IReadOnlyList<string> ImportNotes { get; private set; } = [];
 
+    public static AuthoringDraft CreateBlank() => new() { Definition = AuthoringEditorSession.CreateBlankDocument() };
+
+    public AuthoringDraft SnapshotForAssistant()
+    {
+        var snapshot = new AuthoringDraft { Definition = Definition, Source = Source, ImportNotes = ImportNotes };
+        foreach (var (name, bytes) in _assets) snapshot._assets.Add(name, bytes);
+        snapshot._attachments.AddRange(_attachments);
+        return snapshot;
+    }
+
     public void Open(string path)
     {
         if (Contract.IsDocumentPath(path))
@@ -508,6 +518,18 @@ public sealed class AuthoringDraft : IDisposable
 }
 
 public sealed record AuthoringReply(string Message, Document? Document);
+
+public sealed class AuthoringProposal(AuthoringDraft draft, Document? baseline, Document proposed)
+{
+    public PublishedDocument Preview() => new(proposed, draft.AssetsFor(proposed), Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(proposed)));
+
+    public void Apply()
+    {
+        if (!ReferenceEquals(draft.Definition, baseline))
+            throw new InvalidDataException(UiText.Get("AuthoringProposalStale"));
+        draft.Apply(proposed);
+    }
+}
 
 internal static class AuthoringRules
 {

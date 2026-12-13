@@ -28,6 +28,7 @@ public sealed class AuthoringEditorSession : IDisposable
     public bool CanUndo => _draft.CanUndo;
     public bool CanRedo => _draft.CanRedo;
     public string? RecoveryError => _draft.RecoveryError;
+    public AuthoringProposal? Proposal { get; private set; }
 
     public void SetRecoveryDirectory(string directory)
     {
@@ -37,15 +38,17 @@ public sealed class AuthoringEditorSession : IDisposable
 
     public void NewDocument()
     {
-        string title = UiText.Get("AuthoringNewDocument");
         _draft.Dispose();
-        _draft = new AuthoringDraft();
+        _draft = _startEmpty ? new AuthoringDraft() : AuthoringDraft.CreateBlank();
         if (_recoveryDirectory is { } directory) _draft.EnableRecovery(directory);
-        if (!_startEmpty)
-            _draft.Load(new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]),
-                new Dictionary<string, byte[]>(), null, []);
         ResetConversation();
         _initialImport = _includeDraft = IsDirty = false;
+    }
+
+    internal static Document CreateBlankDocument()
+    {
+        string title = UiText.Get("AuthoringNewDocument");
+        return new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]);
     }
 
     public void Open(string path)
@@ -214,7 +217,7 @@ public sealed class AuthoringEditorSession : IDisposable
         System.Text.Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(Document)));
 
     public async Task<AuthoringReply> SendAsync(IAuthoringProvider provider, string message, bool shareImages,
-        CancellationToken token, Action<string>? activity = null)
+        CancellationToken token, Action<string>? activity = null, bool reviewChanges = false)
     {
         message = message.Trim();
         Contract.Need(message.Length is > 0 and <= 20_000, UiText.Get("AuthoringQueryLimit"));
@@ -224,28 +227,54 @@ public sealed class AuthoringEditorSession : IDisposable
             _providerMessages = 0;
             _conversation = Guid.NewGuid().ToString("N");
         }
+        var draft = _draft;
+        using var snapshot = reviewChanges ? draft.SnapshotForAssistant() : null;
+        var source = snapshot ?? draft;
+        var baseline = source.Definition;
+        string conversation = _conversation;
+        bool includeDraft = _includeDraft;
+        bool initialImport = _initialImport;
+        var history = _history.TakeLast(_providerMessages).ToArray();
         activity?.Invoke(UiText.Get("AuthoringPreparingRequest"));
         var (context, images) = await Task.Run(() =>
         {
-            var payload = _draft.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft: _includeDraft);
+            var payload = source.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft);
             return (payload, attachments);
         }, token);
-        var turn = new AuthoringTurn(message, context, images, _conversation, _history.TakeLast(_providerMessages).ToArray(),
-            AuthoringGeneration.WantsDocument(message) || _initialImport && message == UiText.Get("AuthoringInitialPrompt"));
+        var turn = new AuthoringTurn(message, context, images, conversation, history,
+            AuthoringGeneration.WantsDocument(message) || initialImport && message == UiText.Get("AuthoringInitialPrompt"));
         var reply = await AuthoringGeneration.GenerateAsync(provider, turn, token, activity);
         token.ThrowIfCancellationRequested();
         activity?.Invoke(UiText.Get("AuthoringCheckingReply"));
-        reply = await Task.Run(() => _draft.ApplyProviderReply(reply, turn, _initialImport, token), token);
-        if (reply.Document is not null)
+        reply = await Task.Run(() => source.ApplyProviderReply(reply, turn, initialImport, token), token);
+        token.ThrowIfCancellationRequested();
+        if (conversation != _conversation) return reply with { Document = null };
+        if (reply.Document is { } document)
         {
-            _initialImport = false;
-            _includeDraft = IsDirty = true;
+            if (reviewChanges) Proposal = new(draft, baseline, document);
+            else MarkProposalApplied();
         }
         _history.Add(new("user", message));
         _history.Add(new("assistant", reply.Message.Length <= 2000 ? reply.Message : reply.Message[..2000]));
         if (_history.Count > 12) _history.RemoveRange(0, _history.Count - 12);
         _providerMessages = Math.Min(12, _providerMessages + 2);
         return reply;
+    }
+
+    public void ApplyProposal()
+    {
+        if (Proposal is not { } proposal) return;
+        proposal.Apply();
+        Proposal = null;
+        MarkProposalApplied();
+    }
+
+    public void DiscardProposal() => Proposal = null;
+
+    private void MarkProposalApplied()
+    {
+        _initialImport = false;
+        _includeDraft = IsDirty = true;
     }
 
     private int AppendBlock(string id, Block block)
@@ -267,6 +296,7 @@ public sealed class AuthoringEditorSession : IDisposable
 
     private void ResetConversation()
     {
+        Proposal = null;
         _history.Clear();
         _providerMessages = 0;
         _conversation = Guid.NewGuid().ToString("N");

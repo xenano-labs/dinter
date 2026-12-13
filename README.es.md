@@ -11,7 +11,9 @@ Dinter es un editor nativo de documentos interactivos. Crea informes, manuales y
 - **Diseñar visualmente.** Organiza páginas y bloques, da formato al texto, enlaza secciones y aplica un tema. Combina texto, imágenes y audio en el mismo documento.
 - **Presentar datos interactivos.** Edita conjuntos de datos y crea tablas que el lector puede ordenar y filtrar, indicadores que se recalculan y gráficos de barras.
 - **Revisar antes de compartir.** Comprueba las interacciones en la vista previa, deshaz o rehaz cambios y recupera el último borrador local.
-- **Crear a mano o con IA.** Usa los controles del editor directamente o conecta un proveedor para preparar un borrador a partir de tus indicaciones y archivos.
+- **Combinar la edición manual y la IA.** Abre **Editor** desde el lector para empezar o editar un archivo. En el mismo borrador puedes pedir ideas, una primera versión o cambios concretos. Revisa las propuestas antes de aplicarlas.
+
+En Windows y Linux, el asistente se abre junto al editor cuando hay espacio. En Android, alterna entre **Editor** e **IA** sin salir del borrador. Puedes editar sin configurar un proveedor. Si conectas uno, Dinter recuerda el modelo y usa el almacén seguro del sistema para la clave.
 
 La edición visual, los temas y los gráficos de barras descritos aquí corresponden a **Dinter 2.2.0**, actualmente en versión candidata. [Guía de edición visual](docs/edicion.es.md) · [Guía de autoría con IA](docs/llm.es.md)
 

@@ -106,6 +106,7 @@ public sealed partial class MainActivity : Activity
     {
         _destroyed = true;
         _editorJob?.Cancel();
+        _assistantRequest?.Cancel();
         _editorPick?.TrySetResult([]);
         _editor?.Dispose();
         foreach (var editor in _parkedEditors.Values) editor.Dispose();
@@ -152,8 +153,8 @@ public sealed partial class MainActivity : Activity
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
         if (!_editorVisible)
         {
-            tabs.AddView(EditorIcon("✎", "AuthoringEditor", ShowVisualEditor, 19), Dp(48), -2);
-            tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringProviderAccess", ShowReaderProviders, 14), Dp(48), -2);
+            tabs.AddView(Action(UiText.Get("AuthoringEditor"), ShowVisualEditor, gold: true), -2, -2);
+            tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringAssistant", ShowReaderAssistant, 14), Dp(48), -2);
         }
         strip.AddView(tabs);
         var divider = new View(this);

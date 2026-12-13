@@ -146,10 +146,8 @@ jobs:
           java-version: '21'
       - name: Restore the Android workload
         working-directory: Android
-        env:
-          # The SDK uses the processor count to parallelize workload pack downloads.
-          DOTNET_PROCESSOR_COUNT: '2'
-        run: dotnet workload restore --verbosity detailed
+        # NuGet.org registration requests for Android runtime packs timed out on Actions.
+        run: dotnet workload restore --source https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-public/nuget/v3/index.json --verbosity detailed
       - working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
       - name: Build and verify the Android test APK

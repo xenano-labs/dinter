@@ -64,7 +64,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _actions.Children.Add(Button("PresentationUndo", () => RestoreEdit(_draft.Undo)));
         _actions.Children.Add(Button("PresentationRedo", () => RestoreEdit(_draft.Redo)));
         _actions.Children.Add(Button("PresentationRecover", RecoverAsync));
-        _modes.Children.Add(Button("AuthoringContent", () => Show("content")));
+        _modes.Children.Add(Button("AuthoringDesign", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
         _modes.Children.Add(Button("AuthoringAssistant", ToggleAssistant));
@@ -156,19 +156,11 @@ internal sealed partial class EditorView : UserControl, IDisposable
         if (mode is "preview" or "proposal")
         {
             _preview = _reader();
-            _preview.ShowPublication(mode == "proposal" ? _draft.Proposal!.Preview() : _draft.Preview());
+            _preview.ShowPublication(mode == "proposal" ? _draft.Proposal!.Preview() : _draft.Preview(), _pageId);
             _body.Content = _preview;
             return;
         }
-        var panel = mode switch
-        {
-            "manifest" => Manifest(),
-            _ => EditContent()
-        };
-        _body.Content = new ScrollViewer
-        {
-            Content = panel, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
-        };
+        _body.Content = mode == "manifest" ? DesignerScroll(Manifest()) : DesignWorkspace();
     }
 
     private StackPanel EditContent()
@@ -188,7 +180,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         var block = editable[_blockIndex];
         var text = block.Type == "text" ? Field(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
         if (text is not null) AddTextTools(panel, text, page.Id, _blockIndex);
-        var blockTitle = block.Type is "table" or "chart" or "link" or "group" or "section"
+        var blockTitle = block.Type != "text"
             ? Field(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? Field(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         TextBox[]? cells = null;
@@ -224,21 +216,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
             _draft.ResetTableWidth(page.Id, index);
             Render("content");
         }));
-        tools.Children.Add(Button("AuthoringAddPage", () => { Commit(); _pageId = _draft.AddPage(); _blockIndex = 0; Render("content"); }));
-        tools.Children.Add(Button("AuthoringAddText", () => { Commit(); _blockIndex = _draft.AddText(page.Id); Render("content"); }));
         tools.Children.Add(Button("AuthoringDeleteBlock", () => { Commit(); _draft.RemoveBlock(page.Id, index); Render("content"); }));
-        tools.Children.Add(Button("AuthoringInsertImage", async () =>
-        {
-            Commit();
-            if (await PickAttachmentsAsync(false, images: true, "AuthoringSelectImage") is [var file])
-            {
-                using var image = file;
-                var attachment = await ReadAttachmentAsync(file, imagesOnly: true);
-                _draft.Attach(attachment);
-                _blockIndex = _draft.InsertImage(page.Id, attachment);
-                Render("content");
-            }
-        }));
         panel.Children.Add(tools);
         return panel;
     }
@@ -652,7 +630,14 @@ internal sealed partial class EditorView : UserControl, IDisposable
         if (Package.Open(v2Path).Definition is not { Version: Contract.PresentationVersion } verified ||
             verified.Pages[0].Blocks[0].Spans?[0].Bold != true)
             throw new InvalidDataException("The shared editor did not reopen the v2 draft with the applied formatting.");
+        Render("content");
+        UseDesignerToolAsync("section", page, -1, false).GetAwaiter().GetResult();
+        UseDesignerToolAsync("group", page, _blockIndex, false).GetAwaiter().GetResult();
+        UseDesignerToolAsync("selector", page, _blockIndex, false).GetAwaiter().GetResult();
+        if (_draft.Document.Pages[0].Blocks[^1] is not { Blocks: [{ Blocks: [{ Type: "selector" }] }] } ||
+            _body.GetLogicalDescendants().OfType<ComboBox>().All(picker => picker.SelectedItem as string != UiText.Get("AuthoringOptionAll")))
+            throw new InvalidDataException("The installed designer did not render the selector inside its nested container.");
     }
 
-    private StackPanel EditorPanel() => (StackPanel)((ScrollViewer)_body.Content!).Content!;
+    private StackPanel EditorPanel() => _designProperties ?? throw new InvalidOperationException("The designer properties are unavailable.");
 }

@@ -4,26 +4,27 @@
 
 [Read in English](README.md)
 
-Dinter es un editor nativo para crear informes, manuales y catálogos interactivos. Comparte el resultado en un solo archivo `.dint`. Quien lo abre puede navegar, filtrar, comparar y consultar el contenido incluido sin conexión.
+Dinter es un editor nativo para crear informes, manuales y catálogos interactivos. Monta el documento en el lienzo, prueba sus interacciones y comparte un único archivo `.dint`. Quien lo abre puede navegar, filtrar tablas, comparar registros y usar el contenido incorporado sin conexión.
 
-## Descargar Dinter 2.2.0 Preview
+## Descargar Dinter 2.2.1 Preview
 
-| Plataforma | Instalador |
+| Plataforma | Descarga |
 |---|---|
 | Windows x64 | [Instalador EXE][windows] · [Versión portátil ZIP][portable] |
-| Linux | [DEB amd64][amd64] · [DEB arm64][arm64] |
-| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview][android]. Actualiza la Preview desde la 2.1.7 y se instala por separado de la beta. |
+| Linux basado en Debian | [DEB amd64][amd64] · [DEB arm64][arm64] |
+| Android de 64 bits, Android 8 o posterior | [APK de Dinter Preview][android]. Actualiza la Preview desde 2.1.7 y se instala por separado de la beta. |
 
-[Notas de Dinter 2.2.0 Preview][release] · [Sumas SHA-256][checksums] · [Guía de compilación](docs/release.md). macOS, iOS y iPadOS están en desarrollo.
+[Notas de la versión][release] · [Sumas SHA-256][checksums] · [Guía de compilación](docs/release.md). macOS, iOS y iPadOS están en desarrollo.
 
-## Crea y edita tu primer documento
+## Crea un documento
 
-1. Abre Dinter y pulsa **Editor** desde el lector. Si ya tienes un documento abierto, podrás editarlo. Desde una pestaña vacía puedes empezar un borrador sin configurar IA.
-2. Organiza páginas y bloques. Da formato al texto, enlaza secciones y aplica un tema. Añade imágenes, audio o datos. Puedes crear tablas que el lector filtre y ordene, indicadores que se recalculan y gráficos de barras.
-3. Si quieres ayuda, abre **Asistente de autoría** en escritorio o **IA** en Android. Puedes continuar editando mientras llega la respuesta. Revisa las propuestas antes de aplicarlas. Dinter recuerda el proveedor y el modelo y guarda la clave en el almacén seguro del sistema.
-4. Abre **Vista previa**, prueba las interacciones y pulsa **Guardar .dint**. Puedes deshacer y rehacer cambios o recuperar el último borrador local.
+1. Pulsa **Editor** desde una pestaña vacía para empezar o abre un `.dint` existente. El editor funciona sin configurar IA.
+2. En Windows y Linux, coloca controles desde la caja lateral y selecciónalos en el lienzo para editar sus propiedades. En Android, abre **Caja de herramientas**, elige un control y toca un bloque para editarlo. Las secciones y grupos mantienen su contenido visible en el diseño.
+3. Combina texto con tablas que permitan buscar, ordenar y comparar, campos que filtren datos, indicadores y gráficos. Importa CSV o Excel en el equipo. Inserta imágenes, enlaza vídeos de YouTube o incorpora WAV y MP4 para reproducirlos sin conexión. Dinter muestra el tamaño estimado antes de incorporar medios.
+4. Si quieres que un agente diseñe o revise el documento, usa el **Asistente de autoría** o **IA** en Android. Puedes adjuntar archivos al chat, seguir editando y revisar las propuestas antes de aplicarlas. Dinter recuerda el proveedor y el modelo y guarda la clave en el almacén seguro del sistema.
+5. Abre **Vista previa**, prueba las interacciones y guarda el `.dint`. Puedes deshacer y rehacer cambios o recuperar el último borrador local.
 
-[Guía de edición visual](docs/edicion.es.md) · [Guía de autoría con IA](docs/llm.es.md)
+[Guía del editor](docs/edicion.es.md) · [Guía de autoría con IA](docs/llm.es.md)
 
 ## Descargar ejemplos
 
@@ -57,19 +58,19 @@ Descarga [Ladera Solar][ladera] y ábrelo en Dinter. En **Producción**, elige *
 - [Compilar y contribuir](CONTRIBUTING.es.md) · [Informar de una vulnerabilidad](SECURITY.md#comunicar-un-problema-de-seguridad) · [Especificación del formato](Spec/ESPECIFICACION.md)
 - [MPL 2.0](LICENSE) para el código y el esquema. [CC BY 4.0](Spec/LICENSE.md) para la documentación del formato. [Política de marca](TRADEMARKS.md).
 
-[release]: https://github.com/xenano-labs/dinter/releases/tag/dinter-2.2.0-preview
-[windows]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dinter-Windows-x64-Setup-2.2.0.exe
-[portable]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dinter-Windows-x64-portable.zip
-[amd64]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dinter-Linux-amd64.deb
-[arm64]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dinter-Linux-arm64.deb
-[android]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dinter-Android-preview.apk
-[checksums]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/SHA256SUMS.txt
-[lotes]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Seguimiento-Lotes.dint
-[procesos]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Rendimiento-Procesos.dint
-[manual]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Manual-Puesta-en-Marcha.dint
-[ribera]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Dossier-Ribera.dint
-[energia]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Informe-Energia.dint
-[ladera]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Ladera-Solar.es.dint
-[marea]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.es.dint
+[release]: https://github.com/xenano-labs/dinter/releases/tag/v2.2.1
+[windows]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Windows-x64-Setup-2.2.1.exe
+[portable]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Windows-x64-portable.zip
+[amd64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Linux-amd64.deb
+[arm64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Linux-arm64.deb
+[android]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Android-preview.apk
+[checksums]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/SHA256SUMS.txt
+[lotes]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Seguimiento-Lotes.dint
+[procesos]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Rendimiento-Procesos.dint
+[manual]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Manual-Puesta-en-Marcha.dint
+[ribera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dossier-Ribera.dint
+[energia]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Informe-Energia.dint
+[ladera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Ladera-Solar.es.dint
+[marea]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Marea-Norte.es.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.es.pdf
-[inputs]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.2.0-preview/Inputs.es.dint
+[inputs]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Inputs.es.dint

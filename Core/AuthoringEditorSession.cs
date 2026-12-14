@@ -2,6 +2,8 @@ namespace Documentos;
 
 public sealed class AuthoringEditorSession : IDisposable
 {
+    public static Block EmptyParagraph { get; } = new("text", Text: "");
+
     private AuthoringDraft _draft = new();
     private readonly bool _startEmpty;
     private readonly List<AuthoringMessage> _history = [];
@@ -48,7 +50,7 @@ public sealed class AuthoringEditorSession : IDisposable
     internal static Document CreateBlankDocument()
     {
         string title = UiText.Get("AuthoringNewDocument");
-        return new(Contract.Format, Contract.Version, title, [NewPage("page-1", title)]);
+        return new(Contract.Format, Contract.PresentationVersion, title, [NewPage("page-1", title)]);
     }
 
     public void Open(string path)
@@ -100,7 +102,7 @@ public sealed class AuthoringEditorSession : IDisposable
     {
         string id = "page-" + Guid.NewGuid().ToString("N");
         var document = _draft.Definition ?? new Document(Contract.Format, Contract.Version, UiText.Get("AuthoringNewDocument"), []);
-        Apply(document with { Pages = [.. document.Pages, NewPage(id, UiText.Get("AuthoringNewPage"))] });
+        Apply(DocumentPresentation.Upgrade(document) with { Pages = [.. document.Pages, NewPage(id, UiText.Get("AuthoringNewPage"))] });
         return id;
     }
 
@@ -164,10 +166,11 @@ public sealed class AuthoringEditorSession : IDisposable
         if (blocks.Length == 0)
         {
             Contract.Need(addPlaceholder, UiText.Get("AuthoringLastBlock"));
-            blocks = [new("text", Text: UiText.Get("AuthoringPageBody"))];
+            blocks = [EmptyParagraph];
         }
         pages[pageIndex] = page with { Blocks = blocks };
-        Apply(Document with { Pages = pages });
+        var updated = Document with { Pages = pages };
+        Apply(blocks is [var first] && first == EmptyParagraph ? DocumentPresentation.Upgrade(updated) : updated);
     }
 
     private static Block[] ChangeBlock(Block[] blocks, int index, Func<Block, Block?> change)
@@ -196,7 +199,120 @@ public sealed class AuthoringEditorSession : IDisposable
         }
     }
 
-    public int AddText(string id, string? text = null) => AppendBlock(id, new("text", Text: text ?? UiText.Get("AuthoringNewText")));
+    public int AddText(string id, string? text = null) => AppendBlock(id, new("text", Text: text ?? ""));
+
+    public int InsertTool(string pageId, int selected, string kind, bool before = false)
+    {
+        var (document, block) = AuthoringDesigner.Create(Document, kind);
+        return InsertBlock(document, pageId, selected, block, before);
+    }
+
+    public int InsertDesignerLink(string pageId, int selected, string kind, string title, string? address,
+        string? targetPage = null, bool before = false)
+    {
+        address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
+        if (kind == "youtube" && YouTubeVideo.FromLink(address) is null)
+            throw new InvalidDataException(UiText.Get("AuthoringYouTubeAddress"));
+        return InsertBlock(Document, pageId, selected, new(kind == "video" ? "video" : "link",
+            Title: title.Trim(), Page: address is null ? targetPage : null, Url: address), before);
+    }
+
+    public int InsertDesignerTable(string pageId, int selected, Dataset data, string title, bool before = false)
+    {
+        string suffix = Guid.NewGuid().ToString("N");
+        string dataset = "data-" + suffix;
+        var updated = Document with { Data = new(Document.Datasets, StringComparer.Ordinal) { [dataset] = data } };
+        return InsertBlock(updated, pageId, selected,
+            new("table", Id: "table-" + suffix, Title: title, Dataset: dataset, Search: true, Sort: true), before);
+    }
+
+    public int InsertDesignerImage(string pageId, int selected, AuthoringAttachment image, bool before = false) =>
+        InsertResource(pageId, selected, image, new("image", Text: Path.GetFileNameWithoutExtension(image.Name),
+            Resource: image.Resource), before);
+
+    public int InsertDesignerMedia(string pageId, int selected, string name, byte[] bytes, string title,
+        string description, bool before = false)
+    {
+        string extension = Path.GetExtension(name).ToLowerInvariant();
+        bool audio = extension == ".wav";
+        Contract.Need(audio || extension == ".mp4", UiText.Get("AuthoringSupportedFiles"));
+        Contract.Need(bytes.Length <= Package.MaxResource,
+            UiText.Format("AuthoringMediaLimit", Package.MaxResource / (1024 * 1024)));
+        string resource = $"recursos/{Guid.NewGuid():N}{extension}";
+        Package.ValidateResource(resource, bytes);
+        var media = new AuthoringAttachment(name, null, resource, audio ? "audio/wav" : "video/mp4", bytes);
+        return InsertResource(pageId, selected, media, new(audio ? "audio" : "video", Title: title.Trim(),
+            Text: description.Trim(), Resource: resource), before);
+    }
+
+    public string DescribeMediaSize(long length)
+    {
+        static string MiB(long bytes) => (bytes / (1024d * 1024)).ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+        return UiText.Format("AuthoringEmbedSize", MiB(length),
+            MiB(length + Preview().Resources.Values.Sum(bytes => bytes.LongLength) +
+                System.Text.Encoding.UTF8.GetByteCount(AuthoringDraft.Manifest(Document))));
+    }
+
+    private int InsertResource(string pageId, int selected, AuthoringAttachment attachment, Block block, bool before)
+    {
+        _draft.Attach(attachment);
+        try { return InsertBlock(Document, pageId, selected, block, before); }
+        finally { _draft.Detach(attachment); }
+    }
+
+    private int InsertBlock(Document document, string pageId, int selected, Block inserted, bool before)
+    {
+        var pages = document.Pages.ToArray();
+        int index = Array.FindIndex(pages, page => page.Id == pageId);
+        var page = pages[index];
+        int visited = 0;
+        bool changed = false;
+        Block[] blocks = selected < 0 ? Append(page.Blocks) : Visit(page.Blocks, null);
+        if (selected >= 0 && !changed) blocks = Append(blocks);
+        pages[index] = page with { Blocks = blocks };
+        var revised = document with { Pages = pages };
+        if (revised.Version == Contract.Version && (inserted is { Type: "video", Resource: not null } ||
+            inserted.Type == "text" && string.IsNullOrWhiteSpace(inserted.Text) || inserted.Blocks is not null))
+            revised = DocumentPresentation.Upgrade(revised);
+        var assets = _draft.AssetsFor(revised);
+        Contract.Need(assets.Values.Sum(bytes => bytes.LongLength) +
+            System.Text.Encoding.UTF8.GetByteCount(AuthoringDraft.Manifest(revised)) <= Package.MaxTotal,
+            UiText.Format("AuthoringMediaTotalLimit", Package.MaxTotal / (1024 * 1024)));
+        int result = Array.FindIndex(BlocksForEditing(pages[index]).ToArray(), item => ReferenceEquals(item, inserted));
+        Apply(revised);
+        return result;
+
+        Block[] Append(Block[] items) => items is [var first] && first == EmptyParagraph ? [inserted] : [..items, inserted];
+        Block[] Visit(Block[] items, Block? parent)
+        {
+            for (int position = 0; position < items.Length; position++)
+            {
+                var item = items[position];
+                if (visited++ == selected)
+                {
+                    if (!before && item.Type is "section" or "group")
+                    {
+                        var copy = (Block[])items.Clone();
+                        copy[position] = item with { Blocks = Append(item.Blocks!) };
+                        changed = true;
+                        return copy;
+                    }
+                    if (parent?.Type == "tabs") return items;
+                    changed = true;
+                    if (item == EmptyParagraph && items.Length == 1) return [inserted];
+                    int slot = before ? position : position + 1;
+                    return [..items[..slot], inserted, ..items[slot..]];
+                }
+                if (item.Blocks is not { } nested) continue;
+                var children = Visit(nested, item);
+                if (!changed) continue;
+                var revised = (Block[])items.Clone();
+                revised[position] = item with { Blocks = children };
+                return revised;
+            }
+            return items;
+        }
+    }
 
     public int InsertImage(string id, AuthoringAttachment attachment) =>
         AppendBlock(id, new("image", Text: attachment.Name,
@@ -282,9 +398,11 @@ public sealed class AuthoringEditorSession : IDisposable
         var pages = Document.Pages.ToArray();
         int index = Array.FindIndex(pages, page => page.Id == id);
         var page = pages[index];
-        pages[index] = page with { Blocks = [.. page.Blocks, block] };
-        Apply(Document with { Pages = pages });
-        return BlocksForEditing(page).Count();
+        bool empty = page.Blocks is [var first] && first == EmptyParagraph;
+        pages[index] = page with { Blocks = empty ? [block] : [.. page.Blocks, block] };
+        var updated = Document with { Pages = pages };
+        Apply(block is { Type: "text" } && string.IsNullOrWhiteSpace(block.Text) ? DocumentPresentation.Upgrade(updated) : updated);
+        return empty ? 0 : BlocksForEditing(page).Count();
     }
 
     private void Apply(Document document)
@@ -303,7 +421,7 @@ public sealed class AuthoringEditorSession : IDisposable
     }
 
     private static Page NewPage(string id, string title) =>
-        new(id, title, [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
+        new(id, title, [EmptyParagraph]);
 
     public static string BlockText(Block block) => RichTextEditing.Text(block);
 }

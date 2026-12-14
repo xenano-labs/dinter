@@ -2,7 +2,8 @@ using System.Globalization;
 
 namespace Documentos;
 
-public sealed record InspectorField(string Label, string Value, string[]? Choices = null);
+public sealed record InspectorField(string Label, string Value, string[]? Choices = null, string[]? ChoiceLabels = null,
+    bool UseLabelAsWritten = false);
 
 public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply);
 
@@ -38,6 +39,16 @@ public static class AuthoringPresentation
             var copy = (Block[])items.Clone();
             (copy[position], copy[other]) = (copy[other], copy[position]);
             return copy;
+        });
+
+    public static Document MoveTo(Document document, string pageId, int index, int target) =>
+        ChangeSiblings(document, pageId, index, (items, position, _) =>
+        {
+            if (target == position || target < 0 || target >= items.Length) return items;
+            var ordered = items.ToList();
+            ordered.RemoveAt(position);
+            ordered.Insert(target, items[position]);
+            return ordered.ToArray();
         });
 
     public static Document GroupWithNext(Document document, string pageId, int index) =>
@@ -86,9 +97,12 @@ public static class AuthoringPresentation
         {
             var parent = Document.Walk(withData.Pages.First(page => page.Id == pageId).Blocks).ElementAt(parentIndex);
             if (parent.Type is "group" or "section")
-                return Replace(withData, pageId, parentIndex, item => item with { Blocks = [..item.Blocks!, block] });
+                return Replace(withData, pageId, parentIndex, item => item with { Blocks = AddTo(item.Blocks!) });
         }
-        return UpdatePage(withData, pageId, page => page with { Blocks = [..page.Blocks, block] });
+        return UpdatePage(withData, pageId, page => page with { Blocks = AddTo(page.Blocks) });
+
+        Block[] AddTo(Block[] siblings) => siblings is [var first] && first == AuthoringEditorSession.EmptyParagraph
+            ? [block] : [..siblings, block];
     }
 
     public static (Document Document, Block Block) CreateDataBlock(Document document, bool chart)

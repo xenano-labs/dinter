@@ -36,15 +36,33 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private Page? _page;
     private bool _busy;
     private bool _disposed;
+    private Func<Block, Control, Control>? _designerFrame;
     internal Func<IStorageFile, Task>? OpenInWorkspace { get; set; }
     internal PublishedDocument? Publication => _interactive;
 
-    internal void ShowPublication(PublishedDocument publication)
+    internal void ShowPublication(PublishedDocument publication, string? page = null)
     {
         _interactive = publication;
         _history.Clear();
         _session = new ReaderSession(publication.Definition);
-        ShowPage(publication.Definition.Pages[0]);
+        ShowPage(publication.Definition.Pages.FirstOrDefault(item => item.Id == page) ?? publication.Definition.Pages[0]);
+    }
+
+    internal Control DesignPage(PublishedDocument publication, Page page, Func<Block, Control, Control> frame)
+    {
+        _interactive = publication;
+        _session = new ReaderSession(publication.Definition);
+        _refresh.Clear();
+        _designerFrame = frame;
+        try
+        {
+            var body = new StackPanel { Spacing = 9 };
+            if (!page.HideTitle) body.Children.Add(Text(page.Title, 23, bold: true));
+            foreach (var block in page.Blocks) body.Children.Add(Render(block));
+            Refresh();
+            return Styled(body, DocumentPresentation.PageStyle(publication.Definition, page));
+        }
+        finally { _designerFrame = null; }
     }
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,

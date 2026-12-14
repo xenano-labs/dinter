@@ -43,6 +43,7 @@ public sealed partial class MainActivity
 
     private View Render(Block block)
     {
+        Block original = block;
         block = block with { Style = DocumentPresentation.BlockStyle(_publication!.Definition, block) };
         View view = block.Type switch
         {
@@ -52,19 +53,38 @@ public sealed partial class MainActivity
             "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
                 Action(block.Title!, () => PlayYouTube(block, youtube)),
             "link" => Action(block.Title!, () => Follow(block), primary: block.Page is not null),
+            "section" when _designerFrame is not null => DesignSection(block),
             "section" => Section(block),
             "selector" => Selector(block),
             "input" => Input(block),
             "metric" => Metric(block),
             "chart" => ChartView(block),
             "table" => Table(block),
+            "tabs" when _designerFrame is not null => DesignTabs(block),
             "tabs" => Tabs(block),
             "progress" => Progress(block),
+            "video" or "audio" when _designerFrame is not null => Label(block.Title!, bold: true),
             "video" => Video(block),
             "audio" => Audio(block),
             _ => Label(block.Title ?? block.Type)
         };
-        return Styled(view, block.Style);
+        var styled = Styled(view, block.Style);
+        return _designerFrame?.Invoke(original, styled) ?? styled;
+    }
+
+    private LinearLayout DesignSection(Block block)
+    {
+        var section = Column();
+        section.AddView(Label(block.Title!, 16, true));
+        AddBlocks(section, block.Blocks!);
+        return section;
+    }
+
+    private LinearLayout DesignTabs(Block block)
+    {
+        var tabs = Column();
+        foreach (var panel in block.Blocks!) tabs.AddView(Render(panel));
+        return tabs;
     }
 
     private LinearLayout Group(Block block)
@@ -221,10 +241,12 @@ public sealed partial class MainActivity
         var title = Label(block.Title!, 13, true, Muted);
         title.SetPadding(Dp(2), 0, 0, Dp(5));
         panel.AddView(title);
-        panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), _session!.Choice(block), index =>
+        var session = _session!;
+        bool interactive = _designerFrame is null;
+        panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), session.Choice(block), index =>
         {
-            if (_session.Choice(block) == index) return;
-            _session.Choose(block, index);
+            if (!interactive || session.Choice(block) == index) return;
+            session.Choose(block, index);
             Refresh();
         }, block.Title!));
         return panel;
@@ -238,7 +260,7 @@ public sealed partial class MainActivity
         TextView value = Label(_session!.Measure(block), 26, true, Accent);
         TextView caption = Label(block.Title!, 13, color: Muted);
         caption.SetPadding(0, 0, 0, Dp(4));
-        _refresh.Add(() => value.Text = _session.Measure(block));
+        if (_designerFrame is null) _refresh.Add(() => value.Text = _session.Measure(block));
         panel.AddView(caption);
         panel.AddView(value);
         return panel;

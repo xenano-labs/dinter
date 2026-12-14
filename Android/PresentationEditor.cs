@@ -47,8 +47,9 @@ public sealed partial class MainActivity
             string value = text.Text ?? "";
             int first = Math.Max(0, Math.Min(text.SelectionStart, text.SelectionEnd));
             int last = Math.Max(0, Math.Max(text.SelectionStart, text.SelectionEnd));
-            int start = RichTextEditing.Normalize(value[..first]).Length;
-            int end = RichTextEditing.Normalize(value[..last]).Length;
+            var (start, end) = RichTextEditing.SelectionOrParagraph(RichTextEditing.Normalize(value),
+                RichTextEditing.Normalize(value[..first]).Length, RichTextEditing.Normalize(value[..last]).Length);
+            if (start == end) return Task.CompletedTask;
             if (command == "link")
                 return ShowPresentationInspectorAsync("PresentationLink", doc => new([new("PresentationTextLinkTarget", "")],
                     values => AuthoringPresentation.Format(doc, page, index, start, end, command, values[0])));
@@ -73,6 +74,11 @@ public sealed partial class MainActivity
                 EditorButton("PresentationAddTable", () => ChangePresentation(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false))));
         }
         if (block is null) return;
+        if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)
+            Add(settings, doc => AuthoringDesigner.Settings(doc, page.Id, index));
+        if (block.Type == "table") Add("AuthoringTableFilters", doc => AuthoringDesigner.TableFilters(doc, page.Id, index));
+        if (block.Type == "tabs")
+            panel.AddView(EditorButton("AuthoringAddTab", () => ChangePresentation(doc => AuthoringDesigner.AddTab(doc, page.Id, index))), -2, -2);
         if (block.Type == "chart")
             Add("PresentationChart", doc => AuthoringPresentation.Chart(doc, page.Id, index,
                 AuthoringEditorSession.BlocksForEditing(doc.Pages.First(item => item.Id == page.Id)).ElementAt(index)));
@@ -128,7 +134,7 @@ public sealed partial class MainActivity
         {
             if (field.Choices is { } choices)
             {
-                var dropDown = EditorSelect(form, field.Label, choices);
+                var dropDown = EditorSelect(form, field.Label, field.ChoiceLabels ?? choices);
                 dropDown.SetSelection(Math.Max(0, Array.IndexOf(choices, field.Value)));
                 return (Func<string>)(() => choices[dropDown.SelectedItemPosition]);
             }

@@ -21,7 +21,7 @@ public sealed partial class MainActivity
         {
             "preview" => "AuthoringPreview",
             "proposal" => "AuthoringProposalPreview",
-            "content" => "AuthoringContent",
+            "content" => "AuthoringDesign",
             "manifest" => "AuthoringManifest",
             _ => "AuthoringMobileEditor"
         };

@@ -12,6 +12,21 @@ public static class RichTextEditing
 
     public static string Normalize(string value) => value.Replace("\r\n", "\n").Replace('\r', '\n');
 
+    public static Block ReplaceSpans(Block block, IEnumerable<TextSpan> spans)
+    {
+        var normalized = spans.Where(span => span.Text.Length > 0).ToArray();
+        return WithSpans(block, string.Concat(normalized.Select(span => span.Text)), normalized);
+    }
+
+    public static (int Start, int End) SelectionOrParagraph(string text, int start, int end)
+    {
+        if (start != end || text.Length == 0) return (start, end);
+        int first = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
+        int last = text.IndexOf('\n', start);
+        if (last == first) return (start, end);
+        return (first, last < 0 ? text.Length : last);
+    }
+
     public static Block Replace(Block block, string text)
     {
         string before = Text(block);

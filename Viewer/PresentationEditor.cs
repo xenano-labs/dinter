@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Documentos.Viewer;
@@ -37,6 +38,7 @@ public partial class AuthoringView
     private void LoadPresentationActions(Page? page, Block? block)
     {
         PresentationActions.Children.Clear();
+        BlockSettings.Children.Clear();
         RichTextActions.Children.Clear();
         if (_draft.Definition is not { } document || Selection is not { } node) return;
         if (block?.Type == "text")
@@ -46,6 +48,13 @@ public partial class AuthoringView
             Add("PresentationCode", () => FormatSelection("code"), RichTextActions);
             Add("PresentationHighlight", () => FormatSelection("highlight"), RichTextActions);
             Add("PresentationLink", () => FormatSelection("link"), RichTextActions);
+            foreach (Button button in RichTextActions.Children)
+            {
+                button.ToolTip = UiText.Get("AuthoringFormatScope");
+                ToolTipService.SetShowOnDisabled(button, true);
+                AutomationProperties.SetHelpText(button, UiText.Get("AuthoringFormatScope"));
+            }
+            UpdateFormatAvailability();
         }
         if (page is null)
         {
@@ -58,12 +67,18 @@ public partial class AuthoringView
             item => ReferenceEquals(item, block));
         Style(block is null ? "PresentationPageStyle" : "PresentationStyle", "local", page.Id, index);
         if (block is null) return;
+        AddInteractiveActions(block, page, index, node);
         if (block.Type == "chart")
             Add("PresentationChart", () => ShowForm("PresentationChart", doc =>
-                AuthoringPresentation.Chart(doc, page.Id, index, GetBlock(doc, node))));
-        Add("PresentationMoveUp", () => Move(-1));
-        Add("PresentationMoveDown", () => Move(1));
-        Add("PresentationGroup", () => Change(doc => AuthoringPresentation.GroupWithNext(doc, page.Id, index)));
+                AuthoringPresentation.Chart(doc, page.Id, index, GetBlock(doc, node))), BlockSettings);
+        var parent = node.Path.Length > 1 ? GetBlock(document, new(node.Page, node.Path[..^1])) : null;
+        var siblings = parent?.Blocks ?? page.Blocks;
+        if (node.Path[^1] > 0) Add("PresentationMoveUp", () => Move(-1));
+        if (node.Path[^1] + 1 < siblings.Length)
+        {
+            Add("PresentationMoveDown", () => Move(1));
+            if (parent?.Type != "tabs") Add("PresentationGroup", () => Change(doc => AuthoringPresentation.GroupWithNext(doc, page.Id, index)));
+        }
 
         void Move(int offset)
         {
@@ -96,21 +111,52 @@ public partial class AuthoringView
     private void FormatSelection(string command)
     {
         if (Selection is not { Path.Length: > 0 } node) return;
-        int first = ItemText.SelectionStart;
-        int last = first + ItemText.SelectionLength;
-        int start = RichTextEditing.Normalize(ItemText.Text[..first]).Length;
-        int end = RichTextEditing.Normalize(ItemText.Text[..last]).Length;
+        var (selectionStart, selectionEnd) = CanvasText.SelectionOffsets();
+        var (start, end) = RichTextEditing.SelectionOrParagraph(CanvasText.Text, selectionStart, selectionEnd);
+        if (start == end) return;
         var document = _draft.Definition!;
         var page = document.Pages[node.Page];
         int index = Array.FindIndex(AuthoringEditorSession.BlocksForEditing(page).ToArray(),
             item => ReferenceEquals(item, GetBlock(document, node)));
         if (command == "link")
-            ShowForm("PresentationLink", doc => new([new("PresentationTextLinkTarget", "")],
-                values => AuthoringPresentation.Format(doc, page.Id, index, start, end, command, values[0])));
-        else Change(doc => AuthoringPresentation.Format(doc, page.Id, index, start, end, command));
+            ShowForm("PresentationLink", doc => new([
+                new("AuthoringLinkPage", "", ["", ..doc.Pages.Select(item => item.Id)],
+                    [UiText.Get("AuthoringNone"), ..doc.Pages.Select(item => item.Title)]),
+                new("AuthoringTextLinkUrl", "")
+            ], values => AuthoringPresentation.Format(doc, page.Id, index, start, end, command,
+                    string.IsNullOrWhiteSpace(values[1]) ? values[0] : values[1])), RestoreSelection);
+        else
+        {
+            Change(doc => AuthoringPresentation.Format(doc, page.Id, index, start, end, command));
+            RestoreSelection();
+        }
+
+        void RestoreSelection()
+        {
+            CanvasText.Focus();
+            CanvasText.SelectOffsets(selectionStart, selectionEnd);
+        }
     }
 
-    private void ShowForm(string label, Func<Document, PresentationInspector> create)
+    private void UpdateFormatAvailability()
+    {
+        if (CanvasText is null || CanvasText.IsLoading || RichTextActions is null || RichTextActions.Children.Count == 0) return;
+        var (first, last) = CanvasText.SelectionOffsets();
+        var (start, end) = RichTextEditing.SelectionOrParagraph(CanvasText.Text, first, last);
+        bool canFormat = start < end;
+        foreach (Button button in RichTextActions.Children) button.IsEnabled = canFormat;
+    }
+
+    private void CanvasText_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        string? command = e.Key switch { Key.B => "bold", Key.I => "italic", Key.K => "link", _ => null };
+        if (command is null) return;
+        e.Handled = true;
+        Run(() => FormatSelection(command));
+    }
+
+    private void ShowForm(string label, Func<Document, PresentationInspector> create, Action? applied = null)
     {
         var node = Selection;
         CommitEdits();
@@ -123,14 +169,19 @@ public partial class AuthoringView
             WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var values = inspector.Fields.Select(field =>
         {
-            string caption = UiText.Get(field.Label);
+            string caption = field.UseLabelAsWritten ? field.Label : UiText.Get(field.Label);
             Control input;
             Func<string> read;
             if (field.Choices is { } choices)
             {
-                var dropDown = new ComboBox { ItemsSource = choices, SelectedItem = field.Value };
+                var dropDown = new ComboBox
+                {
+                    ItemsSource = choices.Select((choice, index) => new KeyValuePair<string, string>(choice,
+                        field.ChoiceLabels?[index] ?? choice)),
+                    DisplayMemberPath = "Value", SelectedValuePath = "Key", SelectedValue = field.Value
+                };
                 input = dropDown;
-                read = () => dropDown.SelectedItem as string ?? "";
+                read = () => dropDown.SelectedValue as string ?? "";
             }
             else
             {
@@ -138,7 +189,7 @@ public partial class AuthoringView
                 input = text;
                 read = () => text.Text;
             }
-            form.Children.Add(new Label { Content = caption, Target = input });
+            form.Children.Add(new Label { Content = new TextBlock { Text = caption, TextWrapping = TextWrapping.Wrap }, Target = input });
             AutomationProperties.SetName(input, caption);
             form.Children.Add(input);
             return read;
@@ -151,6 +202,6 @@ public partial class AuthoringView
             catch (Exception error) when (IsEditorError(error)) { status.Text = error.Message; }
         };
         window.Content = new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        window.ShowDialog();
+        if (window.ShowDialog() == true) applied?.Invoke();
     }
 }

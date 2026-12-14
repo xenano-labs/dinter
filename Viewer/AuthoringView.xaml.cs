@@ -31,6 +31,7 @@ public partial class AuthoringView : UserControl, IDisposable
     private string? _draftPath;
     private bool _updating, _busy, _dirty, _authored;
     private bool _loadingTable;
+    private bool _editingCanvasText;
     private string? _tableDataset;
     private int _tableRow = -1;
     private DataTable? _tableData;
@@ -39,11 +40,15 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         _authoring = connection;
         InitializeComponent();
+        CanvasText.TextChanged += (_, _) => UpdateFormatAvailability();
+        CanvasText.SelectionChanged += (_, _) => UpdateFormatAvailability();
+        InitialFields.Content = null;
+        InitialSelection.Content = null;
         Attachments.SelectionChanged += (_, _) => RefreshAttachedImageTool();
         _draft.EnableRecovery(AuthoringDraft.DefaultRecoveryDirectory);
         _authoring.Changed += ConnectionChanged;
         ConnectionChanged(this, EventArgs.Empty);
-        Refresh(new(0, [0]));
+        Refresh(new(0, []));
         if (path is not null) Run(() => Open(path));
     }
 
@@ -73,8 +78,8 @@ public partial class AuthoringView : UserControl, IDisposable
         if (Modes is null || AssistantPanel is null) return;
         bool show = AssistantButton.IsChecked == true;
         bool split = show && EditingArea.ActualWidth >= 860;
-        AssistantColumn.Width = new GridLength(split ? 350 : 0);
-        SplitterColumn.Width = new GridLength(split ? 8 : 0);
+        AssistantColumn.Width = new GridLength(split ? Math.Clamp(EditingArea.ActualWidth * .25, 260, 340) : 0);
+        SplitterColumn.Width = new GridLength(split ? 6 : 0);
         AssistantPanel.SetValue(Grid.ColumnProperty, split ? 0 : 2);
         AssistantPanel.Visibility = show && (split || !_previewingProposal) ? Visibility.Visible : Visibility.Collapsed;
         AssistantSplitter.Visibility = split ? Visibility.Visible : Visibility.Collapsed;
@@ -83,7 +88,8 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private Node? Selection => _selected?.Tag as Node;
     private bool Pending => ManifestText.Text != _manifest || ItemTitle.Text != _title ||
-        ItemText.Text != _text || LinkTarget.Text != _target || TableChanged || AttributeChanges;
+        (_editingCanvasText ? CanvasText.IsEdited : ItemText.Text != _text) ||
+        LinkTarget.Text != _target || TableChanged || AttributeChanges;
 
     private bool TableChanged => _tableData?.Rows.Cast<DataRow>().Any(row => row.RowState == DataRowState.Modified) == true;
 
@@ -92,6 +98,7 @@ public partial class AuthoringView : UserControl, IDisposable
         _authoring.Changed -= ConnectionChanged;
         _request?.Cancel();
         _preview?.Dispose();
+        _canvasRenderer?.Dispose();
         _draft.Dispose();
     }
 
@@ -426,7 +433,8 @@ public partial class AuthoringView : UserControl, IDisposable
             return;
         }
         _preview ??= new DocumentView();
-        _preview.ShowAuthoringPreview(document, _draft.AssetsFor(document));
+        string? page = Selection is { Page: >= 0 } selected ? document.Pages[selected.Page].Id : null;
+        _preview.ShowAuthoringPreview(document, _draft.AssetsFor(document), page);
         PreviewHost.Content = _preview;
     }
 
@@ -514,25 +522,42 @@ public partial class AuthoringView : UserControl, IDisposable
         var block = document is not null && selection is { Path.Length: > 0 } ? GetBlock(document, selection) : null;
         var page = selection is { Page: >= 0 } ? document?.Pages[selection.Page] : null;
         _title = block is not null ? block.Title ?? "" : page?.Title ?? document?.Title ?? "";
-        _text = block?.Type == "text" ? RichTextEditing.Text(block) :
-            block?.Text ?? (selection is { Page: -1 } ? document?.Description ?? "" : "");
+        _editingCanvasText = block?.Type == "text";
+        _text = block?.Text ?? (selection is { Page: -1 } ? document?.Description ?? "" : "");
         _target = block?.Page ?? block?.Url ?? "";
         ItemTitle.Text = _title;
-        ItemText.Text = _text;
+        ItemText.Text = _editingCanvasText ? "" : _text;
+        CanvasText.LoadBlock(_editingCanvasText ? block : null);
+        CanvasText.Visibility = _editingCanvasText ? Visibility.Visible : Visibility.Collapsed;
         LinkTarget.Text = _target;
         bool heading = block is { Type: "text" } && RichTextEditing.IsTitleText(block);
         ItemTitle.Visibility = ItemTitleLabel.Visibility = block is { Type: "text" } && (heading || string.IsNullOrWhiteSpace(block.Title))
             ? Visibility.Collapsed : Visibility.Visible;
-        ItemText.Visibility = BodyLabel.Visibility = selection is { Page: -1 } ||
-            block?.Type is "text" or "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
+        ItemText.Visibility = selection is { Page: -1 } ||
+            block?.Type is "image" or "audio" or "video" ? Visibility.Visible : Visibility.Collapsed;
+        BodyLabel.Visibility = ItemText.Visibility;
+        ApplyFields.Visibility = block?.Type == "text" ? Visibility.Collapsed : Visibility.Visible;
         LinkFields.Visibility = block is { Type: "link" } or { Type: "video", Resource: null } ? Visibility.Visible : Visibility.Collapsed;
         TableWidth.Visibility = block?.Type == "table" && block.Style?.MaxWidth is not null ? Visibility.Visible : Visibility.Collapsed;
         LoadTable(block?.Type is "table" or "chart" ? block.Dataset : null);
         LoadPresentationActions(page, block);
         SelectionLabel.Text = UiText.Get(selection is null ? "AuthoringBegin" : block?.Type switch
         {
-            "table" => "AuthoringSelectedTable",
-            "text" => heading ? "AuthoringToolHeading" : "AuthoringSelectedText",
+            "table" => "AuthoringToolTable",
+            "chart" => "AuthoringToolChart",
+            "text" => heading ? "AuthoringToolHeading" : "AuthoringToolText",
+            "image" => "AuthoringToolImage",
+            "audio" => "AuthoringToolAudio",
+            "video" => "AuthoringToolVideo",
+            "link" when YouTubeVideo.FromLink(block.Url) is not null => "AuthoringToolYouTube",
+            "link" => "AuthoringToolLink",
+            "section" => "AuthoringToolSection",
+            "group" => "AuthoringToolGroup",
+            "tabs" => "AuthoringToolTabs",
+            "progress" => "AuthoringToolProgress",
+            "metric" => "AuthoringToolMetric",
+            "selector" => "AuthoringToolSelector",
+            "input" => "AuthoringToolInput",
             not null => "AuthoringSelectedBlock",
             _ when page is not null => "AuthoringSelectedPage",
             _ => "AuthoringDocument"
@@ -703,11 +728,14 @@ public partial class AuthoringView : UserControl, IDisposable
         if (block is { Type: "video", Resource: null })
             return block with { Title = title, Text = ItemText.Text, Url = LinkTarget.Text.Trim(),
                 OfflineBytes = LinkTarget.Text.Trim() == block.Url ? block.OfflineBytes : null };
-        string? text = ItemText.Text == _text ? block.Text : ItemText.Text;
-        if (block.Type == "text" && RichTextEditing.IsTitleText(block))
-            title = string.IsNullOrWhiteSpace(text) ? null : text;
         if (block.Type == "text")
-            return (ItemText.Text == _text && text == block.Text ? block : RichTextEditing.Replace(block, text ?? "")) with { Title = title };
+        {
+            var revised = CanvasText.ReadBlock(block);
+            if (RichTextEditing.IsTitleText(block))
+                title = string.IsNullOrWhiteSpace(revised.Text) ? null : revised.Text;
+            return revised with { Title = title };
+        }
+        string? text = ItemText.Text == _text ? block.Text : ItemText.Text;
         return block with { Title = title, Text = text };
     }
 
@@ -725,15 +753,14 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         CommitEdits();
         var document = _draft.Definition ?? new Document(Contract.Format, Contract.Version, UiText.Get("AuthoringNewDocument"), []);
-        var page = new Page($"pagina-{Guid.NewGuid():N}", UiText.Get("AuthoringNewPage"), [new Block("text", Text: UiText.Get("AuthoringPageBody"))]);
-        Apply(document with { Pages = [..document.Pages, page] }, new(document.Pages.Length, []));
+        var page = new Page($"pagina-{Guid.NewGuid():N}", UiText.Get("AuthoringNewPage"), [AuthoringEditorSession.EmptyParagraph]);
+        Apply(DocumentPresentation.Upgrade(document) with { Pages = [..document.Pages, page] }, new(document.Pages.Length, []));
     });
 
     private void AddText_Click(object sender, RoutedEventArgs e) => Run(() =>
     {
-        AppendBlock(new Block("text", Text: UiText.Get("AuthoringNewText")));
-        ItemText.Focus();
-        ItemText.SelectAll();
+        AppendBlock(AuthoringEditorSession.EmptyParagraph);
+        CanvasText.Focus();
     });
 
     private void InsertImage_Click(object sender, RoutedEventArgs e)
@@ -760,8 +787,14 @@ public partial class AuthoringView : UserControl, IDisposable
     {
         CommitEdits();
         if (Selection is not { Path.Length: > 0 } node || _draft.Definition is not { } document) return;
-        Apply(ChangePage(document, node.Page, page => page with { Blocks = ChangeBlocks(page.Blocks, node.Path, _ => null) }),
-            new(node.Page, node.Path[..^1]));
+        var revised = ChangePage(document, node.Page, page =>
+        {
+            var blocks = ChangeBlocks(page.Blocks, node.Path, _ => null);
+            return page with { Blocks = blocks.Length == 0 ? [AuthoringEditorSession.EmptyParagraph] : blocks };
+        });
+        if (revised.Pages[node.Page].Blocks is [var first] && first == AuthoringEditorSession.EmptyParagraph)
+            revised = DocumentPresentation.Upgrade(revised);
+        Apply(revised, new(node.Page, node.Path[..^1]));
     });
 
     private bool Run(Action action)

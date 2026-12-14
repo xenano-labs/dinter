@@ -18,6 +18,10 @@ Find the installer, portable ZIP and SHA-256 checksums in `artifacts/release/win
 
 El instalador, el ZIP portátil y sus SHA-256 quedan en `artifacts/release/windows`. La prueba abre un ejemplo incluido, comprueba el lector sin conexión y recorre la importación, edición, vista previa y guardado con un proveedor simulado. También verifica la copia de instalación y las asociaciones con una sección aislada del registro, cuando Windows permite crearla. El resultado queda en `verification/resultado.txt`.
 
+For a local Windows candidate, pass a prerelease version with `-CandidateVersion`. The app and both downloads show that version, and the script writes them to `artifacts/candidates/windows/<version>`.
+
+Para un candidato local de Windows, indica una versión preliminar con `-CandidateVersion`. La aplicación y ambas descargas muestran esa versión. El script las guarda en `artifacts/candidates/windows/<versión>`.
+
 The script runs the versioned installer executable in name-verification mode. Generate every catalogue package with `python scripts/build-examples.py` and add `-ExampleDirectory ./artifacts/examples` to open all of them during the Windows test.
 
 El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir los once paquetes durante la prueba de Windows.

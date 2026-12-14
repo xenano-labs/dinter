@@ -710,12 +710,9 @@
   <data name="AuthoringNewPage" xml:space="preserve">
     <value>Página nueva</value>
   </data>
-  <data name="AuthoringPageBody" xml:space="preserve">
-    <value>Escribe el contenido de la página.</value>
-  </data>
-  <data name="AuthoringNewText" xml:space="preserve">
-    <value>Texto nuevo</value>
-  </data>
+  <data name="AuthoringCanvasMove" xml:space="preserve"><value>Arrastrar para mover el bloque</value></data>
+  <data name="AuthoringFormatScope" xml:space="preserve"><value>Aplica el formato a la selección o al párrafo del cursor.</value></data>
+  <data name="AuthoringTextLinkUrl" xml:space="preserve"><value>Dirección externa (deja ambos campos vacíos para quitar el enlace)</value></data>
   <data name="AuthoringSelectImage" xml:space="preserve">
     <value>Selecciona una imagen adjunta en la lista.</value>
   </data>
@@ -875,7 +872,83 @@
   <data name="PresentationSwitchDraft" xml:space="preserve"><value>Antes de editar el documento seleccionado</value></data>
   <data name="PresentationKeepDraft" xml:space="preserve"><value>Conservar este borrador</value></data>
   <data name="PresentationDiscardDraft" xml:space="preserve"><value>Descartar este borrador</value></data>
-  <data name="AuthoringToolbox" xml:space="preserve"><value>Herramientas</value></data>
+  <data name="AuthoringToolbox" xml:space="preserve"><value>Caja de herramientas</value></data>
+  <data name="AuthoringDragTool" xml:space="preserve"><value>Arrastra al lienzo o pulsa para insertar en la selección.</value></data>
+  <data name="AuthoringDesign" xml:space="preserve"><value>Diseño</value></data>
+  <data name="AuthoringInsertStructure" xml:space="preserve"><value>ESTRUCTURA Y TEXTO</value></data>
+  <data name="AuthoringInsertData" xml:space="preserve"><value>DATOS</value></data>
+  <data name="AuthoringInsertMedia" xml:space="preserve"><value>MEDIOS Y ENLACES</value></data>
+  <data name="AuthoringInsertInteractive" xml:space="preserve"><value>INTERACCIÓN</value></data>
+  <data name="AuthoringToolGroup" xml:space="preserve"><value>Grupo</value></data>
+  <data name="AuthoringToolTabs" xml:space="preserve"><value>Pestañas</value></data>
+  <data name="AuthoringToolInput" xml:space="preserve"><value>Campo</value></data>
+  <data name="AuthoringToolSelector" xml:space="preserve"><value>Selector</value></data>
+  <data name="AuthoringToolProgress" xml:space="preserve"><value>Progreso</value></data>
+  <data name="AuthoringToolMetric" xml:space="preserve"><value>Indicador</value></data>
+  <data name="AuthoringOptionAll" xml:space="preserve"><value>Todos</value></data>
+  <data name="AuthoringOptionNumber" xml:space="preserve"><value>Opción {0}</value></data>
+  <data name="AuthoringTabNumber" xml:space="preserve"><value>Pestaña {0}</value></data>
+  <data name="AuthoringAddTab" xml:space="preserve"><value>Añadir pestaña</value></data>
+  <data name="AuthoringMetricNeedsTable" xml:space="preserve"><value>Inserta una tabla para calcular un indicador con sus datos.</value></data>
+  <data name="AuthoringInputSettings" xml:space="preserve"><value>Configurar campo</value></data>
+  <data name="AuthoringSelectorSettings" xml:space="preserve"><value>Editar opciones</value></data>
+  <data name="AuthoringProgressSettings" xml:space="preserve"><value>Configurar progreso</value></data>
+  <data name="AuthoringMetricSettings" xml:space="preserve"><value>Configurar indicador</value></data>
+  <data name="AuthoringTabSettings" xml:space="preserve"><value>Pestaña inicial</value></data>
+  <data name="AuthoringTableSettings" xml:space="preserve"><value>Funciones de tabla</value></data>
+  <data name="AuthoringTableFilters" xml:space="preserve"><value>Vincular filtros</value></data>
+  <data name="AuthoringInputKind" xml:space="preserve"><value>Tipo de campo</value></data>
+  <data name="AuthoringInputHint" xml:space="preserve"><value>Indicación</value></data>
+  <data name="AuthoringInputInitial" xml:space="preserve"><value>Valor inicial</value></data>
+  <data name="AuthoringClearable" xml:space="preserve"><value>Permitir borrar</value></data>
+  <data name="AuthoringMinimum" xml:space="preserve"><value>Mínimo</value></data>
+  <data name="AuthoringMaximum" xml:space="preserve"><value>Máximo</value></data>
+  <data name="AuthoringProgressValue" xml:space="preserve"><value>Valor (vacío para progreso indeterminado)</value></data>
+  <data name="AuthoringBoolean" xml:space="preserve"><value>Sí o no</value></data>
+  <data name="AuthoringInitialPosition" xml:space="preserve"><value>Posición inicial (primera = 1)</value></data>
+  <data name="AuthoringOptionLabel" xml:space="preserve"><value>Nombre de la opción (vacío para quitarla)</value></data>
+  <data name="AuthoringOptionValue" xml:space="preserve"><value>Valor (sí = true, no = false)</value></data>
+  <data name="AuthoringInvalidOption" xml:space="preserve"><value>Valor no válido para «{0}».</value></data>
+  <data name="AuthoringMetricOperation" xml:space="preserve"><value>Cálculo</value></data>
+  <data name="AuthoringMetricField" xml:space="preserve"><value>Columna numérica</value></data>
+  <data name="AuthoringNone" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="AuthoringEnableSort" xml:space="preserve"><value>Permitir ordenar</value></data>
+  <data name="AuthoringEnableSearch" xml:space="preserve"><value>Permitir buscar</value></data>
+  <data name="AuthoringEnableCompare" xml:space="preserve"><value>Permitir comparar filas</value></data>
+  <data name="AuthoringShowColumn" xml:space="preserve"><value>Mostrar columna «{0}»</value></data>
+  <data name="AuthoringShowInDetails" xml:space="preserve"><value>Mostrar «{0}» en el detalle</value></data>
+  <data name="AuthoringNeedVisibleColumn" xml:space="preserve"><value>Deja al menos una columna visible.</value></data>
+  <data name="AuthoringFilterColumn" xml:space="preserve"><value>Columna del filtro</value></data>
+  <data name="AuthoringFilterControl" xml:space="preserve"><value>Campo o selector vinculado</value></data>
+  <data name="AuthoringFilterNeedsBoth" xml:space="preserve"><value>Elige la columna y el control para cada filtro.</value></data>
+  <data name="AuthoringFilterNeedsControl" xml:space="preserve"><value>Añade un campo o un selector al documento para crear el filtro.</value></data>
+  <data name="AuthoringNo" xml:space="preserve"><value>No</value></data>
+  <data name="AuthoringYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="AuthoringInputKind_text" xml:space="preserve"><value>Texto</value></data>
+  <data name="AuthoringInputKind_multiline" xml:space="preserve"><value>Texto multilínea</value></data>
+  <data name="AuthoringInputKind_number" xml:space="preserve"><value>Número</value></data>
+  <data name="AuthoringInputKind_range" xml:space="preserve"><value>Deslizador</value></data>
+  <data name="AuthoringInputKind_date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="AuthoringInputKind_time" xml:space="preserve"><value>Hora</value></data>
+  <data name="AuthoringInputKind_email" xml:space="preserve"><value>Correo electrónico</value></data>
+  <data name="AuthoringInputKind_tel" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="AuthoringInputKind_url" xml:space="preserve"><value>URL</value></data>
+  <data name="AuthoringInputKind_color" xml:space="preserve"><value>Color</value></data>
+  <data name="AuthoringInputKind_checkbox" xml:space="preserve"><value>Casilla</value></data>
+  <data name="AuthoringInputKind_switch" xml:space="preserve"><value>Interruptor</value></data>
+  <data name="AuthoringOperation_count" xml:space="preserve"><value>Contar filas</value></data>
+  <data name="AuthoringOperation_sum" xml:space="preserve"><value>Sumar</value></data>
+  <data name="AuthoringOperation_min" xml:space="preserve"><value>Mínimo</value></data>
+  <data name="AuthoringOperation_max" xml:space="preserve"><value>Máximo</value></data>
+  <data name="AuthoringOperation_average" xml:space="preserve"><value>Media</value></data>
+  <data name="AuthoringToolSpreadsheet" xml:space="preserve"><value>CSV / Excel</value></data>
+  <data name="AuthoringSelectPage" xml:space="preserve"><value>Seleccionar página</value></data>
+  <data name="AuthoringParentBlock" xml:space="preserve"><value>Seleccionar contenedor</value></data>
+  <data name="AuthoringEditChildren" xml:space="preserve"><value>Seleccionar primer bloque</value></data>
+  <data name="AuthoringEarlierBlocks" xml:space="preserve"><value>Ver bloques anteriores</value></data>
+  <data name="AuthoringLaterBlocks" xml:space="preserve"><value>Ver bloques siguientes</value></data>
+  <data name="AuthoringResizeBlock" xml:space="preserve"><value>Arrastra para cambiar el ancho máximo</value></data>
+  <data name="AuthoringLinkedMedia" xml:space="preserve"><value>Requiere conexión</value></data>
   <data name="AuthoringToolPage" xml:space="preserve"><value>Página</value></data>
   <data name="AuthoringToolHeading" xml:space="preserve"><value>Encabezado</value></data>
   <data name="AuthoringToolText" xml:space="preserve"><value>Texto</value></data>

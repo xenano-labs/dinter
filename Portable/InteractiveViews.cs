@@ -12,6 +12,7 @@ public sealed partial class ReaderView
 {
     private Control Render(Block block)
     {
+        Block original = block;
         block = block with { Style = DocumentPresentation.BlockStyle(_interactive!.Definition, block) };
         Control view = block.Type switch
         {
@@ -21,8 +22,11 @@ public sealed partial class ReaderView
             "link" when block.Page is { } page => Button(block.Title!, () => Navigate(page)),
             "link" when YouTubeVideo.FromLink(block.Url) is { } youtube => YouTubeLink(block, youtube),
             "link" => Button(block.Title!, async () => await OpenLinkAsync(block.Url!)),
+            "video" or "audio" when _designerFrame is not null => Text(block.Title!, bold: true),
             "video" => VideoLink(block),
             "audio" => AudioLink(block),
+            "section" when _designerFrame is not null => new StackPanel
+                { Spacing = 6, Children = { Text(block.Title!, bold: true), Group(block) } },
             "section" => new Expander { Header = block.Title, IsExpanded = block.Default == 1, Content = Group(block),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch },
             "tabs" => new TabControl { ItemsSource = block.Blocks!.Select(tab => new TabItem { Header = tab.Title, Content = Render(tab) }).ToArray(),
@@ -40,7 +44,8 @@ public sealed partial class ReaderView
             if (style.Background is { } background) button.Background = Brush(background);
             if (style.Foreground is { } foreground) button.Foreground = Brush(foreground);
         }
-        return Styled(view, view is Button ? block.Style is { } btnStyle ? btnStyle with { Background = null } : null : block.Style);
+        var styled = Styled(view, view is Button ? block.Style is { } btnStyle ? btnStyle with { Background = null } : null : block.Style);
+        return _designerFrame?.Invoke(original, styled) ?? styled;
     }
 
     private async Task OpenLinkAsync(string url)

@@ -33,7 +33,7 @@ internal sealed class DocumentFlowPanel(FlowLayout layout) : Panel
             for (int column = 0; column < count; column++)
             {
                 var cell = children[first + column];
-                if (!arrange) cell.Measure(new Size(cellWidth, double.PositiveInfinity));
+                cell.Measure(new Size(cellWidth, double.PositiveInfinity));
                 height = Math.Max(height, cell.DesiredSize.Height);
             }
             if (arrange)

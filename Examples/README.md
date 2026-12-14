@@ -1,16 +1,16 @@
 # Dinter examples
 
-Download a `.dint` file and open it in Dinter. [Installers](../README.md#download-dinter-221-preview) · [SHA-256](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/SHA256SUMS.txt)
+Download a `.dint` file and open it in Dinter. [Installers](../README.md#download-dinter-222-preview) · [SHA-256](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/SHA256SUMS.txt)
 
 | Example | Features | Format · catalogue reader baseline |
 |---|---|---|
-| [Commissioning manual](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Manual-Puesta-en-Marcha.dint) · [source](presentacion/manual.json) | Checklist, troubleshooting tabs and inline links | v2 · 2.2.0 |
-| [Ribera projects dossier](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dossier-Ribera.dint) · [source](presentacion/dossier.json) | Synthetic portfolio, filterable table, area metric and cost chart | v2 · 2.2.0 |
-| [Visual energy report](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Informe-Energia.dint) · [source](presentacion/informe.json) | Positive and negative bars, zero, missing data and an empty chart | v2 · 2.2.0 |
-| [Ladera Solar EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Ladera-Solar.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Ladera-Solar.es.dint) | Filters, MWh totals, image, audio and video | v1 · 2.1.7 |
-| [North Marea EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Marea-Norte.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Marea-Norte.es.dint) | 27 coverage records, filters and record comparison | v1 · 2.1.7 |
-| [Interactive fields EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Inputs.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Inputs.es.dint) | Input fields, filters and typed data | v1 · 2.1.7 |
-| [Batch tracking](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Seguimiento-Lotes.dint) · [source](lotes/manifest.json) | Filter inventory by status and compare batches. | v1 · 2.1.7 |
-| [Process performance](https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Rendimiento-Procesos.dint) · [source](rendimiento/manifest.json) | Compare duration measurements. | v1 · 2.1.7 |
+| [Commissioning manual](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Manual-Puesta-en-Marcha.dint) · [source](presentacion/manual.json) | Checklist, troubleshooting tabs and inline links | v2 · 2.2.0 |
+| [Ribera projects dossier](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dossier-Ribera.dint) · [source](presentacion/dossier.json) | Synthetic portfolio, filterable table, area metric and cost chart | v2 · 2.2.0 |
+| [Visual energy report](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Informe-Energia.dint) · [source](presentacion/informe.json) | Positive and negative bars, zero, missing data and an empty chart | v2 · 2.2.0 |
+| [Ladera Solar EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Ladera-Solar.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Ladera-Solar.es.dint) | Filters, MWh totals, image, audio and video | v1 · 2.1.7 |
+| [North Marea EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Marea-Norte.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Marea-Norte.es.dint) | 27 coverage records, filters and record comparison | v1 · 2.1.7 |
+| [Interactive fields EN](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Inputs.en.dint) · [ES](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Inputs.es.dint) | Input fields, filters and typed data | v1 · 2.1.7 |
+| [Batch tracking](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Seguimiento-Lotes.dint) · [source](lotes/manifest.json) | Filter inventory by status and compare batches. | v1 · 2.1.7 |
+| [Process performance](https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Rendimiento-Procesos.dint) · [source](rendimiento/manifest.json) | Compare duration measurements. | v1 · 2.1.7 |
 
 Run `python scripts/build-examples.py` from the repository root to generate all eleven packages in `artifacts/examples`. The script validates each file through the official CLI and checks the interpreted manifest and each resource SHA-256 against tracked packages. The machine-readable catalogue lists the sources and download names used by CI. [JSON catalogue](catalog.json)

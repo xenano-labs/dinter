@@ -26,6 +26,10 @@ Dinter es un editor nativo para crear informes, manuales y catálogos interactiv
 
 [Guía del editor](docs/edicion.es.md) · [Guía de autoría con IA](docs/llm.es.md)
 
+## SDK y herramientas para desarrolladores
+
+El [SDK de Dinter](Sdk/README.es.md) permite leer y crear archivos `.dint` desde Node.js, TypeScript y Python. Incluye bibliotecas, comandos de empaquetado e inspección y el esquema de los manifiestos v1 y v2. La [CLI de .NET](Tool/Program.cs) permite también validar el documento con las mismas reglas que usa el lector.
+
 ## Descargar ejemplos
 
 | Documento | Qué puedes probar | Dinter mínimo |

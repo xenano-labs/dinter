@@ -23,8 +23,6 @@ internal static class Program
         VerifyEditor = args.Contains("--verify-editor", StringComparer.Ordinal) ||
             Environment.GetEnvironmentVariable("DINTER_VERIFY_EDITOR") == "1";
         WriteVerificationLog("Managed entry point reached.");
-        if (NSBundle.MainBundle.PreferredLocalizations.FirstOrDefault() is { } language)
-            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
         UIApplication.Main(args, null, typeof(AppDelegate));
     }
 
@@ -37,15 +35,17 @@ internal static class Program
 }
 
 [Register("DinterAppDelegate")]
-public sealed class AppDelegate : UIResponder, IUIApplicationDelegate, IAvaloniaAppDelegate
+public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
 {
     private IosReaderApp? _reader;
     public event EventHandler<ActivatedEventArgs>? Activated;
     public event EventHandler<ActivatedEventArgs>? Deactivated;
 
-    [Export("application:didFinishLaunchingWithOptions:")]
-    public bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
+    public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
+        Program.WriteVerificationLog("UIKit finished launching.");
+        if (NSBundle.MainBundle.PreferredLocalizations.FirstOrDefault() is { } language)
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
         InitializeReader();
         return true;
     }
@@ -60,19 +60,12 @@ public sealed class AppDelegate : UIResponder, IUIApplicationDelegate, IAvalonia
         return _reader;
     }
 
-    [Export("application:configurationForConnectingSceneSession:options:")]
-    public UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession session,
-        UISceneConnectionOptions options)
-    {
-        Program.WriteVerificationLog("Configuring the window scene.");
-        return new UISceneConfiguration(null, session.Role) { DelegateType = typeof(DinterSceneDelegate) };
-    }
-
     internal void OnForeground() => Activated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
     internal void OnBackground() => Deactivated?.Invoke(this, new ActivatedEventArgs(ActivationKind.Background));
 }
 
 [Register(nameof(DinterSceneDelegate))]
+[Preserve(AllMembers = true)]
 public sealed class DinterSceneDelegate : UIResponder, IUIWindowSceneDelegate
 {
     private AvaloniaView? _view;

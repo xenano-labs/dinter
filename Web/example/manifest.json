@@ -1,0 +1,333 @@
+{
+  "format": "interactive-document",
+  "version": 2,
+  "title": "Umbra · Atlas de eclipses",
+  "description": "Un cuaderno interactivo de Dinter",
+  "theme": {
+    "group": {
+      "radius": 16
+    },
+    "text": {
+      "fontSize": 17
+    }
+  },
+  "pages": [
+    {
+      "id": "portada",
+      "title": "Elige tu horizonte",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "image",
+          "resource": "recursos/umbra.jpg",
+          "text": "Ilustración de un eclipse total sobre un valle montañoso.",
+          "style": {
+            "radius": 20
+          }
+        },
+        {
+          "type": "text",
+          "text": "01    /    EXPLORA EL ATLAS",
+          "style": {
+            "fontSize": 12,
+            "fontWeight": 700,
+            "foreground": "#067469"
+          }
+        },
+        {
+          "type": "text",
+          "text": "¿Dónde verías el eclipse?",
+          "style": {
+            "fontSize": 36,
+            "fontWeight": 700,
+            "foreground": "#162b36"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Elige un paisaje y descubre cuánto dura la totalidad en cada mirador. Compara dos lugares para preparar tu ruta."
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 185,
+              "gap": 16
+            }
+          },
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "paisaje",
+              "title": "Paisaje",
+              "options": [
+                {
+                  "label": "Todos los paisajes",
+                  "value": null
+                },
+                {
+                  "label": "Montaña",
+                  "value": "Montaña"
+                },
+                {
+                  "label": "Costa",
+                  "value": "Costa"
+                },
+                {
+                  "label": "Desierto",
+                  "value": "Desierto"
+                }
+              ]
+            },
+            {
+              "type": "metric",
+              "table": "estaciones",
+              "title": "Miradores",
+              "operation": "count"
+            },
+            {
+              "type": "metric",
+              "table": "estaciones",
+              "title": "Mayor duración",
+              "operation": "max",
+              "field": "duracion"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "estaciones",
+          "title": "Miradores del atlas",
+          "dataset": "rutas",
+          "columns": [
+            "nombre",
+            "zona",
+            "duracion"
+          ],
+          "filters": [
+            {
+              "selector": "paisaje",
+              "field": "zona"
+            }
+          ],
+          "details": [
+            "nombre",
+            "zona",
+            "duracion",
+            "altura",
+            "nota"
+          ],
+          "sort": true,
+          "search": true,
+          "compare": true
+        },
+        {
+          "type": "text",
+          "text": "Simulación artística con sitios y tiempos ficticios.",
+          "style": {
+            "fontSize": 13,
+            "italic": true
+          }
+        },
+        {
+          "type": "link",
+          "title": "Ver el tránsito de la Luna",
+          "page": "transito"
+        }
+      ]
+    },
+    {
+      "id": "transito",
+      "title": "Siete segundos de sombra",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "La luz cambia, el disco lunar atraviesa el cielo y un anillo luminoso queda suspendido sobre el valle."
+        },
+        {
+          "type": "video",
+          "title": "De un horizonte a otro",
+          "resource": "recursos/transito.mp4",
+          "text": "Animación artística del paso de la Luna frente al Sol."
+        },
+        {
+          "type": "audio",
+          "title": "La sombra, en once notas",
+          "resource": "recursos/sombra.wav",
+          "text": "Once tonos se elevan y descienden, como un eco del tránsito. Composición instrumental original."
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "title": "Antes",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El paisaje se oscurece gradualmente."
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "title": "Totalidad",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "La silueta de la Luna oculta el disco solar y revela el contorno de la corona."
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "title": "Después",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "La luz regresa desde el borde opuesto."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Abrir mi cuaderno",
+          "page": "cuaderno"
+        }
+      ]
+    },
+    {
+      "id": "cuaderno",
+      "title": "Mi cuaderno de campo",
+      "blocks": [
+        {
+          "type": "chart",
+          "title": "Duración de la totalidad",
+          "dataset": "rutas",
+          "chart": {
+            "category": "nombre",
+            "value": "duracion",
+            "positiveColor": "#067469"
+          }
+        },
+        {
+          "type": "section",
+          "id": "notas",
+          "title": "Anotar una impresión",
+          "blocks": [
+            {
+              "type": "input",
+              "inputKind": "multiline",
+              "title": "¿Qué detalle recordarás?",
+              "placeholder": "Escribe aquí tu observación",
+              "id": "impresion",
+              "clearable": true
+            },
+            {
+              "type": "text",
+              "text": "Tus notas duran esta sesión. Los marcadores solo conservan el lugar de lectura."
+            }
+          ]
+        },
+        {
+          "type": "progress",
+          "title": "Recorrido por el atlas",
+          "minimum": 0,
+          "maximum": 3,
+          "value": 3
+        },
+        {
+          "type": "text",
+          "text": "Volver a los miradores",
+          "spans": [
+            {
+              "text": "Volver a los miradores",
+              "page": "portada",
+              "bold": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": {
+    "rutas": {
+      "fields": [
+        {
+          "id": "nombre",
+          "type": "text",
+          "label": "Mirador"
+        },
+        {
+          "id": "zona",
+          "type": "text",
+          "label": "Paisaje"
+        },
+        {
+          "id": "duracion",
+          "type": "number",
+          "label": "Totalidad",
+          "unit": "s"
+        },
+        {
+          "id": "altura",
+          "type": "number",
+          "label": "Altitud",
+          "unit": "m"
+        },
+        {
+          "id": "nota",
+          "type": "text",
+          "label": "Entorno"
+        }
+      ],
+      "rows": [
+        {
+          "nombre": "Alto del Águila",
+          "zona": "Montaña",
+          "duracion": 146,
+          "altura": 1620,
+          "nota": "Cumbres al oeste"
+        },
+        {
+          "nombre": "Punta Ámbar",
+          "zona": "Costa",
+          "duracion": 98,
+          "altura": 24,
+          "nota": "Playa de arena negra"
+        },
+        {
+          "nombre": "Mar de Sal",
+          "zona": "Desierto",
+          "duracion": 132,
+          "altura": 580,
+          "nota": "Salar abierto"
+        },
+        {
+          "nombre": "Cima del Viento",
+          "zona": "Montaña",
+          "duracion": 115,
+          "altura": 2064,
+          "nota": "Ladera de pinos"
+        },
+        {
+          "nombre": "Cala Bruma",
+          "zona": "Costa",
+          "duracion": 76,
+          "altura": 12,
+          "nota": "Acantilado de basalto"
+        },
+        {
+          "nombre": "Duna Roja",
+          "zona": "Desierto",
+          "duracion": 123,
+          "altura": 450,
+          "nota": "Cordón de dunas"
+        }
+      ]
+    }
+  }
+}

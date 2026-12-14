@@ -147,7 +147,7 @@ jobs:
         run: bash scripts/android-ci-scope.sh "$BASE_SHA" >> "$GITHUB_OUTPUT"
       - name: Record why Android compilation is unnecessary
         if: steps.android-scope.outputs.required == 'false'
-        run: echo 'The pull request only changes the standalone SDK or documentation.'
+        run: echo 'The pull request only changes the web viewer, standalone SDK or documentation.'
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         if: steps.android-scope.outputs.required != 'false'
         with:

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="referrer" content="no-referrer" /><title>
+    Dinter · Confirmar envío
+  </title>
+  <style>
+    body {
+      font: 17px/1.6 system-ui;
+      color: #192f39;
+      padding: 6%;
+      overflow-wrap: anywhere;
+    }
+    button {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    #yes {
+      background: #07695e;
+      color: white;
+    }
+    dt {
+      font-weight: bold;
+      margin-top: 1em;
+    }
+    dd {
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    strong {
+      color: #08685d;
+    }
+  </style>
+  <body>
+    <main></main>
+    <script>
+      if (top === self && opener) {
+        const main = document.querySelector("main"),
+          en = navigator.language.startsWith("en");
+        function add(tag, text) {
+          const node = document.createElement(tag);
+          node.textContent = text;
+          main.append(node);
+          return node;
+        }
+        window.onmessage = (e) => {
+          if (
+            e.source !== opener ||
+            e.origin !== location.origin ||
+            !e.data?.items
+          )
+            return;
+          window.onmessage = null;
+          add("h1", en ? "Share answers?" : "¿Compartir respuestas?");
+          add(
+            "p",
+            en
+              ? "Send these values once to"
+              : "Enviar estos datos una sola vez a",
+          );
+          add("strong", e.data.destination);
+          for (const field of e.data.items) {
+            add("dt", field.title + " (" + field.id + ")");
+            add("dd", field.value || "—");
+          }
+          add("hr", "");
+          add("button", en ? "Cancel" : "Cancelar").onclick = () =>
+            opener.postMessage("deny", location.origin);
+          const ok = add("button", en ? "Send once" : "Enviar una vez");
+          ok.id = "yes";
+          ok.onclick = () => {
+            ok.disabled = true;
+            opener.postMessage("allow", location.origin);
+          };
+        };
+        opener.postMessage("confirm-ready", location.origin);
+      }
+    </script>
+  </body>
+</html>

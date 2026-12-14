@@ -16,6 +16,12 @@ Dinter is a native editor for interactive reports, manuals and catalogues. Build
 
 [Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md). macOS, iOS and iPadOS are in development.
 
+## Browser reader
+
+Open a v2 `.dint` in your browser, including offline. The [web reader](Web/README.md) supports search, comparison, embedded media and portable bookmarks. The [web workflow](https://github.com/xenano-labs/dinter/actions/workflows/web.yml) builds the **Dinter-Web** artifact. Extract the ZIP and open `Dinter.html`.
+
+Try [Umbra · Eclipse atlas](Web/example/Umbra.dint), a Spanish interactive field guide. Filter viewpoints, compare durations and explore the animation and original soundtrack.
+
 ## Create a document
 
 1. Select **Editor** from an empty tab to start or open an existing `.dint`. The editor works without setting up AI.

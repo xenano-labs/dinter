@@ -14,7 +14,7 @@ if [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
   required=false
   while IFS= read -r -d '' path; do
     case "$path" in
-      README.md|README.es.md|llms.txt|docs/*.md|Sdk/*) ;;
+      README.md|README.es.md|llms.txt|docs/*.md|Sdk/*|Web/*) ;;
       *) required=true; break ;;
     esac
   done < "$changed"

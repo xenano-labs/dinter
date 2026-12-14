@@ -5,7 +5,7 @@
 ## Author in the Dinter editor
 
 1. Open **Editor** to start your draft. Select **Assistant** on desktop or **AI** on Android. Use **AI provider** to choose a provider and model if you haven't saved one yet.
-2. Describe the document you want to create and what readers should be able to do. For example, ask for a report with a production table, a status filter and a total that recalculates from the visible rows. Add your source material, then select **Send**.
+2. Ask for the document in plain language. You can write “Make a .dint to present these figures” and paste the text or data into the message. Attach images, documents or other material if you have them. The assistant proposes a structure and controls suited to the content and purpose. Select **Send**.
 3. Select **Preview proposal** before applying it to your draft. You can keep editing while the assistant responds. If the draft has changed since you sent the request, ask for a new proposal to keep your edits. Select **Save .dint** to validate and package the result.
 
 ### Connection and attachments
@@ -16,7 +16,7 @@ For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dial
 
 On Linux, macOS, Android, iOS and iPadOS, you can also point Dinter at a trusted HTTPS Ollama server on another machine. The catalogue shows models installed on that server.
 
-- **Attach files** shows all files in the picker. Dinter reads text locally from PDF, Word (.docx), Excel (.xlsx and .xls), PowerPoint (.pptx), HTML, TXT, Markdown, CSV, TSV, JSON, XML, YAML and logs. Apply OCR first to scanned PDFs. Save older Word (.doc) files as .docx or PDF.
+- **Attach files** accepts PCM WAV audio and MP4 video as document assets. Dinter shares their names and resource references with the provider and keeps the files for local packaging. It also reads text locally from PDF, Word (.docx), Excel (.xlsx and .xls), PowerPoint (.pptx), HTML, TXT, Markdown, CSV, TSV, JSON, XML, YAML and logs. Apply OCR first to scanned PDFs. Save older Word (.doc) files as .docx or PDF.
 - **Attach images** adds local PNG and JPEG files. Insert them into the `.dint` for offline use, or select **Send attached images to the model** if you want a model with vision to analyse them. Where the operating system supports file drag and drop, you can drop documents and images together into the chat.
 
 When you select **Send**, Dinter passes your request, the built-in skill, the schema and document context, including extracted attachment text, to the selected provider.
@@ -27,9 +27,9 @@ If you already have content in HTML, open it in the editor and select **Send** t
 
 ## Create a .dint with an external assistant
 
-Attach the files you want to use and describe what the reader should be able to do. You can provide images, data, a PDF, a Word document, an Excel spreadsheet, a PowerPoint presentation or a script for reference. The assistant needs to read these files, generate a binary file and return it to you.
+You can start with the content in your message. Add images, video, audio or documents when they belong in the material. Indicate the purpose when it matters and let the skill guide the assistant's presentation choices. The assistant needs to access any material it uses, generate a binary file and return it to you.
 
-> Create `Report.dint` from the attached files. Use the spreadsheet for a sortable table, a status filter and a total that recalculates for the visible rows. Summarise the PDF in a background view and include the cover image. Preserve the source values and units. Prepare the assets, build and validate the file, and return it ready to open in Dinter.
+> Make a .dint to present this quarter's production. North: 120 MWh, operating. South: 90 MWh, under review. East: 70 MWh, operating. Use the attached photo of the site.
 
 Share the specification, v1 and v2 schema or an example when the assistant needs format instructions. The dinter-documents skill covers styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions. [Specification](../Spec/FORMAT.en.md) · [Schema](../Spec/manifest.schema.json) · [Examples](../Examples/README.md) · [Dinter documents skill](../.agents/skills/dinter-documents/SKILL.md)
 
@@ -41,7 +41,7 @@ The assistant can use any packer that implements the specification, including it
 
 ## Create an interactive document from a PDF
 
-Attach the PDF and any source data you have. Describe what you want the reader to be able to search, filter or compare. Ask the assistant to turn the PDF sections into navigable views and extract the source values into structured tables. For a scanned PDF, use an assistant that can recognise its text. Ask it to check the extracted values and units against the source before delivering the `.dint`.
+Attach the PDF and ask “Convert this report to a .dint.” If you have a specific audience or purpose, include it. The skill guides the assistant's reading structure, preservation of material conditions and references, and verification of values. For a scanned PDF, use an assistant that can recognise its text.
 
 ## Add images and video
 

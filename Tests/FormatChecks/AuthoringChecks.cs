@@ -15,6 +15,7 @@ internal static class AuthoringChecks
         string directory = Directory.CreateTempSubdirectory("dinter-authoring-").FullName;
         try
         {
+            VerifyLooks(directory);
             string source = Path.Combine(directory, "manual.html");
             string png = Path.Combine(directory, "figura.png");
             File.WriteAllBytes(png, sample.Resources.First(item => item.Key.EndsWith(".png", StringComparison.Ordinal)).Value);
@@ -169,11 +170,87 @@ internal static class AuthoringChecks
             draft.Save(output, replace: true);
             Require(Package.Open(output).Definition.Title == "Título revisado", "Replace validates and saves the revised document");
             await VerifyEditorSessionAsync(directory, imported, source, attachment, sample);
+            await VerifyMediaAuthoringAsync(directory, attachment);
             await VerifyProviderSessionAsync(directory);
             await VerifyAssistedEditingAsync();
             VerifySpreadsheetImport(directory);
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private static void VerifyLooks(string directory)
+    {
+        var source = new Document(Contract.Format, 2, "Cuaderno",
+            [new Page("start", "Inicio", [new Block("group", Blocks: [
+                new Block("text", Text: "Más información", Spans: [new TextSpan("Más información", Page: "end")],
+                    Style: new BlockStyle(Alignment: "center"))], Style: new BlockStyle(Layout: new FlowLayout(2, 220, 12)))]),
+             new Page("end", "Destino", [new Block("text", Text: "Destino")])]);
+        var themes = AuthoringLooks.Theme(source);
+        Require(ReferenceEquals(source, themes.Apply(["PresentationKeep"])), "No-op theme");
+        foreach (var theme in themes.Fields.Single().Choices!.Skip(1))
+        {
+            var themed = themes.Apply([theme]);
+            Contract.Validate(themed);
+            var styles = AuthoringLooks.Paragraph(themed, "start", 1);
+            foreach (var role in styles.Fields.Single().Choices!.Skip(1))
+            {
+                var doc = styles.Apply([role]);
+                var path = Path.Combine(directory, $"{theme}-{role}.dint");
+                Package.Pack(doc, new Dictionary<string, byte[]>(), path);
+                var saved = Package.Open(path).Definition;
+                var group = saved.Pages[0].Blocks[0];
+                var paragraph = group.Blocks!.Single();
+                Require(group.Style?.Layout?.Columns == 2 && paragraph.Style?.Alignment == "center" &&
+                    paragraph.Text == "Más información" && paragraph.Spans?.Single().Page == "end" &&
+                    DocumentPresentation.PageStyle(saved, saved.Pages[0])?.Background == themed.Theme!.Page!.Background &&
+                    DocumentPresentation.BlockStyle(saved, paragraph)?.FontSize > 0, "Saved theme and paragraph " + role);
+            }
+        }
+        using var draft = AuthoringDraft.CreateBlank();
+        draft.Apply(source);
+        draft.Apply(themes.Apply(["PresentationAtlas"]));
+        Require(draft.Undo() && draft.Definition?.Theme is null && draft.Redo() && draft.Definition?.Theme is not null,
+            "Undo and redo presentation changes");
+    }
+
+    private static async Task VerifyMediaAuthoringAsync(string directory, AuthoringAttachment image)
+    {
+        using var editor = new AuthoringEditorSession(startEmpty: true);
+        var audio = AuthoringAttachment.Read(Path.Combine("Examples", "ladera", "recursos", "cover-description.wav"), imagesOnly: false);
+        var video = AuthoringAttachment.Read(Path.Combine("Examples", "media", "ladera-solar.mp4"), imagesOnly: false);
+        editor.Attach(audio);
+        editor.Attach(video);
+        editor.Attach(image);
+
+        var provider = new TurnProvider(turn =>
+        {
+            var files = turn.Context.GetProperty("files").EnumerateArray().ToArray();
+            Require(turn.RequireDocument && turn.Context.GetProperty("draft").ValueKind == JsonValueKind.Null &&
+                turn.Context.GetProperty("source").ValueKind == JsonValueKind.Null &&
+                turn.Message.Contains("120 MWh", StringComparison.Ordinal),
+                "A short request can author a document from pasted content with no source document");
+            Require(files.Select(file => file.GetProperty("Resource").GetString()).SequenceEqual([audio.Resource, video.Resource, image.Resource]) &&
+                files.Take(2).Select(file => file.GetProperty("MimeType").GetString()).SequenceEqual(["audio/wav", "video/mp4"]) &&
+                files.Take(2).All(file => file.GetProperty("Text").ValueKind == JsonValueKind.Null && !file.TryGetProperty("Image", out _)) &&
+                turn.Images.SequenceEqual([image]),
+                "The assistant receives media references and only the opted-in photo bytes");
+            return new("Visita preparada.", new Document(Contract.Format, 2, "Visita", [
+                new Page("visita", "Visita", [
+                    new Block("text", Text: "Norte produjo 120 MWh."),
+                    new Block("image", Text: "Ilustración de la planta", Resource: image.Resource),
+                    new Block("audio", Title: "Audiodescripción", Text: "Descripción de la ilustración", Resource: audio.Resource),
+                    new Block("video", Title: "Vídeo de la instalación", Resource: video.Resource)
+                ])
+            ]));
+        }, supportsImageInput: true);
+        await editor.SendAsync(provider, "Crea un .dint para la visita. Norte: 120 MWh. Incluye estos medios.",
+            shareImages: true, CancellationToken.None);
+        string destination = Path.Combine(directory, "visita.dint");
+        editor.Save(destination);
+        var saved = Package.Open(destination);
+        Require(saved.Resources.Count == 3 && new[] { image, audio, video }.All(attachment =>
+            saved.Resources[attachment.Resource!].SequenceEqual(attachment.Image!)),
+            "The saved document reopens with the supplied photo, audio and video bytes");
     }
 
     private static void VerifySpreadsheetImport(string directory)
@@ -409,8 +486,9 @@ internal static class AuthoringChecks
         }
     }
 
-    private sealed class TurnProvider(Func<AuthoringTurn, AuthoringReply> respond) : IAuthoringProvider
+    private sealed class TurnProvider(Func<AuthoringTurn, AuthoringReply> respond, bool supportsImageInput = false) : IAuthoringProvider
     {
+        public bool SupportsImageInput => supportsImageInput;
         public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
         public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => Task.FromResult(respond(turn));
     }
@@ -637,14 +715,16 @@ internal static class AuthoringChecks
         foreach (string request in new[]
         {
             "Generate a document from this PDF", "Please create a .dinter", "Convert this PDF to a .dint",
-            "¿Puedes crearme un .dint a partir de este PDF?", "Convierte este PDF en un borrador"
+            "¿Puedes crearme un .dint a partir de este PDF?", "Convierte este PDF en un borrador",
+            "Convierte este informe en un .dint", "Quiero un .dint con estos datos",
+            "I need a .dint with this text and audio", "Genérame un .dint", "Prepárame un .dint", "Crea un . dint con este texto"
         }) Require(AuthoringGeneration.WantsDocument(request), $"Expected a draft for {request}");
 
         foreach (string request in new[]
         {
             "Generate five questions about this PDF", "Create a list of concerns about this report",
             "Generate an outline for a report from this PDF", "Genera cinco preguntas sobre este PDF",
-            "¿Puedes preparar un resumen de este documento?"
+            "¿Puedes preparar un resumen de este documento?", "Necesito saber qué es un .dint", "I want to learn about .dint files"
         }) Require(!AuthoringGeneration.WantsDocument(request), $"Expected a conversational answer for {request}");
 
         foreach (string first in new[] { "Puedo preparar el documento si quieres.", "{\"message\":\"Puedo prepararlo.\"}" })

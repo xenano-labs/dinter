@@ -6,7 +6,7 @@
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
-- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): rules shared by the Dinter editor and external assistants.
+- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Includes the shared workflow for choosing a reading structure and checking the finished document.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1 and v2 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [Dinter SDK](Sdk/README.md): read and package native .dint files in Node.js and Python.

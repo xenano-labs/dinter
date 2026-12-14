@@ -596,7 +596,7 @@ public sealed partial class MainActivity
             thread.AddView(result, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(4) });
         }
 
-        bool attachedImages = draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool attachedImages = draft.Attachments.Any(attachment => attachment.IsImage);
         bool supportsImages = connection.Provider?.SupportsImageInput == true;
         if (!attachedImages || !supportsImages) _editorImages = false;
         var composer = Column();

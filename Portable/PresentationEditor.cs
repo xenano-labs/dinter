@@ -58,6 +58,9 @@ internal sealed partial class EditorView
     private void AddPresentationTools(Panel tools, Page page, Block block, int index, int row)
     {
         AddStyle("PresentationStyle", "local", index);
+        if (block.Type == "text")
+            Add("PresentationParagraph", () => ShowInspector(doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
+        Add("PresentationCollection", () => ShowInspector(AuthoringLooks.Theme));
         AddStyle("PresentationPageStyle", "local", -1);
         AddStyle("PresentationThemePage", "themePage", -1);
         AddStyle("PresentationThemeText", "themeText", -1);

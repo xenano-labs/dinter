@@ -296,7 +296,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         }
         var prompt = Field(panel, "AuthoringMessageLabel", _prompt, multiline: true);
         prompt.TextChanged += (_, _) => _prompt = prompt.Text ?? "";
-        bool attachedImages = _draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool attachedImages = _draft.Attachments.Any(attachment => attachment.IsImage);
         bool supportsImages = _connection.Provider?.SupportsImageInput == true;
         if (!attachedImages || !supportsImages) _shareImages = false;
         if (attachedImages && supportsImages)
@@ -503,7 +503,8 @@ internal sealed partial class EditorView : UserControl, IDisposable
             Patterns = AuthoringAttachment.DocumentPatterns, MimeTypes = AuthoringAttachment.DocumentMimeTypes,
             AppleUniformTypeIdentifiers = ["com.adobe.pdf", "public.text", "public.html", "public.json", "public.xml",
                 "org.openxmlformats.wordprocessingml.document", "org.openxmlformats.spreadsheetml.sheet",
-                "org.openxmlformats.presentationml.presentation", "com.microsoft.excel.xls"]
+                "org.openxmlformats.presentationml.presentation", "com.microsoft.excel.xls",
+                "com.microsoft.waveform-audio", "public.mpeg-4"]
         };
         return await picker.OpenFilePickerAsync(new FilePickerOpenOptions
         {

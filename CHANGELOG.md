@@ -1,3 +1,18 @@
+# Dinter 2.3.0 · En preparación / Unreleased
+
+- **Español.** Crea documentos desde una petición breve, texto y datos. Incluye imágenes, audio o vídeo locales. Los editores comparten tres temas y seis estilos de texto. El ejemplo de plazos muestra cómo comparar cifras desde una petición breve. El SDK 0.1.0 para Node.js y Python se distribuye también por separado.
+- **English.** Create documents from a short request, text and data. Include local images, audio or video. Editors share three themes and six text styles. The delivery example shows how to compare figures from a short request. SDK 0.1.0 for Node.js and Python is also available separately.
+
+# Dinter 2.2.0 – 2.2.2 · Preview
+
+- **Español.** La 2.2.0 reúne lector, edición manual y asistencia opcional. La 2.2.1 añade diseño visual, hojas de cálculo y medios locales. La 2.2.2 actualiza AngleSharp y WebView2.
+- **English.** 2.2.0 brings reading, manual editing and optional assistance together. 2.2.1 adds visual design, spreadsheets and local media. 2.2.2 updates AngleSharp and WebView2.
+
+# Dinter 2.1.2 – 2.1.7 · Preview
+
+- **Español.** Selección múltiple de documentos e imágenes, distinción entre consultas y solicitudes de creación y ejemplos descargables. La 2.1.7 establece la identidad de firma de Android Preview.
+- **English.** Multiple document and image selection, separate handling of questions and creation requests, and downloadable examples. 2.1.7 establishes the Android Preview signing identity.
+
 # Dinter 2.1.1 · Preview
 
 - **Español.** La barra de Dinter incluye **Proveedor de IA** en la lectura y la edición. Si hay una consulta en curso, la configuración se abre al terminar la respuesta.

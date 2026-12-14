@@ -14,6 +14,13 @@
     <PublishTrimmed>false</PublishTrimmed>
     <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(DinterAndroidStore)' == 'true'">
+    <AndroidPackageFormats>aab</AndroidPackageFormats>
+  </PropertyGroup>
+  <Target Name="CheckAndroidStore" BeforeTargets="PrepareForBuild" Condition="'$(DinterAndroidStore)' == 'true'">
+    <Error Condition="'$(DinterAndroidPreview)' == 'true' or '$(DinterAndroidVerification)' == 'true' or '$(DinterAndroidBeta)' == 'true' or '$(Configuration)' != 'Release' or '$(ApplicationId)' != 'app.dinter.reader' or '$(AndroidPackageFormats)' != 'aab'"
+           Text="Build the store bundle separately with the Release configuration and the production ID." />
+  </Target>
   <PropertyGroup Condition="'$(DinterAndroidBeta)' == 'true'">
     <ApplicationId>app.dinter.reader.beta</ApplicationId>
     <ApplicationTitle>Dinter Beta</ApplicationTitle>

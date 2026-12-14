@@ -39,6 +39,8 @@ def build(output, *, no_isolation=False):
             command.append("--no-isolation")
         subprocess.run(command, cwd=staging / "python", check=True)
         version = json.loads((staging / "js" / "package.json").read_text(encoding="utf-8"))["version"]
+        if not (packages / f"dinter_sdk-{version}-py3-none-any.whl").is_file():
+            raise ValueError("Both SDK packages must declare the same version.")
         bundle = packages / f"Dinter-SDK-{version}.zip"
         with zipfile.ZipFile(bundle, "x", compression=zipfile.ZIP_DEFLATED) as archive:
             for package in sorted(packages.iterdir()):

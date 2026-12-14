@@ -1,5 +1,13 @@
 # Edit a Dinter document directly
 
+## Start with your data
+
+With the assistant connected, try “Create a .dint to compare delivery times. North takes 3 days, South 7 days and East 5 days.” Start with plain text and data, without a PDF. Open the [completed example in Spanish](../Examples/plazos/Plazos-de-entrega.dint), check the numbers, sort the table and select two options. Include any special conditions in your request.
+
+You can add local PNG, JPEG, WAV and MP4 files. Review which images you allow the provider to receive. Save the document, reopen it and test media playback offline.
+
+Choose Atlas, Folio or Grove for the document in presentation properties. A text block can use a title, subtitle, lead, body, callout or caption style. Preview the result and use Undo to restore the previous style.
+
 Select **Editor** from the reader to edit the current document or start a draft. You can edit without connecting a provider. Open the AI assistant in the same editor when you want help.
 
 In **Design** on Windows, drag a control from **Tools** onto the canvas. A line marks the insertion point. An outline marks a section or group that will receive the control. You can also click a tool to insert it next to the current selection. Select a block on the page to edit it or change its **Properties**. Drag the lower handle to resize a container. As it narrows, text wraps and columns reflow.

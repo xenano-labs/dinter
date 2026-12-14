@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dinter-sdk"
-version = "0.1.0"
-description = "Read and write Dinter v1 and v2 packages"
+version = "0.2.0"
+description = "Read and write Dinter v1, v2 and v3 packages"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["Brotli>=1.2.1,<2", "jsonschema>=4.22,<5"]

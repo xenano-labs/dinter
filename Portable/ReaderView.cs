@@ -40,11 +40,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
     internal Func<IStorageFile, Task>? OpenInWorkspace { get; set; }
     internal PublishedDocument? Publication => _interactive;
 
-    internal void ShowPublication(PublishedDocument publication, string? page = null)
+    internal void ShowPublication(PublishedDocument publication, string? page = null, bool remember = false)
     {
         _interactive = publication;
         _history.Clear();
         _session = new ReaderSession(publication.Definition);
+        if (remember) _session.AttachMemory(publication.Resources);
+        page ??= _session.PageId;
         ShowPage(publication.Definition.Pages.FirstOrDefault(item => item.Id == page) ?? publication.Definition.Pages[0]);
     }
 
@@ -206,7 +208,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
             }
             var publication = await Task.Run(() => Package.Open(local));
             if (_disposed) return false;
-            ShowPublication(publication);
+            ShowPublication(publication, remember: true);
             return true;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException)
@@ -242,6 +244,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _renderScreen = () => ShowPage(page);
         BuildPageNavigation(page);
         var blocks = new StackPanel { Spacing = 10 };
+        _session!.Visit(page.Id);
+        if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
         _body.Children.Add(Styled(blocks, DocumentPresentation.PageStyle(_interactive!.Definition, page)));

@@ -6,6 +6,12 @@
 
 Dinter is a native editor for interactive reports, manuals and catalogues. Build on the canvas, test the interactions and share a single `.dint` file. Readers can navigate, filter tables, compare records and use embedded content offline.
 
+## Dinter 3 in development
+
+This branch adds local calculations, linked text and charts, visual styles, reading bookmarks and scoped AI edits. Build this branch to use v3 files. Public release 2.2.2 predates this model.
+
+Try the [delivery comparison](Examples/v3/Decision-en.dint), [equipment catalogue](Examples/v3/Catalog-en.dint) or [energy lesson](Examples/ladera/Lesson-en.dint). See the [specification](Spec/FORMAT.en.md) and [SDK](Sdk/README.md).
+
 ## Download Dinter 2.2.2 Preview
 
 | Platform | Download |

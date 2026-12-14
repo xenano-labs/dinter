@@ -396,7 +396,8 @@ public sealed partial class MainActivity : Activity
             if (_destroyed || !_tabs.Contains(target)) return;
             target.Document = document;
             target.Session = new ReaderSession(document.Definition);
-            target.Page = page;
+            target.Session.AttachMemory(document.Resources);
+            target.Page = page ?? target.Session.PageId;
             if (!_editorVisible && ReferenceEquals(target, _active)) RenderActive();
             ShowTabs();
         }
@@ -438,6 +439,8 @@ public sealed partial class MainActivity : Activity
             new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(6) });
         _navigation.AddView(bar);
         LinearLayout body = Column();
+        _session!.Visit(page.Id);
+        if (_session.HasMemory) body.AddView(Action(_session.StorageError ?? UiText.Get("LiveRead"), () => ReadingOptions(page)));
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
         _content.AddView(Styled(body, DocumentPresentation.PageStyle(_publication!.Definition, page)));

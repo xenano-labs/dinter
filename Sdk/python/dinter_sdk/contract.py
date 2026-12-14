@@ -20,7 +20,7 @@ if not _SCHEMA_PATH.is_file():
 _VALIDATOR = Draft202012Validator(json.loads(_SCHEMA_PATH.read_text(encoding="utf-8")))
 _STRUCTURE = re.compile(r'"(?:[^"\\]|\\[\s\S])*"|[{}\[\]]')
 _SEGMENT = re.compile(r"[A-Za-z0-9._-]+")
-_EXTENSIONS = {".png", ".jpg", ".jpeg", ".wav", ".mp4"}
+_EXTENSIONS = {".png", ".jpg", ".jpeg", ".wav", ".mp4", ".pdf"}
 
 
 class DinterError(ValueError):
@@ -78,6 +78,9 @@ def parse_manifest(data):
     pages = set()
     blocks = {}
     resources = set()
+    if name := manifest.get("live", {}).get("sourcePdf"):
+        require(resource_name(name), "Invalid PDF path")
+        resources.add(name)
     ordered = []
 
     def collect(items):
@@ -140,6 +143,55 @@ def parse_manifest(data):
             else:
                 valid = control.get("type") == "input" and _input_type(control["inputKind"]) == field_type
             require(field_type and valid, f"Invalid filter: {entry['selector']}")
+    live = manifest.get("live", {})
+    rules = live.get("rules", {})
+    seen, active = set(), set()
+
+    def visit(expr, depth=1):
+        require(depth <= 32, "Live expression nesting exceeds 32")
+        if not isinstance(expr, list):
+            return
+        op = expr[0]
+        if op in ("rule", "input"):
+            require(len(expr) == 2 and isinstance(expr[1], str), "Invalid reference")
+            identifier = expr[1]
+            if op == "input":
+                require(blocks.get(identifier, {}).get("type") in ("input", "selector"), "Missing control")
+                return
+            require(identifier in rules and identifier not in active, "Missing or cyclic rule")
+            if identifier not in seen:
+                active.add(identifier)
+                visit(rules[identifier]["expr"], depth + 1)
+                active.remove(identifier)
+                seen.add(identifier)
+        else:
+            for child in expr[1:]:
+                if isinstance(child, list):
+                    visit(child, depth + 1)
+
+    for rule in rules.values():
+        visit(rule["expr"])
+    for name, spec in live.get("datasets", {}).items():
+        require(field_types.get(name, {}).get(spec["key"]) == "text", "Missing text key")
+        rows = datasets[name]["rows"]
+        keys = set()
+        for row in rows:
+            key = row.get(spec["key"])
+            require(isinstance(key, str) and key.strip() and key not in keys, "Invalid or duplicate key")
+            keys.add(key)
+        for field, rule in spec.get("columns", {}).items():
+            require(field in field_types[name] and all(field not in r for r in rows), "Invalid computed column")
+            visit(rule["expr"])
+    for name, spec in live.get("bindings", {}).items():
+        require(name in blocks, "Unknown binding target")
+        for prop in ("when", "progress", "differences"):
+            require(prop not in spec or spec[prop] in rules, "Unknown binding rule")
+        if "view" in spec:
+            table = blocks.get(spec["view"], {})
+            require(table.get("type") == "table" and table.get("dataset") == blocks[name].get("dataset"),
+                    "Invalid chart view")
+        if "where" in spec:
+            visit(spec["where"])
     return manifest, resources
 
 
@@ -170,6 +222,9 @@ def _validate_url(value):
 def validate_resource(name, content):
     require(len(content) <= MAX_RESOURCE, f"Resource exceeds 24 MiB: {name}")
     extension = Path(name).suffix.lower()
+    if extension == ".pdf":
+        require(content.startswith(b"%PDF-") and b"%%EOF" in content[-1024:], "Invalid PDF")
+        return
     if extension == ".mp4":
         require(len(content) >= 12 and content[4:8] == b"ftyp", f"Invalid MP4: {name}")
         return

@@ -70,6 +70,8 @@ public partial class AuthoringView
         if (block?.Type == "text")
             Add("PresentationParagraph", () => ShowForm("PresentationParagraph", doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
         if (block is null) return;
+        Add("LiveBinding", () => ShowForm("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index)));
+        Add("LiveCalculator", () => ShowForm("LiveCalculator", LiveDesigner.Calculator));
         AddInteractiveActions(block, page, index, node);
         if (block.Type == "chart")
             Add("PresentationChart", () => ShowForm("PresentationChart", doc =>

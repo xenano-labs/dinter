@@ -20,5 +20,19 @@ bool correct = doc.AllBlocks().Any(block =>
                 row.TryGetValue(days.Id, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.Number &&
                 value.TryGetDecimal(out var number) && number == pair.Value))));
 });
+var reader = new ReaderSession(doc);
+foreach (var block in doc.AllBlocks().Where(b=>b.Type=="text"))
+{
+    string text=reader.Resolve(block).Text!;
+    foreach (var (name,days) in expected)
+        foreach (System.Text.RegularExpressions.Match claim in System.Text.RegularExpressions.Regex.Matches(text,
+            $@"\b{name}\s+(?:entrega\s+en\s+|tarda\s+|en\s+)?(\d+)\s+días?\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            if (!int.TryParse(claim.Groups[1].Value,out int count) || count!=days)
+            {
+                Console.Error.WriteLine($"Contradictory claim: {claim.Value}");
+                correct=false;
+            }
+}
 Console.WriteLine($"{args[0]} · valid package · correct interactive rows = {correct}");
 return correct ? 0 : 1;

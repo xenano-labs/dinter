@@ -51,6 +51,9 @@ def build(output, *, no_isolation=False):
             archive.write(REPO / "LICENSE", "LICENSE")
             for name in ("manifest.schema.json", "FORMAT.en.md", "ESPECIFICACION.md", "LICENSE.md"):
                 archive.write(REPO / "Spec" / name, f"Spec/{name}")
+            for file in sorted((REPO / "Examples" / "v3").glob("*")):
+                if file.is_file():
+                    archive.write(file, "ejemplos/v3/" + file.name)
             example = REPO / "Examples" / "ladera"
             for file in sorted(example.rglob("*")):
                 if file.is_file():

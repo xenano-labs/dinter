@@ -80,5 +80,47 @@
     "tracked": "plazos/Plazos-de-entrega.dint",
     "format": 2,
     "minimumReader": "2.2.0"
+  },
+  {
+    "manifest": "v3/Decision-es.json",
+    "asset": "Decision-es.dint",
+    "tracked": "v3/Decision-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "v3/Catalog-es.json",
+    "asset": "Catalog-es.dint",
+    "tracked": "v3/Catalog-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "ladera/Lesson-es.json",
+    "asset": "Lesson-es.dint",
+    "tracked": "ladera/Lesson-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "v3/Decision-en.json",
+    "asset": "Decision-en.dint",
+    "tracked": "v3/Decision-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "v3/Catalog-en.json",
+    "asset": "Catalog-en.dint",
+    "tracked": "v3/Catalog-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "ladera/Lesson-en.json",
+    "asset": "Lesson-en.dint",
+    "tracked": "ladera/Lesson-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
   }
 ]

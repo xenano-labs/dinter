@@ -76,6 +76,8 @@ public sealed partial class MainActivity
                 EditorButton("PresentationAddTable", () => ChangePresentation(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false))));
         }
         if (block is null) return;
+        Add("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index));
+        Add("LiveCalculator", LiveDesigner.Calculator);
         if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)
             Add(settings, doc => AuthoringDesigner.Settings(doc, page.Id, index));
         if (block.Type == "table") Add("AuthoringTableFilters", doc => AuthoringDesigner.TableFilters(doc, page.Id, index));

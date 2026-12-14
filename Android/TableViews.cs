@@ -158,7 +158,7 @@ public sealed partial class MainActivity
     private void ShowComparison(Block table)
     {
         var body = Column();
-        foreach (Field field in _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(field => field.Id))
+        foreach (Field field in _session!.ComparisonFields(table))
         {
             body.AddView(Label(field.Label, 16, true));
             foreach (VisibleRow row in _session.Selected(table))

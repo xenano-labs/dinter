@@ -919,12 +919,12 @@ public sealed partial class MainActivity
         (await PickEditorFilesAsync(mime, save)).FirstOrDefault();
 
     private Task<Uri[]> PickEditorFilesAsync(string mime, bool save = false, bool multiple = false,
-        IReadOnlyList<string>? types = null)
+        IReadOnlyList<string>? types = null, string fileName = "Dinter.dint")
     {
         var picker = new Intent(save ? Intent.ActionCreateDocument : Intent.ActionOpenDocument);
         picker.AddCategory(Intent.CategoryOpenable);
         picker.SetType(mime);
-        if (save) picker.PutExtra(Intent.ExtraTitle, "Dinter.dint");
+        if (save) picker.PutExtra(Intent.ExtraTitle, fileName);
         if (multiple) picker.PutExtra(Intent.ExtraAllowMultiple, true);
         if (types is not null) picker.PutExtra(Intent.ExtraMimeTypes, types.ToArray());
         var pending = new TaskCompletionSource<Uri[]>(TaskCreationOptions.RunContinuationsAsynchronously);

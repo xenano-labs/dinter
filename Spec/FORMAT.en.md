@@ -1,6 +1,39 @@
 # Dinter format overview
 
-The reader dispatches by the structure of the package, using the manifest at its root. See the [v1 and v2 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
+The reader dispatches by the structure of the package, using the manifest at its root. See the [v1, v2 and v3 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
+
+## Version 3 live documents
+
+Manifest version 3 uses the same binary container. Versions 1 and 2 reject `live`. Readers check the version before display. Export to v1 rejects live documents. Core checks expression semantics beyond the SDK structural schema.
+
+The optional `live` object accepts the following keys.
+
+- `rules` maps IDs to a formula containing `expr`, optional `unit` and optional `source`.
+- `datasets` maps dataset IDs to a unique nonempty text column named by `key` and optional `columns`. Each computed column names a declared field absent from every source row.
+- `bindings` maps block IDs to behavior. Linked plain text expands `{{ruleId}}` in titles and body. `when` refers to a Boolean rule and `progress` to a numeric rule. Set `export` to `text` to offer voluntary text export.
+- A table binding accepts a Boolean expression `where` per row. A Boolean rule named by `differences` suppresses equal values in the comparison of selected visible rows. Chart `view` follows a table on the same dataset. `startField` supplies an interval start with the same unit as the end field.
+- `variant` accepts hero, accent, card, warning and caption. Local style takes precedence. Text `artwork` is an array of up to 64 polygons with a hex `fill` and `points` containing 3 to 128 normalized coordinate pairs in the range 0 to 1.
+- `sourcePdf` names an optional packaged PDF under recursos/. It is held for explicit extraction. Header and EOF checks cannot establish whether a PDF is safe. The reader never runs the file or opens it automatically.
+
+An expression is a decimal, string, Boolean or an operation array beginning with an operator name. For example, `["round",["mul",["input","cost"],["percent",20]],2]` returns 20 percent rounded to two places. Ties round away from zero.
+
+| Form | Meaning |
+| --- | --- |
+| `input id`, `rule id` | Control value or named rule. CLI selection indices start at zero. |
+| `cell dataset key field`, `row field` | Original keyed value or row field. Filters can also use computed fields. |
+| `aggregate operation table field` | sum, count, min, max or average of visible values. count with * counts rows. Other aggregations skip missing values. Filters and computed columns cannot depend on aggregates. |
+| `add sub mul div min max round` | Binary arithmetic. round accepts 0 to 28 decimal places. abs and percent are unary. |
+| `eq lt le gt ge and or not if` | Same-type comparison, logic and lazy conditional choice. |
+| `date days concat` | Civil dates in YYYY-MM-DD or DD/MM/YYYY, first date minus second date in days and text concatenation. |
+| `missing state` | unknown, excluded, unquoted or na. Missing values propagate and computed cells are omitted. Use a separate status column when the reason matters. |
+
+Core rejects unresolved references, cycles and incompatible explicit units in sums or comparisons. Limits are 32 levels, 10,000 nodes and a static budget of one million operations. Arithmetic uses .NET decimal without currency conversion. Number inputs accept a decimal dot or comma without thousands separators.
+
+The last page and active tabs are associated with a fingerprint of the document and its resources. Remembering choices, dates, numbers, checkboxes and selected rows requires opt-in. Local JSON state has no additional encryption. Free text stays in the current session. JSON bookmarks contain only a version, fingerprint and page. Opening a document leaves the original intact.
+
+Voluntary `dinter-answers` version 1 exports include a `fields` array. Entries have `id`, `label`, `kind`, `value` and an optional declared unit. The reader chooses valid answers or columns of visible selected rows on the current page. Zero-based `row` indices refer to the original row order. The preview shows the contents before saving. Text output includes resolved values and should also be reviewed before sharing.
+
+Run `dinter evaluate Decision-en.dint n=40 days=3`. The two visible routes cost 90 and 110 euros.
 
 ## Binary container
 

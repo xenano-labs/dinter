@@ -144,7 +144,7 @@ public sealed partial class ReaderView
         foreach (VisibleRow row in rows)
         {
             if (rows.Count > 1) _body.Children.Add(Text(RowName(table, row), 19, bold: true));
-            foreach (Field field in _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(field => field.Id))
+            foreach (Field field in rows.Count > 1 ? _session!.ComparisonFields(table) : _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(field => field.Id))
             {
                 _body.Children.Add(Text(field.Label, 14, bold: true));
                 _body.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field)));

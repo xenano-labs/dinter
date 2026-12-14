@@ -6,6 +6,12 @@
 
 Dinter es un editor nativo para crear informes, manuales y catálogos interactivos. Monta el documento en el lienzo, prueba sus interacciones y comparte un único archivo `.dint`. Quien lo abre puede navegar, filtrar tablas, comparar registros y usar el contenido incorporado sin conexión.
 
+## Dinter 3 en desarrollo
+
+Esta rama incorpora cálculos locales, texto y gráficos enlazados, estilos, marcadores de lectura y edición asistida por operaciones. Los archivos v3 requieren compilar esta rama. La descarga pública 2.2.2 corresponde a la generación anterior.
+
+Prueba la [comparativa de envíos](Examples/v3/Decision-es.dint), el [catálogo de equipos](Examples/v3/Catalog-es.dint) o la [lección de energía](Examples/ladera/Lesson-es.dint). Consulta la [especificación](Spec/ESPECIFICACION.md) y el [SDK](Sdk/README.es.md).
+
 ## Descargar Dinter 2.2.2 Preview
 
 | Plataforma | Descarga |

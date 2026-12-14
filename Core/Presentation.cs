@@ -17,6 +17,7 @@ public static class DocumentPresentation
     public static IReadOnlyList<string> Version1Losses(Document document)
     {
         var losses = new List<string>();
+        if (document.Live is not null) losses.Add("live");
         if (document.Theme is not null) losses.Add("theme");
         foreach (var page in document.Pages)
         {
@@ -43,7 +44,7 @@ public static class DocumentPresentation
         return document with { Version = Contract.Version };
     }
 
-    public static Document Upgrade(Document document) => document.Version == Contract.PresentationVersion ? document :
+    public static Document Upgrade(Document document) => document.Version >= Contract.PresentationVersion ? document :
         document with { Version = Contract.PresentationVersion, Pages = document.Pages.Select(page => page with
         {
             Blocks = page.Blocks.Select(UpgradeBlock).ToArray()
@@ -93,7 +94,7 @@ public static class DocumentPresentation
         }
     }
 
-    private static void ValidateChart(Document document, Block block)
+    private static void ValidateChart(Document document, Block block, Dataset? view = null, string? startField = null)
     {
         Contract.Need(!string.IsNullOrWhiteSpace(block.Title) && block.Chart is { Limit: >= 1 and <= 60 } &&
             Contract.IsColor(block.Chart.PositiveColor) && Contract.IsColor(block.Chart.NegativeColor),
@@ -109,12 +110,25 @@ public static class DocumentPresentation
 
     public static BlockStyle? PageStyle(Document document, Page page) => Merge(document.Theme?.Page, page.Style);
 
-    public static BlockStyle? BlockStyle(Document document, Block block) => Merge(block.Type switch
+    public static BlockStyle? BlockStyle(Document document, Block block)
     {
-        "text" => document.Theme?.Text,
-        "group" => document.Theme?.Group,
-        _ => null
-    }, block.Style);
+        string? variant = block.Id == null ? null : document.Live?.Bindings?.GetValueOrDefault(block.Id)?.Variant;
+        BlockStyle? style = variant switch
+        {
+            "hero" => new("#FFFFFF","#103D40",Radius:18,FontSize:30,FontWeight:700,Padding:[24,24,24,24]),
+            "warning" => new("#744010","#FFF2DA","#E5B865",1,12,16,Padding:[16,14,16,14]),
+            "card" => new("#163937","#F0F7F5","#B7D6CF",1,14,18,Padding:[18,16,18,16]),
+            "caption" => new("#49645B",FontSize:13),
+            "accent" => new("#00634A",FontSize:24,FontWeight:700),
+            _ => null
+        };
+        return Merge(block.Type switch
+        {
+            "text" => document.Theme?.Text,
+            "group" => document.Theme?.Group,
+            _ => null
+        }, Merge(style,block.Style));
+    }
 
     private static BlockStyle? Merge(BlockStyle? defaults, BlockStyle? local)
     {
@@ -129,27 +143,35 @@ public static class DocumentPresentation
             local.TableHeaderBackground ?? defaults.TableHeaderBackground, local.Layout ?? defaults.Layout);
     }
 
-    public static ChartDisplay Chart(Document document, Block block)
+    public static ChartDisplay Chart(Document document, Block block, Dataset? view = null, string? startField = null)
     {
         var spec = block.Chart!;
-        var data = document.Datasets[block.Dataset!];
+        var data = view ?? document.Datasets[block.Dataset!];
         var labels = data.Fields.First(field => field.Id == spec.Category);
         var values = data.Fields.First(field => field.Id == spec.Value);
         var rows = data.Rows.Take(spec.Limit).Select((row, index) => new VisibleRow(index, row)).ToArray();
         var numbers = rows.Select(row => row.Value(values.Id))
             .Select(value => value.ValueKind == JsonValueKind.Number ? (double?)value.GetDouble() : null).ToArray();
-        var minimum = Math.Min(0, numbers.Min() ?? 0);
-        var maximum = Math.Max(0, numbers.Max() ?? 0);
+        var starts = rows.Select(row => startField == null ? 0d :
+            row.Value(startField) is {ValueKind:JsonValueKind.Number} v ? (double?)v.GetDouble() : null).ToArray();
+        var minimum = numbers.Concat(starts).Min() ?? 0;
+        var maximum = numbers.Concat(starts).Max() ?? 0;
         double Scale(double number) => minimum == maximum ? 0.5 : (number - minimum) / (maximum - minimum);
-        double zero = Scale(0);
+        double zero = Math.Clamp(Scale(0),0,1);
         var points = rows.Select((row, index) =>
         {
             var label = row.Value(labels.Id);
             var value = row.Value(values.Id);
-            double position = numbers[index] is { } number ? Scale(number) : zero;
+            double from = starts[index] ?? 0;
+            double end = numbers[index] ?? from;
+            bool available = numbers[index] != null && starts[index] != null;
+            double left = available ? Scale(from) : zero;
+            double position = available ? Scale(end) : zero;
+            string range = startField == null ? ReaderSession.Display(value,values) : available ?
+                ReaderSession.Display(row.Value(startField),values)+" – "+ReaderSession.Display(value,values) : "—";
             return new ChartPoint(string.IsNullOrWhiteSpace(label.ValueKind == JsonValueKind.String ? label.GetString() : null)
-                    ? $"#{index + 1}" : label.GetString()!, ReaderSession.Display(value, values),
-                Math.Min(zero, position), Math.Max(zero, position), Math.Sign(numbers[index] ?? 0));
+                    ? $"#{index + 1}" : label.GetString()!, range,
+                Math.Min(left, position), Math.Max(left, position), Math.Sign(end-from));
         }).ToArray();
         return new(zero, spec.PositiveColor ?? "#16715C", spec.NegativeColor ?? "#A43F33", points, data.Rows.Length - rows.Length);
     }

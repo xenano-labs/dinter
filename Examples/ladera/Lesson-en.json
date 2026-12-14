@@ -1,0 +1,96 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Solar energy in a minute",
+  "pages": [
+    {
+      "id": "home",
+      "title": "Solar energy in a minute",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "hero",
+          "text": "Solar energy in a minute"
+        },
+        {
+          "type": "image",
+          "resource": "recursos/ladera.png",
+          "text": "Ladera Solar · solar installation"
+        },
+        {
+          "type": "text",
+          "id": "intro",
+          "text": "A plant supplies a steady 12 kW for 3 hours. How much energy does it produce? Multiply power by time."
+        },
+        {
+          "type": "input",
+          "id": "answer",
+          "title": "Your answer in kWh",
+          "initial": "0",
+          "inputKind": "number"
+        },
+        {
+          "type": "text",
+          "id": "result",
+          "text": "{{feedback}}"
+        },
+        {
+          "type": "progress",
+          "id": "score",
+          "title": "Exercise complete",
+          "minimum": 0,
+          "maximum": 1,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "hero": {
+        "variant": "hero"
+      },
+      "result": {
+        "variant": "card"
+      },
+      "score": {
+        "progress": "score"
+      }
+    },
+    "rules": {
+      "right": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "answer"
+          ],
+          36
+        ]
+      },
+      "feedback": {
+        "expr": [
+          "if",
+          [
+            "rule",
+            "right"
+          ],
+          "Correct. 12 × 3 = 36 kWh.",
+          "Try 12 × 3."
+        ]
+      },
+      "score": {
+        "expr": [
+          "if",
+          [
+            "rule",
+            "right"
+          ],
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -58,6 +58,8 @@ internal sealed partial class EditorView
     private void AddPresentationTools(Panel tools, Page page, Block block, int index, int row)
     {
         AddStyle("PresentationStyle", "local", index);
+        Add("LiveBinding", () => ShowInspector(doc => LiveDesigner.Inspect(doc, page.Id, index)));
+        Add("LiveCalculator", () => ShowInspector(LiveDesigner.Calculator));
         if (block.Type == "text")
             Add("PresentationParagraph", () => ShowInspector(doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
         Add("PresentationCollection", () => ShowInspector(AuthoringLooks.Theme));

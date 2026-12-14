@@ -2,22 +2,24 @@
 
 [English](README.md)
 
-Lee y crea paquetes nativos `.dint` con manifiestos v1 o v2. El SDK incluye una biblioteca y una CLI para Node.js, con tipos para TypeScript, y otra para Python. Ambas usan el [esquema oficial](https://github.com/xenano-labs/dinter/blob/main/Spec/manifest.schema.json).
+Lee y crea paquetes nativos `.dint` con manifiestos v1, v2 o v3. El SDK incluye una biblioteca y una CLI para Node.js, con tipos para TypeScript, y otra para Python. Ambas usan el [esquema oficial](https://github.com/xenano-labs/dinter/blob/main/Spec/manifest.schema.json).
 
 ## Instalar y usar
 
-[Descarga el ZIP del SDK](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip), descomprímelo y abre una terminal en la carpeta extraída.
+La [versión publicada 0.1.0](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip) admite v1 y v2. Para v3 genera el paquete 0.2.0 con `python Sdk/build.py` desde la raíz y extrae el ZIP de `artifacts/sdk`. La carpeta `ejemplos/v3` contiene una comparativa y un catálogo en dos idiomas.
+
+La función `formula(["mul", ["input", "n"], 2], "€")` construye una regla tanto en JavaScript como en Python. Usa `dinter evaluate Decision-es.dint n=40 days=3` con la CLI .NET para comprobar los resultados. El SDK verifica la estructura. El motor de referencia verifica los tipos, ciclos y relaciones de las expresiones.
 
 Usa una versión actualizada de Node.js 22, 24 o 26, o Python 3.10 o posterior. Instala el paquete de tu lenguaje desde el ZIP del SDK. npm o pip descargan las dependencias en la instalación. Después los comandos funcionan localmente.
 
 ```sh
-npm install ./xenano-labs-dinter-sdk-0.1.0.tgz
+npm install ./xenano-labs-dinter-sdk-0.2.0.tgz
 npx --no-install dinter-js pack ejemplos/ladera/manifest.json informe.dint
 npx --no-install dinter-js inspect informe.dint
 ```
 
 ```sh
-python -m pip install ./dinter_sdk-0.1.0-py3-none-any.whl
+python -m pip install ./dinter_sdk-0.2.0-py3-none-any.whl
 dinter-py pack ejemplos/ladera/manifest.json informe.dint
 dinter-py inspect informe.dint
 ```

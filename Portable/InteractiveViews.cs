@@ -10,7 +10,63 @@ namespace Dinter.Portable;
 
 public sealed partial class ReaderView
 {
+    private TabControl LiveTabs(Block block)
+    {
+        var session = _session!;
+        var tabs = new TabControl { ItemsSource = block.Blocks!.Select(tab => new TabItem { Header = tab.Title, Content = Render(tab) }).ToArray(),
+            SelectedIndex = session.Tab(block) };
+        tabs.SelectionChanged += (_,e) =>
+        {
+            if (ReferenceEquals(e.Source,tabs)) session.OpenTab(block,tabs.SelectedIndex);
+        };
+        return tabs;
+    }
+
     private Control Render(Block block)
+    {
+        if (_designerFrame != null || _session!.Binding(block) is not { } link) return BuildBlock(block);
+        var holder = new StackPanel();
+        bool reactive = block.Type is "text" or "chart" or "progress";
+        if (!reactive) holder.Children.Add(BuildBlock(block));
+        void Update()
+        {
+            holder.IsVisible = _session!.Shown(block);
+            if (!reactive) return;
+            holder.Children.Clear();
+            var resolved = _session.Resolve(block);
+            if (link.Artwork is { } bands)
+            {
+                var canvas = new Canvas { Height=64, ClipToBounds=true };
+                foreach (var band in bands)
+                {
+                    var polygon = new Avalonia.Controls.Shapes.Polygon { Fill=Brush(band.Fill) };
+                    canvas.Children.Add(polygon);
+                    canvas.SizeChanged += (_,e) =>
+                    {
+                        var points = new List<Point>();
+                        for (int i=0;i<band.Points.Length;i+=2)
+                            points.Add(new Point(band.Points[i]*e.NewSize.Width,band.Points[i+1]*e.NewSize.Height));
+                        polygon.Points=points;
+                    };
+                }
+                holder.Children.Add(canvas);
+            }
+            holder.Children.Add(BuildBlock(resolved));
+            if (_session.Explanation(block) is {Length:>0} trace)
+                holder.Children.Add(new Expander { Header=UiText.Get("LiveTrace"),Content=Text(trace,13) });
+            if (link.Export == "text")
+            {
+                var draft = (Expander)ReviewText(resolved.Text!);
+                draft.IsExpanded=false;
+                holder.Children.Add(draft);
+            }
+        }
+        Update();
+        _refresh.Add(Update);
+        return holder;
+    }
+
+    private Control BuildBlock(Block block)
     {
         Block original = block;
         block = block with { Style = DocumentPresentation.BlockStyle(_interactive!.Definition, block) };
@@ -29,8 +85,7 @@ public sealed partial class ReaderView
                 { Spacing = 6, Children = { Text(block.Title!, bold: true), Group(block) } },
             "section" => new Expander { Header = block.Title, IsExpanded = block.Default == 1, Content = Group(block),
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch },
-            "tabs" => new TabControl { ItemsSource = block.Blocks!.Select(tab => new TabItem { Header = tab.Title, Content = Render(tab) }).ToArray(),
-                SelectedIndex = block.Default },
+            "tabs" => LiveTabs(block),
             "selector" => Selector(block),
             "input" => Input(block),
             "metric" => Metric(block),
@@ -259,7 +314,7 @@ public sealed partial class ReaderView
 
     private StackPanel ChartView(Block block)
     {
-        var chart = DocumentPresentation.Chart(_interactive!.Definition, block);
+        var chart = _session!.Chart(block);
         var panel = new StackPanel { Spacing = 5 };
         panel.Children.Add(Text(block.Title!, 19, bold: true));
         if (chart.Points.Count == 0) panel.Children.Add(Text(UiText.Get("PresentationEmptyChart"), 14));
@@ -358,6 +413,14 @@ public sealed partial class ReaderView
             toggle.IsCheckedChanged += (_, _) => Set(toggle.IsChecked == true ? "true" : "false");
             editor = toggle;
         }
+        else if (block.InputKind=="date" && _interactive?.Definition.Version==3)
+        {
+            var picker = new CalendarDatePicker();
+            if (DateTime.TryParseExact(current,new[]{"yyyy-MM-dd","dd/MM/yyyy"}, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,out var date)) picker.SelectedDate=date;
+            picker.SelectedDateChanged += (_,_)=>Set(picker.SelectedDate?.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture) ?? "");
+            editor=picker;
+        }
         else if (block.InputKind == "range")
         {
             var slider = new Slider { Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
@@ -383,6 +446,23 @@ public sealed partial class ReaderView
             if (block.Style?.BorderColor is { } border) field.BorderBrush = Brush(border);
             if (block.Style?.BorderWidth is { } width) field.BorderThickness = new Thickness(width);
             if (block.Style?.Radius is { } radius) field.CornerRadius = new CornerRadius(radius);
+            if (_interactive?.Definition.Version==3 && block.InputKind=="number" && block.Minimum is { } lo && block.Maximum is { } hi)
+            {
+                var slider=new Slider { Minimum=lo,Maximum=hi };
+                Avalonia.Automation.AutomationProperties.SetName(slider,block.Title);
+                bool syncing=false;
+                void Sync()
+                {
+                    syncing=true;
+                    if (double.TryParse(field.Text?.Replace(',','.'),System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,out double v) && double.IsFinite(v)) slider.Value=Math.Clamp(v,lo,hi);
+                    syncing=false;
+                }
+                Sync();
+                slider.ValueChanged += (_,e)=> { if (!syncing) field.Text=e.NewValue.ToString("0.##",UiText.Culture); };
+                field.TextChanged += (_,_)=>Sync();
+                section.Children.Add(slider);
+            }
             field.TextChanged += (_, _) => Set(field.Text ?? "");
             editor = field;
         }
@@ -415,6 +495,7 @@ public sealed partial class ReaderView
     private void Refresh()
     {
         foreach (Action redraw in _refresh) redraw();
+        if (_session?.RememberAnswers == true) _session.SaveProgress();
     }
 
     private static Control Styled(Control child, BlockStyle? style)

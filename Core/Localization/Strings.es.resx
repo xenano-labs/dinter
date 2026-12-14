@@ -1007,4 +1007,42 @@
   <data name="PresentationBody" xml:space="preserve"><value>Cuerpo</value></data>
   <data name="PresentationAside" xml:space="preserve"><value>Destacado</value></data>
   <data name="PresentationCaption" xml:space="preserve"><value>Pie de figura</value></data>
+  <data name="LiveCalculator" xml:space="preserve"><value>Crear cálculo o condición</value></data>
+  <data name="LiveBinding" xml:space="preserve"><value>Diseño y datos enlazados</value></data>
+  <data name="LiveVariant" xml:space="preserve"><value>Estilo visual</value></data>
+  <data name="LiveWhen" xml:space="preserve"><value>Mostrar si la regla es verdadera</value></data>
+  <data name="LiveView" xml:space="preserve"><value>Usar filas visibles de esta tabla</value></data>
+  <data name="LiveProgress" xml:space="preserve"><value>Valor calculado</value></data>
+  <data name="LiveDifferences" xml:space="preserve"><value>Omitir coincidencias si se cumple</value></data>
+  <data name="LiveInsert" xml:space="preserve"><value>Añadir un valor al final del texto</value></data>
+  <data name="LiveExport" xml:space="preserve"><value>Permitir exportación</value></data>
+  <data name="LiveName" xml:space="preserve"><value>Identificador único de la regla</value></data>
+  <data name="LiveInput" xml:space="preserve"><value>Añade y selecciona un campo numérico</value></data>
+  <data name="LiveOperation" xml:space="preserve"><value>Operación</value></data>
+  <data name="LiveOperand" xml:space="preserve"><value>Número de referencia</value></data>
+  <data name="LiveUnit" xml:space="preserve"><value>Unidad opcional de la cantidad</value></data>
+  <data name="LiveSource" xml:space="preserve"><value>Fuente del cálculo</value></data>
+  <data name="LiveMemory" xml:space="preserve"><value>Recordar opciones, importes, fechas y filas elegidas</value></data>
+  <data name="LiveSave" xml:space="preserve"><value>Guardar marcador</value></data>
+  <data name="LiveOpen" xml:space="preserve"><value>Abrir marcador</value></data>
+  <data name="LiveRead" xml:space="preserve"><value>Lectura y exportación</value></data>
+  <data name="LiveClear" xml:space="preserve"><value>Olvidar lectura</value></data>
+  <data name="LivePdf" xml:space="preserve"><value>Extraer PDF original</value></data>
+  <data name="LiveReview" xml:space="preserve"><value>Revisar y exportar</value></data>
+  <data name="LiveSummary" xml:space="preserve"><value>Resumen de página</value></data>
+  <data name="LiveTxt" xml:space="preserve"><value>Exportar TXT</value></data>
+  <data name="LiveUnknown" xml:space="preserve"><value>Sin datos</value></data>
+  <data name="LiveNa" xml:space="preserve"><value>No aplicable</value></data>
+  <data name="LiveExcluded" xml:space="preserve"><value>Excluido</value></data>
+  <data name="LiveUnquoted" xml:space="preserve"><value>Sin cotizar</value></data>
+  <data name="LiveInvalid" xml:space="preserve"><value>Revisa los datos</value></data>
+  <data name="LiveYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="LiveNo" xml:space="preserve"><value>No</value></data>
+  <data name="LiveConflict" xml:space="preserve"><value>Hay cambios en otra ventana. Vuelve a abrir el documento.</value></data>
+  <data name="LiveTrace" xml:space="preserve"><value>Ver cálculo</value></data>
+  <data name="LiveFields" xml:space="preserve"><value>Elegir respuestas y columnas para compartir</value></data>
+  <data name="LiveJson" xml:space="preserve"><value>Guardar JSON</value></data>
+  <data name="LiveTooMany" xml:space="preserve"><value>Hay demasiados datos. Reduce la selección antes de exportar.</value></data>
+  <data name="LiveEmpty" xml:space="preserve"><value>No hay respuestas válidas ni filas seleccionadas en esta página.</value></data>
+  <data name="LiveReport" xml:space="preserve"><value>Informe completo en texto</value></data>
 </root>

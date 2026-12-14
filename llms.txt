@@ -2,6 +2,10 @@
 
 > .dint, the new format for a new era. Dinter expands what a document can do. Present information clearly and efficiently in a rich, intuitive experience that helps readers find, understand and use what they need. Combine text, video, audio and data to tell a story, teach, present work or invent another way to communicate. Share it as one file with no coding, server deployment or hosting required. Readers can explore the content included in the file offline. The editor on Windows, Linux, macOS, Android, iOS and iPadOS can create documents with Ollama, OpenAI, Anthropic or Google Gemini.
 
+## Dinter 3 development
+
+- [Live model](Spec/FORMAT.en.md) and [example](Examples/v3/Decision-en.json) for declarative calculations, filtered chart views, dynamic text and local reading state. Requires a v3 reader.
+
 ## Create and read interactive documents
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.

@@ -227,7 +227,7 @@ public partial class AuthoringView : UserControl, IDisposable
             ShowChatActivity("AuthoringPreparingRequest");
             var (context, images) = await Task.Run(() =>
             {
-                var payload = snapshot.BuildContext(shareImages, out var attachments);
+                var payload = snapshot.BuildContext(shareImages, out var attachments, request: message);
                 if (baseline is not null && selection is { Page: >= 0 })
                 {
                     var fields = payload.EnumerateObject().ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);

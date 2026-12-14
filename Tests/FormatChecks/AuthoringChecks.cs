@@ -253,9 +253,12 @@ internal static class AuthoringChecks
 
         var editor = new AuthoringEditorSession();
         var firstPage = editor.Document.Pages[0];
+        Require(firstPage.Blocks.Single().Text == "", "A new page contains no instructional text");
         editor.UpdateContent("New interactive document", firstPage.Id, "Entry", 0, "Start here");
         string secondId = editor.AddPage();
         int paragraph = editor.AddText(secondId);
+        Require(paragraph == 0 && editor.Document.Pages[1].Blocks is [{ Text: "" }],
+            "The first insertion replaces the empty page instead of adding sample content");
         editor.UpdateContent(editor.Document.Title, secondId, "Second page", paragraph, "Revised text");
         editor.Attach(image);
         editor.InsertImage(secondId, image);
@@ -267,6 +270,20 @@ internal static class AuthoringChecks
         Require(publication.Definition.Pages[1].Blocks[paragraph].Text == "Revised text" &&
             publication.Resources.ContainsKey(image.Resource!) && !editor.IsDirty,
             "The shared editor creates, revises and saves documents with referenced attachments offline");
+        using (var designer = new AuthoringEditorSession())
+        {
+            string page = designer.Document.Pages[0].Id;
+            int section = designer.InsertTool(page, -1, "section");
+            int group = designer.InsertTool(page, section, "group");
+            int tableIndex = designer.InsertTool(page, group, "table");
+            int selector = designer.InsertTool(page, tableIndex, "selector", before: true);
+            Require(section == 0 && group == 1 && tableIndex == 2 && selector == 2 &&
+                designer.Document.Pages[0].Blocks is [{ Blocks: [{ Blocks: [{ Type: "selector" }, { Type: "table" }] }] }],
+                "The portable designer inserts into visible containers and respects the insertion slot");
+            var (designPage, indices) = AuthoringDesigner.IndexPage(designer.Document.Pages[0]);
+            Require(indices[designPage.Blocks[0].Blocks![0].Blocks![1]] == 3,
+                "The canvas and properties use the same depth-first block indices");
+        }
         editor.Open(sample);
         editor.Apply(AuthoringDraft.Manifest(editor.Document with { Title = "Existing document revised" }));
         editor.Save(path, replace: true);

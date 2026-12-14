@@ -2,14 +2,15 @@
 
 Select **Editor** from the reader to edit the current document or start a draft. You can edit without connecting a provider. Open the AI assistant in the same editor when you want help.
 
-On Windows, use the toolbox to insert an element on the selected page. Select other blocks on the page or in **Document structure**. Set maximum width, type size, colours and alignment under **Properties**.
+In **Design** on Windows, drag a control from **Tools** onto the canvas. A line marks the insertion point. An outline marks a section or group that will receive the control. You can also click a tool to insert it next to the current selection. Select a block on the page to edit it or change its **Properties**. Drag the lower handle to resize a container. As it narrows, text wraps and columns reflow.
 
 - **Table** opens an editable grid. **Import CSV or Excel** creates a table using the first row as headers. From an existing table, the same action appends rows if the headers match. For Excel files, choose a sheet. The import runs locally without AI.
+- **Input**, **Selector**, **Progress**, **Metric** and **Tabs** insert interactive controls. Use **Properties** to configure inputs and options, calculate a metric from a table's visible rows or link table filters to inputs and selectors.
 - Use **Image**, **Audio** and **Video** to add PNG/JPEG, WAV and MP4. Before embedding audio or video, Dinter shows the resource size and an estimate before compression. Save to see the file's final size. A **YouTube** link plays online.
 - To ask an agent to extract information from a PDF, document or image, attach the file in **Authoring assistant** and enter your request. The chat includes the selected page or block as context and lets you review the proposal before applying it.
 
-1. Select a page or block. Change its fields and select **Apply**, or switch views to commit the changes. Windows and Android offer a document tree. The desktop editor offers page and block pickers.
-2. Select text and use **Bold**, **Italic**, **Code** or **Highlight**. Use **Text link** to enter a page ID or HTTP(S) URL. Clear the destination to remove a link from the selection.
+1. Select a page or block. Change its fields and select **Apply** or switch views to commit the changes. On Linux, drag from the side toolbox as on Windows. On Android, open **Toolbox** to insert and tap a block on the canvas to open its properties. Use **Document structure** to locate a block in a long document.
+2. Use **Bold**, **Italic**, **Code** or **Highlight** to format the selection or the current paragraph. Windows displays the formatting as you type. Use **Text link** to choose a page or enter an external address. Leave both fields blank to remove the link. On Android and Linux you can enter a page ID or address directly.
 3. Use **Move up**, **Move down** or **Group with next** to order and combine blocks. Use **Style** to set appearance and group columns and spacing. On Windows, select the document to find the theme commands. On Android, select a page.
 4. Use **Dataset** to edit column labels, types and units or add a column. Use **Chart** to choose a dataset, text category and numeric measure.
 5. Use **Undo** or **Redo** and select **Preview** to check the document with the same renderer that opens the saved file. Save it as `.dint` and reopen it to continue editing.

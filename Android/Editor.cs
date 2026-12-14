@@ -311,11 +311,11 @@ public sealed partial class MainActivity
         var block = _editorBlock >= 0 ? blocks.ElementAtOrDefault(_editorBlock) : null;
         if (!_editorInspect)
         {
-            BuildEditorStructure(panel, document);
+            BuildEditorDesigner(panel, document);
             return;
         }
 
-        var structure = EditorButton("AuthoringStructure", ShowEditorStructure);
+        var structure = EditorButton("AuthoringDesign", ShowEditorStructure);
         StyleEditorAction(structure);
         panel.AddView(structure, new LinearLayout.LayoutParams(-2, -2) { BottomMargin = Dp(12) });
         string heading = block?.Type switch
@@ -443,7 +443,7 @@ public sealed partial class MainActivity
     {
         var text = block.Type == "text" ? EditField(panel, "AuthoringTextLabel", AuthoringEditorSession.BlockText(block), multiline: true) : null;
         if (text is not null) AddTextTools(panel, text, page.Id, _editorBlock);
-        var blockTitle = block.Type is "table" or "chart" or "link" or "group" or "section"
+        var blockTitle = block.Type != "text"
             ? EditField(panel, "AuthoringTitleLabel", block.Title ?? "") : null;
         var target = block.Type == "link" ? EditField(panel, "AuthoringTargetLabel", block.Page ?? block.Url ?? "") : null;
         EditText[]? cells = null;

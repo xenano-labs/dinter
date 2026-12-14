@@ -1,18 +1,24 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [string]$Output = (Join-Path $PSScriptRoot '../artifacts/release/windows'),
+    [string]$Output,
     [string]$ExampleDirectory = (Join-Path $PSScriptRoot '../Examples'),
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$')]
+    [string]$CandidateVersion,
     [switch]$Verify
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+[xml]$properties = Get-Content -Raw -LiteralPath (Join-Path $root 'Directory.Build.props')
+$version = if ($CandidateVersion) { $CandidateVersion } else { $properties.Project.PropertyGroup.DinterVersion }
+if (-not $Output) {
+    $Output = if ($CandidateVersion) { Join-Path $root "artifacts/candidates/windows/$CandidateVersion" }
+        else { Join-Path $root 'artifacts/release/windows' }
+}
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 $stage = [IO.Directory]::CreateTempSubdirectory('dinter-win-')
 $publish = Join-Path $stage.FullName 'publish'
-[xml]$properties = Get-Content -Raw -LiteralPath (Join-Path $root 'Directory.Build.props')
-$version = $properties.Project.PropertyGroup.DinterVersion
 
 try {
     Push-Location -LiteralPath $root
@@ -20,6 +26,7 @@ try {
         $publishArgs = @('publish', 'Unified/Unified.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained',
             '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
             '-p:EnableCompressionInSingleFile=true', '-p:UseSharedCompilation=false', '-m:1', '-nr:false', '-o', $publish)
+        if ($CandidateVersion) { $publishArgs += "-p:DinterVersion=$CandidateVersion" }
         dotnet @publishArgs
         if ($LASTEXITCODE -ne 0) { throw "Dinter publish failed ($LASTEXITCODE)." }
     } finally { Pop-Location }
@@ -52,7 +59,9 @@ try {
 
     $installerName = "Dinter-Windows-x64-Setup-$version.exe"
     $installer = Join-Path $stage.FullName $installerName
-    $portable = Join-Path $stage.FullName 'Dinter-Windows-x64-portable.zip'
+    $portableName = if ($CandidateVersion) { "Dinter-Windows-x64-$version-portable.zip" }
+        else { 'Dinter-Windows-x64-portable.zip' }
+    $portable = Join-Path $stage.FullName $portableName
     Copy-Item -LiteralPath $application -Destination $installer
     if ($Verify) {
         $check = [Diagnostics.ProcessStartInfo]::new($installer)
@@ -88,8 +97,7 @@ try {
         "$hash  $([IO.Path]::GetFileName($asset))"
     }
     $sums | Set-Content -LiteralPath (Join-Path $destination 'SHA256SUMS.windows.txt') -Encoding utf8
-    Get-Item -LiteralPath (Join-Path $destination $installerName),
-        (Join-Path $destination 'Dinter-Windows-x64-portable.zip')
+    Get-Item -LiteralPath (Join-Path $destination $installerName), (Join-Path $destination $portableName)
 } finally {
     $checked = (Resolve-Path -LiteralPath $stage.FullName).Path
     $temporaryRoot = [IO.Path]::TrimEndingDirectorySeparator((Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path)

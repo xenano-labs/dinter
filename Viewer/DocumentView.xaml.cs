@@ -35,6 +35,9 @@ public partial class DocumentView : UserControl, IDisposable
     private ReaderSession? _session;
     private string _query = "";
     private bool _busy;
+    private bool _designSurface;
+    private Func<Block, FrameworkElement, FrameworkElement>? _designFrame;
+    private Func<Block, int?>? _designActiveTab;
     internal Func<string, Task<bool>>? OpenInWorkspace { get; set; }
     internal string? DocumentPath => _documentPath;
     internal bool IsBusy => _busy;
@@ -118,11 +121,41 @@ public partial class DocumentView : UserControl, IDisposable
 
     private async void ImportHtml_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync(htmlOnly: true);
 
-    internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources)
+    internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources, string? page = null)
     {
         DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
         Surface.RowDefinitions[0].Height = Surface.RowDefinitions[2].Height = new GridLength(0);
-        ShowDocument(document, resources, document.Title + Contract.Extension);
+        ShowDocument(document, resources, document.Title + Contract.Extension, initialPage: page);
+    }
+
+    internal void PrepareDesignSurface(Document document, IReadOnlyDictionary<string, byte[]> resources)
+    {
+        _designSurface = true;
+        if (ReferenceEquals(_document, document)) return;
+        _document = document;
+        _resources = resources;
+        _session = new ReaderSession(document);
+    }
+
+    internal FrameworkElement RenderDesignBlock(Block block, Func<Block, FrameworkElement, FrameworkElement> frame,
+        Func<Block, int?> activeTab)
+    {
+        _designFrame = frame;
+        _designActiveTab = activeTab;
+        try
+        {
+            var visual = Render(block);
+            RefreshData();
+            return visual;
+        }
+        finally
+        {
+            _designFrame = null;
+            _designActiveTab = null;
+            _tables.Clear();
+            _metrics.Clear();
+            _sections.Clear();
+        }
     }
 
     internal async Task PickDocumentAsync(bool htmlOnly = false)
@@ -194,7 +227,7 @@ public partial class DocumentView : UserControl, IDisposable
     }
 
     private void ShowDocument(Document document, IReadOnlyDictionary<string, byte[]> resources, string path,
-        ImportedHtml? html = null)
+        ImportedHtml? html = null, string? initialPage = null)
     {
         _document = document;
         _resources = resources;
@@ -213,7 +246,7 @@ public partial class DocumentView : UserControl, IDisposable
         ConversionNotes.Visibility = html is { Notices.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         ConversionText.Text = html is null ? "" : string.Join("\n", html.Notices);
         BuildNavigation();
-        ShowPage(document.Pages[0]);
+        ShowPage(document.Pages.FirstOrDefault(page => page.Id == initialPage) ?? document.Pages[0]);
     }
 
     private async void PublishHtml_Click(object sender, RoutedEventArgs args)
@@ -337,6 +370,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private FrameworkElement Render(Block block)
     {
+        var source = block;
         block = block with { Style = DocumentPresentation.BlockStyle(_document!, block) };
         FrameworkElement element = block.Type switch
         {
@@ -349,8 +383,9 @@ public partial class DocumentView : UserControl, IDisposable
             "table" => RenderTable(block),
             "metric" => RenderMetric(block),
             "chart" => RenderChart(block),
-            "section" => RenderSection(block),
+            "section" => _designSurface ? RenderDesignSection(block) : RenderSection(block),
             "image" => RenderImage(block),
+            "video" or "audio" when _designSurface => RenderDesignMedia(block),
             "video" => Card(new DocumentVideo(block, embedded: block.Resource is { } video ? _resources[video] : null), 11),
             "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
@@ -361,7 +396,27 @@ public partial class DocumentView : UserControl, IDisposable
         BlockStyle? style = block.Style;
         if (block.Type == "video" && style is not null) style = style with { Background = null };
         if (style is null) element.Margin = new Thickness(0, 0, 0, 11);
-        return ApplyStyle(element, style, styleText: block.Type is not ("group" or "section" or "table" or "video" or "tabs"));
+        var visual = ApplyStyle(element, style, styleText: block.Type is not ("group" or "section" or "table" or "video" or "tabs"));
+        if (element is TabControl tabs && _designActiveTab?.Invoke(source) is { } tab) tabs.SelectedIndex = tab;
+        return _designFrame?.Invoke(source, visual) ?? visual;
+    }
+
+    private StackPanel RenderDesignSection(Block block)
+    {
+        var content = new StackPanel();
+        content.Children.Add(Text(block.Title!, 15, "Ink", true, 6));
+        AddBlocks(content, block.Blocks!);
+        return content;
+    }
+
+    private Border RenderDesignMedia(Block block)
+    {
+        var content = new StackPanel();
+        string kind = UiText.Get(block.Type == "audio" ? "AuthoringToolAudio" : "AuthoringToolVideo");
+        content.Children.Add(Text(block.Title ?? kind, 15, "Ink", true, 4));
+        if (!string.IsNullOrWhiteSpace(block.Text)) content.Children.Add(Text(block.Text, 13, "Muted", bottom: 4));
+        content.Children.Add(Text(UiText.Get(block.Resource is null ? "AuthoringLinkedMedia" : "AuthoringEmbeddedMedia"), 12, "Muted"));
+        return Card(content, 11);
     }
 
     private TabControl RenderTabs(Block block)
@@ -418,7 +473,7 @@ public partial class DocumentView : UserControl, IDisposable
         if (style.MaxWidth is { } maxWidth)
         {
             outer.MaxWidth = maxWidth;
-            outer.HorizontalAlignment = HorizontalAlignment.Center;
+            outer.HorizontalAlignment = HorizontalAlignment.Stretch;
         }
         outer.Margin = style.Margin is { } margin ? Insets(margin) : new Thickness(0, 0, 0, 9);
         return outer;
@@ -462,11 +517,7 @@ public partial class DocumentView : UserControl, IDisposable
                 paragraph.Inlines.Clear();
                 foreach (TextSpan span in RichTextEditing.RenderSpans(block))
                 {
-                    var run = new Run(span.Text);
-                    if (span.Bold == true) run.FontWeight = FontWeights.Bold;
-                    if (span.Italic == true) run.FontStyle = FontStyles.Italic;
-                    if (span.Code == true) run.FontFamily = new FontFamily("Consolas");
-                    if (span.Highlight == true) run.Background = Brushes.LightGoldenrodYellow;
+                    var run = CanvasTextEditor.StyledRun(span);
                     if (span.Page is not null || span.Url is not null)
                     {
                         var link = new Hyperlink(run);
@@ -512,16 +563,15 @@ public partial class DocumentView : UserControl, IDisposable
 
     private Border RenderSelector(Block block)
     {
-        var row = new DockPanel();
+        var row = new WrapPanel();
         var title = Text(block.Title!, 13, "Muted", true);
         title.VerticalAlignment = VerticalAlignment.Center;
-        title.Margin = new Thickness(0, 0, 16, 0);
-        DockPanel.SetDock(title, Dock.Left);
+        title.Margin = new Thickness(0, 0, 12, 4);
         row.Children.Add(title);
         var select = new ComboBox
         {
             ItemsSource = block.Options!.Select(option => option.Label).ToArray(),
-            SelectedIndex = _session!.Choice(block), MinWidth = 155, MaxWidth = 300,
+            SelectedIndex = _session!.Choice(block), MaxWidth = 300,
             Tag = block.Id, HorizontalAlignment = HorizontalAlignment.Left
         };
         AutomationProperties.SetName(select, block.Title);
@@ -631,11 +681,9 @@ public partial class DocumentView : UserControl, IDisposable
 
     private Border RenderMetric(Block block)
     {
-        var row = new DockPanel();
+        var row = new WrapPanel();
         var value = Text("", 21, "Accent", true);
-        value.MinWidth = 64;
-        value.Margin = new Thickness(0, 0, 16, 0);
-        DockPanel.SetDock(value, Dock.Left);
+        value.Margin = new Thickness(0, 0, 12, 3);
         row.Children.Add(value);
         var label = Text(block.Title!, 14, "Muted", true);
         label.VerticalAlignment = VerticalAlignment.Center;
@@ -653,7 +701,7 @@ public partial class DocumentView : UserControl, IDisposable
         AddBlocks(content, block.Blocks!);
         var panel = new Expander
         {
-            Header = Text(block.Title!, 15, "Ink", true), Content = content, IsExpanded = block.Default == 1,
+            Header = Text(block.Title!, 15, "Ink", true), Content = content, IsExpanded = _designSurface || block.Default == 1,
             Tag = block.Id ?? block.Title
         };
         if (block.Style is { } style && panel.Header is TextBlock label) ApplyTextStyle(label, style);
@@ -671,7 +719,7 @@ public partial class DocumentView : UserControl, IDisposable
             var source = new BitmapImage();
             source.BeginInit();
             source.CacheOption = BitmapCacheOption.OnLoad;
-            source.DecodePixelWidth = 1450;
+            source.DecodePixelWidth = _designSurface ? 760 : 1450;
             source.StreamSource = buffer;
             source.EndInit();
             source.Freeze();
@@ -690,21 +738,21 @@ public partial class DocumentView : UserControl, IDisposable
     private FrameworkElement RenderTable(Block block)
     {
         var body = new StackPanel();
-        var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 9) };
+        var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
         var compare = Action(UiText.Get("Compare"), () => ShowComparison(block));
         compare.ToolTip = UiText.Get("CompareHint");
         ToolTipService.SetShowOnDisabled(compare, true);
         compare.Visibility = block.Compare ? Visibility.Visible : Visibility.Collapsed;
-        DockPanel.SetDock(compare, Dock.Right);
-        bar.Children.Add(compare);
         var title = Text(block.Title!, 20, "Ink", true);
+        title.Margin = new Thickness(0, 0, 8, 0);
         title.VerticalAlignment = VerticalAlignment.Center;
         bar.Children.Add(title);
+        bar.Children.Add(compare);
         body.Children.Add(bar);
         IReadOnlyList<Field> fields = _session!.Columns(block);
         if (block.Search)
         {
-            var search = new TextBox { Text = _session.TableQuery(block), MinWidth = 160, MaxWidth = 300,
+            var search = new TextBox { Text = _session.TableQuery(block), MaxWidth = 300,
                 HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 9), Tag = "buscar-" + block.Id };
             AutomationProperties.SetName(search, UiText.Get("SearchTable"));
             search.TextChanged += (_, _) => { _session.SearchTable(block, search.Text); RefreshData(); };
@@ -717,7 +765,7 @@ public partial class DocumentView : UserControl, IDisposable
                 new[] { new Order(field, false), new Order(field, true) })];
             var sort = new ComboBox
             {
-                ItemsSource = choices, DisplayMemberPath = "Label", MinWidth = 180, MaxWidth = 290,
+                ItemsSource = choices, DisplayMemberPath = "Label", MaxWidth = 290,
                 HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 9),
                 Tag = "orden-" + block.Id, SelectedIndex = 0
             };
@@ -746,7 +794,7 @@ public partial class DocumentView : UserControl, IDisposable
         var scrolling = new ScrollViewer
         {
             Content = Card(rows, 0), HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, ClipToBounds = true
         };
         double minimumWidth = rows.Width;
         scrolling.SizeChanged += (_, args) => rows.Width = Math.Max(minimumWidth, args.NewSize.Width - 2);

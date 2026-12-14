@@ -94,7 +94,7 @@ public sealed partial class MainActivity
             };
             table.AddView(search, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8), BottomMargin = Dp(6) });
         }
-        if (block.Sort)
+        if (block.Sort && _designerFrame is null)
         {
             Order[] options = [new(null, false), ..fields.SelectMany(field => new[] { new Order(field, false), new Order(field, true) })];
             int initial = session.CurrentSort(block) is { } state
@@ -117,7 +117,7 @@ public sealed partial class MainActivity
         paging.AddView(count);
         paging.AddView(next);
         table.AddView(paging);
-        _refresh.Add(DrawRows);
+        if (_designerFrame is null) _refresh.Add(DrawRows);
         DrawRows();
         return table;
     }

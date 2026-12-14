@@ -84,6 +84,7 @@ internal static class PresentationChecks
         string id = editor.Document.Pages[0].Id;
         const string text = "Inicio\n\ne\u0301👩‍🔬 fin";
         editor.UpdateContent("Mi documento", id, "Capítulo", 0, text);
+        editor.Edit(DocumentPresentation.ToVersion1);
         editor.Edit(doc => AuthoringPresentation.Format(doc, id, 0, 0, 6, "bold"));
         Require(editor.Document.Version == 1, "Bold keeps v1");
         foreach (string command in new[] { "italic", "code", "highlight", "link" })

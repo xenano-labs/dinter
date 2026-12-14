@@ -45,8 +45,9 @@ internal sealed partial class EditorView
             string value = text.Text ?? "";
             int first = Math.Min(text.SelectionStart, text.SelectionEnd);
             int last = Math.Max(text.SelectionStart, text.SelectionEnd);
-            int start = RichTextEditing.Normalize(value[..first]).Length;
-            int end = RichTextEditing.Normalize(value[..last]).Length;
+            var (start, end) = RichTextEditing.SelectionOrParagraph(RichTextEditing.Normalize(value),
+                RichTextEditing.Normalize(value[..first]).Length, RichTextEditing.Normalize(value[..last]).Length);
+            if (start == end) return;
             if (command == "link")
                 ShowInspector(doc => new([new("PresentationTextLinkTarget", "")],
                     values => AuthoringPresentation.Format(doc, page, index, start, end, command, values[0])));
@@ -61,8 +62,10 @@ internal sealed partial class EditorView
         AddStyle("PresentationThemePage", "themePage", -1);
         AddStyle("PresentationThemeText", "themeText", -1);
         AddStyle("PresentationThemeGroup", "themeGroup", -1);
-        Add("PresentationAddChart", () => Change(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: true)));
-        Add("PresentationAddTable", () => Change(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false)));
+        if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)
+            Add(settings, () => ShowInspector(doc => AuthoringDesigner.Settings(doc, page.Id, index)));
+        if (block.Type == "table") Add("AuthoringTableFilters", () => ShowInspector(doc => AuthoringDesigner.TableFilters(doc, page.Id, index)));
+        if (block.Type == "tabs") Add("AuthoringAddTab", () => Change(doc => AuthoringDesigner.AddTab(doc, page.Id, index)));
         if (block.Type == "chart")
             Add("PresentationChart", () => ShowInspector(doc => AuthoringPresentation.Chart(doc, page.Id, index,
                 AuthoringEditorSession.BlocksForEditing(doc.Pages.First(item => item.Id == page.Id)).ElementAt(index))));
@@ -113,8 +116,8 @@ internal sealed partial class EditorView
         {
             if (field.Choices is { } choices)
             {
-                var dropDown = Select(form, field.Label, choices, Array.IndexOf(choices, field.Value));
-                return (Func<string>)(() => dropDown.SelectedItem as string ?? "");
+                var dropDown = Select(form, field.Label, field.ChoiceLabels ?? choices, Array.IndexOf(choices, field.Value));
+                return (Func<string>)(() => dropDown.SelectedIndex >= 0 ? choices[dropDown.SelectedIndex] : "");
             }
             var text = Field(form, field.Label, field.Value);
             return () => text.Text ?? "";

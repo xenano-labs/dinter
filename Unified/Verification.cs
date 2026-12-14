@@ -52,6 +52,10 @@ internal static class Verification
             Require(await interactiveRouter.StartAsync([interactive]) && interactiveRouter.Current is not null,
                 "Apertura inicial de un documento de la beta con el argumento del Explorador");
             var workspace = interactiveRouter.Current!;
+            var executable = Environment.ProcessPath!;
+            string version = System.Diagnostics.FileVersionInfo.GetVersionInfo(executable).ProductVersion!.Split('+')[0];
+            Require(version == DinterProduct.Version && workspace.Title == $"Dinter {version}",
+                "La barra de título muestra la versión completa del ejecutable.");
             var normal = workspace.ActiveView;
             if (!Nodes(normal.ContentHost).OfType<ComboBox>().Any())
             {
@@ -119,6 +123,9 @@ internal static class Verification
             await VerifyAuthoringAsync(interactive, html, folder);
             await VerifyResponsiveTableAsync(folder);
             await VerifyToolboxAsync(interactive, folder);
+            VerifyCanvasAuthoringWorkflow(folder);
+            VerifyAdaptiveContainers(folder);
+            VerifyDesignerPlacement(folder);
             int examplesOpened = exampleDirectory is null ? 0 : VerifyPresentation(exampleDirectory, folder);
 
             if (audioExample is not null)
@@ -137,7 +144,6 @@ internal static class Verification
                 Capture(normal.Surface, folder, "video-flor");
             }
 
-            string executable = Environment.ProcessPath!;
             string installed = Installer.CopyViewer(executable, Path.Combine(folder, "instalación aislada"), Setup.ExecutableName);
             Require(Hash(installed) == Hash(executable) && Setup.OpenCommand(installed) == $"\"{installed}\" \"%1\"",
                 "Copia exacta y comando de apertura con rutas entrecomilladas");
@@ -155,6 +161,9 @@ internal static class Verification
                 return new(Path.Combine(directory, Setup.ExecutableName), true);
             }, (_, _) => chosen, folder, false);
             var installUi = (FrameworkElement)installer.Content;
+            Require(installer.Title == UiText.Format("InstallDinterVersion", $"Dinter {version}") &&
+                Nodes(installUi).OfType<TextBlock>().Any(label => label.Text == $"Dinter {version}"),
+                "El instalador muestra la misma versión completa que el ejecutable.");
             Capture(installUi, folder, "instalador", 590, 310);
             var browse = Nodes(installUi).OfType<Button>().Single(button => Equals(button.Content, "Examinar…"));
             browse.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, browse));
@@ -166,7 +175,7 @@ internal static class Verification
             Require(Nodes(installUi).OfType<Button>().Any(button => Equals(button.Content, "Abrir Dinter")),
                 "Confirmación de la instalación");
 
-            File.WriteAllText(log, "OK · lector sin IA, cambio de proveedor con una consulta en curso, adjuntos PDF y Word, " +
+            File.WriteAllText(log, $"OK · Dinter {version} · lector sin IA, cambio de proveedor con una consulta en curso, adjuntos PDF y Word, " +
                 "autoría, revisión y guardado, apertura y arrastre de HTML, gestión de pestañas e instalación. " +
                 $"Ejemplos abiertos en el visor: {examplesOpened}. " + registry);
             return 0;
@@ -205,10 +214,12 @@ internal static class Verification
         page.IsExpanded = true;
         var prose = (TreeViewItem)page.Items[0];
         prose.IsSelected = true;
-        editor.ItemText.Select(0, 5);
+        editor.CanvasText.SelectOffsets(0, 5);
         var italic = editor.RichTextActions.Children.OfType<Button>()
             .Single(button => Equals(button.Content, UiText.Get("PresentationItalic")));
         italic.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, italic));
+        Require(Nodes(editor.CanvasText.Document).OfType<Run>().Any(run => run.FontStyle == FontStyles.Italic),
+            "La cursiva se ve en el texto mientras se edita");
         editor.UndoDraft.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.UndoDraft));
         editor.RedoDraft.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.RedoDraft));
         string saved = Path.Combine(folder, "manual-v2-editado.dint");
@@ -270,7 +281,7 @@ internal static class Verification
             node.Header is TextBlock heading && heading.Text == UiText.Format("AuthoringTableCaption", "Comparativa de ejemplo"));
         table.IsSelected = true;
         Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableGrid.Items.Count == 2 &&
-            editor.SelectionLabel.Text == UiText.Get("AuthoringSelectedTable"),
+            editor.SelectionLabel.Text == UiText.Get("AuthoringToolTable"),
             "Al seleccionar una tabla, el editor expone sus filas");
         ((DataRowView)editor.TableGrid.Items[0])[0] = "Compañía revisada a mano";
         ((DataRowView)editor.TableGrid.Items[1])[0] = "Segunda compañía revisada";
@@ -303,6 +314,23 @@ internal static class Verification
     {
         var connection = new AuthoringConnection();
         using var editor = new AuthoringView(null, connection);
+        void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+        Capture(editor, folder, "lienzo-vacio-1920", 1920, 960);
+        Require(editor.CanvasSheet.ActualWidth >= 1450 && editor.CanvasSheet.ActualHeight >= 700 &&
+            editor.CanvasSelection.Visibility == Visibility.Collapsed && editor.Inspector.Visibility == Visibility.Visible &&
+            editor.CanvasAfter.Children.Count == 0 && editor.CanvasText.Text.Length == 0,
+            "El lienzo vacío ocupa la ventana y arranca sin muestra ni panel de propiedades");
+        Require(Nodes(editor.InsertionTools).OfType<Button>().Count() == 18, "La barra conserva los 18 comandos de inserción");
+        var pageControls = ((StackPanel)editor.CanvasScroll.Content).Children.OfType<Button>().ToArray();
+        Require(pageControls.SequenceEqual([editor.CanvasPage]),
+            "La superficie de la página deja la inserción en la barra superior");
+        Click(editor.CanvasPage);
+        Capture(editor, folder, "lienzo-pagina-seleccionada-1920", 1920, 960);
+        Require(editor.Inspector.Visibility == Visibility.Visible && editor.CanvasSelection.Visibility == Visibility.Collapsed,
+            "Las propiedades de una página vacía se muestran fuera del lienzo");
+        Click(editor.AddTextButton);
+        Require(editor.CanvasSelection.Visibility == Visibility.Visible && editor.CanvasText.Text.Length == 0,
+            "Texto en la barra inserta un bloque vacío en la página seleccionada");
         bool agentSawSelection = false;
         await connection.ConnectAsync(new("Ollama", "http://127.0.0.1:11434", "prueba"), new TurnStub((turn, _) =>
         {
@@ -313,10 +341,9 @@ internal static class Verification
         editor.Prompt.Text = "Sugiere un título más claro";
         await editor.SendAsync();
         Require(agentSawSelection, "El chat conserva la petición libre e informa al agente del bloque seleccionado");
-        void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
         Click(editor.AddPageTool);
         Click(editor.HeadingTool);
-        editor.ItemText.Text = "Ventas del trimestre";
+        editor.CanvasText.Selection.Text = "Ventas del trimestre";
         Click(editor.TableTool);
         Require(editor.TableGrid.Items.Count == 1 && editor.TableGrid.Columns.Count == 2, "La caja inserta una tabla lista para editar");
         var first = (DataRowView)editor.TableGrid.Items[0];
@@ -329,6 +356,19 @@ internal static class Verification
         editor.ElementFill.Text = "#E8F1EA";
         Click(editor.ApplyAttributes);
         Capture(editor, folder, "editor-caja-herramientas", 1260, 900);
+
+        Click(editor.CanvasBefore.Children.OfType<Button>().Last());
+        Require(ReferenceEquals(editor.CanvasFields.Content, editor.Fields) && editor.CanvasText.Visibility == Visibility.Visible &&
+            editor.CanvasText.Text == "Ventas del trimestre",
+            "El encabezado visible se puede seleccionar y editar directamente en la página");
+        editor.MoveCanvasBlock(2);
+        Require(editor.CanvasBefore.Children.OfType<Button>().Any() && editor.CanvasAfter.Children.Count == 0,
+            "Mover un bloque en el lienzo cambia su posición con respecto a la tabla");
+        Click(editor.UndoDraft);
+        Click(editor.CanvasBefore.Children.OfType<Button>().Last());
+        Click(editor.CanvasAfter.Children.OfType<Button>().First());
+        Require(editor.TableFields.Visibility == Visibility.Visible && editor.TableGrid.Items.Count == 2,
+            "La tabla se activa desde su representación en la página y conserva las celdas que se editaron");
 
         string csv = Path.Combine(folder, "ventas.csv");
         File.WriteAllText(csv, "Producto;Unidades;Enviado\nMesa;12;true\nSilla;4;false\n");
@@ -345,6 +385,10 @@ internal static class Verification
         string imageFile = Path.Combine(folder, "imagen-local.png");
         File.WriteAllBytes(imageFile, image.Value);
         editor.InsertLocalImage(imageFile);
+        Require(editor.CanvasSelectedVisual.Children.OfType<Grid>().Single().Children.OfType<Thumb>().Count() == 1,
+            "La imagen seleccionada muestra un tirador para dimensionarla");
+        editor.ElementWidth.Text = "320";
+        Click(editor.ApplyAttributes);
         editor.InsertEmbeddedMedia(wav, audio: true, "Narración", "Descripción de la ilustración.");
         editor.InsertEmbeddedMedia(video, audio: false, "Vídeo incluido", "Demostración.");
         string saved = Path.Combine(folder, "documento-caja-herramientas.dint");
@@ -356,14 +400,193 @@ internal static class Verification
             package.Definition.Datasets.Values.Any(data => data.Rows.Any(row => row.Values.Any(value =>
                 value.ValueKind == System.Text.Json.JsonValueKind.Number && value.GetDecimal() == 26.5m))),
             "El encabezado, los valores de la tabla y los atributos se conservan al reabrir el documento");
-        Require(blocks.Any(block => block is { Type: "image", Resource: not null }) &&
+        Require(blocks.Any(block => block is { Type: "image", Resource: not null, Style.MaxWidth: 320 }) &&
             blocks.Any(block => block is { Type: "audio", Resource: not null }) &&
             blocks.Single(block => block.Type == "video") is { Resource: { } path, Url: null } &&
             package.Resources[path].SequenceEqual(File.ReadAllBytes(video)), "El documento lleva la imagen, el WAV y el MP4 para uso desconectado");
         Require(DocumentPresentation.Version1Losses(package.Definition).Any(loss => loss.Contains("vídeo incrustado", StringComparison.Ordinal)),
             "La conversión a v1 informa de la incompatibilidad del vídeo incrustado");
         editor.Modes.SelectedItem = editor.PreviewMode;
-        Require(editor.PreviewHost.Content is DocumentView, "El documento multimedia puede abrirse en la vista previa nativa");
+        Require(editor.PreviewHost.Content is DocumentView mediaPreview &&
+            Nodes(mediaPreview.ContentHost).OfType<DocumentVideo>().Any(),
+            "La vista previa abre la página multimedia que se estaba editando");
+
+        using var offline = new AuthoringView(saved, new AuthoringConnection());
+        offline.CanvasPages.SelectedIndex = 1;
+        var imageBlock = offline.CanvasAfter.Children.OfType<Button>().First(button => Nodes(button).OfType<Image>().Any());
+        Click(imageBlock);
+        Capture(offline, folder, "editor-diseno-imagen", 1216, 862);
+        ResizeSelection(offline, -40);
+        Require(double.TryParse(offline.ElementWidth.Text, out double resized) && resized >= 160 && resized < 320,
+            "Arrastrar el tirador actualiza el ancho en las propiedades");
+        Click(offline.UndoDraft);
+        Require(offline.ElementWidth.Text == "320", "Deshacer recupera el ancho previo al arrastre");
+
+        offline.AssistantButton.IsChecked = true;
+        offline.AssistantButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, offline.AssistantButton));
+        Capture(offline, folder, "editor-diseno-chat", 1216, 862);
+        Require(offline.InsertImage.ActualWidth > 0 && offline.TableTool.ActualWidth > 0 && offline.AssistantPanel.Visibility == Visibility.Visible &&
+            offline.CanvasSheet.ActualWidth >= 430 && offline.Outline.IsExpanded == false,
+            "La barra, la página y el chat se pueden usar juntos en la ventana de referencia");
+
+        Click(offline.AddPageTool);
+        Click(offline.TableTool);
+        Click(offline.MetricTool);
+        Click(offline.InputTool);
+        Click(offline.SelectorTool);
+        Click(offline.ProgressTool);
+        Click(offline.TabsTool);
+        var addTab = offline.BlockSettings.Children.OfType<Button>().Single(button => Equals(button.Content, UiText.Get("AuthoringAddTab")));
+        Click(addTab);
+        Click(offline.CanvasParent);
+        Click(offline.GroupTool);
+        string controlsFile = Path.Combine(folder, "controles-interactivos.dint");
+        offline.SaveTo(controlsFile, replace: File.Exists(controlsFile));
+        var controls = Package.Open(controlsFile).Definition;
+        var added = controls.Pages[^1].Blocks;
+        Require(added.Any(block => block is { Type: "metric", Operation: "count" } &&
+                    added.Any(table => table.Type == "table" && block.Table == table.Id)) &&
+                added.Any(block => block is { Type: "input", InputKind: "text" }) &&
+                added.Any(block => block is { Type: "selector", Options.Length: 2 }) &&
+                added.Any(block => block is { Type: "progress", Value: 50 }) &&
+                added.Any(block => block is { Type: "tabs", Blocks.Length: 3 }) &&
+                added.Any(block => block.Type == "group"),
+            "La barra permite crear todos los controles interactivos sin proveedor y guardarlos en el paquete");
+    }
+
+    private static void VerifyCanvasAuthoringWorkflow(string folder)
+    {
+        static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+        using var editor = new AuthoringView(null, new AuthoringConnection());
+        Click(editor.AddPageTool);
+        Click(editor.SectionTool);
+        Require(editor.CanvasText.Visibility == Visibility.Visible && editor.CanvasParent.Visibility == Visibility.Visible,
+            "Crear una sección deja escribir dentro sin retirar la sección del lienzo");
+        editor.CanvasText.Selection.Text = "Ventas y operaciones\nSeguimiento anual";
+        const int word = 6;
+        editor.CanvasText.SelectOffsets(word, word);
+        Format("PresentationBold");
+        editor.CanvasText.SelectOffsets(0, 6);
+        Format("PresentationItalic");
+        Format("PresentationCode");
+        Format("PresentationHighlight");
+        var richRuns = Nodes(editor.CanvasText.Document).OfType<Run>().ToArray();
+        Require(richRuns.Any(run => run is { Text: "Ventas", FontFamily.Source: "Consolas" } &&
+                    run.FontWeight == FontWeights.Bold && run.FontStyle == FontStyles.Italic && run.Background is not null) &&
+                richRuns.Any(run => run.Text.Contains("Seguimiento", StringComparison.Ordinal) && run.FontWeight != FontWeights.Bold),
+            "La edición muestra el formato de la selección y del párrafo sin alterar los demás");
+        editor.CanvasText.SelectOffsets(3, 3);
+        editor.CanvasText.Selection.Text = "!";
+        Capture(editor, folder, "lienzo-texto-formateado", 1216, 862);
+        Click(editor.CanvasParent);
+        editor.ElementWidth.Text = "520";
+        Click(editor.ApplyAttributes);
+        Capture(editor, folder, "lienzo-seccion-ancha", 1216, 862);
+        var selectedSection = editor.CanvasSelectedVisual.Children.OfType<Grid>().Single().Children.OfType<StackPanel>().Single();
+        Require(Math.Abs(selectedSection.ActualWidth - 520) <= 1,
+            "La sección breve se dibuja al ancho solicitado");
+        ResizeSelection(editor, -90);
+        var width = double.Parse(editor.ElementWidth.Text, System.Globalization.CultureInfo.CurrentCulture);
+        Capture(editor, folder, "lienzo-seccion-estrecha", 1216, 862);
+        Click(editor.CanvasChildren);
+        Capture(editor, folder, "lienzo-edicion-dentro-de-seccion", 1216, 862);
+        Require(editor.CanvasSelection.ActualWidth <= width + 1 && Math.Abs(width - 340) <= 1,
+            "El editor del contenido se ajusta al ancho que se acaba de dar a la sección");
+        editor.Modes.SelectedItem = editor.PreviewMode;
+        var preview = (DocumentView)editor.PreviewHost.Content;
+        var sectionView = Nodes(preview.ContentHost).OfType<Expander>().Single();
+        sectionView.IsExpanded = true;
+        Capture(editor, folder, "lienzo-vista-previa-seccion", 1216, 862);
+        Require(sectionView.ActualWidth <= width + 1 &&
+            Nodes(sectionView).OfType<Run>().Any(run => run.FontFamily.Source == "Consolas" && run.Text.Contains('!')),
+            "La vista previa abre la segunda página y limita la sección al ancho guardado");
+        string saved = Path.Combine(folder, "flujo-editor.dint");
+        editor.SaveTo(saved, replace: File.Exists(saved));
+        var section = Package.Open(saved).Definition.Pages[1].Blocks.Single();
+        Require(section.Style?.MaxWidth == width &&
+            section.Blocks!.Single().Spans!.Any(span => span.Text.Contains('!') && span is { Bold: true, Code: true, Highlight: true }),
+            "El ancho y las marcas de formato, incluidas las pulsaciones posteriores, se conservan al reabrir el paquete");
+
+        void Format(string key) => Click(editor.RichTextActions.Children.OfType<Button>()
+            .Single(button => Equals(button.Content, UiText.Get(key))));
+    }
+
+    private static void ResizeSelection(AuthoringView editor, double delta)
+    {
+        var grip = editor.CanvasSelectedVisual.Children.OfType<Grid>().Single().Children.OfType<Thumb>().Single();
+        grip.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
+        grip.RaiseEvent(new DragDeltaEventArgs(delta, 0) { RoutedEvent = Thumb.DragDeltaEvent });
+        grip.RaiseEvent(new DragCompletedEventArgs(delta, 0, false) { RoutedEvent = Thumb.DragCompletedEvent });
+    }
+
+    private static void VerifyAdaptiveContainers(string folder)
+    {
+        Block group = new("group", Blocks:
+        [
+            new("text", Text: "Ventas, devoluciones y previsiones del próximo trimestre."),
+            new("selector", Id: "periodo", Title: "Periodo de facturación y cobro pendiente",
+                Options: [new("Todos", System.Text.Json.JsonSerializer.SerializeToElement<object?>(null))])
+        ], Style: new(MaxWidth: 610, Layout: new(Columns: 2, MinimumWidth: 230, Gap: 10)));
+        var document = new Document(Contract.Format, Contract.PresentationVersion, "Composición adaptable",
+            [new("composicion", "Composición adaptable", [group])]);
+        string source = Path.Combine(folder, "contenedor-adaptable.dint");
+        using (var draft = AuthoringDraft.CreateBlank())
+        {
+            draft.Apply(document);
+            draft.Save(source, replace: File.Exists(source));
+        }
+        using var editor = new AuthoringView(source, new AuthoringConnection());
+        Require(editor.SelectDesignerBlock(0, 0), "Selecciona un grupo visible en el diseñador");
+        Capture(editor, folder, "lienzo-grupo-en-columnas", 1216, 862);
+        Require(ChildrenFit(Flow(editor.CanvasSelectedVisual), columns: 2), "El grupo ancho alinea sus dos columnas");
+        ResizeSelection(editor, -125);
+        Capture(editor, folder, "lienzo-grupo-reflujo", 1216, 862);
+        Require(ChildrenFit(Flow(editor.CanvasSelectedVisual), columns: 1), "Al estrechar el grupo, sus elementos pasan a una columna y caben");
+        editor.SaveTo(source, replace: true);
+        Require(Package.Open(source).Definition.Pages[0].Blocks[0].Style?.MaxWidth == 360,
+            "El ancho del grupo se conserva al volver a abrir el .dint");
+        using var reader = new DocumentView();
+        Require(reader.TryOpen(source), "El lector abre el grupo redimensionado");
+        Capture(reader.Surface, folder, "lector-grupo-reflujo", 550, 780);
+        Require(ChildrenFit(Flow(reader.ContentHost), columns: 1), "El lector mantiene los controles dentro del grupo a un ancho menor");
+
+        static DocumentFlowPanel Flow(DependencyObject root) => Nodes(root).OfType<DocumentFlowPanel>().Single();
+        static bool ChildrenFit(DocumentFlowPanel flow, int columns)
+        {
+            var first = (FrameworkElement)flow.Children[0];
+            var second = (FrameworkElement)flow.Children[1];
+            var firstOrigin = first.TranslatePoint(new Point(), flow);
+            var secondOrigin = second.TranslatePoint(new Point(), flow);
+            return firstOrigin.X + first.ActualWidth <= flow.ActualWidth + 1 &&
+                secondOrigin.X + second.ActualWidth <= flow.ActualWidth + 1 &&
+                (columns == 2 ? Math.Abs(firstOrigin.Y - secondOrigin.Y) <= 1 :
+                    secondOrigin.Y >= firstOrigin.Y + first.ActualHeight);
+        }
+    }
+
+    private static void VerifyDesignerPlacement(string folder)
+    {
+        static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+        using var editor = new AuthoringView(null, new AuthoringConnection());
+        Click(editor.SectionTool);
+        editor.CanvasText.Selection.Text = "Condiciones del servicio";
+        Click(editor.CanvasParent);
+        Capture(editor, folder, "disenador-seccion", 1216, 862);
+        editor.DropToolAt(editor.GroupTool, CenterOfSelection(editor));
+        Capture(editor, folder, "disenador-grupo", 1216, 862);
+        Require(Nodes(editor.CanvasContents).OfType<TextBlock>().Any(label => label.Text == "Condiciones del servicio"),
+            "La selección de un grupo conserva su sección y los bloques vecinos en el lienzo");
+        editor.DropToolAt(editor.SelectorTool, CenterOfSelection(editor));
+        Capture(editor, folder, "disenador-control-anidado", 1216, 862);
+        string path = Path.Combine(folder, "disenador-colocacion.dint");
+        editor.SaveTo(path, replace: File.Exists(path));
+        Require(Package.Open(path).Definition.Pages[0].Blocks is
+            [{ Type: "section", Blocks: [{ Type: "text", Text: "Condiciones del servicio" },
+                { Type: "group", Blocks: [{ Type: "selector" }] }] }],
+            "Soltar herramientas dentro de contenedores conserva la posición y la jerarquía en el .dint");
+
+        static Point CenterOfSelection(AuthoringView view) => view.CanvasSelection.TranslatePoint(
+            new Point(1, view.CanvasSelection.ActualHeight * .55), view.CanvasSheet);
     }
 
     private static async Task VerifyAuthoringAsync(string sample, string html, string folder)
@@ -411,7 +634,8 @@ internal static class Verification
         var editorButton = workspace.EditorButton;
         editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
         Require(tabs.SelectedContent is AuthoringView blank && blank.SaveDraft.IsEnabled && !blank.Send.IsEnabled &&
-            blank.Structure.Items.Count == 1 && blank.ItemText.Visibility == Visibility.Visible && settingsOpened == 1,
+            blank.Structure.Items.Count == 1 && blank.AddTextButton.IsEnabled &&
+            blank.CanvasSelection.Visibility == Visibility.Collapsed && settingsOpened == 1,
             "El botón Editor abre un borrador editable desde el inicio sin proveedor");
         workspace.CloseActiveTab();
         Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.IsEnabled, "El lector conserva el acceso al proveedor");
@@ -642,6 +866,9 @@ internal static class Verification
             string desktop = Directory.CreateDirectory(Path.Combine(folder, "escritorio aislado")).FullName;
             string selectedDirectory = Path.Combine(folder, "destino elegido");
             var first = Setup.InstallForUser(account, installed, selectedDirectory, desktop, false, _ => null);
+            using (var registration = account.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\DinterRelease"))
+                Require(registration?.GetValue("DisplayVersion") as string == DinterProduct.Version,
+                    "Windows registra la versión completa del producto instalado.");
             string link = Path.Combine(desktop, "Dinter.lnk");
             Require(File.Exists(first.Executable) && !File.Exists(link) && first.ShortcutError is null &&
                 Setup.ReadInstalledExecutable(account) == first.Executable, "Instalación en carpeta elegida sin acceso directo");

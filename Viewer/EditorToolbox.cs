@@ -8,28 +8,6 @@ namespace Documentos.Viewer;
 
 public partial class AuthoringView
 {
-    private bool? _compactWorkspace;
-    private BlockStyle? _elementStyle;
-
-    private void ContentWorkspace_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (Outline is null) return;
-        bool compact = e.NewSize.Width < 850;
-        if (_compactWorkspace == compact) return;
-        _compactWorkspace = compact;
-        ToolboxColumn.Width = new GridLength(compact ? 0 : 218);
-        InspectorColumn.Width = new GridLength(compact ? 0 : 256);
-        Grid.SetRow(Toolbox, compact ? 0 : 1);
-        Grid.SetColumn(Toolbox, compact ? 1 : 0);
-        Grid.SetRow(Inspector, compact ? 2 : 1);
-        Grid.SetColumn(Inspector, compact ? 1 : 2);
-        Toolbox.Margin = compact ? new(0, 0, 0, 8) : new(0, 0, 10, 0);
-        Inspector.Margin = compact ? new(0, 8, 0, 0) : new(10, 0, 0, 0);
-        Toolbox.MaxHeight = compact ? 158 : double.PositiveInfinity;
-        Inspector.MaxHeight = compact ? 155 : double.PositiveInfinity;
-        Outline.IsExpanded = !compact;
-    }
-
     private Node InsertionPoint(Document document)
     {
         if (Selection is not { Page: >= 0 } selected) return new(0, [document.Pages[0].Blocks.Length]);
@@ -39,18 +17,28 @@ public partial class AuthoringView
         return new(selected.Page, [..selected.Path[..^1], selected.Path[^1] + 1]);
     }
 
-    private void InsertPreparedBlock(Document document, Block block)
+    private void InsertPreparedBlock(Document document, Block block, Node? placement = null)
     {
-        var destination = InsertionPoint(document);
-        int index = destination.Path[^1];
-        Block[] Insert(Block[] siblings) => [..siblings.AsSpan(0, index), block, ..siblings.AsSpan(index)];
+        var target = placement ?? _toolDestination ?? InsertionPoint(document);
+        var destination = new Node(target.Page, [..target.Path]);
+        Block[] Insert(Block[] siblings)
+        {
+            if (siblings is [var first] && first == AuthoringEditorSession.EmptyParagraph)
+            {
+                destination.Path[^1] = 0;
+                return [block];
+            }
+            int index = destination.Path[^1];
+            return [..siblings.AsSpan(0, index), block, ..siblings.AsSpan(index)];
+        }
         var revised = ChangePage(document, destination.Page, page => page with
         {
             Blocks = destination.Path.Length == 1 ? Insert(page.Blocks) :
                 ChangeBlocks(page.Blocks, destination.Path.AsSpan(0, destination.Path.Length - 1), parent =>
                     parent with { Blocks = Insert(parent.Blocks!) })
         });
-        Contract.Validate(revised);
+        if (block.Type == "text" && string.IsNullOrWhiteSpace(block.Text) || block.Blocks is not null)
+            revised = DocumentPresentation.Upgrade(revised);
         long size = _draft.AssetsFor(revised).Values.Sum(bytes => bytes.LongLength) +
             System.Text.Encoding.UTF8.GetByteCount(AuthoringDraft.Manifest(revised));
         if (size > Package.MaxTotal) throw new InvalidDataException(UiText.Format("AuthoringMediaTotalLimit", MiB(Package.MaxTotal)));
@@ -61,13 +49,15 @@ public partial class AuthoringView
     {
         string title = UiText.Get("AuthoringToolHeading");
         AppendBlock(new("text", Title: title, Text: title));
-        ItemText.Focus();
-        ItemText.SelectAll();
+        CanvasText.Focus();
+        CanvasText.SelectAll();
     });
 
     private void InsertSection_Click(object sender, RoutedEventArgs e) => Run(() =>
-        AppendBlock(new("section", Title: UiText.Get("AuthoringToolSection"),
-            Blocks: [new("text", Text: UiText.Get("AuthoringPageBody"))])));
+    {
+        AppendBlock(new("section", Title: UiText.Get("AuthoringToolSection"), Blocks: [AuthoringEditorSession.EmptyParagraph]));
+        if (Selection is { } section) SelectOnCanvas(new(section.Page, [..section.Path, 0]));
+    });
 
     private void InsertTable_Click(object sender, RoutedEventArgs e) => InsertDataBlock(chart: false);
     private void InsertChart_Click(object sender, RoutedEventArgs e) => InsertDataBlock(chart: true);
@@ -184,6 +174,7 @@ public partial class AuthoringView
     private async Task ImportTableAsync(bool append)
     {
         if (!Run(() => CommitEdits())) return;
+        var placement = _toolDestination;
         var picker = new OpenFileDialog { Filter = "CSV, Excel (*.csv;*.xlsx;*.xls)|*.csv;*.xlsx;*.xls" };
         if (picker.ShowDialog(Window.GetWindow(this)) != true) return;
         var before = _draft.Definition;
@@ -208,14 +199,17 @@ public partial class AuthoringView
             CommitEdits();
             if (!ReferenceEquals(before, _draft.Definition) || !Equals(selected, Selection))
                 throw new InvalidDataException(UiText.Get("AuthoringImportSelectionChanged"));
-            ApplySpreadsheet(data, Path.GetFileNameWithoutExtension(path), append);
+            ApplySpreadsheet(data, Path.GetFileNameWithoutExtension(path), append, placement);
         }
         catch (OperationCanceledException) { SetStatus(UiText.Get("AuthoringSendCancelled"), error: true); }
         catch (Exception error) when (IsEditorError(error) || error is ExcelDataReader.Exceptions.ExcelReaderException)
         { SetStatus(error.Message, error: true); }
     }
 
-    internal void ApplySpreadsheet(Dataset incoming, string title, bool append)
+    internal void ApplySpreadsheet(Dataset incoming, string title, bool append) =>
+        ApplySpreadsheet(incoming, title, append, null);
+
+    private void ApplySpreadsheet(Dataset incoming, string title, bool append, Node? placement)
     {
         var document = _draft.Definition!;
         if (!append)
@@ -223,7 +217,7 @@ public partial class AuthoringView
             string id = "data-" + Guid.NewGuid().ToString("N");
             var data = new Dictionary<string, Dataset>(document.Datasets, StringComparer.Ordinal) { [id] = incoming };
             InsertPreparedBlock(document with { Data = data }, new("table", Id: "table-" + id[5..], Title: title,
-                Dataset: id, Sort: true, Search: true));
+                Dataset: id, Sort: true, Search: true), placement);
             return;
         }
         if (Selection is not { Path.Length: > 0 } focus || GetBlock(document, focus) is not { Dataset: { } key } block) return;
@@ -306,37 +300,7 @@ public partial class AuthoringView
         return button;
     }
 
-    private void LoadWorkspace(Document? document, Node? selected, Page? page, Block? block)
-    {
-        CanvasBefore.Children.Clear();
-        CanvasAfter.Children.Clear();
-        _elementStyle = block?.Style ?? (block is null ? page?.Style : null);
-        Attributes.Visibility = page is null ? Visibility.Collapsed : Visibility.Visible;
-        ElementWidth.Text = Dimension(_elementStyle?.MaxWidth);
-        ElementFontSize.Text = Dimension(_elementStyle?.FontSize);
-        ElementInk.Text = _elementStyle?.Foreground ?? "";
-        ElementFill.Text = _elementStyle?.Background ?? "";
-        ElementAlignment.SelectedValue = _elementStyle?.Alignment ?? "";
-        RefreshAttachedImageTool();
-        CanvasPage.Text = page?.Title ?? document?.Title ?? "";
-        if (document is null || selected is not { Page: >= 0 } node || page is null) return;
-        var parentPath = node.Path.Length > 0 ? node.Path[..^1] : [];
-        var siblings = parentPath.Length == 0 ? page.Blocks : GetBlock(document, new(node.Page, parentPath)).Blocks!;
-        int active = node.Path.Length > 0 ? node.Path[^1] : -1;
-        for (int index = Math.Max(0, active - 6); index < Math.Min(siblings.Length, active + 7); index++)
-        {
-            if (index == active) continue;
-            var item = siblings[index];
-            var path = new Node(node.Page, [..parentPath, index]);
-            string caption = AuthoringEditorSession.BlockCaption(item);
-            var card = new Button { Content = caption, Style = (Style)FindResource("CanvasCard") };
-            card.Click += (_, _) =>
-            {
-                if (Run(() => CommitEdits(refreshTree: false))) Refresh(path);
-            };
-            (index < active ? CanvasBefore : CanvasAfter).Children.Add(card);
-        }
-    }
+    private BlockStyle? _elementStyle;
 
     private void RefreshAttachedImageTool() => UseAttachedImage.Visibility =
         Attachments.SelectedItem is AuthoringAttachment { Resource: not null } ? Visibility.Visible : Visibility.Collapsed;

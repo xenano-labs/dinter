@@ -362,7 +362,7 @@ public sealed partial class ReaderView
     {
         var section = new StackPanel { Spacing = 4 };
         section.Children.Add(Text(block.Title!, 14, bold: true));
-        var dropdown = Choose(block.Options!.Select(item => item.Label).ToArray(), _session!.Choice(block), selected =>
+        var dropdown = Choose(_session!.Options(block).Select(item => item.Label).ToArray(), _session!.Choice(block), selected =>
         {
             _session.Choose(block, selected);
             Refresh();

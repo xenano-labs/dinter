@@ -143,6 +143,7 @@
                        Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" Margin="0,0,0,7"/>
             <TextBlock Text="{Binding [AuthoringPrivacy], Source={x:Static ui:ReaderLanguage.Current}}"
                        Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,7"/>
+            <WrapPanel x:Name="AgentCommands" Margin="0,0,0,4"/>
             <Label Content="{Binding [AuthoringMessageLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Prompt}" Padding="0,0,0,4"/>
             <TextBox x:Name="Prompt" MinHeight="62" MaxHeight="100" TextWrapping="Wrap" AcceptsReturn="True"
                      VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding [AuthoringMessageName], Source={x:Static ui:ReaderLanguage.Current}}"

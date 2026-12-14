@@ -78,6 +78,14 @@ public sealed partial class MainActivity
         if (block is null) return;
         Add("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index));
         Add("LiveCalculator", LiveDesigner.Calculator);
+        Add("LiveBranch", AdvancedDesigner.Condition);
+        Add("LiveAdvanced", AdvancedDesigner.Formulas);
+        panel.AddView(EditorButton("LiveDuplicate", () => ChangePresentation(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index))),-2,-2);
+        if (block.Type=="table")
+        {
+            Add("LiveFilter", doc=>AdvancedDesigner.Filter(doc,page.Id,index));
+            Add("LiveImport", doc=>AdvancedDesigner.Import(doc,block.Dataset!));
+        }
         if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)
             Add(settings, doc => AuthoringDesigner.Settings(doc, page.Id, index));
         if (block.Type == "table") Add("AuthoringTableFilters", doc => AuthoringDesigner.TableFilters(doc, page.Id, index));
@@ -142,7 +150,7 @@ public sealed partial class MainActivity
                 dropDown.SetSelection(Math.Max(0, Array.IndexOf(choices, field.Value)));
                 return (Func<string>)(() => choices[dropDown.SelectedItemPosition]);
             }
-            var input = EditField(form, field.Label, field.Value);
+            var input = EditField(form, field.Label, field.Value, multiline:field.Multiline);
             return () => input.Text ?? "";
         }).ToArray();
         var error = Label("", 14, color: "#A43F33");

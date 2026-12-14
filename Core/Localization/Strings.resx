@@ -1045,4 +1045,32 @@
   <data name="LiveTooMany" xml:space="preserve"><value>Too much data. Reduce the selection before exporting.</value></data>
   <data name="LiveEmpty" xml:space="preserve"><value>No valid answers or selected rows on this page.</value></data>
   <data name="LiveReport" xml:space="preserve"><value>Full text report</value></data>
+<data name="AgentIncomplete" xml:space="preserve"><value>The composition lacks the requested visual or interactive elements. Review the proposal.</value></data>
+<data name="LiveBranch" xml:space="preserve"><value>Conditional rule</value></data>
+<data name="LiveCondition" xml:space="preserve"><value>If true</value></data>
+<data name="LiveYesValue" xml:space="preserve"><value>Then</value></data>
+<data name="LiveNoValue" xml:space="preserve"><value>Otherwise</value></data>
+<data name="LiveAdvanced" xml:space="preserve"><value>Edit formulas and sources</value></data>
+<data name="LiveDuplicate" xml:space="preserve"><value>Duplicate with links</value></data>
+<data name="LiveImport" xml:space="preserve"><value>Append CSV or JSON rows</value></data>
+<data name="LivePaste" xml:space="preserve"><value>Paste rows with field headers or a JSON array</value></data>
+<data name="LiveFilter" xml:space="preserve"><value>Filter by column</value></data>
+<data name="LiveAll" xml:space="preserve"><value>All options</value></data>
+<data name="LiveAuto" xml:space="preserve"><value>Choose a data column</value></data>
+<data name="LiveUse" xml:space="preserve"><value>References</value></data>
+<data name="LiveInvalidFormula" xml:space="preserve"><value>Invalid expression</value></data>
+<data name="LiveHidden" xml:space="preserve"><value>Hidden until the filter is cleared · {0}</value></data>
+<data name="LivePrint" xml:space="preserve"><value>Save PDF</value></data>
+<data name="LiveSelected" xml:space="preserve"><value>Selected rows report</value></data>
+<data name="LiveLimit" xml:space="preserve"><value>The text exceeds PDF limits or contains unsupported characters. You can save it as TXT.</value></data>
+<data name="LiveNoRows" xml:space="preserve"><value>Select visible rows for the report.</value></data>
+<data name="LiveSession" xml:space="preserve"><value>Free text lasts only for this session.</value></data>
+<data name="LiveNotes" xml:space="preserve"><value>Keep encrypted notes on this device</value></data>
+<data name="LiveZoom" xml:space="preserve"><value>Reading size</value></data>
+<data name="LiveErase" xml:space="preserve"><value>Clear local reading history for all documents</value></data>
+<data name="LiveConfirm" xml:space="preserve"><value>Confirm clearing all history</value></data>
+<data name="LiveStop" xml:space="preserve"><value>Do not remember reading progress</value></data>
+<data name="LiveTraceField" xml:space="preserve"><value>Calculation for {0}</value></data>
+<data name="LiveSecretFail" xml:space="preserve"><value>Could not protect or recover notes. Notes remain in this session only.</value></data>
+<data name="LiveCreated" xml:space="preserve"><value>Prepared on</value></data>
 </root>

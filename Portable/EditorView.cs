@@ -43,6 +43,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private bool _shareImages;
     private bool _restoringProvider;
     private bool _sending;
+    private readonly Button _agentToggle;
     private bool _assistantOpen;
     private Action? _openProviderAfterRequest;
     private string _mode = "content";
@@ -67,7 +68,9 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _modes.Children.Add(Button("AuthoringDesign", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
-        _modes.Children.Add(Button("AuthoringAssistant", ToggleAssistant));
+        _agentToggle=Button("AuthoringAssistant", ToggleAssistant);
+        _agentToggle.IsVisible=_connection.Provider!=null;
+        _modes.Children.Add(_agentToggle);
         var cancel = Button("Cancel", () => _pending?.Cancel());
         var chrome = new StackPanel
         {
@@ -83,6 +86,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         Content = new DockPanel { Background = Brush.Parse("#F5F6F1"), Children = { chrome, _editingArea } };
         LayoutAssistant();
         Show("content");
+        _ = RestoreProviderAsync();
     }
 
     private Button CancelButton { get; }
@@ -98,6 +102,8 @@ internal sealed partial class EditorView : UserControl, IDisposable
 
     internal void RefreshProvider()
     {
+        _agentToggle.IsVisible=_connection.Provider!=null;
+        if (!_agentToggle.IsVisible) { _assistantOpen=false; _assistant.Content=null; LayoutAssistant(); }
         if (_connection.Provider?.SupportsImageInput != true) _shareImages = false;
         if (_assistantOpen) _assistant.Content = Assistant();
     }
@@ -294,7 +300,19 @@ internal sealed partial class EditorView : UserControl, IDisposable
             }));
             panel.Children.Add(proposal);
         }
+        var shortcuts=new WrapPanel();
+        panel.Children.Add(shortcuts);
         var prompt = Field(panel, "AuthoringMessageLabel", _prompt, multiline: true);
+        if (_connection.Provider!=null) foreach (var command in AgentComposition.Commands)
+        {
+            var button=new Button { Content=command,Margin=new Thickness(2) };
+            button.Click+=(_,_)=> {
+                prompt.Text=AgentComposition.Prefix(command,prompt.Text ?? "");
+                prompt.CaretIndex=prompt.Text.Length;
+                prompt.Focus();
+            };
+            shortcuts.Children.Add(button);
+        }
         prompt.TextChanged += (_, _) => _prompt = prompt.Text ?? "";
         bool attachedImages = _draft.Attachments.Any(attachment => attachment.IsImage);
         bool supportsImages = _connection.Provider?.SupportsImageInput == true;

@@ -10,6 +10,10 @@ Dinter es un editor nativo para crear informes, manuales y catálogos interactiv
 
 Esta rama incorpora cálculos locales, texto y gráficos enlazados, estilos, marcadores de lectura y edición asistida por operaciones. Los archivos v3 requieren compilar esta rama. La descarga pública 2.2.2 corresponde a la generación anterior.
 
+**Empieza por el agente.** Configura un proveedor y describe lo que quieres crear. Con el proveedor conectado, el editor ofrece `/infographic`, `/mindmap` y `/interactive`. Revisa la propuesta antes de aplicarla. El destinatario solo necesita el lector v3. Los agentes externos pueden usar la [guía de creación](.agents/skills/dinter-documents/SKILL.md).
+
+Abre [Luz de patio](Examples/v3/Cinema-es.dint) para explorar una infografía, un mapa por ramas y un simulador. Cambia la asistencia de 120 a 100 y vuelve al resumen. El saldo pasa de 20 € a −100 €.
+
 Prueba la [comparativa de envíos](Examples/v3/Decision-es.dint), el [catálogo de equipos](Examples/v3/Catalog-es.dint) o la [lección de energía](Examples/ladera/Lesson-es.dint). Consulta la [especificación](Spec/ESPECIFICACION.md) y el [SDK](Sdk/README.es.md).
 
 ## Descargar Dinter 2.2.2 Preview

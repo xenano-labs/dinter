@@ -4,6 +4,7 @@
 
 These examples need the v3 branch. Open them offline with its reader.
 
+- [Courtyard lights](v3/Cinema-en.dint) · [source](v3/Cinema-en.json). Try changing ticket sales, exploring the topic map and filtering costs. The filtered subtotal and overall balance have different scopes.
 - [Deliveries](v3/Decision-en.dint) · [source](v3/Decision-en.json). Set 40 deliveries and a 3-day deadline to see two routes at 90 and 110 euros.
 - [Field equipment](v3/Catalog-en.dint) · [source](v3/Catalog-en.json). Try 15 hours to see why no kit matches.
 - [Solar energy](ladera/Lesson-en.dint) · [source](ladera/Lesson-en.json). Enter 36 to complete the exercise.

@@ -21,6 +21,7 @@ public sealed partial class MainActivity
         IReadOnlyList<Field> fields = session.Columns(block);
         float screen = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
         var columns = TableLayout.Columns(fields, block.Compare);
+        bool narrow=session.IsLive && screen<600 && columns.Length>3;
         double[] widths = TableLayout.Widths(columns, screen - 28);
         var table = Column();
         table.AddView(Label(block.Title!, 21, true));
@@ -45,10 +46,19 @@ public sealed partial class MainActivity
             {
                 var heading = TableLine(columns.Select(column => column.Heading), widths, heading: true);
                 heading.SetBackgroundColor(Color(block.Style?.TableHeaderBackground ?? "#E5EFE7"));
-                rows.AddView(heading);
+                if (!narrow) rows.AddView(heading);
                 foreach (VisibleRow row in visible.Skip(page * TablePageSize).Take(TablePageSize))
                 {
-                    var values = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
+                    var values = narrow ? Column() : TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
+                    if (narrow)
+                    {
+                        values.SetPadding(Dp(12),Dp(10),Dp(12),Dp(10));
+                        foreach (var field in fields)
+                        {
+                            values.AddView(Label(field.Label,13,true,Muted));
+                            values.AddView(Label(ReaderSession.Display(row.Value(field.Id),field),16));
+                        }
+                    }
                     void Shade() => values.SetBackgroundColor(Color(session.IsSelected(block, row.Index)
                         ? Soft : row.Index % 2 == 0 ? Surface : "#F2F6F2"));
                     Shade();
@@ -79,7 +89,7 @@ public sealed partial class MainActivity
         {
             int selected = session.Selected(block).Count;
             compare.Enabled = selected >= 2;
-            compare.Text = selected > 0 ? UiText.Format("ComparisonCount", selected) : UiText.Get("Compare");
+            compare.Text = (selected > 0 ? UiText.Format("ComparisonCount", selected) : UiText.Get("Compare"))+session.HiddenSelection(block);
         }
 
         if (block.Search)
@@ -108,7 +118,8 @@ public sealed partial class MainActivity
                 DrawRows();
             }, UiText.Get("TableOrder")));
         }
-        table.AddView(horizontal, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
+        if (narrow) { horizontal.RemoveView(rows); table.AddView(rows,-1,-2); }
+        else table.AddView(horizontal, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
         if (block.Compare)
             table.AddView(compare, new LinearLayout.LayoutParams(-1, -2) { TopMargin = Dp(8) });
         previous = Action(UiText.Get("Previous"), () => { page--; DrawRows(); });
@@ -151,6 +162,8 @@ public sealed partial class MainActivity
             TextView value = Label(ReaderSession.Display(row.Value(field.Id), field));
             value.SetPadding(0, 0, 0, Dp(12));
             body.AddView(value);
+            if (_session.CellTrace(table,row,field) is {Length:>0} trace)
+                body.AddView(Action(UiText.Format("LiveTraceField",field.Label),()=>DialogContent(field.Label,Label(trace,14))));
         }
         DialogContent(RowName(table, row), body);
     }

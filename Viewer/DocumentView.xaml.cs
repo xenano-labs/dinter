@@ -14,6 +14,8 @@ namespace Documentos.Viewer;
 public partial class DocumentView : UserControl, IDisposable
 {
     private const int PageSize = 24;
+    private readonly System.Windows.Threading.DispatcherTimer _settled=new() { Interval=TimeSpan.FromMilliseconds(400) };
+    private FrameworkElement? _readingPage;
     private sealed record TableView(Block Model, Grid Rows, Button Compare, TextBlock PageLabel,
         Button Previous, Button Next)
     {
@@ -56,6 +58,13 @@ public partial class DocumentView : UserControl, IDisposable
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
         InitializeComponent();
+        _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
+        Scroll.ScrollChanged+=(_,e)=> {
+            if (_session?.HasMemory!=true || !ReferenceEquals(e.OriginalSource,Scroll) ||
+                _readingPage==null || !ReferenceEquals(ContentHost.Content,_readingPage) || e.VerticalChange==0) return;
+            _session.ScrollPosition(Scroll.VerticalOffset);
+            _settled.Stop(); _settled.Start();
+        };
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
@@ -65,6 +74,8 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
+        _settled.Stop();
+        _session?.SaveProgress();
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
     }
@@ -237,7 +248,9 @@ public partial class DocumentView : UserControl, IDisposable
         _htmlSource = html is null ? null : path;
         _documentPath = path;
         _session = new ReaderSession(document);
-        if (remember) _session.AttachMemory(resources);
+        if (remember) _session.AttachMemory(resources,protect:(bytes,identity,encrypt)=>
+            encrypt ? System.Security.Cryptography.ProtectedData.Protect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser) :
+                System.Security.Cryptography.ProtectedData.Unprotect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser));
         initialPage ??= _session.PageId;
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
@@ -348,7 +361,14 @@ public partial class DocumentView : UserControl, IDisposable
         if (_session.HasMemory) body.Children.Add(ReadingTools(page));
         AddBlocks(body, page.Blocks);
         RefreshData();
-        Show(ApplyStyle(body, DocumentPresentation.PageStyle(_document!, page), styleText: false), () => PresentPage(page, showBack));
+        var pageElement=ApplyStyle(body, DocumentPresentation.PageStyle(_document!, page), styleText: false);
+        _readingPage=pageElement;
+        var saved=_session.Offset;
+        pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
+        Show(pageElement, () => PresentPage(page, showBack));
+        if (saved>0) Dispatcher.BeginInvoke(()=> {
+            if (ReferenceEquals(ContentHost.Content,pageElement)) Scroll.ScrollToVerticalOffset(saved);
+        },System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void AddBlocks(Panel body, Block[] blocks)
@@ -621,7 +641,7 @@ public partial class DocumentView : UserControl, IDisposable
         row.Children.Add(title);
         var select = new ComboBox
         {
-            ItemsSource = block.Options!.Select(option => option.Label).ToArray(),
+            ItemsSource = _session!.Options(block).Select(option => option.Label).ToArray(),
             SelectedIndex = _session!.Choice(block), MaxWidth = 300,
             Tag = block.Id, HorizontalAlignment = HorizontalAlignment.Left
         };
@@ -668,7 +688,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             session.SetInput(block, value);
             RefreshData();
-            if (session.RememberAnswers) session.SaveProgress();
+            if (session.RememberAnswers || session.RememberNotes) session.SaveProgress();
         }
         Control editor;
         if (block.InputKind is "checkbox" or "switch")
@@ -956,7 +976,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void UpdateCompare(TableView table)
     {
         int count = _session!.Selected(table.Model).Count;
-        table.Compare.Content = count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count);
+        table.Compare.Content = (count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count))+_session.HiddenSelection(table.Model);
         table.Compare.IsEnabled = count >= 2;
     }
 
@@ -966,10 +986,12 @@ public partial class DocumentView : UserControl, IDisposable
         body.Children.Insert(0, BackButton());
         body.Children.Add(Text(table.Title!, 14, "Muted", bottom: 10));
         var fields = new StackPanel();
-        foreach (Field field in _session!.DetailFields(table))
+        foreach (Field field in _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(f=>f.Id))
         {
             fields.Children.Add(Text(field.Label, 12, "Muted", true, 2));
             fields.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field), 15, bottom: 11));
+            if (_session.CellTrace(table,row,field) is {Length:>0} trace)
+                fields.Children.Add(new Expander {Header=UiText.Format("LiveTraceField",field.Label),Content=Text(trace,14)});
         }
         body.Children.Add(Card(fields, 14));
         if (push) Push();

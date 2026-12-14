@@ -13,6 +13,21 @@ public sealed partial class MainActivity
         var remember = new CheckBox(this) { Text = UiText.Get("LiveMemory"), Checked = reader.RememberAnswers };
         remember.CheckedChange += (_,args) => reader.Remember(args.IsChecked);
         body.AddView(remember);
+        if (reader.CanProtect)
+        {
+            var notes=new CheckBox(this) { Text=UiText.Get("LiveNotes"),Checked=reader.RememberNotes };
+            notes.CheckedChange+=(_,args)=> {
+                reader.KeepNotes(args.IsChecked);
+                if (reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+            };
+            body.AddView(notes);
+        }
+        body.AddView(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
+            double value=(index+3)/4d;
+            if (value==reader.Zoom) return;
+            reader.SetZoom(value);
+            ShowPage(page,_scroll.ScrollY);
+        },UiText.Get("LiveZoom")));
         body.AddView(Action(UiText.Get("LiveSave"),()=>_ = SaveReading("Marcador.json","application/json",Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
         body.AddView(Action(UiText.Get("LiveOpen"),async ()=>
         {
@@ -35,6 +50,10 @@ public sealed partial class MainActivity
             try { ReviewText(reader.PageText(page)); }
             catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
         }));
+        body.AddView(Action(UiText.Get("LiveSelected"),()=> {
+            try { ReviewText(reader.SelectionText()); }
+            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+        }));
         body.AddView(Action(UiText.Get("LiveReport"),()=> {
             try { ReviewText(reader.ReportText()); }
             catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
@@ -44,6 +63,15 @@ public sealed partial class MainActivity
             catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
         }));
         body.AddView(Action(UiText.Get("LiveClear"),()=> { reader.Forget(); body.Enabled=false; ShowPage(page); }));
+        body.AddView(Action(UiText.Get("LiveErase"),()=> {
+            new global::Android.App.AlertDialog.Builder(this).SetTitle(UiText.Get("LiveConfirm"))!
+                .SetNegativeButton(UiText.Get("Cancel"),(_,_)=>{})!
+                .SetPositiveButton(UiText.Get("LiveErase"),(_,_)=> {
+                    reader.ForgetAll();
+                    if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+                    else ShowPage(page);
+                })!.Show();
+        }));
         DialogContent(UiText.Get("LiveRead"),body);
     }
     private void ReviewText(string text)
@@ -53,6 +81,10 @@ public sealed partial class MainActivity
         box.SetSingleLine(false);
         body.AddView(box);
         body.AddView(Action(UiText.Get("LiveTxt"),()=>_ = SaveReading("Dinter.txt","text/plain",Encoding.UTF8.GetBytes(box.Text ?? ""))));
+        body.AddView(Action(UiText.Get("LivePrint"),()=> {
+            try { _=SaveReading("Dinter.pdf","application/pdf",ReaderSession.PrintPdf(box.Text ?? "")); }
+            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+        }));
         DialogContent(UiText.Get("LiveReview"),body);
     }
     private void PickAnswers(IReadOnlyList<ReadingField> fields)

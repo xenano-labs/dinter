@@ -319,6 +319,12 @@ public sealed class AuthoringDraft : IDisposable
 
     public AuthoringReply ApplyProviderReply(AuthoringReply reply, AuthoringTurn turn, bool initialHtmlImport, CancellationToken token = default)
     {
+        if (AgentComposition.Command(turn.Message) is { } command && reply.Document is { } fragment)
+        {
+            Contract.Need(reply.Patch==null && turn.Context.TryGetProperty("composition",out var action)
+                && action.GetString()==command,"Petición de composición no válida.");
+            reply=reply with { Document=AgentComposition.Append(Definition,fragment,command) };
+        }
         if (turn.Context.ValueKind == JsonValueKind.Object && turn.Context.TryGetProperty("mode",out var mode) && mode.ValueEquals("patch"))
         {
             if (reply.Document != null) throw new InvalidDataException("El índice parcial no admite reemplazar el documento.");
@@ -454,20 +460,27 @@ public sealed class AuthoringDraft : IDisposable
     {
         images = shareImages ? _attachments.Where(a => a.IsImage).ToArray() : [];
         using var buffer = new MemoryStream();
+        string? composition = AgentComposition.Command(request);
+        bool indexed=false;
         if (includeDraft && Definition is not null)
         {
             Contract.WriteJson(buffer, Definition);
             if (buffer.Length > ContextLimit / 2 || Definition.Live != null)
             {
-                images = [];
-                return AuthoringPatch.Context(Definition,request);
+                if (composition==null)
+                {
+                    images = [];
+                    return AuthoringPatch.Context(Definition,request,_attachments.Select(a=>a.Resource).OfType<string>());
+                }
+                indexed=true;
             }
         }
         var context = JsonSerializer.SerializeToElement(new
         {
+            composition, prefix = composition==null ? null : "c"+Guid.NewGuid().ToString("N")[..8]+"-",
             schema = AuthoringRules.Schema,
             source = Source is null ? null : new { Source.Name, Source.Text },
-            draft = buffer.Length == 0 ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(buffer.ToArray()),
+            draft = indexed ? AuthoringPatch.Context(Definition!,request) : buffer.Length == 0 ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(buffer.ToArray()),
             files = _attachments.Select(a => new { a.Name, a.Text, a.Resource, a.MimeType }),
             resources = _assets.Keys.ToArray()
         });

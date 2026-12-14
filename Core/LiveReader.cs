@@ -43,6 +43,46 @@ public sealed partial class ReaderSession
         return fields.Where(f => rows.Count < 2 || rows.Skip(1).Any(r =>
             !Equal(rows[0].Value(f.Id),r.Value(f.Id)))).ToArray();
     }
+    public bool IsLive => document.Version==3;
+    public string CellTrace(Block table,VisibleRow row,Field field)
+    {
+        if (document.Live?.Datasets?.GetValueOrDefault(table.Dataset!)?.Columns?.GetValueOrDefault(field.Id) is not { } formula)
+            return "";
+        string Describe(JsonElement expr)
+        {
+            if (expr.ValueKind!=JsonValueKind.Array) return expr.ToString();
+            string op=expr[0].GetString()!;
+            if (op=="row")
+            {
+                string key=expr[1].GetString()!;
+                var column=Data(table).Fields.First(f=>f.Id==key);
+                return column.Label+" ("+Display(row.Value(key),column)+")";
+            }
+            if (op=="rule") return Calculate(expr[1].GetString()!).Display;
+            if (op=="input")
+            {
+                var b=_blocks[expr[1].GetString()!];
+                return b.Title+" ("+(b.Type=="selector" ? Options(b)[Choice(b)].Label : Input(b))+")";
+            }
+            var parts=expr.EnumerateArray().Skip(1).Select(Describe).ToArray();
+            string? sign=op switch { "sub"=>"−","mul"=>"×","div"=>"÷","add"=>"+","gt"=>">","lt"=>"<","eq"=>"=",
+                "ge"=>"≥","le"=>"≤",_=>null };
+            return sign!=null ? "("+string.Join(" "+sign+" ",parts)+")" : op+"("+string.Join(", ",parts)+")";
+        }
+        var expression=formula.Expr.GetRawText().Length<=3000 ? Describe(formula.Expr) : field.Label;
+        return expression+" → "+Display(row.Value(field.Id),field)+(string.IsNullOrEmpty(formula.Source) ? "" : "\n"+formula.Source);
+    }
+    public string HiddenSelection(Block table)
+    {
+        if (document.Version!=3 || !_selection.TryGetValue(table.Id!,out var set) || set.Count==0) return "";
+        var hidden=set.Except(Selected(table).Select(r=>r.Index)).Take(4).ToArray();
+        if (hidden.Length==0) return "";
+        var data=Data(table);
+        string field=document.Live?.Datasets?.GetValueOrDefault(table.Dataset!)?.Key ?? Columns(table)[0].Id;
+        return "\n"+UiText.Format("LiveHidden",string.Join(", ",hidden.Select(i=>
+            AuthoringEditorSession.ShortCaption(data.Rows[i].GetValueOrDefault(field).ToString()))));
+    }
+
     public string PageText(Page page)
     {
         var output = new StringBuilder(page.Title).AppendLine();
@@ -99,6 +139,56 @@ public sealed partial class ReaderSession
 
     private string? _fingerprint, _statePath;
     private bool _remember;
+    public double Offset { get; private set; }
+    public double Zoom { get; private set; }=1;
+    public bool CanProtect => _protect!=null && _blocks.Values.Any(IsNote);
+    public bool RememberNotes { get; private set; }
+    private Func<byte[],byte[],bool,byte[]>? _protect;
+    private byte[]? _protectedNotes;
+    private bool _notesChanged;
+    private static bool IsNote(Block block) => block.Type=="input" && block.InputKind is "text" or "multiline";
+    private byte[] Protect(byte[] bytes,bool encrypt)
+    {
+        try { return _protect!(bytes,Convert.FromHexString(_fingerprint!),encrypt); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        { throw new InvalidDataException(UiText.Get("LiveSecretFail"),ex); }
+    }
+    public void KeepNotes(bool enabled)
+    {
+        RememberNotes=enabled && CanProtect;
+        _notesChanged=RememberNotes;
+        if(!RememberNotes) _protectedNotes=null;
+        SaveProgress();
+    }
+    public void SetZoom(double zoom)
+    {
+        if (!double.IsFinite(zoom)) return;
+        Zoom=Math.Clamp(zoom,0.75,2);
+        SaveProgress();
+    }
+    public void ScrollPosition(double value)
+    {
+        if (_statePath==null || !double.IsFinite(value)) return;
+        Offset=Math.Clamp(Math.Round(value),0,10000000);
+    }
+    public void ForgetAll()
+    {
+        if (_statePath==null) return;
+        try
+        {
+            lock(ReadingLock)
+            {
+                string directory=Path.GetDirectoryName(_statePath)!;
+                if (Directory.Exists(directory)) foreach (var path in Directory.EnumerateFiles(directory,"*.json"))
+                {
+                    var name=Path.GetFileNameWithoutExtension(path);
+                    if (name.Length==64 && name.All(char.IsAsciiHexDigit)) File.Delete(path);
+                }
+                Forget();
+            }
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { StorageError=ex.Message; }
+    }
     private byte[]? _priorState;
     private static readonly object ReadingLock = new();
     public string? PageId { get; private set; }
@@ -117,7 +207,7 @@ public sealed partial class ReaderSession
         SaveProgress();
     }
     private sealed record State(Bookmark Mark,Dictionary<string,string>? Inputs,Dictionary<string,int>? Choices,
-        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null);
+        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null, double Offset=0, double Zoom=1,byte[]? Notes=null);
     public string BookmarkJson() => JsonSerializer.Serialize(new Bookmark(1,_fingerprint ??
         throw new InvalidOperationException(),PageId ?? document.Pages[0].Id));
     public string ReadBookmark(string text)
@@ -131,9 +221,10 @@ public sealed partial class ReaderSession
             document.Pages.Any(p=>p.Id==mark.Page),"Este marcador no corresponde al documento.");
         return mark.Page;
     }
-    public void AttachMemory(IReadOnlyDictionary<string,byte[]> assets,string? directory = null)
+    public void AttachMemory(IReadOnlyDictionary<string,byte[]> assets,string? directory = null,Func<byte[],byte[],bool,byte[]>? protect=null)
     {
         if (document.Version != Contract.LiveVersion) return;
+        _protect=protect;
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(document))));
         foreach (var item in assets.OrderBy(a=>a.Key,StringComparer.Ordinal))
@@ -146,11 +237,27 @@ public sealed partial class ReaderSession
         _statePath = Path.Combine(directory,_fingerprint+".json");
         try
         {
-            if (!File.Exists(_statePath) || new FileInfo(_statePath).Length > 262144) return;
+            if (!File.Exists(_statePath)) return;
+            Contract.Need(new FileInfo(_statePath).Length<=262144,UiText.Get("LiveTooMany"));
             _priorState = File.ReadAllBytes(_statePath);
             var state = JsonSerializer.Deserialize<State>(_priorState);
             if (state == null) return;
             PageId = ValidateMark(state.Mark);
+            ScrollPosition(state.Offset);
+            Zoom=Math.Clamp(state.Zoom,0.75,2);
+            _protectedNotes=state.Notes;
+            if (CanProtect && _protectedNotes!=null)
+            {
+                byte[] plain=Protect(_protectedNotes,false);
+                try
+                {
+                    foreach (var (id,value) in JsonSerializer.Deserialize<Dictionary<string,string>>(plain) ?? [])
+                        if (_blocks.TryGetValue(id,out var note) && IsNote(note) && value!=null) SetInput(note,value);
+                    RememberNotes=true;
+                    _notesChanged=false;
+                }
+                finally { CryptographicOperations.ZeroMemory(plain); }
+            }
             foreach (var (position,index) in state.Tabs ?? [])
                 if ((uint)position < _tabBlocks.Length && (uint)index < _tabBlocks[position].Blocks!.Length)
                     _tabs[position] = index;
@@ -165,7 +272,7 @@ public sealed partial class ReaderSession
                     System.Globalization.CultureInfo.InvariantCulture,out var number) &&
                     (double)number >= b.Minimum && (double)number <= b.Maximum)) SetInput(b,value);
             foreach (var (id,index) in state.Choices ?? [])
-                if (_blocks.TryGetValue(id,out var b) && b.Type == "selector" && (uint)index < b.Options!.Length) Choose(b,index);
+                if (_blocks.TryGetValue(id,out var b) && b.Type == "selector" && (uint)index < Options(b).Length) Choose(b,index);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         { StorageError = ex.Message; }
@@ -181,6 +288,7 @@ public sealed partial class ReaderSession
     };
     public void Visit(string page)
     {
+        if (PageId!=page) Offset=0;
         PageId = page;
         SaveProgress();
     }
@@ -192,7 +300,7 @@ public sealed partial class ReaderSession
     public void Forget()
     {
         if (_statePath == null) return;
-        try { lock (ReadingLock) File.Delete(_statePath); _remember = false; _statePath = null; StorageError = null; }
+        try { lock (ReadingLock) File.Delete(_statePath); RememberNotes=false; _protectedNotes=null; _remember = false; _statePath = null; StorageError = null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StorageError = ex.Message; }
     }
     public void SaveProgress()
@@ -201,10 +309,16 @@ public sealed partial class ReaderSession
         string temp = _statePath+"."+Guid.NewGuid().ToString("N");
         try
         {
+            if (RememberNotes && _notesChanged)
+            {
+                byte[] plain=JsonSerializer.SerializeToUtf8Bytes(_inputs.Where(p=>IsNote(_blocks[p.Key])).ToDictionary());
+                try { _protectedNotes=Protect(plain,true); _notesChanged=false; }
+                finally { CryptographicOperations.ZeroMemory(plain); }
+            }
             var state = new State(new(1,_fingerprint!,PageId),
                 _remember ? _inputs.Where(p=>ValidMemory(_blocks[p.Key],p.Value)).ToDictionary() : null,
                 _remember ? _choices : null,_tabs,
-                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null);
+                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null,Offset,Zoom,_protectedNotes);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
             Contract.Need(bytes.Length <= 262144,"Demasiadas respuestas para guardar.");
             Directory.CreateDirectory(Path.GetDirectoryName(_statePath)!);

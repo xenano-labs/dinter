@@ -22,6 +22,7 @@ Need(document.Definition.Pages.Single(page => page.Id == "video").Blocks
 Need(document.Definition.AllBlocks().Single(block => block.Type == "video").OfflineBytes == 1128375,
     "The sample declares the size of the downloadable MDN MP4");
 LiveChecks.Run();
+await AdvancedChecks.Run();
 await VideoChecks.RunAsync();
 await AuthoringChecks.RunAsync(document);
 var audio = document.Definition.Pages[0].Blocks.Single(block => block.Type == "audio");

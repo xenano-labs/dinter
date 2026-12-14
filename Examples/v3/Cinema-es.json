@@ -1,0 +1,637 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Luz de patio · una noche de cine",
+  "pages": [
+    {
+      "id": "night",
+      "title": "01   /   ¿Llenamos el patio?",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "cover",
+          "text": "Luz de patio · una noche de cine"
+        },
+        {
+          "type": "text",
+          "id": "lead",
+          "text": "¿Bastan {{audience}} entradas a {{price}} para cubrir los gastos?"
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 185,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "id": "a",
+              "text": "Taquilla · {{income}}"
+            },
+            {
+              "type": "text",
+              "id": "b",
+              "text": "Gastos · {{cost}}"
+            },
+            {
+              "type": "text",
+              "id": "c",
+              "text": "Saldo · {{net}}"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "gap",
+          "text": "Faltan {{short}}. Prueba otro aforo o precio antes de confirmar."
+        },
+        {
+          "type": "text",
+          "id": "ok",
+          "text": "Con estas cifras se cubren los gastos previstos."
+        },
+        {
+          "type": "chart",
+          "id": "distribution",
+          "dataset": "budget",
+          "title": "¿En qué se va el dinero?",
+          "chart": {
+            "category": "item",
+            "value": "cost",
+            "positiveColor": "#16716f"
+          }
+        },
+        {
+          "type": "link",
+          "page": "plan",
+          "title": "Cambiar aforo y precio"
+        },
+        {
+          "type": "link",
+          "page": "map",
+          "title": "02   /   Mapa de la noche"
+        },
+        {
+          "type": "text",
+          "id": "source",
+          "text": "Caso ficticio. Una sesión, sin impuestos ni comisiones. El equipo trabaja con una previsión de asistencia."
+        },
+        {
+          "type": "section",
+          "title": "Revisar el presupuesto completo",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "Gastos de la sesión",
+              "dataset": "budget",
+              "id": "allExpenses",
+              "sort": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "title": "02   /   Mapa de la noche",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "root",
+          "text": "Una pantalla, tres equipos y una sola decisión"
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 208,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "section",
+              "title": "01   Espacio",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Aforo del ejemplo · 180 personas. Comprueba el montaje y el plan de lluvia con el recinto."
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "02   Proyección",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Prueba la copia con subtítulos y comprueba el sonido desde la última fila."
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "03   Público",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Confirma el número de reservas. Cada asistente añade un coste variable de 2 €. El resto son gastos fijos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "page": "plan",
+          "title": "03   /   Ajustar la sesión"
+        },
+        {
+          "type": "link",
+          "page": "night",
+          "title": "01   /   ¿Llenamos el patio?"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "03   /   Ajustar la sesión",
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "input",
+              "id": "n",
+              "title": "Asistentes · 0 a 180",
+              "inputKind": "range",
+              "minimum": 0,
+              "maximum": 180,
+              "initial": "120"
+            },
+            {
+              "type": "input",
+              "id": "p",
+              "title": "Entrada · euros",
+              "inputKind": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "initial": "8"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "out",
+          "text": "Con {{audience}} asistentes, el saldo sería {{net}}."
+        },
+        {
+          "type": "selector",
+          "id": "category",
+          "title": "Ver por partida",
+          "options": [
+            {
+              "label": "Todas",
+              "value": null
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "ledger",
+          "title": "Desglose de costes",
+          "dataset": "budget",
+          "sort": true,
+          "compare": true,
+          "filters": [
+            {
+              "field": "kind",
+              "selector": "category"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "part",
+          "text": "Subtotal visible · {{visible}}. El saldo siempre incluye todos los gastos."
+        },
+        {
+          "type": "input",
+          "id": "note",
+          "title": "Mis notas",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "link",
+          "page": "night",
+          "title": "01   /   ¿Llenamos el patio?"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "budget": {
+      "fields": [
+        {
+          "id": "item",
+          "label": "Concepto",
+          "type": "text"
+        },
+        {
+          "id": "kind",
+          "label": "Partida",
+          "type": "text"
+        },
+        {
+          "id": "fixed",
+          "label": "Fijo",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "rate",
+          "label": "Por persona",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "cost",
+          "label": "Total",
+          "type": "number",
+          "unit": "€"
+        }
+      ],
+      "rows": [
+        {
+          "item": "Patio",
+          "kind": "Fijo",
+          "fixed": 280,
+          "rate": 0
+        },
+        {
+          "item": "Proyección",
+          "kind": "Fijo",
+          "fixed": 245,
+          "rate": 0
+        },
+        {
+          "item": "Licencia",
+          "kind": "Fijo",
+          "fixed": 175,
+          "rate": 0
+        },
+        {
+          "item": "Agua y vasos",
+          "kind": "Variable",
+          "fixed": 0,
+          "rate": 2
+        }
+      ]
+    }
+  },
+  "live": {
+    "bindings": {
+      "cover": {
+        "variant": "hero",
+        "artwork": [
+          {
+            "fill": "#102840",
+            "points": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#ffcb65",
+            "points": [
+              0.72,
+              0.1,
+              0.79,
+              0.18,
+              0.82,
+              0.5,
+              0.79,
+              0.83,
+              0.72,
+              0.92,
+              0.65,
+              0.83,
+              0.62,
+              0.5,
+              0.65,
+              0.18
+            ]
+          },
+          {
+            "fill": "#2f8580",
+            "points": [
+              0,
+              0.54,
+              0.24,
+              0.14,
+              0.56,
+              0.82,
+              0.93,
+              0.47,
+              1,
+              0.65,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#134856",
+            "points": [
+              0,
+              0.79,
+              0.15,
+              0.57,
+              0.45,
+              0.93,
+              0.54,
+              0.79,
+              0.87,
+              0.95,
+              1,
+              0.58,
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "lead": {
+        "variant": "accent"
+      },
+      "a": {
+        "variant": "card"
+      },
+      "b": {
+        "variant": "card"
+      },
+      "c": {
+        "variant": "accent"
+      },
+      "gap": {
+        "when": "low",
+        "variant": "warning"
+      },
+      "ok": {
+        "when": "enough",
+        "variant": "card"
+      },
+      "root": {
+        "variant": "hero",
+        "artwork": [
+          {
+            "fill": "#102840",
+            "points": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#ffcb65",
+            "points": [
+              0.72,
+              0.1,
+              0.79,
+              0.18,
+              0.82,
+              0.5,
+              0.79,
+              0.83,
+              0.72,
+              0.92,
+              0.65,
+              0.83,
+              0.62,
+              0.5,
+              0.65,
+              0.18
+            ]
+          },
+          {
+            "fill": "#2f8580",
+            "points": [
+              0,
+              0.54,
+              0.24,
+              0.14,
+              0.56,
+              0.82,
+              0.93,
+              0.47,
+              1,
+              0.65,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#134856",
+            "points": [
+              0,
+              0.79,
+              0.15,
+              0.57,
+              0.45,
+              0.93,
+              0.54,
+              0.79,
+              0.87,
+              0.95,
+              1,
+              0.58,
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "source": {
+        "variant": "caption"
+      },
+      "out": {
+        "variant": "accent"
+      },
+      "part": {
+        "variant": "card"
+      },
+      "category": {
+        "optionsFrom": "ledger"
+      }
+    },
+    "rules": {
+      "audience": {
+        "expr": [
+          "round",
+          [
+            "input",
+            "n"
+          ],
+          0
+        ]
+      },
+      "price": {
+        "expr": [
+          "round",
+          [
+            "input",
+            "p"
+          ],
+          2
+        ],
+        "unit": "€"
+      },
+      "income": {
+        "expr": [
+          "mul",
+          [
+            "rule",
+            "audience"
+          ],
+          [
+            "rule",
+            "price"
+          ]
+        ],
+        "unit": "€"
+      },
+      "cost": {
+        "expr": [
+          "aggregate",
+          "sum",
+          "allExpenses",
+          "cost"
+        ],
+        "unit": "€"
+      },
+      "net": {
+        "expr": [
+          "sub",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ],
+        "unit": "€"
+      },
+      "short": {
+        "expr": [
+          "sub",
+          [
+            "rule",
+            "cost"
+          ],
+          [
+            "rule",
+            "income"
+          ]
+        ],
+        "unit": "€"
+      },
+      "low": {
+        "expr": [
+          "lt",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ]
+      },
+      "enough": {
+        "expr": [
+          "ge",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ]
+      },
+      "visible": {
+        "expr": [
+          "aggregate",
+          "sum",
+          "ledger",
+          "cost"
+        ],
+        "unit": "€"
+      }
+    },
+    "datasets": {
+      "budget": {
+        "key": "item",
+        "columns": {
+          "cost": {
+            "expr": [
+              "add",
+              [
+                "row",
+                "fixed"
+              ],
+              [
+                "mul",
+                [
+                  "row",
+                  "rate"
+                ],
+                [
+                  "rule",
+                  "audience"
+                ]
+              ]
+            ],
+            "unit": "€",
+            "source": "Presupuesto ilustrativo del equipo."
+          }
+        }
+      }
+    }
+  }
+}

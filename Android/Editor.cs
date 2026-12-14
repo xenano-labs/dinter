@@ -158,7 +158,7 @@ public sealed partial class MainActivity
         }
         else if (_editorJob is null && _editorMode == "content" && _editorInspect)
             _ = RunEditorAsync(() => { ShowEditorStructure(); return Task.CompletedTask; });
-        else if (_editorJob is null && _editorMode != "assistant")
+        else if (_editorJob is null && _editorMode != "assistant" && _editorConnection?.Provider!=null)
             _ = RunEditorAsync(() => SelectEditorMode("assistant"));
         else _ = RunEditorAsync(() => OpenReaderTabAsync(_editorReader!));
     }
@@ -181,6 +181,7 @@ public sealed partial class MainActivity
 
     private void RenderEditor(string mode)
     {
+        if (mode=="assistant" && _editorConnection?.Provider==null && _editor?.HasDocument==true) mode="content";
         _editorMode = mode;
         _editorCommit = null;
         _editorControls.Clear();
@@ -219,7 +220,7 @@ public sealed partial class MainActivity
         }
         SetContentView(root);
         root.RequestFocus();
-        if (mode == "assistant") _ = RestoreEditorProviderAsync();
+        if (_editorConnection?.Service!=null && _editorConnection.Provider==null) _ = RestoreEditorProviderAsync();
     }
 
     private async Task RestoreEditorProviderAsync()
@@ -231,7 +232,7 @@ public sealed partial class MainActivity
         try
         {
             await connection.RestoreAsync(timeout.Token);
-            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorMode == "assistant") RenderEditor("assistant");
+            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorJob==null) RenderEditor(_editorMode);
         }
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
@@ -297,7 +298,7 @@ public sealed partial class MainActivity
             _editorJob?.Cancel();
             if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
             if (_destroyed) return;
-            if ((connected || connectionChanged) && _editorVisible && _editorMode == "assistant") RenderEditor("assistant");
+            if ((connected || connectionChanged) && _editorVisible) RenderEditor(connected ? "assistant" : _editorMode);
         };
         dialog.Show();
     }
@@ -630,6 +631,19 @@ public sealed partial class MainActivity
             ContentDescription = UiText.Get("AuthoringMessageName"),
             InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences
         };
+        if (connection.Provider!=null)
+        {
+            var line=Row();
+            foreach (var command in AgentComposition.Commands)
+                line.AddView(TabAction(command,()=> {
+                    prompt.Text=AgentComposition.Prefix(command,prompt.Text ?? "");
+                    prompt.SetSelection(prompt.Text!.Length);
+                    prompt.RequestFocus();
+                }));
+            var shortcuts=new HorizontalScrollView(this);
+            shortcuts.AddView(line);
+            composer.AddView(shortcuts);
+        }
         prompt.SetMinLines(1);
         prompt.SetMaxLines(3);
         prompt.Gravity = GravityFlags.CenterVertical | GravityFlags.Start;

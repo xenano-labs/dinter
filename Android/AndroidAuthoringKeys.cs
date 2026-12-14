@@ -84,6 +84,28 @@ internal sealed class AndroidAuthoringKeys(Context context) : IAuthoringKeyStore
         }
     }, token);
 
+    internal static byte[] ProtectNotes(byte[] data,byte[] identity,bool encrypt)
+    {
+        lock(Gate)
+        {
+            const string alias="dinter.reading.notes.v1";
+            using var store=OpenStore();
+            using var key=store.GetKey(alias,null) ?? (encrypt ? Create(alias) : throw Failure());
+            using var cipher=Cipher.GetInstance(Algorithm)!;
+            if (encrypt)
+            {
+                cipher.Init(Javax.Crypto.CipherMode.EncryptMode,key);
+                cipher.UpdateAAD(identity);
+                return [..cipher.GetIV()!,..cipher.DoFinal(data)!];
+            }
+            if (data.Length<NonceLength+16) throw Failure();
+            using var nonce=new GCMParameterSpec(128,data[..NonceLength]);
+            cipher.Init(Javax.Crypto.CipherMode.DecryptMode,key,nonce);
+            cipher.UpdateAAD(identity);
+            return cipher.DoFinal(data[NonceLength..])!;
+        }
+    }
+
     private ISharedPreferences Settings() => context.GetSharedPreferences("dinter-authoring-keys", FileCreationMode.Private)!;
     private static string Alias(string provider) => "dinter.authoring." + provider;
     private static IOException Failure() => new(UiText.Get("AuthoringCredentialError"));

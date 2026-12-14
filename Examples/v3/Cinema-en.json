@@ -1,0 +1,637 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Courtyard lights · an outdoor cinema night",
+  "pages": [
+    {
+      "id": "night",
+      "title": "01   /   Can we fill the courtyard?",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "cover",
+          "text": "Courtyard lights · an outdoor cinema night"
+        },
+        {
+          "type": "text",
+          "id": "lead",
+          "text": "Will {{audience}} tickets at {{price}} cover the costs?"
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 185,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "id": "a",
+              "text": "Ticket sales · {{income}}"
+            },
+            {
+              "type": "text",
+              "id": "b",
+              "text": "Expenses · {{cost}}"
+            },
+            {
+              "type": "text",
+              "id": "c",
+              "text": "Balance · {{net}}"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "gap",
+          "text": "Still short by {{short}}. Try another attendance or price before confirming."
+        },
+        {
+          "type": "text",
+          "id": "ok",
+          "text": "These ticket sales cover the planned expenses."
+        },
+        {
+          "type": "chart",
+          "id": "distribution",
+          "dataset": "budget",
+          "title": "Where does the money go?",
+          "chart": {
+            "category": "item",
+            "value": "cost",
+            "positiveColor": "#16716f"
+          }
+        },
+        {
+          "type": "link",
+          "page": "plan",
+          "title": "Change attendance and price"
+        },
+        {
+          "type": "link",
+          "page": "map",
+          "title": "02   /   Map of the night"
+        },
+        {
+          "type": "text",
+          "id": "source",
+          "text": "Fictional example. One screening, excluding taxes and fees. Attendance is an estimate."
+        },
+        {
+          "type": "section",
+          "title": "Review the full budget",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "Screening expenses",
+              "dataset": "budget",
+              "id": "allExpenses",
+              "sort": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "title": "02   /   Map of the night",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "root",
+          "text": "One screen, three teams, one decision"
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 208,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "section",
+              "title": "01   Venue",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Example capacity · 180 guests. Confirm the layout and rain plan with the venue."
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "02   Projection",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Test the subtitled copy and check the sound from the back row."
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "03   Audience",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Confirm the booking count. Each guest adds a variable cost of €2. All other costs are fixed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "page": "plan",
+          "title": "03   /   Plan the screening"
+        },
+        {
+          "type": "link",
+          "page": "night",
+          "title": "01   /   Can we fill the courtyard?"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "03   /   Plan the screening",
+      "blocks": [
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          },
+          "blocks": [
+            {
+              "type": "input",
+              "id": "n",
+              "title": "Guests · 0 to 180",
+              "inputKind": "range",
+              "minimum": 0,
+              "maximum": 180,
+              "initial": "120"
+            },
+            {
+              "type": "input",
+              "id": "p",
+              "title": "Ticket · euros",
+              "inputKind": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "initial": "8"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "out",
+          "text": "With {{audience}} guests the balance would be {{net}}."
+        },
+        {
+          "type": "selector",
+          "id": "category",
+          "title": "Show by category",
+          "options": [
+            {
+              "label": "All",
+              "value": null
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "ledger",
+          "title": "Expense detail",
+          "dataset": "budget",
+          "sort": true,
+          "compare": true,
+          "filters": [
+            {
+              "field": "kind",
+              "selector": "category"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "part",
+          "text": "Visible subtotal · {{visible}}. The balance always includes every expense."
+        },
+        {
+          "type": "input",
+          "id": "note",
+          "title": "My notes",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "link",
+          "page": "night",
+          "title": "01   /   Can we fill the courtyard?"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "budget": {
+      "fields": [
+        {
+          "id": "item",
+          "label": "Item",
+          "type": "text"
+        },
+        {
+          "id": "kind",
+          "label": "Category",
+          "type": "text"
+        },
+        {
+          "id": "fixed",
+          "label": "Fixed",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "rate",
+          "label": "Per guest",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "cost",
+          "label": "Total",
+          "type": "number",
+          "unit": "€"
+        }
+      ],
+      "rows": [
+        {
+          "item": "Venue",
+          "kind": "Fixed",
+          "fixed": 280,
+          "rate": 0
+        },
+        {
+          "item": "Projection",
+          "kind": "Fixed",
+          "fixed": 245,
+          "rate": 0
+        },
+        {
+          "item": "Rights",
+          "kind": "Fixed",
+          "fixed": 175,
+          "rate": 0
+        },
+        {
+          "item": "Water and cups",
+          "kind": "Variable",
+          "fixed": 0,
+          "rate": 2
+        }
+      ]
+    }
+  },
+  "live": {
+    "bindings": {
+      "cover": {
+        "variant": "hero",
+        "artwork": [
+          {
+            "fill": "#102840",
+            "points": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#ffcb65",
+            "points": [
+              0.72,
+              0.1,
+              0.79,
+              0.18,
+              0.82,
+              0.5,
+              0.79,
+              0.83,
+              0.72,
+              0.92,
+              0.65,
+              0.83,
+              0.62,
+              0.5,
+              0.65,
+              0.18
+            ]
+          },
+          {
+            "fill": "#2f8580",
+            "points": [
+              0,
+              0.54,
+              0.24,
+              0.14,
+              0.56,
+              0.82,
+              0.93,
+              0.47,
+              1,
+              0.65,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#134856",
+            "points": [
+              0,
+              0.79,
+              0.15,
+              0.57,
+              0.45,
+              0.93,
+              0.54,
+              0.79,
+              0.87,
+              0.95,
+              1,
+              0.58,
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "lead": {
+        "variant": "accent"
+      },
+      "a": {
+        "variant": "card"
+      },
+      "b": {
+        "variant": "card"
+      },
+      "c": {
+        "variant": "accent"
+      },
+      "gap": {
+        "when": "low",
+        "variant": "warning"
+      },
+      "ok": {
+        "when": "enough",
+        "variant": "card"
+      },
+      "root": {
+        "variant": "hero",
+        "artwork": [
+          {
+            "fill": "#102840",
+            "points": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#ffcb65",
+            "points": [
+              0.72,
+              0.1,
+              0.79,
+              0.18,
+              0.82,
+              0.5,
+              0.79,
+              0.83,
+              0.72,
+              0.92,
+              0.65,
+              0.83,
+              0.62,
+              0.5,
+              0.65,
+              0.18
+            ]
+          },
+          {
+            "fill": "#2f8580",
+            "points": [
+              0,
+              0.54,
+              0.24,
+              0.14,
+              0.56,
+              0.82,
+              0.93,
+              0.47,
+              1,
+              0.65,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "fill": "#134856",
+            "points": [
+              0,
+              0.79,
+              0.15,
+              0.57,
+              0.45,
+              0.93,
+              0.54,
+              0.79,
+              0.87,
+              0.95,
+              1,
+              0.58,
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "source": {
+        "variant": "caption"
+      },
+      "out": {
+        "variant": "accent"
+      },
+      "part": {
+        "variant": "card"
+      },
+      "category": {
+        "optionsFrom": "ledger"
+      }
+    },
+    "rules": {
+      "audience": {
+        "expr": [
+          "round",
+          [
+            "input",
+            "n"
+          ],
+          0
+        ]
+      },
+      "price": {
+        "expr": [
+          "round",
+          [
+            "input",
+            "p"
+          ],
+          2
+        ],
+        "unit": "€"
+      },
+      "income": {
+        "expr": [
+          "mul",
+          [
+            "rule",
+            "audience"
+          ],
+          [
+            "rule",
+            "price"
+          ]
+        ],
+        "unit": "€"
+      },
+      "cost": {
+        "expr": [
+          "aggregate",
+          "sum",
+          "allExpenses",
+          "cost"
+        ],
+        "unit": "€"
+      },
+      "net": {
+        "expr": [
+          "sub",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ],
+        "unit": "€"
+      },
+      "short": {
+        "expr": [
+          "sub",
+          [
+            "rule",
+            "cost"
+          ],
+          [
+            "rule",
+            "income"
+          ]
+        ],
+        "unit": "€"
+      },
+      "low": {
+        "expr": [
+          "lt",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ]
+      },
+      "enough": {
+        "expr": [
+          "ge",
+          [
+            "rule",
+            "income"
+          ],
+          [
+            "rule",
+            "cost"
+          ]
+        ]
+      },
+      "visible": {
+        "expr": [
+          "aggregate",
+          "sum",
+          "ledger",
+          "cost"
+        ],
+        "unit": "€"
+      }
+    },
+    "datasets": {
+      "budget": {
+        "key": "item",
+        "columns": {
+          "cost": {
+            "expr": [
+              "add",
+              [
+                "row",
+                "fixed"
+              ],
+              [
+                "mul",
+                [
+                  "row",
+                  "rate"
+                ],
+                [
+                  "rule",
+                  "audience"
+                ]
+              ]
+            ],
+            "unit": "€",
+            "source": "Illustrative team budget."
+          }
+        }
+      }
+    }
+  }
+}

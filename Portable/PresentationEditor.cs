@@ -60,6 +60,14 @@ internal sealed partial class EditorView
         AddStyle("PresentationStyle", "local", index);
         Add("LiveBinding", () => ShowInspector(doc => LiveDesigner.Inspect(doc, page.Id, index)));
         Add("LiveCalculator", () => ShowInspector(LiveDesigner.Calculator));
+        Add("LiveBranch", () => ShowInspector(AdvancedDesigner.Condition));
+        Add("LiveAdvanced", () => ShowInspector(AdvancedDesigner.Formulas));
+        Add("LiveDuplicate", () => Change(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index)));
+        if (block.Type=="table")
+        {
+            Add("LiveFilter", () => ShowInspector(doc=>AdvancedDesigner.Filter(doc,page.Id,index)));
+            Add("LiveImport", () => ShowInspector(doc=>AdvancedDesigner.Import(doc,block.Dataset!)));
+        }
         if (block.Type == "text")
             Add("PresentationParagraph", () => ShowInspector(doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
         Add("PresentationCollection", () => ShowInspector(AuthoringLooks.Theme));
@@ -124,7 +132,7 @@ internal sealed partial class EditorView
                 var dropDown = Select(form, field.Label, field.ChoiceLabels ?? choices, Array.IndexOf(choices, field.Value));
                 return (Func<string>)(() => dropDown.SelectedIndex >= 0 ? choices[dropDown.SelectedIndex] : "");
             }
-            var text = Field(form, field.Label, field.Value);
+            var text = Field(form, field.Label, field.Value, multiline:field.Multiline);
             return () => text.Text ?? "";
         }).ToArray();
         var actions = new WrapPanel { Margin = new Thickness(0, 9, 0, 0) };

@@ -1045,4 +1045,32 @@
   <data name="LiveTooMany" xml:space="preserve"><value>Hay demasiados datos. Reduce la selección antes de exportar.</value></data>
   <data name="LiveEmpty" xml:space="preserve"><value>No hay respuestas válidas ni filas seleccionadas en esta página.</value></data>
   <data name="LiveReport" xml:space="preserve"><value>Informe completo en texto</value></data>
+<data name="AgentIncomplete" xml:space="preserve"><value>La composición carece de los elementos interactivos o visuales solicitados. Revisa la propuesta.</value></data>
+<data name="LiveBranch" xml:space="preserve"><value>Regla condicional</value></data>
+<data name="LiveCondition" xml:space="preserve"><value>Si se cumple</value></data>
+<data name="LiveYesValue" xml:space="preserve"><value>Aplicar</value></data>
+<data name="LiveNoValue" xml:space="preserve"><value>En otro caso</value></data>
+<data name="LiveAdvanced" xml:space="preserve"><value>Editar fórmulas y fuentes</value></data>
+<data name="LiveDuplicate" xml:space="preserve"><value>Duplicar con sus enlaces</value></data>
+<data name="LiveImport" xml:space="preserve"><value>Añadir filas CSV o JSON</value></data>
+<data name="LivePaste" xml:space="preserve"><value>Pega filas con cabeceras de campo o una matriz JSON</value></data>
+<data name="LiveFilter" xml:space="preserve"><value>Filtro por columna</value></data>
+<data name="LiveAll" xml:space="preserve"><value>Todas las opciones</value></data>
+<data name="LiveAuto" xml:space="preserve"><value>Selecciona una columna de datos</value></data>
+<data name="LiveUse" xml:space="preserve"><value>Usos</value></data>
+<data name="LiveInvalidFormula" xml:space="preserve"><value>La expresión no es válida</value></data>
+<data name="LiveHidden" xml:space="preserve"><value>Filtradas y pendientes de mostrar al quitar el filtro · {0}</value></data>
+<data name="LivePrint" xml:space="preserve"><value>Guardar PDF</value></data>
+<data name="LiveSelected" xml:space="preserve"><value>Informe de filas elegidas</value></data>
+<data name="LiveLimit" xml:space="preserve"><value>El texto supera los límites del PDF o contiene caracteres incompatibles. Puedes guardarlo en TXT.</value></data>
+<data name="LiveNoRows" xml:space="preserve"><value>Selecciona filas visibles para el informe.</value></data>
+<data name="LiveSession" xml:space="preserve"><value>Las notas libres duran solo esta sesión.</value></data>
+<data name="LiveNotes" xml:space="preserve"><value>Conservar notas cifradas en este dispositivo</value></data>
+<data name="LiveZoom" xml:space="preserve"><value>Tamaño de lectura</value></data>
+<data name="LiveErase" xml:space="preserve"><value>Borrar el historial de lectura local de todos los documentos</value></data>
+<data name="LiveConfirm" xml:space="preserve"><value>Confirmar borrado de todo el historial</value></data>
+<data name="LiveStop" xml:space="preserve"><value>No recordar la lectura</value></data>
+<data name="LiveTraceField" xml:space="preserve"><value>Cálculo de {0}</value></data>
+<data name="LiveSecretFail" xml:space="preserve"><value>No se han podido proteger o recuperar las notas. Se mantienen solo en la sesión.</value></data>
+<data name="LiveCreated" xml:space="preserve"><value>Preparado el</value></data>
 </root>

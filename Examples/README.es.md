@@ -4,6 +4,7 @@
 
 Los siguientes ejemplos requieren la rama v3. Todos se pueden abrir sin conexión con el lector adecuado.
 
+- [Luz de patio](v3/Cinema-es.dint) · [fuente](v3/Cinema-es.json). Prueba el simulador, el mapa por ramas y el filtro de gastos. El subtotal responde al filtro y el saldo incluye todas las partidas.
 - [Envíos](v3/Decision-es.dint) · [fuente](v3/Decision-es.json). Con 40 envíos y 3 días de plazo aparecen dos rutas de 90 y 110 €.
 - [Equipos de campo](v3/Catalog-es.dint) · [fuente](v3/Catalog-es.json). Prueba 15 horas para ver la explicación de una selección vacía.
 - [Energía solar](ladera/Lesson-es.dint) · [fuente](ladera/Lesson-es.json). Introduce 36 para completar el ejercicio.

@@ -15,6 +15,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private const string Ink = "#17352E";
     private const string Green = "#215747";
     private const string Paper = "#F5F6F1";
+    private readonly Avalonia.Threading.DispatcherTimer _settled=new() {Interval=TimeSpan.FromMilliseconds(400)};
+    private Control? _readingPage;
     private readonly StackPanel _body = new() { Spacing = 11, Margin = new Thickness(18), MaxWidth = 1150 };
     private readonly WrapPanel _navigation = new() { Margin = new Thickness(16, 8) };
     private readonly TextBlock _notice = Text("", 14, "#A32F35");
@@ -99,6 +101,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _notice.Margin = new Thickness(18, 0, 18, 9);
         _notice.IsVisible = false;
         _scroll.Content = _body;
+        _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
+        _scroll.ScrollChanged+=(_,e)=> {
+            if (_session?.HasMemory!=true || _readingPage==null || e.OffsetDelta.Y==0) return;
+            _session.ScrollPosition(_scroll.Offset.Y);
+            _settled.Stop(); _settled.Start();
+        };
         var root = new DockPanel { Background = Brush(Paper) };
         foreach (Control strip in new Control[] { banner, _navigation, _notice })
         {
@@ -229,6 +237,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private void ResetBody()
     {
         StopAudio();
+        _readingPage=null;
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
         _bitmaps.Clear();
@@ -248,7 +257,14 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
-        _body.Children.Add(Styled(blocks, DocumentPresentation.PageStyle(_interactive!.Definition, page)));
+        var content=Styled(blocks,DocumentPresentation.PageStyle(_interactive!.Definition,page));
+        var host=new LayoutTransformControl { Child=content,LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom) };
+        _body.Children.Add(host);
+        _readingPage=host;
+        double offset=_session.Offset;
+        if (offset>0) Avalonia.Threading.Dispatcher.UIThread.Post(()=> {
+            if (ReferenceEquals(_readingPage,host)) _scroll.Offset=new Vector(0,offset);
+        },Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     private void BuildPageNavigation(Page page)
@@ -308,6 +324,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        _settled.Stop();
+        _session?.SaveProgress();
         OpenInWorkspace = null;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         _brandIcon?.Dispose();

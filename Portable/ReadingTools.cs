@@ -14,6 +14,11 @@ public sealed partial class ReaderView
         var remember = new CheckBox { Content = UiText.Get("LiveMemory"),IsChecked = reader.RememberAnswers };
         remember.IsCheckedChanged += (_,_) => reader.Remember(remember.IsChecked == true);
         panel.Children.Add(remember);
+        panel.Children.Add(Text(UiText.Get("LiveSession"),13));
+        panel.Children.Add(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
+            reader.SetZoom((index+3)/4d);
+            if (_readingPage is LayoutTransformControl host) host.LayoutTransform=new Avalonia.Media.ScaleTransform(reader.Zoom,reader.Zoom);
+        }));
         panel.Children.Add(Button(UiText.Get("LiveSave"),()=>_ = SaveReading("Marcador.json",Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
         panel.Children.Add(Button(UiText.Get("LiveOpen"),async ()=>
         {
@@ -38,6 +43,10 @@ public sealed partial class ReaderView
             try { review.Children.Clear(); review.Children.Add(ReviewText(reader.PageText(page))); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
+        panel.Children.Add(Button(UiText.Get("LiveSelected"),()=> {
+            try { review.Children.Clear(); review.Children.Add(ReviewText(reader.SelectionText())); }
+            catch (InvalidDataException ex) { Notice(ex.Message); }
+        }));
         panel.Children.Add(Button(UiText.Get("LiveReport"),()=> {
             try { review.Children.Clear(); review.Children.Add(ReviewText(reader.ReportText())); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
@@ -48,6 +57,14 @@ public sealed partial class ReaderView
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
         panel.Children.Add(Button(UiText.Get("LiveClear"),()=> { reader.Forget(); review.Children.Clear(); panel.IsVisible = false; }));
+        panel.Children.Add(Button(UiText.Get("LiveErase"),()=> {
+            review.Children.Clear();
+            review.Children.Add(Button(UiText.Get("LiveConfirm"),()=> {
+                reader.ForgetAll();
+                if (reader.StorageError!=null) Notice(reader.StorageError);
+                else {panel.IsVisible=false; review.Children.Clear();}
+            }));
+        }));
         return new Expander { Header = reader.StorageError ?? UiText.Get("LiveRead"), Content = new StackPanel { Children = { panel,review } } };
     }
     private Control ReviewText(string text)
@@ -56,7 +73,10 @@ public sealed partial class ReaderView
             TextWrapping=Avalonia.Media.TextWrapping.Wrap };
         return new Expander { Header=UiText.Get("LiveReview"), IsExpanded=true,
             Content=new StackPanel { Children = { box,Button(UiText.Get("LiveTxt"), () =>
-                _ = SaveReading("Dinter.txt",Encoding.UTF8.GetBytes(box.Text ?? ""))) } } };
+                _ = SaveReading("Dinter.txt",Encoding.UTF8.GetBytes(box.Text ?? ""))), Button(UiText.Get("LivePrint"),()=> {
+                    try { _=SaveReading("Dinter.pdf",ReaderSession.PrintPdf(box.Text ?? "")); }
+                    catch (InvalidDataException ex) { Notice(ex.Message); }
+                }) } } };
     }
     private void PickAnswers(StackPanel review,IReadOnlyList<ReadingField> fields)
     {

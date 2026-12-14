@@ -11,7 +11,7 @@ public sealed record Formula(JsonElement Expr, string? Unit = null, string? Sour
 public sealed record LiveDataset(string Key, Dictionary<string, Formula>? Columns = null);
 public sealed record BindingSpec(string? When = null, string? View = null, JsonElement? Where = null,
     string? Progress = null, string? Differences = null, string? Export = null, string? Variant = null,
-    string? StartField = null, VectorBand[]? Artwork = null);
+    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null);
 public sealed record VectorBand(string Fill, double[] Points);
 public sealed record Calculation(string Status, object? Value, string Display, string? Source);
 
@@ -34,6 +34,9 @@ internal sealed class LiveEngine
     private readonly Func<Block,int> choice;
     private readonly Func<Block,IReadOnlyList<VisibleRow>> visible;
     private const string ViewChange = "@view";
+    private readonly Dictionary<string,SelectionOption[]> choices = [];
+    private readonly Dictionary<string,Kind> choiceTypes = [];
+    public SelectionOption[] Options(Block b) => choices.GetValueOrDefault(b.Id!) ?? b.Options!;
     private int nodes;
     private long cost;
     private string target = "";
@@ -71,6 +74,34 @@ internal sealed class LiveEngine
             foreach (var row in data.Rows)
                 Contract.Need(row.TryGetValue(spec.Key, out var key) && key.ValueKind == JsonValueKind.String &&
                     !string.IsNullOrWhiteSpace(key.GetString()) && keys.Add(key.GetString()!), $"Clave ausente o repetida en {name}.");
+        }
+        foreach (var (id,binding) in live.Bindings ?? [])
+        {
+            if (binding?.OptionsFrom is not { } source) continue;
+            var selector=Lookup(ids,id);
+            var table=Lookup(ids,source);
+            var filters=table.Filters?.Where(f=>f.Selector==id).ToArray() ?? [];
+            Contract.Need(selector.Type=="selector" && table.Type=="table" && filters.Length==1 &&
+                selector.Options is [{ Value.ValueKind: JsonValueKind.Null }],"Se requiere una opción inicial nula y un filtro de tabla.");
+            string name=table.Dataset!;
+            var data=doc.Datasets[name];
+            var field=Field(data,filters[0].Field);
+            Contract.Need(live.Datasets?.GetValueOrDefault(name)?.Columns?.ContainsKey(field.Id)!=true,
+                "El selector requiere una columna de origen.");
+            cost+=data.Rows.Length;
+            Contract.Need(cost<=1000000,"Demasiadas opciones.");
+            choiceTypes[id]=TypeOf(field.Type);
+            var distinct=new HashSet<object>();
+            var options=new List<SelectionOption>(selector.Options);
+            foreach (var row in data.Rows)
+            {
+                var cell=row.GetValueOrDefault(field.Id);
+                var value=Read(cell);
+                if (value is Missing || value is string s && string.IsNullOrWhiteSpace(s) || !distinct.Add(value)) continue;
+                Contract.Need(options.Count<=2048,"Demasiadas opciones.");
+                options.Add(new(ReaderSession.Display(cell,field),cell));
+            }
+            choices.Add(id,options.ToArray());
         }
         foreach (var name in live.Rules?.Keys ?? Enumerable.Empty<string>())
         {
@@ -207,7 +238,7 @@ internal sealed class LiveEngine
     public object? Answer(Block b) => InputValue(b) is { } value and not Missing ? value : null;
     private object InputValue(Block b)
     {
-        if (b.Options is not null && b.Type == "selector") return Read(b.Options[choice(b)].Value);
+        if (b.Options is not null && b.Type == "selector") return Read(Options(b)[choice(b)].Value);
         string s = input(b);
         if (b.InputKind == "date") return Date(s);
         if (Contract.InputFieldType(b.InputKind) == "boolean")
@@ -252,7 +283,8 @@ internal sealed class LiveEngine
                 Contract.Need(b.Type is "input" or "selector","Se esperaba un campo de entrada.");
                 dependencies[target].Add(b.Id!);
                 var kind = b.InputKind == "date" ? Kind.Date : TypeOf(Contract.InputFieldType(b.InputKind));
-                if (b.Type == "selector")
+                if (choiceTypes.TryGetValue(b.Id!,out var dynamicKind)) kind=dynamicKind;
+                else if (b.Type == "selector")
                 {
                     var kinds = b.Options!.Select(o => KindOf(Read(o.Value))).Where(k=>k!=Kind.Missing).Distinct().ToArray();
                     Contract.Need(kinds.Length == 1,"El selector enlazado requiere un único tipo de dato.");

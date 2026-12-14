@@ -10,6 +10,7 @@ public static partial class AuthoringGeneration
 
     public static bool WantsDocument(string message)
     {
+        if (AgentComposition.Command(message)!=null) return true;
         if (ExplicitFormatRequest().IsMatch(message)) return true;
         var creation = CreationRequest().Match(message);
         if (!creation.Success) return false;

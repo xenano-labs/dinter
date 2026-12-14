@@ -195,6 +195,7 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "optionsFrom": { "$ref": "#/$defs/id" },
               "startField": { "$ref": "#/$defs/id" },
               "artwork": {
                 "type": "array", "minItems": 1, "maxItems": 64,

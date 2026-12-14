@@ -72,6 +72,14 @@ public partial class AuthoringView
         if (block is null) return;
         Add("LiveBinding", () => ShowForm("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index)));
         Add("LiveCalculator", () => ShowForm("LiveCalculator", LiveDesigner.Calculator));
+        Add("LiveBranch", () => ShowForm("LiveBranch", AdvancedDesigner.Condition));
+        Add("LiveAdvanced", () => ShowForm("LiveAdvanced", AdvancedDesigner.Formulas));
+        Add("LiveDuplicate", () => Change(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index)));
+        if (block.Type=="table")
+        {
+            Add("LiveFilter", () => ShowForm("LiveFilter", doc=>AdvancedDesigner.Filter(doc,page.Id,index)));
+            Add("LiveImport", () => ShowForm("LiveImport", doc=>AdvancedDesigner.Import(doc,block.Dataset!)));
+        }
         AddInteractiveActions(block, page, index, node);
         if (block.Type == "chart")
             Add("PresentationChart", () => ShowForm("PresentationChart", doc =>
@@ -190,7 +198,9 @@ public partial class AuthoringView
             }
             else
             {
-                var text = new TextBox { Text = field.Value };
+                var text = new TextBox { Text = field.Value, AcceptsReturn=field.Multiline,
+                    TextWrapping=TextWrapping.Wrap, MinHeight=field.Multiline ? 210 : 0,
+                    VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
                 input = text;
                 read = () => text.Text;
             }

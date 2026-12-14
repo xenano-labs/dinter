@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Documentos;
 
 public sealed record InspectorField(string Label, string Value, string[]? Choices = null, string[]? ChoiceLabels = null,
-    bool UseLabelAsWritten = false);
+    bool UseLabelAsWritten = false, bool Multiline = false);
 
 public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply);
 
@@ -60,7 +60,7 @@ public static class AuthoringPresentation
             return [..items[..position], group, ..items[(position + 2)..]];
         });
 
-    private static Document ChangeSiblings(Document document, string pageId, int index,
+    internal static Document ChangeSiblings(Document document, string pageId, int index,
         Func<Block[], int, Block?, Block[]> change)
     {
         int visited = 0;
@@ -124,7 +124,13 @@ public static class AuthoringPresentation
     {
         var data = document.Datasets[dataset];
         var rows = data.Rows.ToList();
-        if (add) rows.Add(new(StringComparer.Ordinal));
+        if (add)
+        {
+            var row=new Dictionary<string,System.Text.Json.JsonElement>(StringComparer.Ordinal);
+            if (document.Live?.Datasets?.GetValueOrDefault(dataset) is { } spec)
+                row[spec.Key]=System.Text.Json.JsonSerializer.SerializeToElement("row-"+Guid.NewGuid().ToString("N")[..8]);
+            rows.Add(row);
+        }
         else rows.RemoveAt(index);
         return ChangeData(document, dataset, data with { Rows = rows.ToArray() });
     }

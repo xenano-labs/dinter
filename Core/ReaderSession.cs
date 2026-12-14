@@ -22,10 +22,11 @@ public sealed partial class ReaderSession(Document document)
     private readonly Dictionary<string, HashSet<int>> _selection = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _tableQueries = new(StringComparer.Ordinal);
 
+    public SelectionOption[] Options(Block selector) => Engine?.Options(selector) ?? selector.Options!;
     public int Choice(Block selector) => _choices.GetValueOrDefault(selector.Id!, selector.Default);
     public void Choose(Block selector, int index)
     {
-        if ((uint)index >= selector.Options!.Length) throw new ArgumentOutOfRangeException(nameof(index));
+        if ((uint)index >= Options(selector).Length) throw new ArgumentOutOfRangeException(nameof(index));
         _choices[selector.Id!] = index;
         Invalidate(selector.Id!);
     }
@@ -38,13 +39,14 @@ public sealed partial class ReaderSession(Document document)
         });
     public void SetInput(Block block, string value)
     {
+        if (IsNote(block)) _notesChanged=true;
         _inputs[block.Id!] = value.Length <= 4096 ? value : value[..4096];
         Invalidate(block.Id!);
     }
 
     private JsonElement FilterValue(Block block)
     {
-        if (block.Type == "selector") return block.Options![Choice(block)].Value;
+        if (block.Type == "selector") return Options(block)[Choice(block)].Value;
         string value = Input(block).Trim();
         if (value.Length == 0) return default;
         return Contract.InputFieldType(block.InputKind) switch

@@ -186,6 +186,14 @@ def parse_manifest(data):
         require(name in blocks, "Unknown binding target")
         for prop in ("when", "progress", "differences"):
             require(prop not in spec or spec[prop] in rules, "Unknown binding rule")
+        if "optionsFrom" in spec:
+            selector = blocks[name]
+            table = blocks.get(spec["optionsFrom"], {})
+            filters = [item for item in table.get("filters", []) if item["selector"] == name]
+            require(selector["type"] == "selector" and len(selector["options"]) == 1
+                    and selector["options"][0]["value"] is None and table.get("type") == "table"
+                    and len(filters) == 1 and filters[0]["field"] not in
+                    live.get("datasets", {}).get(table["dataset"], {}).get("columns", {}), "Invalid selector source")
         if "view" in spec:
             table = blocks.get(spec["view"], {})
             require(table.get("type") == "table" and table.get("dataset") == blocks[name].get("dataset"),

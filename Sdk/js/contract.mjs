@@ -178,6 +178,13 @@ export function parseManifest(bytes) {
     for (const id of [spec.when, spec.progress, spec.differences]) {
       requireDint(id === undefined || rules.has(id), 'Unknown binding rule');
     }
+    if (spec.optionsFrom) {
+      const selector = blocks.get(name), table = blocks.get(spec.optionsFrom);
+      const filters = table?.filters?.filter(f => f.selector === name) ?? [];
+      requireDint(selector.type === 'selector' && selector.options.length === 1 && selector.options[0].value === null &&
+        table?.type === 'table' && filters.length === 1 &&
+        !Object.hasOwn(live.datasets?.[table.dataset]?.columns ?? {}, filters[0].field), 'Invalid selector source');
+    }
     if (spec.view) requireDint(blocks.get(spec.view)?.type === 'table' &&
       blocks.get(spec.view).dataset === blocks.get(name).dataset, 'Invalid chart view');
     if (spec.where !== undefined) visit(spec.where);

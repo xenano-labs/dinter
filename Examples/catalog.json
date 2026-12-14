@@ -122,5 +122,19 @@
     "tracked": "ladera/Lesson-en.dint",
     "format": 3,
     "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "v3/Cinema-es.json",
+    "asset": "Cinema-es.dint",
+    "tracked": "v3/Cinema-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "v3/Cinema-en.json",
+    "asset": "Cinema-en.dint",
+    "tracked": "v3/Cinema-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
   }
 ]

@@ -29,7 +29,9 @@ An expression is a decimal, string, Boolean or an operation array beginning with
 
 Core rejects unresolved references, cycles and incompatible explicit units in sums or comparisons. Limits are 32 levels, 10,000 nodes and a static budget of one million operations. Arithmetic uses .NET decimal without currency conversion. Number inputs accept a decimal dot or comma without thousands separators.
 
-The last page and active tabs are associated with a fingerprint of the document and its resources. Remembering choices, dates, numbers, checkboxes and selected rows requires opt-in. Local JSON state has no additional encryption. Free text stays in the current session. JSON bookmarks contain only a version, fingerprint and page. Opening a document leaves the original intact.
+A selector with a single null option can bind `optionsFrom` to a table ID. That table must use the selector in exactly one filter. Append up to 2,048 distinct non-null, nonblank source values in first-seen order. Computed columns cannot supply choices.
+
+The last page, scroll offset, zoom and active tabs are associated with a fingerprint of the document and its resources. Remembering choices, dates, numbers, checkboxes and selected rows requires opt-in. Local JSON state has no additional encryption. Free text stays in the current session unless the reader separately enables protected note storage on Windows or Android. Field exports omit notes. JSON bookmarks contain only a version, fingerprint and page. Opening a document leaves the original intact.
 
 Voluntary `dinter-answers` version 1 exports include a `fields` array. Entries have `id`, `label`, `kind`, `value` and an optional declared unit. The reader chooses valid answers or columns of visible selected rows on the current page. Zero-based `row` indices refer to the original row order. The preview shows the contents before saving. Text output includes resolved values and should also be reviewed before sharing.
 

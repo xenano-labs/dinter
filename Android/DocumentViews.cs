@@ -284,7 +284,7 @@ public sealed partial class MainActivity
         panel.AddView(title);
         var session = _session!;
         bool interactive = _designerFrame is null;
-        panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), session.Choice(block), index =>
+        panel.AddView(Choose(session.Options(block).Select(item => item.Label).ToArray(), session.Choice(block), index =>
         {
             if (!interactive || session.Choice(block) == index) return;
             session.Choose(block, index);
@@ -615,7 +615,7 @@ public sealed partial class MainActivity
     private void Refresh()
     {
         foreach (Action update in _refresh) update();
-        if (_session?.RememberAnswers == true) _session.SaveProgress();
+        if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 
     private Spinner Choose(string[] options, int index, Action<int> changed, string label)
@@ -709,7 +709,7 @@ public sealed partial class MainActivity
 
     private TextView Label(string value, float size = 16, bool bold = false, string color = Ink, BlockStyle? style = null)
     {
-        var label = new TextView(this) { Text = value, TextSize = (float)(style?.FontSize ?? size) };
+        var label = new TextView(this) { Text = value, TextSize = (float)((style?.FontSize ?? size)*(_editorVisible ? 1 : _session?.Zoom ?? 1)) };
         label.SetTextColor(Color(style?.Foreground ?? color));
         var face = (bold || style?.FontWeight >= 600 ? TypefaceStyle.Bold : TypefaceStyle.Normal) |
             (style?.Italic == true ? TypefaceStyle.Italic : TypefaceStyle.Normal);

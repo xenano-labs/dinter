@@ -21,6 +21,22 @@ public partial class DocumentView
             if (reader.StorageError != null) ShowError(reader.StorageError);
         };
         panel.Children.Add(remember);
+        if (reader.CanProtect)
+        {
+            var notes=new CheckBox { Content=UiText.Get("LiveNotes"), IsChecked=reader.RememberNotes, Margin=new Thickness(0,8,14,0) };
+            notes.Click+=(_,_)=> {
+                reader.KeepNotes(notes.IsChecked==true);
+                if (reader.StorageError!=null) ShowError(reader.StorageError);
+            };
+            panel.Children.Add(notes);
+        }
+        var zoom=new ComboBox {ItemsSource=new[]{"75%","100%","125%","150%","175%","200%"},SelectedIndex=(int)(reader.Zoom*4)-3};
+        System.Windows.Automation.AutomationProperties.SetName(zoom,UiText.Get("LiveZoom"));
+        zoom.SelectionChanged+=(_,_)=> {
+            reader.SetZoom((zoom.SelectedIndex+3)/4d);
+            if (_readingPage!=null) _readingPage.LayoutTransform=new ScaleTransform(reader.Zoom,reader.Zoom);
+        };
+        panel.Children.Add(zoom);
         panel.Children.Add(Action(UiText.Get("LiveSave"),()=>SaveReading("Marcador.json",System.Text.Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
         panel.Children.Add(Action(UiText.Get("LiveOpen"),()=>
         {
@@ -41,6 +57,10 @@ public partial class DocumentView
             try { ExportLetter(reader.PageText(page)); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
         }));
+        panel.Children.Add(Action(UiText.Get("LiveSelected"),()=> {
+            try { ExportLetter(reader.SelectionText()); }
+            catch (InvalidDataException ex) { ShowError(ex.Message); }
+        }));
         panel.Children.Add(Action(UiText.Get("LiveReport"),()=> {
             try { ExportLetter(reader.ReportText()); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
@@ -54,6 +74,13 @@ public partial class DocumentView
             reader.Forget();
             if (reader.StorageError != null) ShowError(reader.StorageError);
             else panel.Visibility = Visibility.Collapsed;
+        }));
+        panel.Children.Add(Action(UiText.Get("LiveErase"),()=> {
+            if (MessageBox.Show(Window.GetWindow(this),UiText.Get("LiveConfirm"),"Dinter",MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
+            reader.ForgetAll();
+            if (reader.StorageError!=null) ShowError(reader.StorageError);
+            else panel.Visibility=Visibility.Collapsed;
         }));
         var tools = new Expander { Header = reader.StorageError ?? UiText.Get("LiveRead"), Content = panel,
             Margin = new Thickness(0,0,0,10) };
@@ -120,6 +147,10 @@ public partial class DocumentView
         {
             try { Clipboard.SetText(field.Text); }
             catch (System.Runtime.InteropServices.COMException ex) { ShowError(ex.Message); }
+        }));
+        commands.Children.Add(Action(UiText.Get("LivePrint"),()=> {
+            try { SaveReading("Dinter.pdf",ReaderSession.PrintPdf(field.Text)); }
+            catch (InvalidDataException ex) { MessageBox.Show(preview,ex.Message); }
         }));
         commands.Children.Add(Action("Imprimir / PDF",()=>
         {

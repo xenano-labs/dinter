@@ -8,7 +8,8 @@
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
 - [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): rules shared by the Dinter editor and external assistants.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
-- [Interactive v1 JSON Schema](Spec/manifest.schema.json): the authoring contract.
+- [Interactive v1 and v2 JSON Schema](Spec/manifest.schema.json): the authoring contract.
+- [Dinter SDK](Sdk/README.md): read and package native .dint files in Node.js and Python.
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.
 - [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro, recálculo, un PNG empaquetado y un bloque de vídeo que apunta a un MP4 por HTTPS.
 - [Tool implementation](Tool/Program.cs): pack, validate and inspect commands.

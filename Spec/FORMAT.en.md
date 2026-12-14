@@ -29,6 +29,8 @@ An expression is a decimal, string, Boolean or an operation array beginning with
 
 Core rejects unresolved references, cycles and incompatible explicit units in sums or comparisons. Limits are 32 levels, 10,000 nodes and a static budget of one million operations. Arithmetic uses .NET decimal without currency conversion. Number inputs accept a decimal dot or comma without thousands separators.
 
+For whole units, a `range` binding accepts a positive 32-bit integer `step`. Use integer endpoints between −10¹² and 10¹² with at most 10,000 intervals. Both the maximum and the initial value must be reachable from the minimum in whole steps.
+
 A selector with a single null option can bind `optionsFrom` to a table ID. That table must use the selector in exactly one filter. Append up to 2,048 distinct non-null, nonblank source values in first-seen order. Computed columns cannot supply choices.
 
 The last page, scroll offset, zoom and active tabs are associated with a fingerprint of the document and its resources. Remembering choices, dates, numbers, checkboxes and selected rows requires opt-in. Local JSON state has no additional encryption. Free text stays in the current session unless the reader separately enables protected note storage on Windows or Android. Field exports omit notes. JSON bookmarks contain only a version, fingerprint and page. Opening a document leaves the original intact.

@@ -304,6 +304,7 @@
   },
   "live": {
     "bindings": {
+      "n": { "step": 1 },
       "cover": {
         "variant": "hero",
         "artwork": [

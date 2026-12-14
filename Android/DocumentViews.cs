@@ -340,15 +340,17 @@ public sealed partial class MainActivity
         else if (block.InputKind == "range")
         {
             double min = block.Minimum!.Value, max = block.Maximum!.Value;
-            var slider = new SeekBar(this) { Max = 1000, ContentDescription = block.Title };
+            int ticks = session.Binding(block)?.Step is { } step ? (int)((max-min)/step) : 1000;
+            var slider = new SeekBar(this) { Max = ticks, ContentDescription = block.Title };
             slider.SetMinimumHeight(Dp(48));
             slider.Progress = (int)Math.Round((double.Parse(current, System.Globalization.CultureInfo.InvariantCulture) - min) / (max - min) * slider.Max);
             var readout = Label(current, 13, color: Muted);
             slider.ProgressChanged += (_, args) =>
             {
                 if (!args.FromUser) return;
-                string text = (min + (max - min) * args.Progress / slider.Max)
-                    .ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                string text = session.Binding(block)?.Step is { } increment
+                    ? (min + increment * (double)args.Progress).ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+                    : (min + (max - min) * args.Progress / slider.Max).ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
                 readout.Text = text;
                 Set(text);
             };

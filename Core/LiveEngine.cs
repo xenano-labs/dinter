@@ -11,7 +11,7 @@ public sealed record Formula(JsonElement Expr, string? Unit = null, string? Sour
 public sealed record LiveDataset(string Key, Dictionary<string, Formula>? Columns = null);
 public sealed record BindingSpec(string? When = null, string? View = null, JsonElement? Where = null,
     string? Progress = null, string? Differences = null, string? Export = null, string? Variant = null,
-    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null);
+    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null);
 public sealed record VectorBand(string Fill, double[] Points);
 public sealed record Calculation(string Status, object? Value, string Display, string? Source);
 
@@ -133,6 +133,17 @@ internal sealed class LiveEngine
             target = "block:" + name;
             dependencies[target] = [];
             Contract.Need(b != null, $"Falta el enlace de {name}.");
+            if (b.Step is { } step)
+            {
+                Contract.Need(block.InputKind=="range" && step>0 &&
+                    block.Minimum is { } min && block.Maximum is { } max &&
+                    min>=-1e12 && max<=1e12 && min==Math.Truncate(min) && max==Math.Truncate(max) &&
+                    max>min && (max-min)%step==0 && (max-min)/step<=10000 &&
+                    (string.IsNullOrEmpty(block.Initial) ||
+                        double.TryParse(block.Initial,NumberStyles.Float,Inv,out var start) &&
+                        start>=min && start<=max && (start-min)%step==0),
+                    $"Paso de control no válido en {name}.");
+            }
             if (b.When != null) Require(Rule(b.When,0),Kind.Flag);
             if (b.Progress != null)
             {

@@ -39,6 +39,13 @@ public sealed partial class ReaderSession(Document document)
         });
     public void SetInput(Block block, string value)
     {
+        if (Binding(block)?.Step is { } step)
+        {
+            Contract.Need(decimal.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out var number) &&
+                number>=(decimal)block.Minimum!.Value && number<=(decimal)block.Maximum!.Value &&
+                (number-(decimal)block.Minimum.Value)%step==0,"Valor fuera de los pasos del control.");
+            value=number.ToString("0",CultureInfo.InvariantCulture);
+        }
         if (IsNote(block)) _notesChanged=true;
         _inputs[block.Id!] = value.Length <= 4096 ? value : value[..4096];
         Invalidate(block.Id!);

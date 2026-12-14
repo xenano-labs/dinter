@@ -712,10 +712,18 @@ public partial class DocumentView : UserControl, IDisposable
         {
             var slider = new Slider { Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
                 Value = double.Parse(current, System.Globalization.CultureInfo.InvariantCulture), MinHeight = 35 };
+            if (session.Binding(block)?.Step is { } step)
+            {
+                slider.TickFrequency=slider.SmallChange=slider.LargeChange=step;
+                slider.IsSnapToTickEnabled=true;
+            }
             var readout = Text(current, 13, "Muted");
             slider.ValueChanged += (_, args) =>
             {
-                string text = args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                string text = session.Binding(block)?.Step is { } increment
+                    ? (slider.Minimum + Math.Round((args.NewValue-slider.Minimum)/increment)*increment)
+                        .ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+                    : args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
                 readout.Text = text;
                 Set(text);
             };

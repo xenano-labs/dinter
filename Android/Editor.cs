@@ -181,7 +181,7 @@ public sealed partial class MainActivity
 
     private void RenderEditor(string mode)
     {
-        if (mode=="assistant" && _editorConnection?.Provider==null && _editor?.HasDocument==true) mode="content";
+        if (mode=="assistant" && _editorConnection?.Provider==null) mode="content";
         _editorMode = mode;
         _editorCommit = null;
         _editorControls.Clear();
@@ -232,7 +232,8 @@ public sealed partial class MainActivity
         try
         {
             await connection.RestoreAsync(timeout.Token);
-            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorJob==null) RenderEditor(_editorMode);
+            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorJob==null)
+                RefreshProviderControls(openAssistant:false);
         }
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
@@ -241,6 +242,16 @@ public sealed partial class MainActivity
             if (!_destroyed && _editorVisible && _editorMode == "assistant") EditorStatus(error.Message);
         }
         finally { _restoringProvider = false; }
+    }
+
+    private void RefreshProviderControls(bool openAssistant)
+    {
+        // A provider can finish connecting after the user has started typing.
+        // Leave incomplete or invalid edits in place so the author can correct them.
+        try { _editorCommit?.Invoke(); }
+        catch (Exception error) when (IsEditorError(error)) { EditorStatus(error.Message); return; }
+        if (openAssistant) LeaveEditorPreview();
+        RenderEditor(openAssistant ? "assistant" : _editorMode);
     }
 
     private void SwitchEditor(string mode)
@@ -298,7 +309,7 @@ public sealed partial class MainActivity
             _editorJob?.Cancel();
             if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
             if (_destroyed) return;
-            if ((connected || connectionChanged) && _editorVisible) RenderEditor(connected ? "assistant" : _editorMode);
+            if ((connected || connectionChanged) && _editorVisible) RefreshProviderControls(connected);
         };
         dialog.Show();
     }

@@ -45,6 +45,14 @@ internal static class AdvancedChecks
         Check(twice.Pages.Length==6 && twice.Datasets.Count==2,"Isolated IDs even on repeated composition");
         var viewer=new ReaderSession(cinema);
         Check(viewer.Calculate("net").Value is 20m,"Initial balance");
+        var attendance=cinema.AllBlocks().Single(b=>b.Id=="n");
+        Check(viewer.Binding(attendance)?.Step==1,"Attendance counts whole people");
+        Reject(()=>viewer.SetValue("n","99.9"));
+        viewer.SetValue("n","100");
+        Check(viewer.Calculate("net").Value is -100m,"Exact selected attendance");
+        viewer.SetValue("n","120");
+        Reject(()=>Contract.Validate(cinema with {Live=cinema.Live! with {
+            Bindings=new(cinema.Live.Bindings!) {["n"]=new(Step:7)} }}));
         viewer.SetValue("category","1");
         Check(viewer.Calculate("visible").Value is 700m && viewer.Calculate("net").Value is 20m,"Filtered subtotal");
         for(int i=0;i<200;i++)

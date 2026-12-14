@@ -137,20 +137,36 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - name: Check whether this pull request affects Android
+        if: github.event_name == 'pull_request'
+        id: android-scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/android-ci-scope.sh "$BASE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Record why Android compilation is unnecessary
+        if: steps.android-scope.outputs.required == 'false'
+        run: echo 'The pull request only changes the standalone SDK or documentation.'
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        if: steps.android-scope.outputs.required != 'false'
         with:
           global-json-file: Android/global.json
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: steps.android-scope.outputs.required != 'false'
         with:
           distribution: temurin
           java-version: '21'
       - name: Restore the Android workload
+        if: steps.android-scope.outputs.required != 'false'
         working-directory: Android
         # NuGet.org registration requests for Android runtime packs timed out on Actions.
         run: dotnet workload restore --source https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-public/nuget/v3/index.json --verbosity detailed
-      - working-directory: Android
+      - if: steps.android-scope.outputs.required != 'false'
+        working-directory: Android
         run: dotnet build -c Release -p:DinterAndroidBeta=true -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=true
       - name: Build and verify the Android test APK
+        if: steps.android-scope.outputs.required != 'false'
         working-directory: Android
         shell: bash
         run: |
@@ -168,6 +184,7 @@ jobs:
           mkdir -p ../output/android-verification
           cp -- "$apk" ../output/android-verification/Dinter-Android-verification.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.android-scope.outputs.required != 'false'
         with:
           name: android-verification
           path: output/android-verification/Dinter-Android-verification.apk

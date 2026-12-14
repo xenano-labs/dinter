@@ -6,7 +6,7 @@
 
 Dinter is a native editor for interactive reports, manuals and catalogues. Build on the canvas, test the interactions and share a single `.dint` file. Readers can navigate, filter tables, compare records and use embedded content offline.
 
-## Download Dinter 2.2.1 Preview
+## Download Dinter 2.2.2 Preview
 
 | Platform | Download |
 |---|---|
@@ -58,19 +58,19 @@ Download [Ladera Solar][ladera] and open it in Dinter. In **Production**, select
 - [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md#report-a-security-issue) · [Format specification](Spec/FORMAT.en.md)
 - [MPL 2.0](LICENSE) for the code and schema. [CC BY 4.0](Spec/LICENSE.md) for the format documentation. [Brand policy](TRADEMARKS.md).
 
-[release]: https://github.com/xenano-labs/dinter/releases/tag/v2.2.1
-[windows]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Windows-x64-Setup-2.2.1.exe
-[portable]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Windows-x64-portable.zip
-[amd64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Linux-amd64.deb
-[arm64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Linux-arm64.deb
-[android]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dinter-Android-preview.apk
-[checksums]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/SHA256SUMS.txt
-[lotes]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Seguimiento-Lotes.dint
-[procesos]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Rendimiento-Procesos.dint
-[manual]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Manual-Puesta-en-Marcha.dint
-[ribera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Dossier-Ribera.dint
-[energia]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Informe-Energia.dint
-[ladera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Ladera-Solar.en.dint
-[marea]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Marea-Norte.en.dint
+[release]: https://github.com/xenano-labs/dinter/releases/tag/v2.2.2
+[windows]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Windows-x64-Setup-2.2.2.exe
+[portable]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Windows-x64-portable.zip
+[amd64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Linux-amd64.deb
+[arm64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Linux-arm64.deb
+[android]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Android-preview.apk
+[checksums]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/SHA256SUMS.txt
+[lotes]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Seguimiento-Lotes.dint
+[procesos]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Rendimiento-Procesos.dint
+[manual]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Manual-Puesta-en-Marcha.dint
+[ribera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dossier-Ribera.dint
+[energia]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Informe-Energia.dint
+[ladera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Ladera-Solar.en.dint
+[marea]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Marea-Norte.en.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.en.pdf
-[inputs]: https://github.com/xenano-labs/dinter/releases/download/v2.2.1/Inputs.en.dint
+[inputs]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Inputs.en.dint

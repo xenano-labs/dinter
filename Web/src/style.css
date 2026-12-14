@@ -615,11 +615,6 @@ dialog h2 {
     width: max-content;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  button {
-    transition: background 0.15s ease;
-  }
-}
 @media print {
   .topbar,
   .paging,

@@ -425,6 +425,21 @@ test("unavailable storage and bookmark from a different document", async ({
   await expect(page.locator("dialog .error")).toBeVisible();
   await expect(page.locator(".pair")).toHaveCount(1);
 });
+test("a temporary file read failure recovers and the original stays intact", async ({
+  page,
+}) => {
+  await page.goto(view + "#src=/missing.dint");
+  await expect(page.locator("main .error")).toBeVisible();
+  const original = readFileSync(path);
+  await page.evaluate(() => {
+    File.prototype.arrayBuffer = async () => {
+      throw new DOMException("Temporary failure", "NotFoundError");
+    };
+  });
+  await upload(page, path);
+  await ready(page);
+  expect(readFileSync(path).equals(original)).toBe(true);
+});
 test("direct link, denied external access and local recovery", async ({
   page,
 }) => {

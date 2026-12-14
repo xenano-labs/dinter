@@ -488,6 +488,10 @@ const errors: Record<string, string> = {
     "No se pudo leer el enlace. Comprueba el acceso o descarga el documento y ábrelo aquí.",
     "Cannot read the link. Check access or download and open the document here.",
   ),
+  local: tr(
+    "El navegador no pudo leer el archivo. Comprueba que sigue disponible y vuelve a seleccionarlo.",
+    "The browser could not read the file. Check that it is available and select it again.",
+  ),
   cancel: tr("Apertura cancelada", "Cancelled"),
   invalid: tr(
     "El archivo está dañado o contiene datos incompatibles.",
@@ -564,6 +568,32 @@ async function fetchFile(url: string, signal: AbortSignal) {
   }
   return new Blob(chunks);
 }
+async function readBytes(blob: Blob, signal: AbortSignal) {
+  try {
+    return await blob.arrayBuffer();
+  } catch (error) {
+    // WebKit can lose access to a selected file during asynchronous reads.
+    // Retry just the local I/O once, never a download or a failed validation.
+    if (
+      !(blob instanceof File) ||
+      !(error instanceof DOMException) ||
+      !["NotFoundError", "NotReadableError"].includes(error.name)
+    )
+      throw error;
+    signal.throwIfAborted();
+    return new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      const stop = () => reader.abort();
+      signal.addEventListener("abort", stop, { once: true });
+      reader.onloadend = () => {
+        signal.removeEventListener("abort", stop);
+        if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+        else reject(Error("local"));
+      };
+      reader.readAsArrayBuffer(blob);
+    });
+  }
+}
 async function load(file: Blob | string) {
   abort?.abort();
   revoke();
@@ -580,7 +610,7 @@ async function load(file: Blob | string) {
     const blob =
       typeof file === "string" ? await fetchFile(file, signal) : file;
     if (blob.size > MAX) throw Error("size");
-    const bytes = await blob.arrayBuffer();
+    const bytes = await readBytes(blob, signal);
     signal.throwIfAborted();
     const pack = await parse(bytes, signal);
     signal.throwIfAborted();
@@ -632,9 +662,11 @@ const example = () =>
 function sample() {
   void load(example());
 }
-file.onchange = () => {
-  if (file.files?.length) void load(file.files[0]);
-  file.value = "";
+file.onchange = async () => {
+  const selected = file.files?.[0];
+  if (!selected) return;
+  await load(selected);
+  if (file.files?.[0] === selected) file.value = "";
 };
 addEventListener("dragover", (e) => {
   e.preventDefault();

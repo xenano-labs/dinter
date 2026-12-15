@@ -5,6 +5,7 @@
 Examples/presentacion/*.json text eol=lf
 *.sh text eol=lf
 LICENSE whitespace=-blank-at-eol
+*.zip binary
 *.dint binary
 *.dinter binary
 *.pdf binary

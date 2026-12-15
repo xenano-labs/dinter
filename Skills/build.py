@@ -1,0 +1,78 @@
+"""Build the two portable agent skills from reviewed sources, or check the public downloads."""
+import argparse
+import hashlib
+import io
+import re
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SOURCES = {
+    "dinter-documents": ROOT / ".agents/skills/dinter-documents",
+    "dinter-relatos": HERE / "dinter-relatos",
+}
+
+
+def portable(name, source):
+    files = {"LICENSE": ROOT / "LICENSE", "references/Spec/LICENSE.md": ROOT / "Spec/LICENSE.md"}
+    if (source / "agents/openai.yaml").exists():
+        files["agents/openai.yaml"] = source / "agents/openai.yaml"
+
+    def link(match):
+        path = (source / match[1]).resolve(strict=True)
+        relative = path.relative_to(ROOT).as_posix()
+        if not relative.startswith(("Spec/", "Examples/")):
+            raise ValueError(f"Unexpected reference {relative}")
+        if relative.endswith("README.md"):
+            return f"](https://github.com/xenano-labs/dinter/blob/main/{relative})"
+        files["references/" + relative] = path
+        return f"](references/{relative})"
+
+    guide = (source / "SKILL.md").read_text(encoding="utf-8")
+    guide = re.sub(r"\]\((\.\./[^)]+)\)", link, guide)
+    if name == "dinter-relatos":
+        for asset in ("night.jpg", "platform.wav"):
+            relative = "Examples/collection/recursos/" + asset
+            files["references/" + relative] = ROOT / relative
+    else:
+        guide += ("\nThe bundled manifests illustrate structure. For examples with media, fetch their matching "
+                  "recursos folders from the repository before repacking. Decision-en.json needs no media.\n")
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        def add(key, data):
+            entry = zipfile.ZipInfo(f"{name}/{key}")
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data)
+
+        add("SKILL.md", guide.encode("utf-8"))
+        for key, path in sorted(files.items()):
+            data = path.read_bytes() if path.suffix in {".jpg", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
+            add(key, data)
+    return output.getvalue()
+
+
+def build(check):
+    hashes = []
+    for name, source in SOURCES.items():
+        data = portable(name, source)
+        dest = HERE / f"{name}.zip"
+        if check:
+            if dest.read_bytes() != data:
+                raise ValueError(f"Regenerate {dest.name} with python Skills/build.py")
+        else:
+            dest.write_bytes(data)
+        hashes.append(f"{hashlib.sha256(data).hexdigest()}  {dest.name}\n")
+    sums = HERE / "SHA256SUMS.txt"
+    if check:
+        if sums.read_text(encoding="utf-8") != "".join(hashes):
+            raise ValueError("Skill checksums differ")
+    else:
+        sums.write_bytes("".join(hashes).encode())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    build(parser.parse_args().check)

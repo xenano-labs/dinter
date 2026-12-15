@@ -1,0 +1,38 @@
+# Create with Dinter skills
+
+[Español](README.es.md) · [Back to Dinter](../README.md) · [SHA-256 checksums](SHA256SUMS.txt)
+
+A skill gives an authoring agent instructions and examples. Readers only need Dinter and the finished `.dint` file.
+
+| Download | When to use it | Try asking |
+|---|---|---|
+| [dinter-documents.zip](dinter-documents.zip?raw=1) · [Instructions](../.agents/skills/dinter-documents/SKILL.md) | Create, review and read any kind of document. Includes the schema and reference manifests. | “Create a .dint from these two recipes. Adjust the shopping list to the number of guests.” |
+| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Write interactive fiction with choices and visual or audio clues. Includes a Spanish railway mystery with its illustration and sound. | “Write a mystery set in a lighthouse. Let the sound help me choose a path.” |
+
+## Use a skill
+
+1. Review the instructions. If your agent supports importing a skill ZIP, use the downloaded file. For folder-based agents, extract it and keep the folder containing `SKILL.md` and its references together. In a Codex project you can place it under `.agents/skills/` if it is not already present. This repository already includes the general skill there.
+2. In a compatible agent, invoke `$dinter-documents` or `$dinter-relatos` with your request. You can also supply the files as authoring instructions if your agent accepts attachments. Decide what material the agent can use and share.
+3. To return a finished document the agent needs access to a [packer](../Sdk/README.md) or the [CLI](../Tool/Program.cs) and the ability to deliver files. Ask it to validate the document, test the interaction and explain what it checked. Open the result in Dinter.
+
+Dinter’s assistant already includes the general instructions. The downloads are for external agents. Dinter 3.0.0 cannot import additional skills through the editor.
+
+## Share a specialisation
+
+Think of a lesson, a manual or a museum visit. Describe what the reader does, what changes and how to verify it. Choose a unique folder name such as `dinter-museums` and create a UTF-8 file named `SKILL.md`.
+
+```markdown
+---
+name: dinter-museums
+description: Create interactive exhibition tours as .dint documents.
+---
+
+Ask which works may be shown if that information is missing.
+Offer two routes based on available time.
+Describe each image and provide a way back to the contents.
+Test both routes and verify that every image opens offline.
+```
+
+Test the skill in a fresh conversation with a brief request. Share the instructions, a sample you have permission to distribute and steps to verify it. Use relative paths and preserve licences. Keep credentials, private data and automatic downloads out of the package.
+
+To propose a skill for this repository, follow the [contribution guide](../CONTRIBUTING.md). If you change either distributed skill, run `python Skills/build.py` from the root, followed by `python Skills/build.py --check` to verify the downloads and checksums.

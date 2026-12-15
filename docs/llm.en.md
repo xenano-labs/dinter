@@ -4,9 +4,15 @@
 
 ## Author in the Dinter editor
 
-1. Open **Editor** to start your draft. Select **Assistant** on desktop or **AI** on Android. Use **AI provider** to choose a provider and model if you haven't saved one yet.
+1. Open **Editor** and set up **AI provider** if you have no connected model. On Android this option is under **⋮**. Once connected, open **Authoring assistant** on desktop or **AI** on Android.
 2. Ask for the document in plain language. You can write “Make a .dint to present these figures” and paste the text or data into the message. Attach images, documents or other material if you have them. The assistant proposes a structure and controls suited to the content and purpose. Select **Send**.
 3. Select **Preview proposal** before applying it to your draft. You can keep editing while the assistant responds. If the draft has changed since you sent the request, ask for a new proposal to keep your edits. Select **Save .dint** to validate and package the result.
+
+### Optional shortcuts
+
+With a connected provider, use `/infographic` for a visual summary, `/mindmap` for an expandable topic map or `/interactive` for a simulation. You can also describe the result in your own words.
+
+[Download skills for external agents](../Skills/README.md)
 
 ### Connection and attachments
 
@@ -99,7 +105,7 @@ This output includes data, blocks, their relationships and the asset inventory. 
 
 ## Authoring for integrations
 
-For automated authoring, the schema defines both manifest versions and the specification defines how to package the resources. To use the Dinter CLI, install the .NET SDK and run these commands from the repository root. Choose a fresh output filename and validate the file after packaging. [Schema](../Spec/manifest.schema.json) · [Specification](../Spec/FORMAT.en.md)
+To automate authoring in C#, Node.js or Python, see the [SDK examples](../Sdk/README.md). The schema defines v1, v2 and v3 manifests and the specification explains how to package resources. To use the Dinter CLI, install the .NET SDK and run these commands from the repository root. Choose a fresh output filename and validate the file after packaging. [Schema](../Spec/manifest.schema.json) · [Specification](../Spec/FORMAT.en.md)
 
 ~~~sh
 dotnet run --project Tool -- pack ./manifest.json ./Report.dint

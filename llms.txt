@@ -14,11 +14,12 @@
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
+- [Portable skills](Skills/README.md) include [general authoring](Skills/dinter-documents.zip) and [interactive fiction](Skills/dinter-relatos.zip). They guide external agents during creation. Readers need only Dinter.
 - [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Includes the shared workflow for choosing a reading structure and checking the finished document.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1, v2 and v3 JSON Schema](Spec/manifest.schema.json): the authoring contract.
-- [Dinter SDK](Sdk/README.md): read and package native .dint files in Node.js and Python.
-- [Installable SDK with an example](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip)
+- [Dinter SDK](Sdk/README.md): read and package native .dint files in .NET 10, Node.js and Python.
+- [SDK 0.2.0 for Node.js and Python from Preview 3.0.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip)
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.
 - [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro, recálculo, un PNG empaquetado y un bloque de vídeo que apunta a un MP4 por HTTPS.
 - [Tool implementation](Tool/Program.cs): pack, validate and inspect commands.

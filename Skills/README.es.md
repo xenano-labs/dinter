@@ -1,0 +1,38 @@
+# Skills para crear con Dinter
+
+[English](README.md) · [Volver a Dinter](../README.es.md) · [Sumas SHA-256](SHA256SUMS.txt)
+
+Una skill reúne instrucciones y ejemplos que un agente puede consultar al preparar un documento. La usa el autor. Para abrir el resultado solo necesitas Dinter y el archivo `.dint`.
+
+| Descarga | Cuándo usarla | Una petición para empezar |
+|---|---|---|
+| [dinter-documents.zip](dinter-documents.zip?raw=1) · [Ver instrucciones](../.agents/skills/dinter-documents/SKILL.md) | Crear, revisar y leer documentos de cualquier género. Incluye el esquema y manifiestos de referencia. | «Crea un .dint con estas dos recetas. Ajusta la compra al número de invitados». |
+| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Ver instrucciones](dinter-relatos/SKILL.md) | Crear ficción con decisiones y pistas visuales o sonoras. Incluye el relato del tren con su ilustración y su audio. | «Escribe un misterio en un faro. Quiero que el sonido me ayude a elegir el camino». |
+
+## Usar una skill
+
+1. Revisa las instrucciones. Si tu agente admite importar skills en ZIP, usa el archivo descargado. Si trabaja con carpetas, extrae el ZIP y conserva la carpeta que contiene `SKILL.md` junto a sus referencias. En un proyecto de Codex puedes colocarla en `.agents/skills/` si aún no existe. En este repositorio la general ya está ahí.
+2. En un agente compatible, invoca `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
+3. Para recibir un documento terminado, el agente necesita acceso a un [empaquetador](../Sdk/README.es.md) o a la [CLI](../Tool/Program.cs) y poder entregar archivos. Pídele que valide el documento, pruebe la interacción y explique qué comprobó. Abre el resultado en Dinter.
+
+El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter 3.0.0 no importa skills adicionales desde el editor.
+
+## Comparte tu propia especialidad
+
+Imagina una clase, un manual o una visita guiada. Describe qué debería hacer el lector, qué cambia al hacerlo y cómo comprobar el resultado. Crea una carpeta con un nombre propio, por ejemplo `dinter-museos`, y un archivo `SKILL.md` en UTF-8.
+
+```markdown
+---
+name: dinter-museos
+description: Crea visitas interactivas a exposiciones en formato .dint.
+---
+
+Pregunta qué piezas se pueden mostrar si falta esa información.
+Ofrece dos recorridos según el tiempo disponible.
+Incluye una descripción de cada imagen y una vuelta al índice.
+Prueba ambos recorridos y verifica que todas las imágenes se abran sin conexión.
+```
+
+Prueba la skill en una conversación nueva con una petición corta. Comparte las instrucciones, una muestra que tengas permiso para distribuir y los pasos para comprobarla. Usa rutas relativas y conserva las licencias. Evita incluir claves, datos privados y descargas automáticas.
+
+Para proponerla en el repositorio sigue la [guía de contribución](../CONTRIBUTING.es.md). Si modificas una de las dos skills distribuidas, ejecuta `python Skills/build.py` desde la raíz y luego `python Skills/build.py --check` para comprobar los ZIP y sus huellas.

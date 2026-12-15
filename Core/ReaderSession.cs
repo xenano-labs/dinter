@@ -12,6 +12,10 @@ public sealed record Match(string PageId, string PageTitle, string? Section, str
 
 public sealed partial class ReaderSession(Document document)
 {
+    // Only the app persists reading state. SDK sessions remain in memory.
+    partial void NoteChanged(Block block);
+    partial void SelectionChanged();
+
     private static CultureInfo Culture => UiText.Culture;
     private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
     private readonly Dictionary<string, Block> _blocks = document.AllBlocks().Where(block => block.Id is not null)
@@ -46,7 +50,7 @@ public sealed partial class ReaderSession(Document document)
                 (number-(decimal)block.Minimum.Value)%step==0,"Valor fuera de los pasos del control.");
             value=number.ToString("0",CultureInfo.InvariantCulture);
         }
-        if (IsNote(block)) _notesChanged=true;
+        NoteChanged(block);
         _inputs[block.Id!] = value.Length <= 4096 ? value : value[..4096];
         Invalidate(block.Id!);
     }
@@ -83,7 +87,7 @@ public sealed partial class ReaderSession(Document document)
             _selection[table.Id!] = set = [];
         if (selected) set.Add(index);
         else set.Remove(index);
-        if (_remember) SaveProgress();
+        SelectionChanged();
     }
     public bool IsSelected(Block table, int index) =>
         _selection.TryGetValue(table.Id!, out var set) && set.Contains(index);

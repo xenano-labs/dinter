@@ -100,7 +100,12 @@ def main():
     if beta.exists():
         sources["Dinter-Android-beta.apk"] = beta.name
     sources.update({entry["asset"]: "release-examples" for entry in catalog})
-    check_downloads(version, catalog, sources, sdk_name)
+    # The shipped Preview predates the .NET package. Check the real public URL
+    # independently of the SDK being built. Subsequent tags must match the new bundle.
+    public_sdk = "Dinter-SDK-0.2.0.zip" if version == "3.0.0" else sdk_name
+    public_sources = sources.copy()
+    public_sources[public_sdk] = public_sources.pop(sdk_name)
+    check_downloads(version, catalog, public_sources, public_sdk)
     if args.check_links:
         return
     for name, artifact in sources.items():

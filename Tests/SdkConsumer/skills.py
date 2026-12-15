@@ -1,0 +1,27 @@
+"""Verify the standalone downloads without relying on the repository layout for skill assets."""
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+cli = Path(__file__).resolve().parents[2] / "Tool/bin/Release/net10.0/dinter.dll"
+folder = Path(sys.argv[1])
+with tempfile.TemporaryDirectory() as work:
+    for name, example in (("dinter-documents", "v3/Decision-en.json"),
+                          ("dinter-relatos", "collection/Passenger-es.json")):
+        with zipfile.ZipFile(folder / (name + ".zip")) as archive:
+            assert all(p.startswith(name + "/") and ".." not in p.split("/") for p in archive.namelist())
+            archive.extractall(work)
+        skill = Path(work) / name
+        guide = (skill / "SKILL.md").read_text(encoding="utf-8")
+        assert guide.startswith("---\nname: " + name + "\ndescription: ")
+        for link in re.findall(r"\]\(([^)]+)\)", guide):
+            if not link.startswith("https://"):
+                target = (skill / link).resolve(strict=True)
+                assert target.is_relative_to(skill.resolve())
+        manifest = skill / "references/Examples" / example
+        output = skill / "sample.dint"
+        subprocess.run(["dotnet", cli, "pack", manifest, output], cwd=skill, check=True)
+        subprocess.run(["dotnet", cli, "validate", output], cwd=skill, check=True)

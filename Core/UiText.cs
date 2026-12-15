@@ -3,16 +3,18 @@ using System.Resources;
 
 namespace Documentos;
 
-public static class UiText
+public static partial class UiText
 {
     private static readonly ResourceManager Resources = new("Core.Localization.Strings", typeof(UiText).Assembly);
+
+    static partial void UseReaderLanguage(ref string? language);
 
     public static CultureInfo Culture
     {
         get
         {
             string? language = Environment.GetEnvironmentVariable("DINTER_LANGUAGE");
-            if (string.IsNullOrWhiteSpace(language)) language = ReaderLanguage.Current.Code;
+            if (string.IsNullOrWhiteSpace(language)) UseReaderLanguage(ref language);
             if (string.IsNullOrWhiteSpace(language)) return CultureInfo.CurrentUICulture;
             try { return CultureInfo.GetCultureInfo(language); }
             catch (CultureNotFoundException) { return CultureInfo.CurrentUICulture; }

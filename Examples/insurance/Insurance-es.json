@@ -321,7 +321,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Fin de obra    31/03/2028",
+                  "text": "Fin de cobertura    31/03/2028",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -469,7 +469,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Fin de obra    31/05/2028",
+                  "text": "Fin de cobertura    31/05/2028",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -617,7 +617,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Fin de obra    31/05/2028",
+                  "text": "Fin de cobertura    31/05/2028",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -765,7 +765,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Fin de obra    30/04/2028",
+                  "text": "Fin de cobertura    30/04/2028",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -1870,7 +1870,7 @@
             {
               "type": "input",
               "id": "cantidad",
-              "title": "Daño admitido · de 0 a 500.000 €",
+              "title": "Daño en euros · 0 a 500000 · sin separador de miles",
               "inputKind": "number",
               "initial": "50000",
               "minimum": 0,
@@ -2142,7 +2142,7 @@
         {
           "type": "input",
           "id": "q1",
-          "title": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "title": "Zenvora · Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
           "inputKind": "checkbox",
           "initial": "false"
         },
@@ -2163,7 +2163,7 @@
         {
           "type": "input",
           "id": "q4",
-          "title": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
+          "title": "Caldria · Confirmar el plazo solicitado y la franquicia de agua.",
           "inputKind": "checkbox",
           "initial": "false"
         },
@@ -2208,7 +2208,7 @@
         },
         {
           "type": "text",
-          "text": "87 / 100    ·    31/03/2028    ·    Solicitar dos meses de prórroga y su coste.",
+          "text": "87 / 100    ·    31/03/2028    ·    Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
           "style": {
             "fontSize": 15,
             "fontWeight": 400,
@@ -2647,7 +2647,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Solicitar dos meses de prórroga y su coste.",
+                  "text": "Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
                   "style": {
                     "fontSize": 15,
                     "fontWeight": 400,
@@ -3834,7 +3834,7 @@
         },
         {
           "type": "text",
-          "text": "70 / 100    ·    30/04/2028    ·    Confirmar un mes adicional de obra y la franquicia de agua.",
+          "text": "70 / 100    ·    30/04/2028    ·    Confirmar el plazo solicitado y la franquicia de agua.",
           "style": {
             "fontSize": 15,
             "fontWeight": 400,
@@ -4288,7 +4288,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Confirmar un mes adicional de obra y la franquicia de agua.",
+                  "text": "Confirmar el plazo solicitado y la franquicia de agua.",
                   "style": {
                     "fontSize": 15,
                     "fontWeight": 400,
@@ -4536,7 +4536,7 @@
         },
         {
           "id": "fin",
-          "label": "Fin de obra",
+          "label": "Fin de cobertura",
           "type": "text"
         },
         {
@@ -4571,18 +4571,18 @@
           "cia": "Zenvora",
           "prima": 1640,
           "nota": 87,
-          "fin": "31/03/2028",
+          "fin": "2028-03-31",
           "base": 650,
           "propio": "480.000 €",
           "equipos": "120.000 €",
           "meses": "12 meses",
-          "alerta": "Solicitar dos meses de prórroga y su coste."
+          "alerta": "Confirmar la cobertura hasta el fin previsto y el coste de ampliarla."
         },
         {
           "cia": "Talvén",
           "prima": 1890,
           "nota": 80,
-          "fin": "31/05/2028",
+          "fin": "2028-05-31",
           "base": 500,
           "propio": "Fuera de cobertura",
           "equipos": "60.000 €",
@@ -4593,7 +4593,7 @@
           "cia": "Brisenda",
           "prima": 2380,
           "nota": 81,
-          "fin": "31/05/2028",
+          "fin": "2028-05-31",
           "base": 250,
           "propio": "320.000 €",
           "equipos": "Fuera de cobertura",
@@ -4604,12 +4604,12 @@
           "cia": "Caldria",
           "prima": 2090,
           "nota": 70,
-          "fin": "30/04/2028",
+          "fin": "2028-04-30",
           "base": 750,
           "propio": "Fuera de cobertura",
           "equipos": "90.000 €",
           "meses": "12 meses",
-          "alerta": "Confirmar un mes adicional de obra y la franquicia de agua."
+          "alerta": "Confirmar el plazo solicitado y la franquicia de agua."
         }
       ]
     },
@@ -4667,7 +4667,7 @@
           "pair": 0,
           "tema": 0,
           "dist": true,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Zenvora · 31/03/2028",
           "b": "Talvén · 31/05/2028"
         },
@@ -4708,7 +4708,7 @@
           "tema": 0,
           "dist": true,
           "concept": "Pendiente",
-          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "a": "Zenvora · Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
           "b": "Talvén · Aclarar la exclusión del propio error de diseño."
         },
         {
@@ -4843,7 +4843,7 @@
           "pair": 1,
           "tema": 0,
           "dist": true,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Zenvora · 31/03/2028",
           "b": "Brisenda · 31/05/2028"
         },
@@ -4884,7 +4884,7 @@
           "tema": 0,
           "dist": true,
           "concept": "Pendiente",
-          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "a": "Zenvora · Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
           "b": "Brisenda · Pedir una oferta para los equipos de obra."
         },
         {
@@ -5019,7 +5019,7 @@
           "pair": 2,
           "tema": 0,
           "dist": true,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Zenvora · 31/03/2028",
           "b": "Caldria · 30/04/2028"
         },
@@ -5060,8 +5060,8 @@
           "tema": 0,
           "dist": true,
           "concept": "Pendiente",
-          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
-          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+          "a": "Zenvora · Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
+          "b": "Caldria · Confirmar el plazo solicitado y la franquicia de agua."
         },
         {
           "pair": 2,
@@ -5195,7 +5195,7 @@
           "pair": 3,
           "tema": 0,
           "dist": false,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Talvén · 31/05/2028",
           "b": "Brisenda · 31/05/2028"
         },
@@ -5371,7 +5371,7 @@
           "pair": 4,
           "tema": 0,
           "dist": true,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Talvén · 31/05/2028",
           "b": "Caldria · 30/04/2028"
         },
@@ -5413,7 +5413,7 @@
           "dist": true,
           "concept": "Pendiente",
           "a": "Talvén · Aclarar la exclusión del propio error de diseño.",
-          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+          "b": "Caldria · Confirmar el plazo solicitado y la franquicia de agua."
         },
         {
           "pair": 4,
@@ -5547,7 +5547,7 @@
           "pair": 5,
           "tema": 0,
           "dist": true,
-          "concept": "Fin de obra",
+          "concept": "Fin de cobertura",
           "a": "Brisenda · 31/05/2028",
           "b": "Caldria · 30/04/2028"
         },
@@ -5589,7 +5589,7 @@
           "dist": true,
           "concept": "Pendiente",
           "a": "Brisenda · Pedir una oferta para los equipos de obra.",
-          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+          "b": "Caldria · Confirmar el plazo solicitado y la franquicia de agua."
         },
         {
           "pair": 5,
@@ -5725,7 +5725,7 @@
         },
         {
           "id": "fin",
-          "label": "Fin de obra",
+          "label": "Fin de cobertura",
           "type": "text"
         },
         {
@@ -5790,12 +5790,12 @@
           "cia": "Zenvora",
           "prima": 1640,
           "nota": 87,
-          "fin": "31/03/2028",
+          "fin": "2028-03-31",
           "base": 650,
           "propio": "480.000 €",
           "equipos": "120.000 €",
           "meses": "12 meses",
-          "alerta": "Solicitar dos meses de prórroga y su coste.",
+          "alerta": "Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
           "prop": true,
           "eq": true,
           "full": false,
@@ -5807,7 +5807,7 @@
           "cia": "Talvén",
           "prima": 1890,
           "nota": 80,
-          "fin": "31/05/2028",
+          "fin": "2028-05-31",
           "base": 500,
           "propio": "Fuera de cobertura",
           "equipos": "60.000 €",
@@ -5824,7 +5824,7 @@
           "cia": "Brisenda",
           "prima": 2380,
           "nota": 81,
-          "fin": "31/05/2028",
+          "fin": "2028-05-31",
           "base": 250,
           "propio": "320.000 €",
           "equipos": "Fuera de cobertura",
@@ -5841,12 +5841,12 @@
           "cia": "Caldria",
           "prima": 2090,
           "nota": 70,
-          "fin": "30/04/2028",
+          "fin": "2028-04-30",
           "base": 750,
           "propio": "Fuera de cobertura",
           "equipos": "90.000 €",
           "meses": "12 meses",
-          "alerta": "Confirmar un mes adicional de obra y la franquicia de agua.",
+          "alerta": "Confirmar el plazo solicitado y la franquicia de agua.",
           "prop": false,
           "eq": true,
           "full": false,
@@ -5915,6 +5915,12 @@
           "id": "modo",
           "label": "Tipo",
           "type": "text"
+        },
+        {
+          "id": "limit",
+          "type": "number",
+          "unit": "€",
+          "label": "Límite del supuesto"
         }
       ],
       "rows": [
@@ -5922,232 +5928,253 @@
           "cia": "Zenvora",
           "riesgo": "Daños por agua",
           "regla": "1.800 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Daños por agua",
           "id": "0-0",
           "base": 1800,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Daños por agua",
           "regla": "10 % · mín. 500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Daños por agua",
           "id": "0-1",
           "base": 500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Daños por agua",
           "regla": "400 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Daños por agua",
           "id": "0-2",
           "base": 400,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Daños por agua",
           "regla": "15 % · mín. 1.500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Daños por agua",
           "id": "0-3",
           "base": 1500,
           "tasa": 15,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Daños generales",
           "regla": "650 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Daños generales",
           "id": "1-0",
           "base": 650,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Daños generales",
           "regla": "500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Daños generales",
           "id": "1-1",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Daños generales",
           "regla": "250 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Daños generales",
           "id": "1-2",
           "base": 250,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Daños generales",
           "regla": "750 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Daños generales",
           "id": "1-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Viento",
           "regla": "5 % · mín. 1.200 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Viento",
           "id": "2-0",
           "base": 1200,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Viento",
           "regla": "10 % · mín. 1.000 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Viento",
           "id": "2-1",
           "base": 1000,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Viento",
           "regla": "400 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Viento",
           "id": "2-2",
           "base": 400,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Viento",
           "regla": "10 % · mín. 800 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Viento",
           "id": "2-3",
           "base": 800,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Robo",
           "regla": "800 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Robo",
           "id": "3-0",
           "base": 800,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Robo",
           "regla": "10 % · mín. 600 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Robo",
           "id": "3-1",
           "base": 600,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Robo",
           "regla": "600 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Robo",
           "id": "3-2",
           "base": 600,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Robo",
           "regla": "1.200 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Robo",
           "id": "3-3",
           "base": 1200,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Mantenimiento",
           "regla": "650 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Mantenimiento",
           "id": "4-0",
           "base": 650,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Mantenimiento",
           "regla": "500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Mantenimiento",
           "id": "4-1",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Mantenimiento",
           "regla": "250 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Mantenimiento",
           "id": "4-2",
           "base": 250,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Mantenimiento",
           "regla": "750 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Mantenimiento",
           "id": "4-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Error de diseño",
           "regla": "10 % · mín. 2.500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Límite de cobertura · 480000 €",
           "fuente": "Zenvora · Error de diseño",
           "id": "5-0",
           "base": 2500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 480000
         },
         {
           "cia": "Talvén",
@@ -6158,18 +6185,20 @@
           "id": "5-1",
           "base": 0,
           "tasa": 0,
-          "modo": "Fuera de cobertura"
+          "modo": "Fuera de cobertura",
+          "limit": 0
         },
         {
           "cia": "Brisenda",
           "riesgo": "Error de diseño",
           "regla": "5 % · mín. 1.800 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Límite de cobertura · 320000 €",
           "fuente": "Brisenda · Error de diseño",
           "id": "5-2",
           "base": 1800,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 320000
         },
         {
           "cia": "Caldria",
@@ -6180,29 +6209,32 @@
           "id": "5-3",
           "base": 0,
           "tasa": 0,
-          "modo": "Fuera de cobertura"
+          "modo": "Fuera de cobertura",
+          "limit": 0
         },
         {
           "cia": "Zenvora",
           "riesgo": "Equipos",
           "regla": "500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Límite de cobertura · 120000 €",
           "fuente": "Zenvora · Equipos",
           "id": "6-0",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 120000
         },
         {
           "cia": "Talvén",
           "riesgo": "Equipos",
           "regla": "10 % · mín. 500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Límite de cobertura · 60000 €",
           "fuente": "Talvén · Equipos",
           "id": "6-1",
           "base": 500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 60000
         },
         {
           "cia": "Brisenda",
@@ -6213,106 +6245,116 @@
           "id": "6-2",
           "base": 0,
           "tasa": 0,
-          "modo": "Fuera de cobertura"
+          "modo": "Fuera de cobertura",
+          "limit": 0
         },
         {
           "cia": "Caldria",
           "riesgo": "Equipos",
           "regla": "900 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Límite de cobertura · 90000 €",
           "fuente": "Caldria · Equipos",
           "id": "6-3",
           "base": 900,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 90000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Inundación",
           "regla": "5 % · mín. 2.500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Inundación",
           "id": "7-0",
           "base": 2500,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Inundación",
           "regla": "15 % · mín. 1.000 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Inundación",
           "id": "7-1",
           "base": 1000,
           "tasa": 15,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Inundación",
           "regla": "5 % · mín. 500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Inundación",
           "id": "7-2",
           "base": 500,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Inundación",
           "regla": "10 % · mín. 2.500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Inundación",
           "id": "7-3",
           "base": 2500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Vandalismo",
           "regla": "750 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Zenvora · Vandalismo",
           "id": "8-0",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Vandalismo",
           "regla": "5 % · mín. 700 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Talvén · Vandalismo",
           "id": "8-1",
           "base": 700,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Vandalismo",
           "regla": "500 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Brisenda · Vandalismo",
           "id": "8-2",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Vandalismo",
           "regla": "750 €",
-          "alcance": "Daño admitido dentro del límite.",
+          "alcance": "Consultar límites en la ficha.",
           "fuente": "Caldria · Vandalismo",
           "id": "8-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         }
       ]
     },
@@ -6325,7 +6367,7 @@
         },
         {
           "id": "fin",
-          "label": "Fin de obra",
+          "label": "Fin de cobertura",
           "type": "text"
         },
         {
@@ -6538,7 +6580,7 @@
               "input",
               "q1"
             ],
-            "\n• Zenvora · Solicitar dos meses de prórroga y su coste.",
+            "\n• Zenvora · Confirmar la cobertura hasta el fin previsto y el coste de ampliarla.",
             ""
           ],
           [
@@ -6565,7 +6607,7 @@
               "input",
               "q4"
             ],
-            "\n• Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
+            "\n• Caldria · Confirmar el plazo solicitado y la franquicia de agua.",
             ""
           ]
         ],
@@ -6627,58 +6669,24 @@
                 "calculable"
               ],
               [
-                "min",
-                [
-                  "input",
-                  "cantidad"
-                ],
-                [
-                  "max",
-                  [
-                    "row",
-                    "base"
-                  ],
-                  [
-                    "round",
-                    [
-                      "mul",
-                      [
-                        "input",
-                        "cantidad"
-                      ],
-                      [
-                        "percent",
-                        [
-                          "row",
-                          "tasa"
-                        ]
-                      ]
-                    ],
-                    2
-                  ]
-                ]
-              ],
-              [
-                "missing",
-                "na"
-              ]
-            ]
-          },
-          "nota": {
-            "expr": [
-              "if",
-              [
-                "eq",
-                [
-                  "row",
-                  "modo"
-                ],
-                "calculable"
-              ],
-              [
                 "if",
                 [
-                  "le",
+                  "gt",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "row",
+                    "limit"
+                  ]
+                ],
+                [
+                  "missing",
+                  "na"
+                ],
+                [
+                  "min",
                   [
                     "input",
                     "cantidad"
@@ -6708,23 +6716,53 @@
                       2
                     ]
                   ]
+                ]
+              ],
+              [
+                "missing",
+                "na"
+              ]
+            ]
+          },
+          "nota": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
                 ],
-                "Todo el daño",
+                "calculable"
+              ],
+              [
+                "if",
+                [
+                  "gt",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "row",
+                    "limit"
+                  ]
+                ],
+                "Supera el límite",
                 [
                   "if",
                   [
-                    "eq",
+                    "le",
                     [
-                      "row",
-                      "tasa"
+                      "input",
+                      "cantidad"
                     ],
-                    0
-                  ],
-                  "Fija",
-                  [
-                    "if",
                     [
-                      "gt",
+                      "max",
+                      [
+                        "row",
+                        "base"
+                      ],
                       [
                         "round",
                         [
@@ -6742,14 +6780,51 @@
                           ]
                         ],
                         2
-                      ],
+                      ]
+                    ]
+                  ],
+                  "Todo el daño",
+                  [
+                    "if",
+                    [
+                      "eq",
                       [
                         "row",
-                        "base"
-                      ]
+                        "tasa"
+                      ],
+                      0
                     ],
-                    "Porcentaje",
-                    "Mínimo"
+                    "Fija",
+                    [
+                      "if",
+                      [
+                        "gt",
+                        [
+                          "round",
+                          [
+                            "mul",
+                            [
+                              "input",
+                              "cantidad"
+                            ],
+                            [
+                              "percent",
+                              [
+                                "row",
+                                "tasa"
+                              ]
+                            ]
+                          ],
+                          2
+                        ],
+                        [
+                          "row",
+                          "base"
+                        ]
+                      ],
+                      "Porcentaje",
+                      "Mínimo"
+                    ]
                   ]
                 ]
               ],

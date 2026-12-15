@@ -150,5 +150,75 @@
     "tracked": "insurance/Insurance-en.dint",
     "format": 3,
     "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Habitat-en.json",
+    "asset": "Habitat-en.dint",
+    "tracked": "collection/Habitat-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Habitat-es.json",
+    "asset": "Habitat-es.dint",
+    "tracked": "collection/Habitat-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Kitchen-en.json",
+    "asset": "Kitchen-en.dint",
+    "tracked": "collection/Kitchen-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Kitchen-es.json",
+    "asset": "Kitchen-es.dint",
+    "tracked": "collection/Kitchen-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Machine-en.json",
+    "asset": "Machine-en.dint",
+    "tracked": "collection/Machine-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Machine-es.json",
+    "asset": "Machine-es.dint",
+    "tracked": "collection/Machine-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Passenger-en.json",
+    "asset": "Passenger-en.dint",
+    "tracked": "collection/Passenger-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Passenger-es.json",
+    "asset": "Passenger-es.dint",
+    "tracked": "collection/Passenger-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Solar-en.json",
+    "asset": "Solar-en.dint",
+    "tracked": "collection/Solar-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "collection/Solar-es.json",
+    "asset": "Solar-es.dint",
+    "tracked": "collection/Solar-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
   }
 ]

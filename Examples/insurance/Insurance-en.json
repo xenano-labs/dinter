@@ -321,7 +321,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "End date    2028-03-31",
+                  "text": "Cover ends    2028-03-31",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -469,7 +469,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "End date    2028-05-31",
+                  "text": "Cover ends    2028-05-31",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -617,7 +617,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "End date    2028-05-31",
+                  "text": "Cover ends    2028-05-31",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -765,7 +765,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "End date    2028-04-30",
+                  "text": "Cover ends    2028-04-30",
                   "style": {
                     "fontSize": 13,
                     "fontWeight": 400,
@@ -1870,7 +1870,7 @@
             {
               "type": "input",
               "id": "cantidad",
-              "title": "Accepted loss · €0 to €500,000",
+              "title": "Loss in euros · 0 to 500000 · no thousands separators",
               "inputKind": "number",
               "initial": "50000",
               "minimum": 0,
@@ -2142,7 +2142,7 @@
         {
           "type": "input",
           "id": "q1",
-          "title": "Zenvora · Ask for a two-month extension and its cost.",
+          "title": "Zenvora · Confirm cover through the requested date and the cost of extending it.",
           "inputKind": "checkbox",
           "initial": "false"
         },
@@ -2163,7 +2163,7 @@
         {
           "type": "input",
           "id": "q4",
-          "title": "Caldria · Confirm one extra month and the water deductible.",
+          "title": "Caldria · Confirm the requested term and the water deductible.",
           "inputKind": "checkbox",
           "initial": "false"
         },
@@ -2208,7 +2208,7 @@
         },
         {
           "type": "text",
-          "text": "87 / 100    ·    2028-03-31    ·    Ask for a two-month extension and its cost.",
+          "text": "87 / 100    ·    2028-03-31    ·    Confirm cover through the requested date and the cost of extending it.",
           "style": {
             "fontSize": 15,
             "fontWeight": 400,
@@ -2647,7 +2647,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Ask for a two-month extension and its cost.",
+                  "text": "Confirm cover through the requested date and the cost of extending it.",
                   "style": {
                     "fontSize": 15,
                     "fontWeight": 400,
@@ -3834,7 +3834,7 @@
         },
         {
           "type": "text",
-          "text": "70 / 100    ·    2028-04-30    ·    Confirm one extra month and the water deductible.",
+          "text": "70 / 100    ·    2028-04-30    ·    Confirm the requested term and the water deductible.",
           "style": {
             "fontSize": 15,
             "fontWeight": 400,
@@ -4288,7 +4288,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Confirm one extra month and the water deductible.",
+                  "text": "Confirm the requested term and the water deductible.",
                   "style": {
                     "fontSize": 15,
                     "fontWeight": 400,
@@ -4536,7 +4536,7 @@
         },
         {
           "id": "fin",
-          "label": "End date",
+          "label": "Cover ends",
           "type": "text"
         },
         {
@@ -4576,7 +4576,7 @@
           "propio": "€480,000",
           "equipos": "€120,000",
           "meses": "12 months",
-          "alerta": "Ask for a two-month extension and its cost."
+          "alerta": "Confirm cover through the requested date and the cost of extending it."
         },
         {
           "cia": "Talvén",
@@ -4609,7 +4609,7 @@
           "propio": "Not covered",
           "equipos": "€90,000",
           "meses": "12 months",
-          "alerta": "Confirm one extra month and the water deductible."
+          "alerta": "Confirm the requested term and the water deductible."
         }
       ]
     },
@@ -4667,7 +4667,7 @@
           "pair": 0,
           "tema": 0,
           "dist": true,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Zenvora · 2028-03-31",
           "b": "Talvén · 2028-05-31"
         },
@@ -4708,7 +4708,7 @@
           "tema": 0,
           "dist": true,
           "concept": "Follow-up",
-          "a": "Zenvora · Ask for a two-month extension and its cost.",
+          "a": "Zenvora · Confirm cover through the requested date and the cost of extending it.",
           "b": "Talvén · Clarify the exclusion for correcting design errors."
         },
         {
@@ -4843,7 +4843,7 @@
           "pair": 1,
           "tema": 0,
           "dist": true,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Zenvora · 2028-03-31",
           "b": "Brisenda · 2028-05-31"
         },
@@ -4884,7 +4884,7 @@
           "tema": 0,
           "dist": true,
           "concept": "Follow-up",
-          "a": "Zenvora · Ask for a two-month extension and its cost.",
+          "a": "Zenvora · Confirm cover through the requested date and the cost of extending it.",
           "b": "Brisenda · Request separate cover for site equipment."
         },
         {
@@ -5019,7 +5019,7 @@
           "pair": 2,
           "tema": 0,
           "dist": true,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Zenvora · 2028-03-31",
           "b": "Caldria · 2028-04-30"
         },
@@ -5060,8 +5060,8 @@
           "tema": 0,
           "dist": true,
           "concept": "Follow-up",
-          "a": "Zenvora · Ask for a two-month extension and its cost.",
-          "b": "Caldria · Confirm one extra month and the water deductible."
+          "a": "Zenvora · Confirm cover through the requested date and the cost of extending it.",
+          "b": "Caldria · Confirm the requested term and the water deductible."
         },
         {
           "pair": 2,
@@ -5195,7 +5195,7 @@
           "pair": 3,
           "tema": 0,
           "dist": false,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Talvén · 2028-05-31",
           "b": "Brisenda · 2028-05-31"
         },
@@ -5371,7 +5371,7 @@
           "pair": 4,
           "tema": 0,
           "dist": true,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Talvén · 2028-05-31",
           "b": "Caldria · 2028-04-30"
         },
@@ -5413,7 +5413,7 @@
           "dist": true,
           "concept": "Follow-up",
           "a": "Talvén · Clarify the exclusion for correcting design errors.",
-          "b": "Caldria · Confirm one extra month and the water deductible."
+          "b": "Caldria · Confirm the requested term and the water deductible."
         },
         {
           "pair": 4,
@@ -5547,7 +5547,7 @@
           "pair": 5,
           "tema": 0,
           "dist": true,
-          "concept": "End date",
+          "concept": "Cover ends",
           "a": "Brisenda · 2028-05-31",
           "b": "Caldria · 2028-04-30"
         },
@@ -5589,7 +5589,7 @@
           "dist": true,
           "concept": "Follow-up",
           "a": "Brisenda · Request separate cover for site equipment.",
-          "b": "Caldria · Confirm one extra month and the water deductible."
+          "b": "Caldria · Confirm the requested term and the water deductible."
         },
         {
           "pair": 5,
@@ -5725,7 +5725,7 @@
         },
         {
           "id": "fin",
-          "label": "End date",
+          "label": "Cover ends",
           "type": "text"
         },
         {
@@ -5795,7 +5795,7 @@
           "propio": "€480,000",
           "equipos": "€120,000",
           "meses": "12 months",
-          "alerta": "Ask for a two-month extension and its cost.",
+          "alerta": "Confirm cover through the requested date and the cost of extending it.",
           "prop": true,
           "eq": true,
           "full": false,
@@ -5846,7 +5846,7 @@
           "propio": "Not covered",
           "equipos": "€90,000",
           "meses": "12 months",
-          "alerta": "Confirm one extra month and the water deductible.",
+          "alerta": "Confirm the requested term and the water deductible.",
           "prop": false,
           "eq": true,
           "full": false,
@@ -5915,6 +5915,12 @@
           "id": "modo",
           "label": "Type",
           "type": "text"
+        },
+        {
+          "id": "limit",
+          "type": "number",
+          "unit": "€",
+          "label": "Scenario cap"
         }
       ],
       "rows": [
@@ -5922,232 +5928,253 @@
           "cia": "Zenvora",
           "riesgo": "Water damage",
           "regla": "€1,800",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Water damage",
           "id": "0-0",
           "base": 1800,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Water damage",
           "regla": "10% · min. €500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Water damage",
           "id": "0-1",
           "base": 500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Water damage",
           "regla": "€400",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Water damage",
           "id": "0-2",
           "base": 400,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Water damage",
           "regla": "15% · min. €1,500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Water damage",
           "id": "0-3",
           "base": 1500,
           "tasa": 15,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "General damage",
           "regla": "€650",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · General damage",
           "id": "1-0",
           "base": 650,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "General damage",
           "regla": "€500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · General damage",
           "id": "1-1",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "General damage",
           "regla": "€250",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · General damage",
           "id": "1-2",
           "base": 250,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "General damage",
           "regla": "€750",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · General damage",
           "id": "1-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Wind",
           "regla": "5% · min. €1,200",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Wind",
           "id": "2-0",
           "base": 1200,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Wind",
           "regla": "10% · min. €1,000",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Wind",
           "id": "2-1",
           "base": 1000,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Wind",
           "regla": "€400",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Wind",
           "id": "2-2",
           "base": 400,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Wind",
           "regla": "10% · min. €800",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Wind",
           "id": "2-3",
           "base": 800,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Theft",
           "regla": "€800",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Theft",
           "id": "3-0",
           "base": 800,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Theft",
           "regla": "10% · min. €600",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Theft",
           "id": "3-1",
           "base": 600,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Theft",
           "regla": "€600",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Theft",
           "id": "3-2",
           "base": 600,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Theft",
           "regla": "€1,200",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Theft",
           "id": "3-3",
           "base": 1200,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Maintenance",
           "regla": "€650",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Maintenance",
           "id": "4-0",
           "base": 650,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Maintenance",
           "regla": "€500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Maintenance",
           "id": "4-1",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Maintenance",
           "regla": "€250",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Maintenance",
           "id": "4-2",
           "base": 250,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Maintenance",
           "regla": "€750",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Maintenance",
           "id": "4-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Design error",
           "regla": "10% · min. €2,500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "Coverage limit · 480000 €",
           "fuente": "Zenvora · Design error",
           "id": "5-0",
           "base": 2500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 480000
         },
         {
           "cia": "Talvén",
@@ -6158,18 +6185,20 @@
           "id": "5-1",
           "base": 0,
           "tasa": 0,
-          "modo": "Not covered"
+          "modo": "Not covered",
+          "limit": 0
         },
         {
           "cia": "Brisenda",
           "riesgo": "Design error",
           "regla": "5% · min. €1,800",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "Coverage limit · 320000 €",
           "fuente": "Brisenda · Design error",
           "id": "5-2",
           "base": 1800,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 320000
         },
         {
           "cia": "Caldria",
@@ -6180,29 +6209,32 @@
           "id": "5-3",
           "base": 0,
           "tasa": 0,
-          "modo": "Not covered"
+          "modo": "Not covered",
+          "limit": 0
         },
         {
           "cia": "Zenvora",
           "riesgo": "Equipment",
           "regla": "€500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "Coverage limit · 120000 €",
           "fuente": "Zenvora · Equipment",
           "id": "6-0",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 120000
         },
         {
           "cia": "Talvén",
           "riesgo": "Equipment",
           "regla": "10% · min. €500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "Coverage limit · 60000 €",
           "fuente": "Talvén · Equipment",
           "id": "6-1",
           "base": 500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 60000
         },
         {
           "cia": "Brisenda",
@@ -6213,106 +6245,116 @@
           "id": "6-2",
           "base": 0,
           "tasa": 0,
-          "modo": "Not covered"
+          "modo": "Not covered",
+          "limit": 0
         },
         {
           "cia": "Caldria",
           "riesgo": "Equipment",
           "regla": "€900",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "Coverage limit · 90000 €",
           "fuente": "Caldria · Equipment",
           "id": "6-3",
           "base": 900,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 90000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Flood",
           "regla": "5% · min. €2,500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Flood",
           "id": "7-0",
           "base": 2500,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Flood",
           "regla": "15% · min. €1,000",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Flood",
           "id": "7-1",
           "base": 1000,
           "tasa": 15,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Flood",
           "regla": "5% · min. €500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Flood",
           "id": "7-2",
           "base": 500,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Flood",
           "regla": "10% · min. €2,500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Flood",
           "id": "7-3",
           "base": 2500,
           "tasa": 10,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Zenvora",
           "riesgo": "Vandalism",
           "regla": "€750",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Zenvora · Vandalism",
           "id": "8-0",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Talvén",
           "riesgo": "Vandalism",
           "regla": "5% · min. €700",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Talvén · Vandalism",
           "id": "8-1",
           "base": 700,
           "tasa": 5,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Brisenda",
           "riesgo": "Vandalism",
           "regla": "€500",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Brisenda · Vandalism",
           "id": "8-2",
           "base": 500,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         },
         {
           "cia": "Caldria",
           "riesgo": "Vandalism",
           "regla": "€750",
-          "alcance": "Accepted loss within the limit.",
+          "alcance": "See limits in quote details.",
           "fuente": "Caldria · Vandalism",
           "id": "8-3",
           "base": 750,
           "tasa": 0,
-          "modo": "calculable"
+          "modo": "calculable",
+          "limit": 500000
         }
       ]
     },
@@ -6325,7 +6367,7 @@
         },
         {
           "id": "fin",
-          "label": "End date",
+          "label": "Cover ends",
           "type": "text"
         },
         {
@@ -6538,7 +6580,7 @@
               "input",
               "q1"
             ],
-            "\n• Zenvora · Ask for a two-month extension and its cost.",
+            "\n• Zenvora · Confirm cover through the requested date and the cost of extending it.",
             ""
           ],
           [
@@ -6565,7 +6607,7 @@
               "input",
               "q4"
             ],
-            "\n• Caldria · Confirm one extra month and the water deductible.",
+            "\n• Caldria · Confirm the requested term and the water deductible.",
             ""
           ]
         ],
@@ -6627,58 +6669,24 @@
                 "calculable"
               ],
               [
-                "min",
-                [
-                  "input",
-                  "cantidad"
-                ],
-                [
-                  "max",
-                  [
-                    "row",
-                    "base"
-                  ],
-                  [
-                    "round",
-                    [
-                      "mul",
-                      [
-                        "input",
-                        "cantidad"
-                      ],
-                      [
-                        "percent",
-                        [
-                          "row",
-                          "tasa"
-                        ]
-                      ]
-                    ],
-                    2
-                  ]
-                ]
-              ],
-              [
-                "missing",
-                "na"
-              ]
-            ]
-          },
-          "nota": {
-            "expr": [
-              "if",
-              [
-                "eq",
-                [
-                  "row",
-                  "modo"
-                ],
-                "calculable"
-              ],
-              [
                 "if",
                 [
-                  "le",
+                  "gt",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "row",
+                    "limit"
+                  ]
+                ],
+                [
+                  "missing",
+                  "na"
+                ],
+                [
+                  "min",
                   [
                     "input",
                     "cantidad"
@@ -6708,23 +6716,53 @@
                       2
                     ]
                   ]
+                ]
+              ],
+              [
+                "missing",
+                "na"
+              ]
+            ]
+          },
+          "nota": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
                 ],
-                "Full loss",
+                "calculable"
+              ],
+              [
+                "if",
+                [
+                  "gt",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "row",
+                    "limit"
+                  ]
+                ],
+                "Over limit",
                 [
                   "if",
                   [
-                    "eq",
+                    "le",
                     [
-                      "row",
-                      "tasa"
+                      "input",
+                      "cantidad"
                     ],
-                    0
-                  ],
-                  "Fixed",
-                  [
-                    "if",
                     [
-                      "gt",
+                      "max",
+                      [
+                        "row",
+                        "base"
+                      ],
                       [
                         "round",
                         [
@@ -6742,14 +6780,51 @@
                           ]
                         ],
                         2
-                      ],
+                      ]
+                    ]
+                  ],
+                  "Full loss",
+                  [
+                    "if",
+                    [
+                      "eq",
                       [
                         "row",
-                        "base"
-                      ]
+                        "tasa"
+                      ],
+                      0
                     ],
-                    "Percentage",
-                    "Minimum"
+                    "Fixed",
+                    [
+                      "if",
+                      [
+                        "gt",
+                        [
+                          "round",
+                          [
+                            "mul",
+                            [
+                              "input",
+                              "cantidad"
+                            ],
+                            [
+                              "percent",
+                              [
+                                "row",
+                                "tasa"
+                              ]
+                            ]
+                          ],
+                          2
+                        ],
+                        [
+                          "row",
+                          "base"
+                        ]
+                      ],
+                      "Percentage",
+                      "Minimum"
+                    ]
                   ]
                 ]
               ],

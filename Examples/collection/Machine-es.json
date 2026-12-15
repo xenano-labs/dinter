@@ -1,0 +1,854 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Dentro de la máquina",
+  "theme": {
+    "page": {
+      "maxWidth": 1100,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "cover",
+      "title": "00  /  Vista general",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "TALLER 07     /     MECÁNICA MUSICAL",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#FFD497",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Dentro de la máquina",
+              "style": {
+                "fontSize": 33,
+                "fontWeight": 650,
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#122839",
+            "padding": [
+              21,
+              21,
+              21,
+              21
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/music.png",
+              "text": "Esquema de la caja de música M7. La tira avanza de izquierda a derecha.",
+              "style": {
+                "background": "#DDEDF1",
+                "foreground": "#122839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "La caja de música M7",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Sigue el recorrido del papel. Descubre qué hace sonar cada nota o averigua por qué la tira se atasca.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#122839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "parts",
+                  "title": "A   /   B   /   C     Explorar el plano",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#124B64",
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "start",
+                  "title": "Tocar mi primera melodía",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "help",
+                  "title": "Resolver un problema",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 300,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Modelo mecánico ficticio para una actividad de aula. Esquema simplificado.",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "01  /  Plano",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Del papel al sonido",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/music.png",
+              "text": "A · Entrada     B · Láminas     C · Giro",
+              "style": {
+                "background": "#DDEDF1",
+                "foreground": "#122839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "selector",
+                  "title": "Elige una letra del esquema",
+                  "id": "part",
+                  "default": 0,
+                  "options": [
+                    {
+                      "label": "A   /   Guía",
+                      "value": 0
+                    },
+                    {
+                      "label": "B   /   Peine",
+                      "value": 1
+                    },
+                    {
+                      "label": "C   /   Manivela",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "{{explain}}",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 550,
+                    "foreground": "#122839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  },
+                  "id": "piece"
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#DDEDF1",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 300,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "link",
+          "page": "start",
+          "title": "Probar el mecanismo",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#124B64",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "02  /  Primer uso",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "La primera vuelta",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "progress",
+          "title": "Comprobaciones",
+          "id": "meter",
+          "minimum": 0,
+          "maximum": 4,
+          "value": 0,
+          "style": {
+            "foreground": "#124B64"
+          }
+        },
+        {
+          "type": "input",
+          "id": "step0",
+          "title": "1    Coloca la caja sobre una mesa lisa.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step1",
+          "title": "2    Introduce la tira por A con la flecha hacia el interior.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step2",
+          "title": "3    Gira C despacio en el sentido de avance, sin forzar.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step3",
+          "title": "4    Comprueba que se oyen notas claras y regulares.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "text",
+          "text": "¡Listo! Prueba ahora a cambiar la velocidad.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "ready"
+        },
+        {
+          "type": "audio",
+          "title": "Melodía de referencia   /   9 s",
+          "text": "Dieciséis notas de campanilla en dos frases, con un pulso regular y una última nota sostenida.",
+          "resource": "recursos/melody.wav"
+        },
+        {
+          "type": "link",
+          "page": "help",
+          "title": "Algo no funciona",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#124B64",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "03  /  Diagnóstico",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "¿Qué observas?",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "selector",
+          "title": "Síntoma",
+          "id": "fault",
+          "default": 0,
+          "options": [
+            {
+              "label": "El papel no avanza",
+              "value": 0
+            },
+            {
+              "label": "Avanza en silencio",
+              "value": 1
+            },
+            {
+              "label": "El ritmo es irregular",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "{{first}}",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#122839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "action"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#DDEDF1",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "selector",
+          "title": "Resultado de esta prueba",
+          "id": "response",
+          "default": 0,
+          "options": [
+            {
+              "label": "Aún no he probado",
+              "value": 0
+            },
+            {
+              "label": "Sigue igual",
+              "value": 1
+            },
+            {
+              "label": "Ya funciona",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "{{next}}",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "again"
+        },
+        {
+          "type": "text",
+          "text": "Haz pasar una tira completa para verificar el ritmo.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "good"
+        },
+        {
+          "type": "text",
+          "text": "Para investigar otro síntoma, vuelve a elegir «Aún no he probado».",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "parts",
+              "title": "Ver el plano",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#124B64",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "start",
+              "title": "Escuchar la melodía",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#124B64",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "piece": {},
+      "meter": {
+        "progress": "count"
+      },
+      "ready": {
+        "when": "done"
+      },
+      "action": {},
+      "again": {
+        "when": "tested"
+      },
+      "good": {
+        "when": "fixed"
+      }
+    },
+    "rules": {
+      "explain": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "part"
+            ],
+            0
+          ],
+          "Alinea la tira con la flecha. Los agujeros forman una partitura que se puede tocar con los dedos.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "part"
+              ],
+              1
+            ],
+            "Al pasar por un agujero, un diente de la rueda pulsa una lámina. Las láminas más cortas suenan más agudas.",
+            "Mueve los rodillos. Al girar más despacio se alarga el intervalo entre notas sin cambiar su altura."
+          ]
+        ],
+        "source": "Esquema didáctico M7"
+      },
+      "count": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              [
+                "add",
+                0,
+                [
+                  "if",
+                  [
+                    "input",
+                    "step0"
+                  ],
+                  1,
+                  0
+                ]
+              ],
+              [
+                "if",
+                [
+                  "input",
+                  "step1"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "step2"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "step3"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Selección del lector"
+      },
+      "done": {
+        "expr": [
+          "eq",
+          [
+            "rule",
+            "count"
+          ],
+          4
+        ],
+        "source": "Selección del lector"
+      },
+      "first": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fault"
+            ],
+            0
+          ],
+          "Detén el giro. Comprueba en A si el borde está doblado.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "fault"
+              ],
+              1
+            ],
+            "Comprueba que la tira esté perforada y orientada según la flecha.",
+            "Comprueba que nada frene la salida del papel."
+          ]
+        ],
+        "source": "Selección del lector"
+      },
+      "next": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fault"
+            ],
+            0
+          ],
+          "Prueba una tira plana y centrada. Si sigue bloqueada, pide ayuda al responsable del taller.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "fault"
+              ],
+              1
+            ],
+            "Prueba la tira de muestra. Si sigue sin sonar, pide una revisión del mecanismo B.",
+            "Gira C a ritmo constante. Si el papel patina, deja la caja para revisión."
+          ]
+        ],
+        "source": "Selección del lector"
+      },
+      "tested": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "response"
+          ],
+          1
+        ],
+        "source": "Selección del lector"
+      },
+      "fixed": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "response"
+          ],
+          2
+        ],
+        "source": "Selección del lector"
+      }
+    }
+  }
+}

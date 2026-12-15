@@ -1,0 +1,1055 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "El último pasajero de las 23:17",
+  "theme": {
+    "page": {
+      "maxWidth": 1020,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "platform",
+      "title": "I   ·   El andén",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/night.jpg",
+              "text": "Valdehumo  /  Noviembre de 1968",
+              "style": {
+                "background": "#F1EADB",
+                "foreground": "#142839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UN RELATO EN TRES DESENLACES",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#8A3427",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "El último pasajero de las 23:17",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "La mujer de la maleta roja se quitó un guante para saludarme. Hacía diecisiete años que yo había asistido a su entierro.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "A mi espalda sonó la campana de la estación. El último tren había pasado en abril.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 315,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "audio",
+          "title": "Escuchar el andén  ·  10 s",
+          "text": "Lluvia. Tres golpes rápidos de campana. Dos silbidos espaciados.",
+          "resource": "recursos/platform.wav"
+        },
+        {
+          "type": "text",
+          "text": "¿POR DÓNDE EMPIEZAS?",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#8A3427",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "Seguir a la mujer",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "office",
+              "title": "Entrar en la taquilla",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Puedes recorrer las dos escenas en cualquier orden. En el cuaderno decides qué pruebas conservar.",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "woman",
+      "title": "II   ·   La maleta",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "El cuero olía a mandarinas",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi madre pelaba las mandarinas de una sola pieza. Aquel invierno guardé la última espiral en una caja de cerillas. Cuando se hizo polvo, decidí que ya era mayor.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "La mujer dejó la maleta en el banco. Al acercarme vi que tenía mis ojos. También mi edad.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "—No te acerques —dijo—. Si nos tocamos, uno de los dos tendrá que quedarse.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1EADB",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "Abrir la maleta",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Dentro había un abrigo de niño con un billete cosido al forro. En el dorso, mi letra de entonces. «Mamá, si te pierdes, espera tres campanadas».",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "input",
+              "id": "coat",
+              "title": "Copiar la frase del abrigo",
+              "inputKind": "checkbox",
+              "initial": "false"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "office",
+              "title": "Ir a la taquilla",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "book",
+              "title": "Abrir el cuaderno",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "III   ·   La taquilla",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "El libro de salidas",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "El jefe de estación se había llevado hasta los clavos de las paredes. Quedaba un libro abierto bajo la ventanilla. Pasé el dedo por una columna que parecía vacía. La tinta fresca me manchó el puño.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "17 NOV 1951    /    23:17",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Sale un niño. Queda una mujer a la espera.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "text",
+              "text": "17 NOV 1968    /    23:17",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Sale una mujer. Queda __________ a la espera.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1EADB",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "Mirar al trasluz",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Un papel cebolla ocultaba el reglamento. «Tres campanadas permiten salir al viajero. Dos silbidos devuelven al acompañante. Si coinciden, ambos viajan sin equipaje».",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "input",
+              "id": "ledger",
+              "title": "Calcar el reglamento",
+              "inputKind": "checkbox",
+              "initial": "false"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "Volver a la mujer",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "book",
+              "title": "Abrir el cuaderno",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "title": "IV   ·   El cuaderno",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Lo que llevas contigo",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "progress",
+          "title": "Pruebas guardadas",
+          "id": "record",
+          "minimum": 0,
+          "maximum": 2,
+          "value": 0,
+          "style": {
+            "foreground": "#8A3427"
+          }
+        },
+        {
+          "type": "text",
+          "text": "La maleta y el libro guardan sendas pistas. Aún puedes volver o decidir con lo que sabes.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "incomplete"
+        },
+        {
+          "type": "text",
+          "text": "Recuerdas los dos sonidos. ¿Y si lo único que debes dejar en la estación es la maleta?",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "deduction"
+        },
+        {
+          "type": "input",
+          "id": "theory",
+          "title": "¿Quién espera a quién?",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "La maleta",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "office",
+              "title": "La taquilla",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "selector",
+          "title": "Cuando regresa la luz del tren…",
+          "id": "choice",
+          "default": 0,
+          "options": [
+            {
+              "label": "Firmo en el hueco",
+              "value": 0
+            },
+            {
+              "label": "Dejo la maleta y corro",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "page": "end",
+          "title": "Cruzar la vía  →",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#8A3427",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "V   ·   El último tren",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "23:18",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "Firmé. Ella subió. Hoy hace diecisiete años que barro este andén. Esta mañana ha venido un niño a preguntarme si he visto a su madre. He cogido la campana.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "a"
+        },
+        {
+          "type": "text",
+          "text": "Esperé a que se apagara el segundo silbido. Cruzamos juntos, sin tocar la maleta. Al otro lado ella había envejecido por fin. En el tren me peló una mandarina de una sola pieza. Esta vez me comí hasta la última hebra blanca.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "b"
+        },
+        {
+          "type": "text",
+          "text": "Corrí al primer silbido. Mi reflejo cruzó conmigo. Ella quedó del otro lado, con una mano desnuda contra el cristal. En mi bolsillo encontré un guante que todavía estaba caliente.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "c"
+        },
+        {
+          "type": "text",
+          "text": "FIN   /   VALDEHUMO",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#8A3427",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "page": "book",
+          "title": "Tomar otra decisión",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#8A3427",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "record": {
+        "progress": "clues"
+      },
+      "incomplete": {
+        "when": "lost"
+      },
+      "deduction": {
+        "when": "both"
+      },
+      "a": {
+        "when": "signed",
+        "export": "text"
+      },
+      "b": {
+        "when": "together",
+        "export": "text"
+      },
+      "c": {
+        "when": "alone",
+        "export": "text"
+      }
+    },
+    "rules": {
+      "clues": {
+        "expr": [
+          "add",
+          [
+            "add",
+            0,
+            [
+              "if",
+              [
+                "input",
+                "coat"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "ledger"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Selección del lector"
+      },
+      "both": {
+        "expr": [
+          "eq",
+          [
+            "rule",
+            "clues"
+          ],
+          2
+        ],
+        "source": "Selección del lector"
+      },
+      "lost": {
+        "expr": [
+          "lt",
+          [
+            "rule",
+            "clues"
+          ],
+          2
+        ],
+        "source": "Selección del lector"
+      },
+      "signed": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "choice"
+          ],
+          0
+        ],
+        "source": "Selección del lector"
+      },
+      "together": {
+        "expr": [
+          "and",
+          [
+            "eq",
+            [
+              "input",
+              "choice"
+            ],
+            1
+          ],
+          [
+            "rule",
+            "both"
+          ]
+        ],
+        "source": "Selección del lector"
+      },
+      "alone": {
+        "expr": [
+          "and",
+          [
+            "eq",
+            [
+              "input",
+              "choice"
+            ],
+            1
+          ],
+          [
+            "rule",
+            "lost"
+          ]
+        ],
+        "source": "Selección del lector"
+      }
+    }
+  }
+}

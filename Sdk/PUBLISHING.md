@@ -47,4 +47,4 @@ Record the successful uploads separately. If one fails, verify what is already p
 
 ## Next app release
 
-Run `python scripts/release-assets.py --sync-links` at the repository root. Review the English and Spanish guides and run `python scripts/release-assets.py --check-links`. The app release includes the SDK ZIP and the individual NuGet, npm and Python files. Publication to external registries is a separate operation.
+Keep the public download links unchanged. Run `python scripts/release-assets.py --check-links` to validate the next inventory. The build prepares updated guides inside the SDK packages. The [release workflow](../docs/release.md#publish-a-preview--publicar-una-preview) proposes the public guide changes after anonymous download verification. The app release includes the SDK ZIP and the individual NuGet, npm and Python files. Publication to external registries is a separate operation.

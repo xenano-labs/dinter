@@ -220,5 +220,26 @@
     "tracked": "collection/Solar-es.dint",
     "format": 3,
     "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "reading/Encendidas-es.json",
+    "asset": "Encendidas-es.dint",
+    "tracked": "reading/Encendidas-es.dint",
+    "format": 3,
+    "minimumReader": "development"
+  },
+  {
+    "manifest": "reading/Plaza-es.json",
+    "asset": "Plaza-es.dint",
+    "tracked": "reading/Plaza-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "reading/Plaza-en.json",
+    "asset": "Plaza-en.dint",
+    "tracked": "reading/Plaza-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
   }
 ]

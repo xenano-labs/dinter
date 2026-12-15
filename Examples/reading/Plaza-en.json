@@ -1,0 +1,378 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "A library in the square",
+  "pages": [
+    {
+      "id": "start",
+      "title": "01   A library in the square",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "01 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A library in the square",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "The library is two buses away after school. The square is a minute away.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 195,
+              "gap": 16
+            }
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "8 Fridays",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            },
+            {
+              "type": "text",
+              "text": "2 hours each day",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            },
+            {
+              "type": "text",
+              "text": "48 books",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "A fictional project for Hazel Lane Library. We propose taking a small collection to the market for eight weeks.",
+          "style": {
+            "fontSize": 16,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826"
+          }
+        },
+        {
+          "type": "link",
+          "page": "trial",
+          "title": "Try the budget   →"
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "title": "02   What does each visit cost?",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "02 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "What does each visit cost?",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Eight shifts at €60 and a €96 cart. The town provides the space. Change the expected attendance.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "n",
+          "title": "Visits each Friday",
+          "inputKind": "range",
+          "minimum": 4,
+          "maximum": 40,
+          "initial": "18"
+        },
+        {
+          "type": "text",
+          "text": "{{total}} visits   ·   {{per}} per visit",
+          "style": {
+            "fontSize": 26,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "background": "#FFE5AE",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "id": "result"
+        },
+        {
+          "type": "link",
+          "page": "finish",
+          "title": "See the proposal   →"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "03   Start with eight afternoons",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "03 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Start with eight afternoons",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Set aside €576. Count visits and loans without collecting names. After the eighth Friday, decide whether to repeat the programme.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "At your attendance estimate, we expect {{total}} visits.",
+          "style": {
+            "fontSize": 23,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826"
+          },
+          "id": "end"
+        },
+        {
+          "type": "text",
+          "text": "Pilot goal    /    120 visits and 60 loans.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Segoe UI",
+            "foreground": "#142F3B",
+            "fontWeight": 600
+          }
+        },
+        {
+          "type": "link",
+          "page": "trial",
+          "title": "Change attendance   →"
+        }
+      ]
+    }
+  ],
+  "live": {
+    "rules": {
+      "total": {
+        "source": "8 Fridays × estimated weekly visits",
+        "expr": [
+          "mul",
+          [
+            "input",
+            "n"
+          ],
+          8
+        ]
+      },
+      "per": {
+        "source": "€576 divided by total expected visits",
+        "expr": [
+          "div",
+          576,
+          [
+            "rule",
+            "total"
+          ]
+        ],
+        "unit": "€"
+      }
+    },
+    "bindings": {
+      "result": {},
+      "end": {}
+    }
+  }
+}

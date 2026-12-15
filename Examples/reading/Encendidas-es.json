@@ -1,0 +1,5167 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Las cosas que dejamos encendidas",
+  "pages": [
+    {
+      "id": "ch1",
+      "title": "I   ·   El domingo",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "N O V E L A    B R E V E",
+          "style": {
+            "fontSize": 12,
+            "fontFamily": "Segoe UI",
+            "foreground": "#8E4929",
+            "fontWeight": 600,
+            "margin": [
+              4,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Las cosas que dejamos encendidas",
+          "style": {
+            "fontSize": 36,
+            "fontFamily": "Georgia",
+            "foreground": "#332922",
+            "margin": [
+              0,
+              0,
+              18,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "I     /     EL DOMINGO",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi padre murió un jueves de noviembre, a las seis y veinte de la tarde. Durante los tres días siguientes, nadie se acordó de apagar la radio de la cocina.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cuando regresé a la casa, el domingo, seguía sonando.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p1part2"
+        },
+        {
+          "type": "text",
+          "text": "Dejé las llaves sobre el mármol y permanecí un rato en el recibidor, con el abrigo puesto, escuchando aquella voz de mujer que hablaba de las temperaturas del próximo lunes y del estado de las carreteras.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me pareció una falta de consideración que el mundo hubiese seguido haciendo planes.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la mesa había una taza de café, un periódico doblado por la página de los deportes y una de aquellas listas que escribía en el reverso de los sobres del banco.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Reconocí su letra antes de acercarme.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pan. Pilas. Llamar a Elena.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#38566C",
+            "italic": true,
+            "margin": [
+              8,
+              0,
+              12,
+              16
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Elena era yo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Puse agua a calentar para fregar la taza. La caldera dio sus dos golpes de siempre y del patio subió una protesta. Alguien sacudía un trapo contra la pared. En el funeral había echado de menos el llanto y ahora, por culpa de aquel trapo, tuve que sentarme en el suelo, apoyada en la puerta del lavavajillas, hasta que el agua salió fría otra vez.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Había venido por unos zapatos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi hermano Pablo había prestado los suyos a la funeraria. Según él, en el momento de vestir a papá el empleado se había encontrado con que todos los zapatos del muerto eran del pie izquierdo. Pablo llevaba unos negros, de cordones, que le habían parecido oportunos. Se había vuelto a casa en las zapatillas de cuadros de mi padre, conduciendo con los talones al aire.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Mira bien debajo de la cama —me había pedido aquella mañana—. Si encuentras el par marrón de los domingos, igual me vale para el lunes.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y para qué necesitas tú zapatos de vestir un lunes?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Empiezo en el hotel.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Hacía nueve meses que no le preguntaba por el trabajo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Busqué debajo de la cama, en el altillo del armario, en el cajón de las bolsas de plástico donde una vez apareció la dentadura de mi abuela. Encontré cinco zapatos izquierdos. Los puse en fila sobre la colcha, de menor a mayor desgaste. Parecían los cinco pasos de un hombre que iba perdiendo la costumbre de salir.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Busqué debajo de la cama, en el altillo del armario, en el cajón de las bolsas de plástico donde una vez apareció la dentadura de mi abuela. Encontré cinco zapatos izquierdos. Los puse en fila sobre la colcha, de menor a mayor desgaste. Parecían "
+            },
+            {
+              "text": "los cinco pasos",
+              "note": "Del inventario de Pablo, escrito a lápiz en el cartón de una caja de botas. «Marrón, 42. Dos negros, 41 y medio. Uno de verano. El otro no me lo he probado»."
+            },
+            {
+              "text": " de un hombre que iba perdiendo la costumbre de salir."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Al final abrí la puerta del cuarto de mi madre.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Allí estaba el derecho del par marrón, sosteniendo una ventana que se empeñaba en cerrarse. Dentro del zapato había una piedra envuelta en un calcetín y, debajo del calcetín, doscientas pesetas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me las guardé. A veces hago cosas así y luego, muchos años más tarde, tengo que inventarles un motivo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Del otro lado del patio una mujer me dijo que tuviera cuidado con la persiana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Si la subes del todo, te quedas con la cinta en la mano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Era una mujer de mi edad, quizá algo más joven, con una toalla alrededor de la cabeza. Estaba regando unas macetas de tierra sin plantas. Me hizo un gesto con la barbilla hacia la cocina.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Vas a dejarla puesta esta noche?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Tardé en comprender que se refería a la radio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pensaba llevármela.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ah, bueno.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Inclinó la regadera sobre la última maceta. El agua salió por el agujero de abajo y fue a dar a una palangana que ya estaba llena.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Entonces espérate a las diez y cuarto, por favor.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la cocina habían empezado a retransmitir un partido. Miré el reloj. Eran las cinco menos veinte.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "radio",
+          "resource": "recursos/radio.wav",
+          "title": "Una radio al fondo del pasillo.",
+          "text": "Una radio al fondo del pasillo.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "II   ·   Los oficios",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "II     /     LOS OFICIOS",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi hermano llegó a las seis y media con un pollo asado. A la muchacha del asador le había dicho que éramos dos y la muchacha le había dado tres juegos de cubiertos de plástico. Pablo los puso sobre la mesa y volvió a guardar uno en la bolsa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—El hotel bien, supongo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Abre mañana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y tú qué haces?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Que abra.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se probó los zapatos. El izquierdo le entró estupendamente. El derecho, quizá por haber pasado un verano en el alféizar, se había encogido.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Tengo el dedo gordo así.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Dobló la primera falange del índice. Comimos con las manos, de pie junto a la encimera. Le conté lo de la vecina del patio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Es Vera —dijo—. Le tenemos que devolver el micrófono.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Qué micrófono?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me llevó hasta el aparador. Apartó una sopera de loza y allí, sobre un nido de bayetas amarillas, había una grabadora del tamaño de una cajetilla de tabaco, con dos pequeños cilindros cruzados en la punta. La encendió. En el visor aparecieron unos números y, al golpearse Pablo en el pecho para quitarse una miga, dos barritas verdes dieron un respingo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Cógela por abajo. Es de la emisora y cuesta una pasta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Papá grababa cosas?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Por horas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo me enseñó cómo se pasaba de un archivo al siguiente. Había ciento cuarenta y seis. Probamos tres. Una cucharilla removiendo algo dentro de un vaso. El agua de una bañera al vaciarse. Un ruido muy parecido al que hace un caballo al masticar una manzana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Pablo me enseñó cómo se pasaba de un archivo al siguiente. Había "
+            },
+            {
+              "text": "ciento cuarenta y seis",
+              "note": "Grabación 087  ·  00:43\nSe oye girar una llave. Un hombre prueba el picaporte tres veces. Al fondo, otra voz le dice que la puerta abre hacia fuera."
+            },
+            {
+              "text": ". Probamos tres. Una cucharilla removiendo algo dentro de un vaso. El agua de una bañera al vaciarse. Un ruido muy parecido al que hace un caballo al masticar una manzana."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "—Eso es el cajón de las verduras —dijo Pablo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Lo abrió y lo cerró para que lo comprobara.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y lo de los zapatos?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Los tiene ella. El martes hicieron una manifestación.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Volví a mirar hacia la ventana del patio. Vera estaba colocando unas pinzas en el alambre a intervalos regulares. Más allá de su cocina vi un pedazo de pasillo iluminado y una bicicleta suspendida por una rueda.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cuando éramos pequeños, en aquel piso vivía un hombre que afinaba pianos. Le faltaba el pulgar izquierdo. Mi madre aseguraba que se lo había pillado con la tapa de un gran cola en el Principal y durante años nos sentábamos a estudiar con un diccionario encajado en la bisagra.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "El piano lo vendí yo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Lo digo aquí, donde aún podría pasar por una de tantas cosas que una familia vende a lo largo de su vida.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Tú sabes qué ponen a las diez y cuarto?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—La serie de las lavanderas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y eso lo escucha papá?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo se concedió unos segundos para decidir qué tiempo verbal iba a utilizar.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Papá sale.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "III   ·   La tienda de cortinas",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "III     /     LA TIENDA DE CORTINAS",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En el cuarto de baño, la toalla de mi padre conservaba la forma de una cara.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "La eché al cesto. Recogí del borde del lavabo los pelos blancos que quedaban de su último afeitado y los arrastré con la yema del índice hasta el desagüe. La operación me pareció de pronto tan definitiva que abrí el grifo de golpe.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Llevaba dos días administrando los restos de un hombre. Había firmado para que lo quemasen y ahora me costaba tirar sus pelos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las siete Vera llamó a la puerta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Traía una bolsa de supermercado con los cuatro zapatos y una botella de vino. Había cambiado la toalla por un lápiz amarillo que le sujetaba el pelo a la altura de la nuca.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Venía a recoger lo mío, pero si molesto bajo mañana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al decir «lo mío» hizo el gesto de sujetar una cámara de fotos. Pablo la besó en ambas mejillas y se fue al recibidor a hacer una llamada.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Me han dicho que mi padre trabajaba para ti.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ojalá. Me habría ahorrado un dineral en taxis.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Dejó el vino. En cada uno de los zapatos había pegada una etiqueta de papel de carnicero. Leí, por este orden, «juez», «padre», «sereno», «hijo mayor».",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—El juez tenía unos tacones muy buenos. ¿Me lo podría quedar hasta el miércoles?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "—"
+            },
+            {
+              "text": "El juez",
+              "note": "En el reverso de la etiqueta, con la letra de Vera. «En baldosa funciona. Para el juzgado poner una tabla sobre la alfombra»."
+            },
+            {
+              "text": " tenía unos tacones muy buenos. ¿Me lo podría quedar hasta el miércoles?"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Le dije que se los llevara todos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Nos sentamos en el comedor. Vera se dedicaba al sonido de una serie de radio que producía una cooperativa de actores. Trabajaban en una antigua tienda de cortinas en el barrio de la estación. Para los interiores utilizaban pisos prestados. El nuestro tenía la ventaja de conservar las puertas macizas, dos interruptores de porcelana y una tubería que se quejaba al abrir el agua caliente.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Llevábamos un mes buscando una casa de esas dimensiones. Ahora todo el mundo tira el tabique de la cocina.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y cómo disteis con la nuestra?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Tu padre puso un anuncio en la panadería.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se rio al ver mi cara.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ofrecía un piano para lo que hiciera falta. Clases, ensayos, acompañamientos. Subí a verlo y ya lo habíais vendido. Aun así me hizo pasar. Me dijo que a lo mejor me servía otra cosa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En el hueco que dejó el piano mi padre había colocado un acuario de ciento veinte litros. Por falta de peces, lo usaba para guardar facturas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Cuándo fue eso, Vera?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—En mayo. Acababan de poner los toldos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "El piano se lo llevaron en febrero.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi hermano había vuelto a entrar. Se quedó apoyado en el quicio de la puerta, con las zapatillas de cuadros en una mano y el teléfono en la otra.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Cuánto te han dicho? —le pregunté.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Que me pague yo el uniforme y a los tres meses, si sigo, me lo abonan.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Vera miró los zapatos sobre la mesa y le ofreció el juez, con la condición de que se lo devolviese el martes.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "IV   ·   La banqueta",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "IV     /     LA BANQUETA",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "La primera vez que mi madre dejó a mi padre se llevó la banqueta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi madre era profesora de piano. Durante los seis meses que vivió con su hermana Marisa dio las clases en nuestra casa, entre las cuatro y las ocho, sentada en una silla del comedor que completaba con dos tomos de la enciclopedia médica. Había empezado llevándose también las partituras. Al tercer día se cansó de subirlas y bajarlas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Yo tenía dieciséis años y una idea bastante precisa de lo que convenía hacer con un hombre que se acostaba con otra. Se la expuse una tarde, mientras mi madre pelaba una pera a tiras finas para un alumno que venía directamente del colegio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y si a mí me gusta estar aquí? —me preguntó.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le dije que entonces se lo merecía.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Tengo cincuenta y tres años. Después de haberme equivocado con dos hombres y, sobre todo, con una mujer, sigo buscando una ocasión de retirar aquella frase. Las ocasiones se presentaron en abundancia mientras mi madre vivía. En ninguna de ellas me pareció urgente.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al cabo de seis meses volvió la banqueta en un taxi. Mi padre bajó a pagar la carrera. De lo que hablaron entre ellos no sé nada.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "La segunda vez que lo dejó, mi madre tenía setenta y ocho años. Alquiló un bajo en una calle que olía a gofres, se compró un piano eléctrico y aprendió a tocar con auriculares. El vecino de arriba le guardaba el pescado en su congelador. A mí, para la frecuencia con que aquel señor aparecía en su casa, me parecía que mi madre comía demasiado pescado.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Fueron sus dos mejores años. Esto lo digo porque me lo dijo ella. También dijo que si llega a saber que se iba a morir tan pronto, se habría comprado el piano eléctrico bueno.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Fueron sus dos mejores años. Esto lo digo porque me lo dijo ella. También dijo que si llega a saber que se iba a morir tan pronto, se habría comprado "
+            },
+            {
+              "text": "el piano eléctrico bueno",
+              "note": "En el margen del catálogo que guardaba Marisa, mi madre había anotado el precio de los dos y, al lado de la diferencia, «catorce clases y media»."
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Cuando me tocó vaciar el bajo, al señor del piso de arriba le di los auriculares. Los aceptó con una ceremonia que me conmovió mucho más de lo que me había conmovido el entierro.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "El otro piano, el de casa, se quedó donde había estado siempre.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En enero, Pablo me mandó una fotografía de las piernas de mi padre. Tenía las dos rodillas en carne viva. Se había caído en la bañera al anochecer y había pasado la noche intentando salir. A partir de entonces contratamos a una mujer que iba por las mañanas. Se llamaba Gloria y cobraba once euros la hora. Al cabo de tres semanas nos dijo que, si queríamos que fuese también los domingos, tendríamos que pagarle lo que le pagaban por cuidar a una señora en el barrio de la playa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi padre se negó a gastar en eso lo que le quedaba de pensión.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Hay cosas en esta casa que valen dinero —dijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Un hombre de Alzira me ofreció mil ochocientos euros por el piano, portes aparte. En el momento de firmar el recibo me preguntó si quería conservar la banqueta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le dije que para qué.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5",
+      "title": "V   ·   La verbena",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "V     /     LA VERBENA",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las ocho menos diez recibí un mensaje de Gloria. Quería saber si el lunes debía venir.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le enseñé el teléfono a Pablo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Tú no la has avisado?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se lo tomó muy mal. Yo había quedado en hacer tres llamadas el jueves por la noche, y una de ellas era a Gloria. Según él, las tenía anotadas en el reverso de la hoja de admisión de urgencias.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Encontré la hoja en el bolso. Allí estaban los tres nombres, los tres sin tachar.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me encerré en el dormitorio y marqué su número.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Gloria estaba en una verbena. Tuvo que caminar un buen trecho antes de que yo pudiera hacerme oír. Le dije dos veces que había muerto mi padre. La segunda vez se oyó una traca, muy limpia, que acabó en un estampido.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Pero el jueves a qué hora?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se lo dije.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—A esa hora ya estaba yo en el autobús.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Había algo en su voz que me obligó a precisar que el infarto le había dado en la calle, cuando volvía de comprar el pan, que lo había visto desplomarse el chico de la farmacia y que en ningún momento había estado solo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues suele ir al pan por la mañana —dijo Gloria.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Nos quedamos calladas. Pensé que lloraba. Enseguida oí que le estaba dando a alguien instrucciones para aparcar.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y lo mío, Elena? Perdone que se lo pregunte así.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Había setecientos veintiséis euros pendientes. Seis domingos y el resto de octubre. Le dije que me extrañaba mucho. Yo le había dado el dinero a Pablo. Podía enseñarle los justificantes.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Poder, puede usted. Yo se lo cobro a usted y luego ya se arregla con su hermano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me pidió que se lo llevara el lunes a la cafetería de la estación, antes de las nueve. Tenía una entrevista en un pueblo de la línea de cercanías y no quería pagar otro billete para volver a por el sobre.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cuando salí del dormitorio, Pablo se había marchado. Vera fregaba los platos del pollo con el agua fría.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Se te va a quedar toda la grasa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—El calentador se ha apagado.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le enseñé cómo volver a encenderlo y nos quedamos las dos mirando por la ventanilla la lengua azul del gas, como si en cualquier momento fuera a hacer algo extraordinario.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Perdona —le dije—. Todavía no sé por qué tengo que dejar la radio encendida.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Es que hoy se acaba.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Secó un plato con el paño que mi padre tenía reservado para envolver el pan.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—La escuchábamos juntos. Él desde aquí y yo desde mi casa. Siempre me decía en qué momento le había entrado sueño.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y quieres que yo…?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—No. Si te tienes que ir, vete.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Dobló el paño en cuatro.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Lo que pasa es que desde mi cocina me llega un poco después. La mía va por internet. Y me he acostumbrado a oír primero la de aquí.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch6",
+      "title": "VI   ·   Dos monedas portuguesas",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "VI     /     DOS MONEDAS PORTUGUESAS",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi hermano contestó a la quinta llamada.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Si es por lo de Gloria, déjame llegar a casa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se oyó, a través del teléfono y también al otro lado de la puerta, el golpe del ascensor. Pablo traía una bolsa con hielo, una barra de pan y una caja de sobres de colores que había comprado en el chino de la esquina.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p6part3"
+        },
+        {
+          "type": "text",
+          "text": "—Blancos no quedaban.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En el ascensor se le había caído una bolsa de monedas de dos euros. Volvió a salir al rellano a ver si encontraba una que le faltaba.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Vera se despidió. Le di la grabadora y se la volvió a guardar en el bolsillo con mucho cuidado, como una madre que saca del coche a un niño dormido.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo vació las monedas sobre el hule.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ciento ochenta de las propinas, ciento cincuenta que me ha adelantado Arturo y otros doscientos que he sacado de la cuenta. A ver cuánto falta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Qué propinas? ¿No empezabas mañana?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Antes del hotel he hecho otras cosas, Elena.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y mi dinero?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—La luz, dos recibos de autónomos y la boca de la niña.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se me ocurrió que era un orden extraño para darme explicaciones. De haber estado en su lugar habría empezado por la niña.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Se lo pedí a papá. Dijo que sí.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Era para pagar a Gloria.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ya lo sé.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Desde cuándo lo sabía él?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Desde que se lo pedí, supongo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se quitó la chaqueta. Llevaba una camisa blanca demasiado nueva, con los pliegues del embalaje todavía marcados en el pecho. En el cuello asomaba una pequeña tira de plástico. Tiré de ella. Él apartó la cabeza como si fuera a pegarle.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Tú sabes cuánto hace que no duermo una noche entera? —me preguntó.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le dije que iba a ser muy difícil que me emocionase con lo poco que dormía después de haberse gastado el sueldo de otra persona.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo separó dos monedas portuguesas de las demás. Siempre había guardado las de fuera para su hija.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Pablo separó dos monedas portuguesas de las demás. Siempre había guardado "
+            },
+            {
+              "text": "las de fuera",
+              "note": "Mi sobrina las pegaba con cinta adhesiva en un atlas. A los nueve años tenía dos Portugales y ninguna España."
+            },
+            {
+              "text": " para su hija."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "—Cuando se cayó en la bañera tuvo que arrastrarse hasta el teléfono. ¿Te acuerdas?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Sí.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues desde entonces se despertaba a las tres o las cuatro y me llamaba para ir a mear. Le daba miedo el suelo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Eso no me lo habías dicho.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—El suelo está frío, ¿sabes? Hay que ponerse algo en los pies.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Las últimas semanas, papá marcaba el número y dejaba el teléfono en el borde del lavabo. Mi hermano, en su casa, esperaba a oír la cisterna. Después esperaba los pasos de vuelta hasta el dormitorio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Al principio me daba conversación. Luego, como a esa hora no teníamos nada que decirnos, dejábamos los teléfonos ahí.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Apartó la última moneda con la uña.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p6part30"
+        },
+        {
+          "type": "text",
+          "text": "—Una vez me volví a dormir. A las siete seguía oyendo la radio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Yo le había comprado a mi padre un pulsador rojo para que lo llevara al cuello. El servicio me enviaba todos los meses un correo con una columna de ceros bajo el epígrafe «Incidencias».",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Saqué el móvil, transferí a Gloria los ciento noventa y seis euros que faltaban y le escribí que al día siguiente le llevaríamos el resto.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Tú a las ocho y media tienes que estar en el hotel —dije.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—A las seis.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues te llamaré a las cinco.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Sé poner un despertador.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ya me imagino.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "casa",
+          "resource": "recursos/casa.wav",
+          "title": "El temblor de las tuberías.",
+          "text": "El temblor de las tuberías.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "calle",
+          "resource": "recursos/calle.wav",
+          "title": "El tráfico nocturno tras la ventana.",
+          "text": "El tráfico nocturno tras la ventana.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch7",
+      "title": "VII   ·   Clases particulares",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "VII     /     CLASES PARTICULARES",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las diez menos cuarto había en la mesa seis sobres de color rosa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En el primero escribí el nombre de Gloria. En el segundo, a petición de mi hermano, anoté los días que podía pasar a recoger las cosas de papá sin coincidir con la salida del colegio de la niña. Los otros cuatro los usamos para ir metiendo las llaves que encontrábamos por la casa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Estaba a punto de preguntar qué abría una llave diminuta de latón cuando sonó el teléfono fijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ninguno de los dos habíamos pensado en la posibilidad de que siguieran llamándolo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Dígame?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Soy Julián, del bajo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Era el señor de los auriculares. Para nosotros, todo el que tenía algo que ver con la última casa de mi madre era «del bajo». Me sorprendió reconocerla tan deprisa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Julián, qué alegría. ¿Cómo ha conseguido este número?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Me lo dio Vicente.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Vicente era mi padre.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Me dijo que, si no me llamaba antes del domingo, hablase con usted. Soy el que tiene el piano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le pedí que esperara un momento. Tapé el auricular y le dije a Pablo que el de arriba del bajo de mamá era el que tenía el piano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pero si le vendimos el piano a uno de Alzira.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Eso pensaba yo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Julián, que lo había oído todo porque yo había tapado el extremo equivocado, me aclaró que se refería al eléctrico. Cuando vaciamos el bajo se lo había quedado una prima suya para una nieta que iba al conservatorio. Al cabo de dos cursos la niña había preferido el balonmano. Julián llamó a mi padre por si queríamos recuperarlo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Julián, que lo había oído todo porque yo había tapado el extremo equivocado, me aclaró que se refería "
+            },
+            {
+              "text": "al eléctrico",
+              "note": "En el manual de instrucciones, entre las páginas ocho y nueve, una flor prensada. Durante mucho tiempo la conservé sin saber quién la había puesto allí."
+            },
+            {
+              "text": ". Cuando vaciamos el bajo se lo había quedado una prima suya para una nieta que iba al conservatorio. Al cabo de dos cursos la niña había preferido el balonmano. Julián llamó a mi padre por si queríamos recuperarlo."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "—Su padre bajó aquí a probarlo. Menudas manos tenía. No conseguía darle a una tecla sola.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo me quitó el auricular. Después de un rato escuchando le ofreció a Julián la posibilidad de llevarle la mesa camilla a cambio de que él nos acercase el piano. Le di un codazo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—No te preocupes —me dijo, apartando un poco el aparato—. La quiere sin las faldas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Volví a coger el teléfono.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Perdone, Julián. Es que el jueves murió mi padre.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al otro lado se oyó una silla arrastrándose por un suelo de baldosas. Después un tintineo y una respiración muy cerca del micrófono.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues vaya dos —dijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me contó que el sábado anterior habían estado juntos en la tienda de cortinas. Habían llevado el piano en el coche de Julián porque para la última entrega de la serie necesitaban a alguien que tocara mal.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Yo le dije que para eso podía ir mi nieta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se rio un poco. Me pidió que le repitiera el día y la hora del fallecimiento para apuntarlos en un almanaque que tenía en el recibidor.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Le iba a llamar a usted por lo de las clases —dijo al fin.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Qué clases?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ah, hija, pues eso sí que no lo sé.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch8",
+      "title": "VIII   ·   A contraluz",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "VIII     /     A CONTRALUZ",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las diez y cuarto en punto, después de un anuncio de colchones, una mujer dijo que en aquella ciudad se lavaba la ropa de los muertos por separado.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Yo no había oído los capítulos anteriores. Me llevó unos minutos entender que la muchacha del carro y la dueña del lavadero eran la misma persona con treinta años de diferencia. A Pablo le ocurrió algo parecido. Cuando el juez dictó sentencia todavía creía que se estaba celebrando una boda.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A cada rato llegaba desde el patio la última palabra de una frase que acabábamos de oír.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "El pleito, por lo que pudimos deducir, tenía que ver con una sábana. Alguien había bordado un nombre en una esquina y después, con un trabajo ímprobo, lo había descosido. A contraluz podían leerse los agujeros.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "El pleito, por lo que pudimos deducir, tenía que ver con una sábana. Alguien había bordado un nombre en una esquina y después, con un trabajo ímprobo, lo había descosido. "
+            },
+            {
+              "text": "A contraluz",
+              "note": "Cuaderno de Vera  ·  Efectos\n«Para el descosido, tirar despacio del hilván de una manga junto al micro. La sábana de verdad no se oye»."
+            },
+            {
+              "text": " podían leerse los agujeros."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "—Qué buena actriz —dijo Pablo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Cuál?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—La vieja. Se le nota hasta que le faltan muelas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la casa de al lado un niño ensayaba una escala de piano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me acerqué a la pared. Pablo me hizo un gesto para que me sentara. El niño estaba dentro de la radio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ocho notas hacia arriba y siete hacia abajo. En el descenso, siempre en el mismo sitio, dos teclas sonaban juntas. La mujer que hacía de dueña del lavadero abrió una ventana y gritó que por el amor de Dios se llevaran a aquel crío a dar una vuelta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Desde el patio llegó el segundo piano, unos segundos por detrás del primero.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Y entonces, sin venir a cuento, mi padre tocó una pequeña cosa que yo conocía.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi madre la llamaba el ejercicio de las manos frías. Lo había inventado para los alumnos que llegaban en moto desde los pueblos en invierno y no podían doblar bien los dedos. Tres notas con la izquierda. Dos con la derecha. Un silencio bastante largo para meterse las manos debajo de los muslos. Vuelta a empezar.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi padre se equivocó en la segunda nota. En el hueco que dejó al intentarlo de nuevo, el piano de Vera llegó exactamente a tiempo de terminar la frase.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p8part14"
+        },
+        {
+          "type": "text",
+          "text": "Pablo bajó la cabeza.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Joder —dijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A los pocos segundos volvió a decirlo, bastante más alto.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me quedé con la mano en el mando del volumen, sin atreverme a moverlo. En el lavadero habían descubierto quién había quitado el nombre de la sábana. La muchacha del carro salía de la ciudad por el puente de piedra y alguien, probablemente el sereno, la seguía a una distancia prudente.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "No podría decir si la alcanzó.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Por encima de la música de los créditos, Vera nos llamó desde la ventana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿En qué momento?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Cómo?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿En qué momento os ha entrado sueño?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo se acercó al patio. Tenía la cara completamente mojada.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—En el juicio —le dijo—. Ahí te sobran diez minutos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "patio",
+          "resource": "recursos/patio.wav",
+          "title": "Dos pianos separados por el patio.",
+          "text": "Dos pianos separados por el patio.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch9",
+      "title": "IX   ·   El acuario",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "IX     /     EL ACUARIO",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Nos sentamos en el suelo del comedor para vaciar el acuario.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Las facturas de la luz estaban ordenadas por meses, de la más reciente a la más antigua. Debajo había una caja de puros con los dientes de leche de los dos, un folleto de excursiones a Lourdes y un cuaderno escolar de tapas de hule negro.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "Las facturas de la luz estaban ordenadas por meses, de la más reciente a la más antigua. Debajo había una caja de puros con los dientes de leche de los dos, un folleto de excursiones a Lourdes y un cuaderno escolar de "
+            },
+            {
+              "text": "tapas de hule negro",
+              "note": "En la guarda, junto a una mancha de café, la tarifa del curso. «Hermanos, diez por ciento. Para dos medias horas seguidas, cobrar una entera»."
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Lo abrí por el final.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Allí estaba mi nombre otra vez, escrito en la cabecera de una columna de números, junto al de mi hermano y al de una tal Nuria. Cada cifra llevaba al lado un día de la semana.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Nuria era la chica del tercero —dijo Pablo—. La que se fue a vivir a Canadá.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pasamos varias hojas. Había nombres que conocíamos y otros que no. En el margen de la primera página, con la letra inclinada de mi madre, se leía «Clases pendientes de recuperar. Curso 1987-88».",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Yo había olvidado que también fui alumna suya.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Durante aquel invierno me preparó para el examen de ingreso en el conservatorio. De ocho a nueve de la noche, los jueves, después del último alumno de pago. Mi madre se sentaba en la silla del comedor sobre los dos volúmenes de medicina y yo, en una caja de herramientas de mi padre a la que le habíamos puesto encima una manta doblada.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Lo dejamos en marzo. Mi versión, repetida tantas veces que llegué a considerarla una especie de rasgo de carácter, era que me aburría estudiar.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo se tumbó boca arriba.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Es que tú tocabas fatal.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues tú, que no sabías ni leer las notas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Yo lo dejé porque cuando te tocaba a ti mamá se quedaba una hora más.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me lo dijo con los ojos cerrados. En la calle pasó el camión de la basura. El cristal del acuario vibró contra el zócalo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Cómo que una hora más?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Pues que a las ocho se iba a casa de la tía. Y si tú tenías clase, se quedaba hasta las nueve. Si yo tenía clase a las siete, se ahorraba un alumno que le pagaba.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Mi hermano tenía entonces nueve años. Me lo imaginé haciendo cuentas en el pasillo con el pijama ya puesto.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y yo eso lo sabía?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Elena, fuiste tú la que me lo explicó.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pasé una hoja del cuaderno. Después otra. En el borde de una página había dibujado yo misma una hilera de pequeños cuadrados que rodeaban la fecha de mi examen. En cada uno, un ocho tachado y un nueve escrito debajo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Llevaba treinta y siete años acordándome con toda precisión de la crueldad de la chica que le había dicho aquello a su madre mientras la veía pelar una pera. De aquella otra chica, la que practicaba cuatro compases horribles con tal de tenerla un rato más en casa, no me quedaba el menor recuerdo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo se había dormido.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le quité el zapato del juez. Tenía una ampolla en el talón, del tamaño y el color de una uva blanca.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch10",
+      "title": "X   ·   Se ruega avisar",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "X     /     SE RUEGA AVISAR",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las cuatro y cincuenta y nueve marqué su número desde la cocina.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Oí el primer timbrazo en el comedor. Al segundo, mi hermano descolgó.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ya estoy despierto.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Lo sé. Roncas distinto.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le había cosido un trozo de fieltro en el contrafuerte del zapato. Lo probó dando unas vueltas alrededor de la mesa y dijo que le iba bien, aunque para entonces ya sabía yo que a Pablo todo le iba bien hasta que dejaba de irle.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Antes de salir me pidió las monedas portuguesas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A las ocho y media le entregué a Gloria el sobre rosa. Contó el dinero sobre la mesa de la cafetería, fotografió el recibo de la transferencia y me hizo firmar en una libreta. Le pregunté qué tal se le daba el trabajo que iba a hacer.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Voy a ver a una señora que se ha quedado sola —me dijo—. Según el hijo, es muy independiente.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Esperó a que yo entendiera el chiste.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le pedí disculpas. Empecé a contarle lo del hotel y la ortodoncia de mi sobrina, pero Gloria miró la hora y tuve el buen gusto de callarme.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ya en el andén, se dio la vuelta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—El último día le corté las uñas a su padre. Para que lo sepa.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Gracias.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Es que me cobró las tijeras. Las perdí en agosto y el jueves aparecieron detrás del radiador. Si las encuentra usted, son mías.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "A mediodía llegó Julián con el piano. Intentamos meter la mesa camilla en su coche. Como no hubo manera y él vivía a quince minutos a pie, acabamos llevándola entre los dos por la calle, deteniéndonos en los semáforos a descansar los brazos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En uno de ellos un hombre dejó encima el vaso de café para encenderse un cigarrillo. Julián y yo nos reímos tanto que perdimos el verde.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al volver, enchufé el piano eléctrico. No funcionaba. En la parte de atrás tenía un compartimento para seis pilas grandes y, sujeto con una goma, un papel doblado en cuatro.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Era el anuncio de la panadería.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "«Se ofrece piano para ensayar. A cualquier hora. Se ruega avisar para poner la calefacción».",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#38566C",
+            "italic": true,
+            "margin": [
+              8,
+              0,
+              12,
+              16
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la parte de abajo, a tijera, mi padre había recortado unas tiras con su número de teléfono. Faltaba una.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Llamé a Vera.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Conservas por casualidad el papelito que cogiste en la panadería?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Lo tengo en la nevera. ¿Por qué?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Por nada. Creía que lo había tirado.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me preguntó si quería oír la toma buena. En la emisora guardaban todo el material de la serie hasta el viernes siguiente. Después se borraba para hacer sitio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿La buena?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Hay una en la que tu padre consigue tocarlo entero.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Quedamos para el miércoles.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch11",
+      "title": "XI   ·   La toma buena",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 704
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "XI     /     LA TOMA BUENA",
+          "style": {
+            "fontSize": 13,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "fontWeight": 600,
+            "margin": [
+              6,
+              0,
+              14,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la tienda de cortinas todavía colgaban del techo los rieles de aluminio. De uno de ellos pendía una hilera de abrigos viejos que los actores corrían de un extremo a otro para hacerse una habitación pequeña cuando la escena lo requería.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "spans": [
+            {
+              "text": "En la tienda de cortinas todavía colgaban del techo "
+            },
+            {
+              "text": "los rieles de aluminio",
+              "note": "La tienda había conservado el rótulo. Cuando llamaba un cliente, Vera todavía le daba el teléfono del antiguo dueño."
+            },
+            {
+              "text": ". De uno de ellos pendía una hilera de abrigos viejos que los actores corrían de un extremo a otro para hacerse una habitación pequeña cuando la escena lo requería."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Vera me dejó sola con los auriculares.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "En la primera toma se oyó a Julián explicar el funcionamiento de una tecla amarilla. En la segunda, a mi padre pedir un vaso de agua. La tercera comenzó con un largo silencio, interrumpido al cabo de un rato por el roce de una manga contra las teclas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Y luego las cinco notas, en su orden.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p11part4"
+        },
+        {
+          "type": "text",
+          "text": "Las escuché varias veces. Había gastado la mañana entera en imaginar cómo sería oírlas bien y ahora me parecían una cosa vulgar, un trabajo de dedos que cualquier niño podía hacer a la primera. En la grabación buena no cabía el otro piano.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me quité los auriculares. Detrás del cristal Vera daba de comer con una cucharilla a un hombre de barba gris. Al verme levantó el pulgar. Hice lo mismo. Más tarde supe que estaban probando distintas consistencias de puré para una escena en una residencia.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Te la mando?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Mándame las dos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Recogí el zapato del juez, que Pablo le había dejado la víspera en la portería. Vera había pegado en la suela una moneda con un poco de esparadrapo para que sonara más autoritario. La despegué y le devolví la moneda.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Tienes que venir un día a hacer algo —me dijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Qué sé hacer yo?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—No sé. ¿Tú cómo subes una persiana?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Se lo enseñé.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ah, muy bien. Tú eres de las que paran a mitad de camino.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Esa tarde compré las pilas y un paquete de tiritas. Llevé las tijeras a la cafetería de la estación y se las dejé al camarero en un sobre rosa con el nombre de Gloria. Después fui al hotel.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Pablo estaba de espaldas, al fondo de un vestíbulo de mármol claro, colocando los periódicos del día en unos palos de madera. Se había peinado de una manera que le dejaba al descubierto las orejas. Por un instante tuve la impresión de que era nuestro padre y enseguida la impresión, mucho más dolorosa, de que era mi hermano de nueve años al que habían dejado allí a cargo de un hotel.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Cuando me vio hizo un gesto para que me acercara.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Has comido?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Sí.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Mentira.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Me llevó por la puerta de servicio a una cocina enorme y me preparó un bocadillo de tortilla. Mientras yo comía, él se quitó el zapato derecho y apoyó el pie en el travesaño de mi silla.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Y al final para qué quería llamarme papá? —le pregunté.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ni idea. Para que le cogieras el teléfono, digo yo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le di la mitad del bocadillo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Meses después, cuando ya habíamos vendido el piso, seguía teniendo en casa el piano eléctrico, de pie entre la nevera y la pared. Para tocarlo tenía que apartar el frutero, doblar el mantel y despejar la mesa entera.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Un jueves por la noche hice sitio.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Puse el teléfono sobre la mesa y llamé a Pablo. Me contestó el ruido de un plato que se rompía en el fregadero y la voz de mi sobrina jurando que se le había resbalado solo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—¿Te pillo mal?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Fatal. ¿Qué pasa?",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Toqué las tres primeras notas. Tuve que volver a empezar porque había dejado apretada la tecla amarilla y el piano sonaba como un acordeón.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          },
+          "id": "p11part30"
+        },
+        {
+          "type": "text",
+          "text": "—Espera —dijo.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Oí cómo cerraba una puerta, cómo volvía a abrirla para decir algo que no entendí y cómo arrastraba una silla por las baldosas.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "—Ahora.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Metí las manos debajo de los muslos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al otro lado, con un dedo mojado en el borde de un vaso, mi hermano intentaba encontrar la cuarta.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826",
+            "margin": [
+              0,
+              0,
+              5,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "F I N",
+          "style": {
+            "fontSize": 12,
+            "fontFamily": "Segoe UI",
+            "foreground": "#93502E",
+            "alignment": "center",
+            "margin": [
+              22,
+              0,
+              18,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "toma",
+          "resource": "recursos/toma.wav",
+          "title": "El ejercicio de las manos frías.",
+          "text": "El ejercicio de las manos frías.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "audio",
+          "id": "jueves",
+          "resource": "recursos/jueves.wav",
+          "title": "Tres notas y el tanteo de una cuarta.",
+          "text": "Tres notas y el tanteo de una cuarta.",
+          "style": {
+            "fontSize": 13,
+            "foreground": "#675E56",
+            "italic": true,
+            "margin": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "radio": {
+        "sound": "once",
+        "soundAt": "p1part2"
+      },
+      "casa": {
+        "sound": "loop",
+        "soundAt": "p6part3"
+      },
+      "calle": {
+        "sound": "loop",
+        "soundAt": "p6part30"
+      },
+      "patio": {
+        "sound": "once",
+        "soundAt": "p8part14"
+      },
+      "toma": {
+        "sound": "once",
+        "soundAt": "p11part4"
+      },
+      "jueves": {
+        "sound": "once",
+        "soundAt": "p11part30"
+      }
+    }
+  }
+}

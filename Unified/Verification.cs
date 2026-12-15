@@ -232,6 +232,32 @@ internal static class Verification
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
         using var reader = new DocumentView();
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
+        {
+            Require(reader.TryOpen(novel), "Native novel");
+            Capture(reader.Surface, folder, "novela", 1240, 900);
+            Capture(reader.Surface, folder, "novela-movil", 390, 750);
+            Require(reader.ReadingArea.ActualWidth <= 704 && reader.DocumentToolbar.Visibility == Visibility.Collapsed &&
+                !Nodes(reader.ContentHost).OfType<Expander>().Any() && reader.MoreButton.ActualWidth >= 40 &&
+                reader.MoreButton.TranslatePoint(new Point(reader.MoreButton.ActualWidth,0),reader.Surface).X <= 390,
+                "Reading measure and contextual commands on narrow screens");
+            var menu = reader.ReadingTools(Package.Open(novel).Definition.Pages[0]);
+            var entries = menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>())
+                .Select(m => (m.Header as TextBlock)?.Text).ToArray();
+            Require(entries.Contains(UiText.Get("LiveSave")) && !entries.Contains(UiText.Get("LiveSelected")) &&
+                !entries.Contains(UiText.Get("LiveFields")), "Reader only offers applicable exports");
+            reader.FocusButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,reader.FocusButton));
+            Capture(reader.Surface,folder,"novela-inmersiva",1060,800);
+            Require(reader.ReaderBar.Visibility==Visibility.Collapsed && reader.ExitFocus.Visibility==Visibility.Visible,
+                "Focus hides the chrome and keeps an exit");
+            reader.ExitFocus.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,reader.ExitFocus));
+            var turn=Nodes(reader.ContentHost).OfType<Button>().Single(b => b.Content?.ToString()?.Contains("→")==true);
+            turn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,turn));
+            Capture(reader.Surface,folder,"novela-segunda",1060,800);
+            Require(reader.HistoryButton.Visibility==Visibility.Visible &&
+                Nodes(reader.ContentHost).OfType<TextBlock>().Any(t=>t.Text.Contains("pollo asado")),
+                "Reading the next chapter works without a choice");
+        }
         string report = paths.Single(path => Path.GetFileName(path) == "Informe-Energia.dint");
         Require(reader.TryOpen(report), "Apertura del informe v2");
         Capture(reader.Surface, folder, "presentacion-informe", 1180, 900);
@@ -664,13 +690,14 @@ internal static class Verification
         var tabs = (TabControl)workspace.Content;
         Capture(tabs, folder, "proveedor-pestana-vacia");
         var providerButton = workspace.ProviderButton;
-        Require(providerButton.IsEnabled && providerButton.Visibility == Visibility.Visible &&
-            Equals(providerButton.Content, "Proveedor de IA"), "La pestaña vacía muestra el acceso al proveedor desde el inicio");
-        providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
-        Require(settingsOpened == 1 && workspace.DocumentCount == 1 && connection.Provider is null,
-            "El acceso de la barra abre la configuración sin crear una pestaña de editor");
+        Require(providerButton.Visibility == Visibility.Collapsed, "La página de inicio mantiene la configuración dentro del editor");
         var editorButton = workspace.EditorButton;
         editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
+        Require(providerButton.IsEnabled && providerButton.Visibility == Visibility.Visible &&
+            Equals(providerButton.Content, "Proveedor de IA"), "El editor ofrece el acceso al proveedor");
+        providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
+        Require(settingsOpened == 1 && workspace.DocumentCount == 2 && connection.Provider is null,
+            "La configuración se abre dentro del flujo de edición");
         Require(tabs.SelectedContent is AuthoringView blank && blank.SaveDraft.IsEnabled && !blank.Send.IsEnabled &&
             blank.Structure.Items.Count == 1 && blank.AddTextButton.IsEnabled &&
             blank.CanvasSelection.Visibility == Visibility.Collapsed && settingsOpened == 1,

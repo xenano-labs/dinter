@@ -127,6 +127,7 @@ public partial class MainWindow : Window
         _tabs.Add(tab);
         Documents.Items.Add(item);
         Documents.SelectedItem = item;
+        SyncStrip();
         return tab;
     }
 
@@ -171,6 +172,7 @@ public partial class MainWindow : Window
         Documents.Items.RemoveAt(index);
         if (_tabs.Count == 0) AddTab();
         else if (selected) Documents.SelectedIndex = Math.Min(index, _tabs.Count - 1);
+        SyncStrip();
     }
 
     internal void SwitchTab(int direction) =>

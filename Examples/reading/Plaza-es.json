@@ -1,0 +1,378 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "La biblioteca sale a la plaza",
+  "pages": [
+    {
+      "id": "start",
+      "title": "01   La biblioteca sale a la plaza",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "01 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "La biblioteca sale a la plaza",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Al salir de clase, la biblioteca queda a dos autobuses. La plaza está a un minuto.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "style": {
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 195,
+              "gap": 16
+            }
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": "8 viernes",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            },
+            {
+              "type": "text",
+              "text": "2 horas por tarde",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            },
+            {
+              "type": "text",
+              "text": "48 libros",
+              "style": {
+                "fontSize": 24,
+                "fontFamily": "Georgia",
+                "foreground": "#142F3B",
+                "background": "#E1EBE6",
+                "padding": [
+                  24,
+                  17,
+                  24,
+                  17
+                ],
+                "radius": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Proyecto ficticio de la biblioteca de Valdehoja. Proponemos trasladar un pequeño fondo al mercado durante ocho semanas.",
+          "style": {
+            "fontSize": 16,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826"
+          }
+        },
+        {
+          "type": "link",
+          "page": "trial",
+          "title": "Probar el presupuesto   →"
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "title": "02   ¿Cuánto cuesta cada visita?",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "02 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "¿Cuánto cuesta cada visita?",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ocho turnos de 60 € y un carro de 96 €. El ayuntamiento presta el espacio. Cambia la asistencia prevista.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "n",
+          "title": "Visitas cada viernes",
+          "inputKind": "range",
+          "minimum": 4,
+          "maximum": 40,
+          "initial": "18"
+        },
+        {
+          "type": "text",
+          "text": "{{total}} visitas   ·   {{per}} por visita",
+          "style": {
+            "fontSize": 26,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "background": "#FFE5AE",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ]
+          },
+          "id": "result"
+        },
+        {
+          "type": "link",
+          "page": "finish",
+          "title": "Ver la propuesta   →"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "03   Empecemos con ocho tardes",
+      "hideTitle": true,
+      "style": {
+        "maxWidth": 960
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "03 / 03",
+          "style": {
+            "fontSize": 15,
+            "fontFamily": "Segoe UI",
+            "foreground": "#FFC968",
+            "background": "#142F3B",
+            "padding": [
+              16,
+              24,
+              0,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Empecemos con ocho tardes",
+          "style": {
+            "fontSize": 38,
+            "fontFamily": "Georgia",
+            "foreground": "#FFFFFF",
+            "background": "#142F3B",
+            "padding": [
+              12,
+              24,
+              27,
+              24
+            ],
+            "margin": [
+              0,
+              0,
+              22,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Reservar 576 €. Anotar las visitas y los préstamos sin guardar nombres. Después del octavo viernes, decidir si repetimos.",
+          "style": {
+            "fontSize": 21,
+            "fontFamily": "Georgia",
+            "foreground": "#142F3B",
+            "margin": [
+              0,
+              0,
+              24,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Con la asistencia elegida, esperamos {{total}} visitas.",
+          "style": {
+            "fontSize": 23,
+            "fontFamily": "Georgia",
+            "foreground": "#2B2826"
+          },
+          "id": "end"
+        },
+        {
+          "type": "text",
+          "text": "Objetivo del piloto    /    120 visitas y 60 préstamos.",
+          "style": {
+            "fontSize": 19,
+            "fontFamily": "Segoe UI",
+            "foreground": "#142F3B",
+            "fontWeight": 600
+          }
+        },
+        {
+          "type": "link",
+          "page": "trial",
+          "title": "Cambiar la previsión   →"
+        }
+      ]
+    }
+  ],
+  "live": {
+    "rules": {
+      "total": {
+        "source": "8 viernes × asistencia semanal prevista",
+        "expr": [
+          "mul",
+          [
+            "input",
+            "n"
+          ],
+          8
+        ]
+      },
+      "per": {
+        "source": "576 € entre las visitas totales previstas",
+        "expr": [
+          "div",
+          576,
+          [
+            "rule",
+            "total"
+          ]
+        ],
+        "unit": "€"
+      }
+    },
+    "bindings": {
+      "result": {},
+      "end": {}
+    }
+  }
+}

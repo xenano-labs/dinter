@@ -18,7 +18,9 @@ def run(packages, examples, files):
         out = work / "created"
         out.mkdir()
         with zipfile.ZipFile(next(packages.glob('Dinter.Sdk.*.nupkg'))) as archive:
-            assert archive.read('Spec/manifest.schema.json') == (root / 'Spec/manifest.schema.json').read_bytes()
+            # Windows worktrees may use CRLF even when the package was built on Linux.
+            schema = archive.read("Spec/manifest.schema.json").replace(b"\r\n", b"\n")
+            assert schema == (root / "Spec/manifest.schema.json").read_bytes().replace(b"\r\n", b"\n")
             spec = ElementTree.fromstring(archive.read("Dinter.Sdk.nuspec"))
             assert not spec.findall('.//{*}dependency'), "Unexpected external NuGet dependencies"
             assert 'lib/net10.0/es/Dinter.Sdk.resources.dll' in archive.namelist()

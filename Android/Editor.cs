@@ -21,6 +21,12 @@ public sealed partial class MainActivity
     private ReaderTab? _editorReader;
     private ReaderTab? _editorPreview;
     private int _previewSize;
+    // HorizontalScrollView measures its child with an unspecified horizontal size.
+    private sealed class PreviewColumn(global::Android.Content.Context context,int width) : LinearLayout(context)
+    {
+        protected override void OnMeasure(int widthMeasureSpec,int heightMeasureSpec) =>
+            base.OnMeasure(MeasureSpec.MakeMeasureSpec(width,MeasureSpecMode.Exactly),heightMeasureSpec);
+    }
     private float ReaderWidth => _editorPreview!=null && _previewSize!=0
         ? AuthoringPresentation.PreviewWidths[_previewSize]
         : Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
@@ -220,8 +226,9 @@ public sealed partial class MainActivity
                 else
                 {
                     var viewport=new HorizontalScrollView(this);
-                    var preview=Column();
-                    viewport.AddView(preview,Dp(AuthoringPresentation.PreviewWidths[_previewSize]),-1);
+                    int width=Dp(AuthoringPresentation.PreviewWidths[_previewSize]);
+                    var preview=new PreviewColumn(this,width) {Orientation=Orientation.Vertical};
+                    viewport.AddView(preview,width,-1);
                     panel.AddView(viewport,new LinearLayout.LayoutParams(-1,0,1));
                     BuildReaderSurface(preview);
                 }

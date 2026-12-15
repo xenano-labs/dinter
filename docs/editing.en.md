@@ -8,7 +8,7 @@ You can add local PNG, JPEG, WAV and MP4 files. Review which images you allow th
 
 Choose Atlas, Folio or Grove for the document in presentation properties. A text block can use a title, subtitle, lead, body, callout or caption style. Preview the result and use Undo to restore the previous style.
 
-Select **Editor** from the reader to edit the current document or start a draft. You can edit without connecting a provider. Open the AI assistant in the same editor when you want help.
+Select **Editor** from the reader to edit the current document or start a draft. You can edit without connecting a provider. For help, connect a model under **AI provider** (under **⋮** on Android). **Authoring assistant** then appears on desktop or **AI** on Android.
 
 In **Design** on Windows, drag a control from **Tools** onto the canvas. A line marks the insertion point. An outline marks a section or group that will receive the control. You can also click a tool to insert it next to the current selection. Select a block on the page to edit it or change its **Properties**. Drag the lower handle to resize a container. As it narrows, text wraps and columns reflow.
 

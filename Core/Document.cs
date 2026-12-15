@@ -64,6 +64,7 @@ public static class Contract
     public const string LegacyExtension = ".dinter";
     public static bool IsDocumentPath(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is Extension or LegacyExtension;
+    internal const long MaximumOfflineVideoBytes = 128 * 1024 * 1024;
     public const int Version = 1;
     public const int PresentationVersion = 2;
     public const int LiveVersion = 3;
@@ -277,7 +278,7 @@ public static class Contract
                     throw new InvalidDataException($"Tipo de bloque incompatible: {block.Type}.");
             }
             if (block.OfflineBytes is { } bytes)
-                Need(block.Type == "video" && bytes is >= 12 and <= OfflineVideo.MaximumBytes &&
+                Need(block.Type == "video" && bytes is >= 12 and <= MaximumOfflineVideoBytes &&
                     TryVideoUrl(block.Url, out Uri? video) && !YouTubeVideo.IsYouTubeMedia(video),
                     "offlineBytes requiere un MP4 independiente de YouTube y un tamaño de hasta 128 MiB.");
             if (block.Type is not ("section" or "group" or "tabs"))

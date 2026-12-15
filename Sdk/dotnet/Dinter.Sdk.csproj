@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Core</RootNamespace>
+    <PackageId>Dinter.Sdk</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>xeNano Labs</Authors>
+    <Description>Create, read and evaluate interactive Dinter documents with the native offline format engine.</Description>
+    <PackageTags>dinter;dint;documents;offline</PackageTags>
+    <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/xenano-labs/dinter</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xenano-labs/dinter.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <!-- Compile the same format and calculation engine as the native readers. -->
+  <ItemGroup>
+    <Compile Include="../../Core/DintContainer.cs;../../Core/Package.cs;../../Core/Document.cs;../../Core/WaveAudio.cs;../../Core/YouTubeVideo.cs" />
+    <Compile Include="../../Core/Presentation.cs;../../Core/RichTextEditing.cs;../../Core/PublicationReview.cs;../../Core/UiText.cs" />
+    <Compile Include="../../Core/ReaderSession.cs;../../Core/ReaderCalculations.cs;../../Core/LiveEngine.cs;../../Core/ReadingEvidence.cs" />
+    <EmbeddedResource Include="../../Core/Localization/Strings*.resx" Link="Localization/%(Filename)%(Extension)" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../Spec/manifest.schema.json" Pack="true" PackagePath="Spec/" />
+  </ItemGroup>
+</Project>

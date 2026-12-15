@@ -7,7 +7,7 @@ namespace Documentos;
 
 public sealed class OfflineVideo
 {
-    public const long MaximumBytes = 128 * 1024 * 1024;
+    public const long MaximumBytes = Contract.MaximumOfflineVideoBytes;
     private static readonly HttpClient Client = new(new HttpClientHandler
     {
         AllowAutoRedirect = false,

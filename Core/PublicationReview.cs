@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Documentos;
 
-public static class PublicationReview
+public static partial class PublicationReview
 {
     private static double Luminance(string color)
     {
@@ -50,7 +50,7 @@ public static class PublicationReview
                     double contrast=(Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
                     double limit=style?.FontSize>=24 || style is {FontWeight:>=700,FontSize:>=19} ? 3 : 4.5;
                     if(contrast<limit)
-                        yield return UiText.Format("ReviewContrast",page,block.Id ?? AuthoringEditorSession.ShortCaption(block.Text!),contrast.ToString("F1",UiText.Culture));
+                        yield return UiText.Format("ReviewContrast",page,block.Id ?? DocumentPresentation.ShortCaption(block.Text!),contrast.ToString("F1",UiText.Culture));
                 }
                 if(block.Blocks!=null) foreach(string issue in Walk(block.Blocks,page,background)) yield return issue;
             }
@@ -65,11 +65,5 @@ public static class PublicationReview
         }
         foreach(var id in doc.Datasets.Keys.Except(datasets)) yield return UiText.Format("ReviewUnused",id);
         if(doc.Live is {SourcePdf:not null,Evidence:null}) yield return UiText.Get("ReviewIndex");
-    }
-
-    public static PresentationInspector Inspect(Document doc)
-    {
-        var issues=Issues(doc).Take(100).ToArray();
-        return new([], _=>doc,Hint:issues.Length==0 ? UiText.Get("RuleNone") : string.Join("\n\n",issues),CanApply:false);
     }
 }

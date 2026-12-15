@@ -14,6 +14,12 @@ public sealed record ChartDisplay(double Zero, string PositiveColor, string Nega
 
 public static class DocumentPresentation
 {
+    internal static string ShortCaption(string text)
+    {
+        var elements = new System.Globalization.StringInfo(text);
+        return elements.LengthInTextElements > 60 ? elements.SubstringByTextElements(0, 57) + "…" : text;
+    }
+
     public static IReadOnlyList<string> Version1Losses(Document document)
     {
         var losses = new List<string>();

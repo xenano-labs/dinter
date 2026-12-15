@@ -142,11 +142,7 @@ public sealed class AuthoringEditorSession : IDisposable
         return block.Type == "table" ? UiText.Format("AuthoringTableCaption", title) : title;
     }
 
-    public static string ShortCaption(string text)
-    {
-        var elements = new System.Globalization.StringInfo(text);
-        return elements.LengthInTextElements > 60 ? elements.SubstringByTextElements(0, 57) + "…" : text;
-    }
+    public static string ShortCaption(string text) => DocumentPresentation.ShortCaption(text);
 
     public void ResetTableWidth(string id, int index)
     {

@@ -42,18 +42,34 @@ Select an image to download the English example. Open the file in Dinter 3.
 
 [How the examples work and what to try](Examples/collection/README.md) · [SHA-256](Examples/SHA256SUMS.txt)
 
-## Create your first document
+## From an idea to an interactive document
+
+Start with what you want to tell your readers and what you want them to be able to do.
 
 > Write a short mystery set in a train station. Let the clues the reader finds change the ending.
 
-1. Open **Editor** and select **Assistant** on desktop or **AI** on Android. Connect a model from Ollama, OpenAI, Anthropic or Google Gemini. Paste text or data and attach any files you need. You can start with just a message.
-2. With a provider connected, use `/infographic` for a visual summary, `/mindmap` for an expandable topic map or `/interactive` for a simulation. Check what you'll share with the provider and select **Send**.
-3. Select **Preview proposal** and decide whether to apply it. Adjust the layout on the canvas, request changes to a section or test the formulas. You can also edit manually without configuring AI.
-4. Test the controls in **Preview** and review the publication warnings. Select **Save .dint** and share the file. Embed WAV or MP4 files for offline playback.
+> Turn these family recipes into a cookbook that adjusts quantities to the number of guests.
 
-Dinter remembers reading preferences on your device. You can export bookmarks and choose whether to save answers. On Windows and Android you can also save encrypted notes.
+> Prepare a lesson on the Solar System with an experiment and a quiz that explains each answer.
 
-[Editing guide](docs/editing.en.md) · [Providers, attachments and privacy](docs/llm.en.md) · [Instructions for external agents](.agents/skills/dinter-documents/SKILL.md)
+### With your favourite agent
+
+Download the [general Dinter skill](Skills/dinter-documents.zip?raw=1) or the [interactive fiction skill](Skills/dinter-relatos.zip?raw=1). A skill gives your agent instructions and examples. Share your idea and any material you want to use. Ask for the validated `.dint` file. Your agent needs to be able to run a packer and return files.
+
+[Use, adapt and share skills](Skills/README.md) · [Authoring guide for agents](.agents/skills/dinter-documents/SKILL.md)
+
+### With Dinter’s assistant
+
+1. **Describe your idea.** Open **Editor**. The first time, set up **AI provider** (under **⋮** on Android). Once connected, open **Authoring assistant** on desktop or **AI** on Android. Write your request, review your attachments and select **Send**.
+2. **Explore the proposal.** Select **Preview proposal**. Try the choices, request changes and select **Apply proposal** when you want to add it to your draft.
+3. **Make it yours.** Refine the text and layout on the canvas. Open **Preview** to try the document as your readers will experience it.
+4. **Share it.** Review any warnings and select **Save .dint** (**Save** on Android). Embed WAV or MP4 files for offline playback.
+
+### With the visual editor
+
+Start from scratch, open an example or continue a draft without configuring AI. Select a block, edit its properties and try the result. You can switch between manual editing and the assistant in the same draft.
+
+[Editing guide](docs/editing.en.md) · [Providers, attachments and privacy](docs/llm.en.md)
 
 ## Examples to explore
 
@@ -78,9 +94,11 @@ Dinter remembers reading preferences on your device. You can export bookmarks an
 
 ## SDK and developer tools
 
-[Download SDK 0.2.0 for Node.js and Python][sdk] · [SHA-256 checksums][checksums] · [SDK documentation](Sdk/README.md)
+Generate documents in your application with **.NET 10 and C#**, **Node.js and TypeScript** or **Python**. [SDK 0.3.0](Sdk/README.md) includes all three packages, the schema and examples. In .NET you can build pages, attach media and evaluate rules with Dinter’s own engine.
 
-Create, read and inspect `.dint` files in JavaScript, TypeScript or Python. The SDK includes the v1, v2 and v3 schema, worked examples and a formula builder. Use the [.NET CLI](Tool/Program.cs) to test scenarios with `dinter evaluate` and check a document before delivery with `dinter review`. [Agent authoring benchmark](Tests/AgentChecks/README.md)
+[Install and try all three languages](Sdk/README.md) · [.NET CLI](Tool/Program.cs) · [Agent authoring benchmark](Tests/AgentChecks/README.md)
+
+The [3.0.0 Preview download][sdk] contains SDK 0.2.0 for Node.js and Python. [Preview SHA-256 checksums][checksums]
 
 ## Project and licences
 

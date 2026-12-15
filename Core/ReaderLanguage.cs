@@ -76,3 +76,8 @@ public sealed class ReaderLanguage : INotifyPropertyChanged
         return "";
     }
 }
+
+public static partial class UiText
+{
+    static partial void UseReaderLanguage(ref string? language) => language = ReaderLanguage.Current.Code;
+}

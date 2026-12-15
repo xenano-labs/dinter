@@ -4,9 +4,15 @@
 
 ## Crea desde el editor de Dinter
 
-1. Pulsa **Editor** para abrir el borrador. Abre **Asistente** en escritorio o **IA** en Android. Usa **Proveedor de IA** para elegir un proveedor y un modelo si aún no tienes uno guardado.
+1. Abre **Editor** y configura **Proveedor de IA** si aún no tienes un modelo conectado. En Android encontrarás esa opción en **⋮**. Una vez conectado, abre **Asistente de autoría** en escritorio o **IA** en Android.
 2. Pide el documento en lenguaje natural. Puedes escribir «Crea un .dint para presentar estos datos» y pegar el texto o los datos en el mensaje. Adjunta imágenes, documentos u otros materiales si los tienes. El asistente propone la estructura y los controles según el contenido y el objetivo. Pulsa **Enviar**.
 3. Usa **Ver propuesta** antes de aplicarla al borrador. Puedes seguir editando mientras llega la respuesta. Si has cambiado el borrador desde el envío, pide otra propuesta para conservar tus cambios. Pulsa **Guardar .dint** para validar y empaquetar el resultado.
+
+### Atajos opcionales
+
+Con un proveedor conectado puedes usar `/infographic` para un resumen visual, `/mindmap` para un mapa de temas desplegables o `/interactive` para una simulación. También puedes describir el resultado con tus palabras.
+
+[Descargar las skills para agentes externos](../Skills/README.es.md)
 
 ### Conexión y adjuntos
 
@@ -100,7 +106,7 @@ Esta salida expone los datos, los bloques, las relaciones y el inventario de rec
 
 ## Creación para integraciones
 
-Si automatizas la creación con un programa, el esquema define ambas versiones del manifiesto y la especificación describe cómo empaquetarlo con los recursos. Puedes usar tu propio empaquetador. Para usar la CLI de Dinter, instala el SDK de .NET y ejecuta estos comandos desde la raíz del repositorio. Usa un nombre de salida nuevo y valida el archivo después de empaquetarlo. [Esquema](../Spec/manifest.schema.json) · [Especificación](../Spec/ESPECIFICACION.md)
+Para automatizar la creación desde C#, Node.js o Python, consulta los [ejemplos del SDK](../Sdk/README.es.md). El esquema define los manifiestos v1, v2 y v3 y la especificación describe cómo empaquetarlos con los recursos. Para usar la CLI de Dinter, instala el SDK de .NET y ejecuta estos comandos desde la raíz del repositorio. Usa un nombre de salida nuevo y valida el archivo después de empaquetarlo. [Esquema](../Spec/manifest.schema.json) · [Especificación](../Spec/ESPECIFICACION.md)
 
 ~~~sh
 dotnet run --project Tool -- empaquetar ./manifest.json ./Informe.dint

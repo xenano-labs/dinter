@@ -1,56 +1,111 @@
-# SDK de Dinter
+# SDK de Dinter 0.3.0
 
-[English](README.md)
+[Read in English](https://github.com/xenano-labs/dinter/blob/main/Sdk/README.md)
 
-Lee y crea paquetes nativos `.dint` con manifiestos v1, v2 o v3. El SDK incluye una biblioteca y una CLI para Node.js, con tipos para TypeScript, y otra para Python. Ambas usan el [esquema oficial](https://github.com/xenano-labs/dinter/blob/main/Spec/manifest.schema.json).
+Crea y lee archivos `.dint` desde tu aplicación. Elige un solo lenguaje. Los tres paquetes funcionan en local y admiten los manifiestos v1, v2 y v3.
 
-## Instalar y usar
+| Entorno | Paquete | Qué incluye |
+|---|---|---|
+| .NET 10 | `Dinter.Sdk` | Creador de páginas, modelo tipado, validación y cálculo |
+| Node.js 22.23.4+, 24.22.1+ o 26.12.1+ | `@xenano-labs/dinter-sdk` | JavaScript, tipos TypeScript y CLI |
+| Python 3.10+ | `dinter-sdk` | Biblioteca y CLI |
 
-[Descarga el SDK 0.2.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip) y extrae el ZIP. También puedes generarlo con `python Sdk/build.py` desde la raíz del repositorio. Encontrarás el paquete en `artifacts/sdk`. La carpeta `ejemplos/v3` contiene una comparativa, un catálogo y un simulador de cine en español e inglés.
+## Obtener el SDK
 
-La función `formula(["mul", ["input", "n"], 2], "€")` construye una regla tanto en JavaScript como en Python. Usa `dinter evaluate Decision-es.dint n=40 days=3` con la CLI .NET para comprobar los resultados. El SDK verifica la estructura. El motor de referencia verifica los tipos, ciclos y relaciones de las expresiones.
+Para probar la versión 0.3.0, abre una [compilación correcta de esta revisión](https://github.com/xenano-labs/dinter/actions/workflows/ci.yml) con sesión de GitHub, descarga el artefacto `dinter-sdk` y extrae `Dinter-SDK-0.3.0.zip`. También puedes [compilar desde el código fuente](#compilar). La [descarga de la Preview 3.0.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip) sigue ofreciendo la versión 0.2.0 para Node.js y Python.
 
-Usa una versión actualizada de Node.js 22, 24 o 26, o Python 3.10 o posterior. Instala el paquete de tu lenguaje desde el ZIP del SDK. npm o pip descargan las dependencias en la instalación. Después los comandos funcionan localmente.
+En los ejemplos, extrae el ZIP en una carpeta `sdk` junto a tu proyecto. Ejecuta los comandos desde el directorio del proyecto. El lector final solo necesita Dinter.
+
+## .NET 10 · C#
 
 ```sh
-npm install ./xenano-labs-dinter-sdk-0.2.0.tgz
-npx --no-install dinter-js pack ejemplos/ladera/manifest.json informe.dint
-npx --no-install dinter-js inspect informe.dint
+dotnet add package Dinter.Sdk --version 0.3.0 --source ../sdk
 ```
+
+```csharp
+using System;
+using Dinter.Sdk;
+
+var document = new DinterDocument("El faro");
+var page = document.AddPage("La señal");
+page.AddHeading("El faro").AddText("La luz parpadea tres veces.");
+page.AddImage("../sdk/ejemplos/ladera/recursos/ladera.png", "Ladera Solar");
+document.Save("sample.dint");
+
+var saved = DinterDocument.Open("sample.dint");
+foreach (var item in saved.Pages)
+    Console.WriteLine(item.Title);
+```
+
+Puedes usar `AddAudio(ruta, título, transcripción)`, `AddVideo(ruta, título)`, `AddLink(título, idPágina)` o `AddBlock` con un `Documentos.Block`. Para trabajar con datos y reglas, usa el modelo `Documentos.Document` con sus recursos o empaqueta un manifiesto existente.
+
+Añade estas líneas al mismo programa para probar las reglas de un documento.
+
+```csharp
+DinterDocument.Pack("../sdk/ejemplos/v3/Decision-es.json", "decision.dint");
+var decision = DinterDocument.Open("decision.dint");
+var session = decision.CreateSession();
+session.SetValue("n", "40");
+Console.WriteLine(session.Calculate("volume").Value); // 40
+foreach (var warning in decision.Review()) Console.WriteLine(warning);
+```
+
+Cada sesión conserva las respuestas en memoria. `Save` valida el paquete antes de entregarlo y exige una ruta nueva. `Review` revisa el modelo y devuelve avisos editoriales. El paquete NuGet comparte código con el motor nativo y se instala sin dependencias externas.
+
+Al editar un documento v1, el SDK conserva su versión al añadir texto ordinario o enlaces entre páginas. Al incorporar un vídeo incrustado, un gráfico, un párrafo en blanco o un enlace dentro del texto, el resultado pasa a v2.
+
+## Node.js · TypeScript
 
 ```sh
-python -m pip install ./dinter_sdk-0.2.0-py3-none-any.whl
-dinter-py pack ejemplos/ladera/manifest.json informe.dint
-dinter-py inspect informe.dint
+npm install ../sdk/xenano-labs-dinter-sdk-0.3.0.tgz
+npx --no-install dinter-js pack ../sdk/ejemplos/ladera/manifest.json solar.dint
+npx --no-install dinter-js inspect solar.dint
+npx --no-install dinter-js pack ../sdk/ejemplos/v3/Decision-es.json delivery.dint
 ```
 
-Los dos comandos ofrecen también `validate informe.dint`. `pack` lee los recursos referenciados al lado del manifiesto, bajo `recursos/`, y escribe un archivo nuevo. `inspect` devuelve el manifiesto JSON y el inventario de recursos con tamaños y SHA-256.
-
-### Integración desde código
+Si tienes la CLI oficial de Dinter para .NET, evalúa el archivo que acabas de crear con `dinter evaluate delivery.dint n=40 days=3`.
 
 ```js
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { pack, readPackage } from '@xenano-labs/dinter-sdk';
 
-const { manifest, manifestBytes, resources } = readPackage(readFileSync('informe.dint'));
-console.log(manifest.title);
-writeFileSync('copia.dint', pack(manifestBytes, resources), { flag: 'wx' });
+const bytes = pack({
+  format: 'interactive-document', version: 3, title: 'El faro',
+  pages: [{ id: 'start', title: 'La señal', blocks: [{ type: 'text', text: 'La luz parpadea tres veces.' }] }]
+});
+writeFileSync('node.dint', bytes, { flag: 'wx' });
+console.log(readPackage(bytes).manifest.title);
+```
+
+## Python
+
+```sh
+python -m pip install ../sdk/dinter_sdk-0.3.0-py3-none-any.whl
+dinter-py pack ../sdk/ejemplos/v3/Decision-es.json delivery-python.dint
+dinter-py validate delivery-python.dint
 ```
 
 ```python
-from pathlib import Path
 from dinter_sdk import pack, read_package
 
-document = read_package(Path("informe.dint").read_bytes())
-print(document.manifest["title"])
-with Path("copia.dint").open("xb") as target:
-    target.write(pack(document.manifest_bytes, document.resources))
+data = pack({
+    "format": "interactive-document", "version": 3, "title": "El faro",
+    "pages": [{"id": "start", "title": "La señal", "blocks": [{"type": "text", "text": "La luz parpadea tres veces."}]}]
+})
+with open("python.dint", "xb") as file:
+    file.write(data)
+print(read_package(data).manifest["title"])
 ```
 
-Para crear un documento desde cero, usa `pack(manifest, resources)` con un objeto o los bytes JSON del manifiesto y un mapa de rutas de recursos a bytes. Pasa los bytes JSON cuando necesites conservar la representación exacta de los números y el texto.
+En JavaScript y Python, `pack(manifest, resources)` admite un objeto o los bytes JSON originales y un mapa de rutas a bytes. Usa los bytes para preservar la representación de números y texto. Ambos paquetes incluyen el esquema, `formula` y los comandos `pack`, `inspect` y `validate`. Para evaluar expresiones con datos reales usa el SDK .NET o la CLI oficial con `dinter evaluate delivery-python.dint n=40 days=3`.
 
-## Alcance y compilación
+## Compilar
 
-El SDK comprueba el contenedor Brotli, el esquema, referencias, recursos y límites de tamaño. Para comprobar todas las reglas de autoría y del modelo usa también la [CLI oficial de .NET](https://github.com/xenano-labs/dinter/blob/main/Tool/Program.cs). Esa CLI puede abrir paquetes ZIP heredados `.dinter` y convertirlos al contenedor actual con `repack`. El SDK JavaScript está destinado a Node.js.
+Para generar solo el NuGet, ejecuta `dotnet pack Sdk/dotnet -c Release -o artifacts/sdk` desde la raíz. Para generar el ZIP completo necesitas .NET 10, Python 3.11 o posterior y Node.js con npm.
 
-Desde la raíz del código fuente, instala `build` de Python y ejecuta `python Sdk/build.py` para generar los dos paquetes en `artifacts/sdk`. Ambos incluyen la misma copia del esquema oficial y la licencia MPL 2.0.
+```sh
+python -m pip install build
+python Sdk/build.py
+```
+
+En `artifacts/sdk` encontrarás los paquetes, sus huellas SHA-256 y el ZIP con ejemplos, esquema, especificación y skills opcionales.

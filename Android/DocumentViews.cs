@@ -90,6 +90,7 @@ public sealed partial class MainActivity
             "progress" => Progress(block),
             "video" or "audio" when _designerFrame is not null => Label(block.Title!, bold: true),
             "video" => Video(block),
+            "audio" when _session!.Binding(block)?.Sound != null => Label(block.Text!, 13),
             "audio" => Audio(block),
             _ => Label(block.Title ?? block.Type)
         };
@@ -609,16 +610,23 @@ public sealed partial class MainActivity
     private void Follow(Block block)
     {
         if (block.Page is { } id) Navigate(id);
-        else if (Uri.Parse(block.Url!) is { Scheme: "https" or "http" } uri)
+        else if (ExternalDestination.TryCreate(block.Url, out var destination))
         {
-            try { StartActivity(new Intent(Intent.ActionView, uri)); }
-            catch (ActivityNotFoundException) { Toast.MakeText(this, UiText.Get("NoLinkApplication"), ToastLength.Short)!.Show(); }
+            new global::Android.App.AlertDialog.Builder(this).SetTitle(UiText.Get("ExternalOpen"))!
+                .SetMessage(destination.Warning)!.SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!
+                .SetPositiveButton(UiText.Get("ExternalOpen"), (_, _) =>
+                {
+                    try { StartActivity(new Intent(Intent.ActionView, Uri.Parse(destination.Address.AbsoluteUri))); }
+                    catch (ActivityNotFoundException) { Toast.MakeText(this, UiText.Get("NoLinkApplication"), ToastLength.Short)!.Show(); }
+                })!.Show();
         }
+        else Toast.MakeText(this, UiText.Get("ExternalBlocked"), ToastLength.Long)!.Show();
     }
 
     private void Refresh()
     {
         foreach (Action update in _refresh) update();
+        _sounds.Refresh();
         if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 

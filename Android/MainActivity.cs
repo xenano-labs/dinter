@@ -36,6 +36,8 @@ public sealed partial class MainActivity : Activity
     private Stack<(string Page, int Scroll)> _history => _active.History;
     private bool _destroyed;
     private readonly List<Action> _refresh = [];
+    private readonly PageSounds _sounds = new();
+    private Button? _speaker;
     private readonly List<VideoView> _videos = [];
     private readonly List<(global::Android.Media.MediaPlayer Player, string File)> _audio = [];
     private readonly List<string> _embeddedVideos = [];
@@ -54,6 +56,7 @@ public sealed partial class MainActivity : Activity
     protected override void OnPause()
     {
         foreach (var tab in _tabs) tab.Session?.SaveProgress();
+        if (_sounds.Enabled) { _sounds.Toggle(); UpdateSpeaker(); }
         base.OnPause();
     }
 
@@ -189,7 +192,17 @@ public sealed partial class MainActivity : Activity
         _content = Column();
         _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(25));
         _scroll.AddView(_content);
-        root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        var host = new FrameLayout(this);
+        host.AddView(_scroll, -1, -1);
+        _speaker = Action("", () => { _sounds.Toggle(); UpdateSpeaker(); });
+        _speaker.SetPadding(0,0,0,0);
+        _speaker.TextSize = 18;
+        _speaker.Background = Background(Surface, null, 24);
+        _speaker.Visibility = ViewStates.Gone;
+        _speaker.FocusChange += (_, e) => { if (_speaker != null) _speaker.Alpha = e.HasFocus ? 1f : .55f; };
+        host.AddView(_speaker, new FrameLayout.LayoutParams(Dp(48), Dp(48), GravityFlags.Bottom | GravityFlags.End)
+            { MarginEnd = Dp(10), BottomMargin = Dp(10) });
+        root.AddView(host, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void ChooseLanguage()
@@ -431,7 +444,7 @@ public sealed partial class MainActivity : Activity
 
     private void ShowPage(Page page, int position = 0)
     {
-        StopVideos();
+        StopVideos(leaving: false);
         _page = page.Id;
         _refresh.Clear();
         _navigation.RemoveAllViews();
@@ -455,6 +468,10 @@ public sealed partial class MainActivity : Activity
         _navigation.AddView(bar);
         LinearLayout body = Column();
         _session!.Visit(page.Id);
+        _sounds.Attach(_session, page, StartSound);
+        _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(_session.HasSounds ? 68 : 25));
+        UpdateSpeaker();
+        _sounds.Refresh();
         if (_session.HasMemory) body.AddView(Action(_session.StorageError ?? UiText.Get("LiveRead"), () => ReadingOptions(page)));
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
@@ -495,8 +512,62 @@ public sealed partial class MainActivity : Activity
             })!.Show();
     }
 
-    private void StopVideos()
+    private void UpdateSpeaker()
     {
+        if (_speaker == null) return;
+        _speaker.Visibility = _session?.HasSounds == true ? ViewStates.Visible : ViewStates.Gone;
+        _speaker.ContentDescription = _sounds.Label;
+        _speaker.Text = _sounds.Icon;
+        _speaker.Animate()!.Cancel();
+        _speaker.Alpha = 1f;
+        _speaker.Animate()!.Alpha(.55f)!.SetStartDelay(1800)!.SetDuration(400);
+    }
+
+    private IDisposable? StartSound(Block block, bool loop)
+    {
+        string file = System.IO.Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.wav");
+        global::Android.Media.MediaPlayer? player = null;
+        try
+        {
+            File.WriteAllBytes(file, _publication!.Resources[block.Resource!]);
+            using var recording = new Java.IO.File(file);
+            player = global::Android.Media.MediaPlayer.Create(this, Uri.FromFile(recording))
+                ?? throw new IOException("Unable to play WAV");
+            player.Looping = loop;
+            player.Start();
+            return new PageRecording(player);
+        }
+        catch (Exception ex) when (ex is IOException or Java.IO.IOException or UnauthorizedAccessException
+            or Java.Lang.IllegalStateException or InvalidOperationException)
+        {
+            player?.Release();
+            player?.Dispose();
+            Toast.MakeText(this, UiText.Get("AudioPlaybackFailed"), ToastLength.Short)!.Show();
+            return null;
+        }
+        finally
+        {
+            try { File.Delete(file); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private sealed class PageRecording(global::Android.Media.MediaPlayer player) : IDisposable
+    {
+        public void Dispose()
+        {
+            player.Release();
+            player.Dispose();
+        }
+    }
+
+    private void StopVideos(bool leaving = true)
+    {
+        if (leaving)
+        {
+            _sounds.Dispose();
+            if (_speaker != null) _speaker.Visibility = ViewStates.Gone;
+        }
         foreach (VideoView video in _videos) video.StopPlayback();
         _videos.Clear();
         foreach (string file in _embeddedVideos)

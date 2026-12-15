@@ -11,7 +11,7 @@ public sealed record Formula(JsonElement Expr, string? Unit = null, string? Sour
 public sealed record LiveDataset(string Key, Dictionary<string, Formula>? Columns = null);
 public sealed record BindingSpec(string? When = null, string? View = null, JsonElement? Where = null,
     string? Progress = null, string? Differences = null, string? Export = null, string? Variant = null,
-    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null, Citation? Cite = null);
+    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null, Citation? Cite = null, string? Sound = null);
 public sealed record VectorBand(string Fill, double[] Points);
 public sealed record Calculation(string Status, object? Value, string Display, string? Source);
 
@@ -32,6 +32,8 @@ internal sealed class LiveEngine
     private readonly Document doc;
     private readonly Func<Block,string> input;
     private readonly Func<Block,int> choice;
+    private readonly Func<string,bool> visited;
+    private readonly HashSet<string> pageIds;
     private readonly Func<Block,IReadOnlyList<VisibleRow>> visible;
     private const string ViewChange = "@view";
     private readonly Dictionary<string,SelectionOption[]> choices = [];
@@ -57,12 +59,26 @@ internal sealed class LiveEngine
             resources.Add(path);
         }
         var session = new ReaderSession(doc);
-        _ = new LiveEngine(doc, ids, session.Input, session.Choice, session.Visible);
+        _ = new LiveEngine(doc, ids, session.Input, session.Choice, session.Visible, session.Visited);
     }
 
-    public LiveEngine(Document document, IReadOnlyDictionary<string,Block> ids, Func<Block,string> read, Func<Block,int> select, Func<Block,IReadOnlyList<VisibleRow>> rows)
+    public LiveEngine(Document document, IReadOnlyDictionary<string,Block> ids, Func<Block,string> read, Func<Block,int> select, Func<Block,IReadOnlyList<VisibleRow>> rows, Func<string,bool> hasVisited)
     {
         doc = document;
+        visited = hasVisited;
+        pageIds = doc.Pages.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var audioTargets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var page in doc.Pages)
+        {
+            int count = 0;
+            foreach (var block in page.Blocks)
+                if (block.Type == "audio" && block.Id is { } id && doc.Live!.Bindings?.GetValueOrDefault(id)?.Sound != null)
+                {
+                    audioTargets.Add(id);
+                    count++;
+                }
+            Contract.Need(count <= 4, UiText.Get("SoundLimit"));
+        }
         blocks = ids;
         live = doc.Live!;
         input = read;
@@ -139,6 +155,8 @@ internal sealed class LiveEngine
             target = "block:" + name;
             dependencies[target] = [];
             Contract.Need(b != null, $"Falta el enlace de {name}.");
+            if (b.Sound != null)
+                Contract.Need(b.Sound is "once" or "loop" && audioTargets.Contains(name), UiText.Get("SoundLimit"));
             if (b.Cite is { } cite)
             {
                 Contract.Need(block.Type is "text" or "chart" or "progress" && live.Evidence!=null &&
@@ -305,6 +323,12 @@ internal sealed class LiveEngine
                     "Una fila o filtro no puede depender de un agregado de vista.");
                 dependencies[target].UnionWith(dependencies[id]);
                 return new(rule.Type,_ => Value(id),1,rule.Unit,rule.Height+1);
+            case "visited":
+                Count(1);
+                string pageId = Name(1);
+                Contract.Need(pageIds.Contains(pageId), $"Página desconocida en {target}.");
+                dependencies[target].Add("@visited");
+                return new(Kind.Flag, _ => visited(pageId), 1);
             case "input":
                 Count(1);
                 var b = Lookup(blocks,Name(1));

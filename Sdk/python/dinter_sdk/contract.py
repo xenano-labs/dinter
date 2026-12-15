@@ -152,7 +152,9 @@ def parse_manifest(data):
         if not isinstance(expr, list):
             return
         op = expr[0]
-        if op in ("rule", "input"):
+        if op == "visited":
+            require(len(expr) == 2 and isinstance(expr[1], str) and expr[1] in pages, "Missing visited page")
+        elif op in ("rule", "input"):
             require(len(expr) == 2 and isinstance(expr[1], str), "Invalid reference")
             identifier = expr[1]
             if op == "input":
@@ -182,7 +184,15 @@ def parse_manifest(data):
         for field, rule in spec.get("columns", {}).items():
             require(field in field_types[name] and all(field not in r for r in rows), "Invalid computed column")
             visit(rule["expr"])
+    sounds = set()
+    for page in manifest["pages"]:
+        cues = [b["id"] for b in page["blocks"] if b["type"] == "audio" and b.get("id")
+                and live.get("bindings", {}).get(b["id"], {}).get("sound")]
+        require(len(cues) <= 4, "Too many sounds on this page")
+        sounds.update(cues)
     for name, spec in live.get("bindings", {}).items():
+        if "sound" in spec:
+            require(name in sounds, "Expected a page audio block")
         require(name in blocks, "Unknown binding target")
         for prop in ("when", "progress", "differences"):
             require(prop not in spec or spec[prop] in rules, "Unknown binding rule")

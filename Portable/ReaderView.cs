@@ -30,6 +30,16 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly Func<YouTubeVideo, string, Task<bool>>? _playYouTube;
     private readonly Func<string, bool>? _playLocalVideo;
     private IDisposable? _playingAudio;
+    private readonly PageSounds _sounds = new();
+    private readonly Border _externalPrompt = new() { IsVisible = false, Padding = new Thickness(12),
+        Background = Brush(Paper), VerticalAlignment = VerticalAlignment.Top };
+    private readonly Func<byte[], bool, IDisposable?>? _soundPlayer;
+    private readonly Button _speaker = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+        Padding = new Thickness(10), Margin = new Thickness(0,0,16,10), Width = 44, Height = 44,
+        Opacity = .5, CornerRadius = new CornerRadius(22), IsVisible = false
+    };
     private readonly Bitmap? _brandIcon;
     private readonly Button _open;
     private readonly Button _language;
@@ -72,7 +82,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
         Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null,
-        Func<byte[],byte[],bool,byte[]>? protectNotes = null)
+        Func<byte[],byte[],bool,byte[]>? protectNotes = null, Func<byte[], bool, IDisposable?>? soundPlayer = null)
     {
         _protectNotes=protectNotes;
         _playAudio = playAudio;
@@ -116,7 +126,15 @@ public sealed partial class ReaderView : UserControl, IDisposable
             DockPanel.SetDock(strip, Dock.Top);
             root.Children.Add(strip);
         }
-        root.Children.Add(_scroll);
+        _soundPlayer = soundPlayer;
+        _speaker.Click += (_, _) => { _sounds.Toggle(); UpdateSpeaker(); };
+        _speaker.PointerEntered += (_, _) => _speaker.Opacity = 1;
+        _speaker.PointerExited += (_, _) => _speaker.Opacity = _speaker.IsFocused ? 1 : .5;
+        _speaker.GotFocus += (_, _) => _speaker.Opacity = 1;
+        _speaker.LostFocus += (_, _) => _speaker.Opacity = .5;
+        DetachedFromVisualTree += (_, _) => SuspendPlayback();
+        AttachedToVisualTree += (_, _) => { if (_readingPage != null && _page != null) AttachSounds(_page); };
+        root.Children.Add(new Grid { Children = { _scroll, _speaker, _externalPrompt } });
         Content = root;
         ShowWelcome();
         ReaderLanguage.Current.PropertyChanged += LanguageChanged;
@@ -237,9 +255,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _notice.IsVisible = true;
     }
 
-    private void ResetBody()
+    private void ResetBody(bool leaving = true)
     {
         StopAudio();
+        if (leaving) { _sounds.Dispose(); _speaker.IsVisible = false; }
+        _externalPrompt.IsVisible = false;
+        _externalPrompt.Child = null;
         _readingPage=null;
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
@@ -249,14 +270,41 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _notice.IsVisible = false;
     }
 
+    private void UpdateSpeaker()
+    {
+        // Vector paths keep the control readable without an emoji font.
+        var symbol = "M2,9 H6 L12,4 V20 L6,15 H2 Z " + (_sounds.Enabled
+            ? "M14,8 Q19,12 14,16 L14,14 Q16,12 14,10 Z M16,4 Q26,12 16,20 L16,18 Q23,12 16,6 Z"
+            : "M15,8 L18,11 L21,8 L22,9 L19,12 L22,15 L21,16 L18,13 L15,16 L14,15 L17,12 L14,9 Z");
+        _speaker.Content = new PathIcon { Data = Geometry.Parse(symbol), Width = 20, Height = 20 };
+        ToolTip.SetTip(_speaker, _sounds.Label);
+        Avalonia.Automation.AutomationProperties.SetName(_speaker, _sounds.Label);
+    }
+
+    private void AttachSounds(Page page)
+    {
+        _speaker.IsVisible = _session!.HasSounds && _soundPlayer != null;
+        if (!_speaker.IsVisible) { _sounds.Dispose(); return; }
+        _sounds.Attach(_session, page, (block, loop) =>
+        {
+            var playing = _soundPlayer!(_interactive!.Resources[block.Resource!], loop);
+            if (playing == null) Notice(UiText.Get("AudioPlaybackFailed"));
+            return playing;
+        });
+        UpdateSpeaker();
+        _sounds.Refresh();
+    }
+
     private void ShowPage(Page page)
     {
-        ResetBody();
+        ResetBody(leaving: false);
         _page = page;
         _renderScreen = () => ShowPage(page);
         BuildPageNavigation(page);
         var blocks = new StackPanel { Spacing = 10 };
         _session!.Visit(page.Id);
+        AttachSounds(page);
+        if (_speaker.IsVisible) blocks.Margin = new Thickness(0,0,0,60);
         if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
@@ -321,7 +369,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         query.Focus();
     }
 
-    internal void SuspendPlayback() => StopAudio();
+    internal void SuspendPlayback() { _sounds.Dispose(); StopAudio(); }
 
     public void Dispose()
     {

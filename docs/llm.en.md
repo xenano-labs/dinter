@@ -8,6 +8,16 @@
 2. Ask for the document in plain language. You can write “Make a .dint to present these figures” and paste the text or data into the message. Attach images, documents or other material if you have them. The assistant proposes a structure and controls suited to the content and purpose. Select **Send**.
 3. Select **Preview proposal** before applying it to your draft. You can keep editing while the assistant responds. If the draft has changed since you sent the request, ask for a new proposal to keep your edits. Select **Save .dint** to validate and package the result.
 
+### Preserve, adapt or create
+
+Tell your agent which passages to preserve, what to reorganise and where to invent. In development builds, start the request with `/preserve` to protect text attachments. An unmarked file protects all its text. Inside a script, wrap each protected passage in `[[literal]]` and `[[/literal]]`. Surrounding stage directions remain available as context. For a message without text attachments, put the request on the first line and the original on the following lines.
+
+> /preserve Follow my script. Use the photo at the entrance and place the video next to the assembly instructions.
+
+The editor asks for ordered references and inserts the original text locally into the proposal. Missing, repeated or out-of-order references cause rejection. The provider still receives the text. Protection covers passages as extracted for this request. Check layout, OCR and new contributions separately. Work in sections for long sources within the context limit. Subsequent edits remain possible.
+
+In a compatible build the speaker enables page audio and effects. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
+
 ### Optional shortcuts
 
 With a connected provider, use `/infographic` for a visual summary, `/mindmap` for an expandable topic map or `/interactive` for a simulation. You can also describe the result in your own words.

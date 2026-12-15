@@ -80,7 +80,7 @@ public static class AgentComposition
             void Visit(System.Text.Json.Nodes.JsonArray node)
             {
                 string op=node[0]!.GetValue<string>();
-                if (op is "input" or "rule" or "aggregate" or "cell")
+                if (op is "visited" or "input" or "rule" or "aggregate" or "cell")
                 {
                     int at=op=="aggregate" ? 2 : 1;
                     node[at]=prefix+node[at]!.GetValue<string>();

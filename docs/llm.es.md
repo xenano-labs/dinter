@@ -8,6 +8,16 @@
 2. Pide el documento en lenguaje natural. Puedes escribir «Crea un .dint para presentar estos datos» y pegar el texto o los datos en el mensaje. Adjunta imágenes, documentos u otros materiales si los tienes. El asistente propone la estructura y los controles según el contenido y el objetivo. Pulsa **Enviar**.
 3. Usa **Ver propuesta** antes de aplicarla al borrador. Puedes seguir editando mientras llega la respuesta. Si has cambiado el borrador desde el envío, pide otra propuesta para conservar tus cambios. Pulsa **Guardar .dint** para validar y empaquetar el resultado.
 
+### Conserva, adapta o crea
+
+Indica al agente qué pasajes conservar, qué puede reorganizar y dónde puede inventar. En las compilaciones de desarrollo, empieza la petición con `/conservar` para proteger el texto de los adjuntos. Con un archivo de texto sin marcas se protege todo. Dentro de un guion, delimita cada pasaje protegido con `[[literal]]` y `[[/literal]]`. Las acotaciones exteriores quedan disponibles como contexto. Si solo tienes un mensaje, escribe la petición en la primera línea y el original en las siguientes.
+
+> /conservar Usa mi guion. Coloca la fotografía en la entrada y el vídeo junto a las instrucciones de montaje.
+
+El editor pide al agente referencias ordenadas y coloca localmente el texto original en la propuesta. Si faltan referencias, se repiten o están desordenadas, rechaza la propuesta. El proveedor sigue recibiendo el texto. La protección cubre los pasajes de esa petición tal como se extrajeron, sin garantizar la maquetación ni el OCR. Para un original largo, trabaja por partes dentro de los límites del contexto. Revisa las aportaciones nuevas antes de guardar. La protección no bloquea cambios posteriores.
+
+Con una compilación compatible, el altavoz activa sonidos de página y efectos. La memoria de visitas se guarda entre sesiones si eliges recordar las respuestas. [Skill de dirección creativa](../Skills/dinter-direccion-creativa.zip?raw=1)
+
 ### Atajos opcionales
 
 Con un proveedor conectado puedes usar `/infographic` para un resumen visual, `/mindmap` para un mapa de temas desplegables o `/interactive` para una simulación. También puedes describir el resultado con tus palabras.

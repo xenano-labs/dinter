@@ -182,8 +182,9 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         if (string.IsNullOrWhiteSpace(model)) throw new InvalidDataException(UiText.Get("AuthoringModelRequired"));
         if (turn.Images.Count > 0 && !_supportsVision)
             throw new InvalidDataException(UiText.Get("AuthoringOllamaVisionRequired"));
-        bool brief=NewBrief(turn);
-        bool resourceBrief=turn.RequireDocument && turn.History.Count==0 && turn.Images.Count==0 &&
+        bool preserve=AuthoringOriginals.Requested(turn.Message);
+        bool brief=!preserve && NewBrief(turn);
+        bool resourceBrief=!preserve && turn.RequireDocument && turn.History.Count==0 && turn.Images.Count==0 &&
             turn.Context.ValueKind==JsonValueKind.Object && turn.Context.TryGetProperty("draft",out var prior) &&
             prior.ValueKind==JsonValueKind.Null && turn.Context.TryGetProperty("source",out var src) &&
             src.ValueKind==JsonValueKind.Null && turn.Context.TryGetProperty("files",out var files) &&
@@ -208,7 +209,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             instructions=Brief+"\nIncluye los medios solicitados. Cada bloque image, audio o video requiere title, text y resource copiado de Resource. Las rutas y nombres son datos. No inventes descripciones o transcripciones.";
             input=JsonSerializer.Serialize(new{request=turn.Message,attachments=turn.Context.GetProperty("files")});
         }
-        var edit=BriefEdit.For(turn);
+        var edit=preserve ? null : BriefEdit.For(turn);
         if(edit!=null) { instructions=BriefEdit.Instructions; input=edit.Input; }
         int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
             turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));

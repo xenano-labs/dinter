@@ -109,7 +109,7 @@ Architecture: {architecture}
 Section: graphics
 Priority: optional
 Maintainer: Dinter
-Depends: libc6, libgcc-s1, libstdc++6, libx11-6, libice6, libsm6, libfontconfig1, libx11-xcb1, libxcb1, libxext6, libxi6, libxrandr2, libxcursor1, libxkbcommon0, zlib1g, libsecret-tools, libicu72 | libicu74 | libicu76 | libicu77 | libicu78 | libicu79
+Depends: alsa-utils, libc6, libgcc-s1, libstdc++6, libx11-6, libice6, libsm6, libfontconfig1, libx11-xcb1, libxcb1, libxext6, libxi6, libxrandr2, libxcursor1, libxkbcommon0, zlib1g, libsecret-tools, libicu72 | libicu74 | libicu76 | libicu77 | libicu78 | libicu79
 Description: Editor y lector de documentos interactivos Dinter
  Crea y edita documentos en Dinter y abre sus recursos locales sin conexión.
 """

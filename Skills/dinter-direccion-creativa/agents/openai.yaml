@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dirección creativa de Dinter"
+  short_description: "Convierte guiones y archivos en documentos interactivos"
+  default_prompt: "Usa $dinter-direccion-creativa para transformar mis materiales en un .dint respetando mi guion."

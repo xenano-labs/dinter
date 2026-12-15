@@ -16,6 +16,12 @@ Compártelo todo en un único archivo. Ábrelo, explóralo y consérvalo, inclus
 
 Para abrir un archivo `.dint` necesitas Dinter. Una vez instalado, puedes leer e interactuar sin cuenta, servidor ni proveedor de IA. Los enlaces a contenido externo sí requieren conexión.
 
+### Lectura sin scripts
+
+Un `.dint` describe el contenido y las interacciones. Dinter interpreta reglas y cálculos acotados, sin ejecutar scripts, macros ni programas incluidos por el autor. Valida la estructura y limita el tamaño de los recursos. Puedes explorar el contenido incrustado sin conexión.
+
+Los enlaces externos y el vídeo alojado en internet pueden contactar con terceros. En la versión en desarrollo, Dinter muestra el destino antes de abrir un enlace web y bloquea enlaces directos a extensiones habituales de programas y scripts. Una web puede redirigirte o servir una descarga distinta. Abre solo destinos de confianza. [Más sobre seguridad](SECURITY.md#comunicar-un-problema-de-seguridad)
+
 ## Descargar Dinter 3.0.0 Preview
 
 | Plataforma | Descarga |
@@ -42,25 +48,43 @@ Pulsa una imagen para descargar el ejemplo en español. Abre el archivo en Dinte
 
 [Cómo se hicieron y qué probar en cada uno](Examples/collection/README.es.md) · [SHA-256](Examples/SHA256SUMS.txt)
 
-## De una idea a un documento interactivo
+## De tus ideas y tus archivos a un documento interactivo
 
-Empieza con lo que quieres contar y lo que te gustaría que pudiera hacer el lector.
+**Puedes empezar con una página en blanco o con años de trabajo.** Adjunta tus originales y cuéntale al agente qué quieres que pueda hacer el lector. Si ya tienes un guion, decide qué debe **conservar** palabra por palabra, qué puede **adaptar** y dónde tiene libertad para **crear**.
 
-> Escribe un misterio breve en una estación de tren. Quiero que las pistas que encuentre el lector cambien el final.
+### Dirige tu propia obra
 
-> Convierte estas recetas familiares en un libro de cocina que adapte las cantidades al número de comensales.
+> He escrito este relato. Conserva mi texto. Usa la foto de la estación como portada. En el andén quiero que se oiga el tren. Cuando el lector vuelva de la consigna, deja que descubra el mensaje de la protagonista. Coloca mi vídeo después de la última frase.
 
-> Prepara una lección sobre el sistema solar con un experimento y un cuestionario que explique cada respuesta.
+### Transforma materiales que ya tienes
+
+> Con estas cuatro ofertas en PDF y mi hoja de cálculo, crea una comparativa. Déjame cambiar el importe del siniestro, ver las diferencias y consultar la página que respalda cada condición.
+
+> Reúne las recetas de mi abuela, sus fotos y las grabaciones de su voz. Conserva sus palabras. Al cambiar el número de comensales, ajusta las cantidades y la lista de la compra.
+
+> Usa mis diapositivas y el vídeo del experimento para preparar una lección. Deja que el alumno haga una predicción antes de ver el resultado y explícale cada respuesta.
+
+### O empieza con una frase
+
+> Inventa un misterio en una estación. Quiero que las pistas que encuentre el lector cambien el final.
+
+El asistente de Dinter puede extraer texto de PDF con texto seleccionable, Word (.docx), PowerPoint (.pptx), Excel, HTML, Markdown, TXT y CSV, entre otros formatos. Puedes incorporar imágenes PNG y JPEG, audio WAV PCM y vídeo MP4. [Formatos admitidos, límites y qué recibe el proveedor](docs/llm.es.md)
 
 ### Con tu agente favorito
 
-Descarga la [skill general de Dinter](Skills/dinter-documents.zip?raw=1) o la [skill de relatos interactivos](Skills/dinter-relatos.zip?raw=1). Una skill reúne instrucciones y ejemplos para el agente. Dale tu idea y los materiales que quieras utilizar. Pídele que te entregue el `.dint` validado. El agente debe poder ejecutar un empaquetador y entregar archivos.
+Elige una skill, comparte los materiales y pide que te entregue el `.dint` validado. Tu agente debe poder ejecutar un empaquetador y entregar archivos.
+
+- [Dirección creativa](Skills/dinter-direccion-creativa.zip?raw=1) para dar forma a tus originales, acotaciones y medios.
+- [Autoría general](Skills/dinter-documents.zip?raw=1) para crear o revisar cualquier documento.
+- [Relatos interactivos](Skills/dinter-relatos.zip?raw=1) para escribir historias con pistas y decisiones.
 
 [Cómo usar, adaptar y compartir skills](Skills/README.es.md) · [Guía para agentes](.agents/skills/dinter-documents/SKILL.md)
 
+**En desarrollo.** Esta rama añade memoria de páginas visitadas, sonido al entrar o al cumplirse una condición y protección literal con `/conservar`. El lector activa los efectos con el altavoz. Estas funciones requieren una compilación actualizada. La Preview 3.0.0 ofrece audio manual.
+
 ### Con el asistente de Dinter
 
-1. **Cuéntale tu idea.** Abre **Editor**. La primera vez configura **Proveedor de IA** (en Android, dentro de **⋮**). Al conectarte aparece **Asistente de autoría** en escritorio o **IA** en Android. Escribe tu petición, revisa los adjuntos y pulsa **Enviar**.
+1. **Comparte tus materiales o tu idea.** Abre **Editor**. La primera vez configura **Proveedor de IA** (en Android, dentro de **⋮**). Al conectarte aparece **Asistente de autoría** en escritorio o **IA** en Android. Escribe tu petición, revisa los adjuntos y pulsa **Enviar**.
 2. **Explora la propuesta.** Pulsa **Ver propuesta**. Prueba las decisiones, pide cambios y elige **Aplicar propuesta** cuando quieras incorporarla al borrador.
 3. **Dale tu toque.** Ajusta el texto y el diseño en el lienzo. Usa **Vista previa** para recorrer el documento como lo hará tu lector.
 4. **Compártelo.** Revisa los avisos y pulsa **Guardar .dint** (**Guardar** en Android). Para escuchar audio o ver vídeo sin conexión, incrusta los archivos WAV o MP4.
@@ -98,7 +122,7 @@ Genera documentos desde tu aplicación con **.NET 10 y C#**, **Node.js y TypeScr
 
 [Instalación y ejemplos en los tres lenguajes](Sdk/README.es.md) · [CLI de .NET](Tool/Program.cs) · [Pruebas con agentes](Tests/AgentChecks/README.md)
 
-La [descarga de la Preview 3.0.0][sdk] contiene el SDK 0.2.0 para Node.js y Python. [Sumas SHA-256 de la Preview][checksums]
+**[Descargar SDK 0.3.0 para los tres lenguajes](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip)** · [SHA-256 del SDK](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/SHA256SUMS.txt) · [SDK 0.2.0 incluido en la Preview 3.0.0][sdk]
 
 ## Proyecto y licencias
 

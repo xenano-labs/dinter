@@ -56,6 +56,10 @@
           <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch"/>
         </StackPanel>
       </ScrollViewer>
+      <Button x:Name="SoundToggle" Grid.Row="1" Grid.Column="1" Click="ToggleSound"
+              Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+              FontFamily="Segoe UI Emoji" FontSize="18" Width="44" Height="44"
+              Padding="0" Margin="0,0,22,10" Opacity="0.5"/>
     </Grid>
     <Border x:Name="DocumentFooter" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
       <DockPanel Margin="18,0">

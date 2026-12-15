@@ -152,6 +152,8 @@ export function parseManifest(bytes) {
         active.delete(id);
         seen.add(id);
       }
+    } else if (op === 'visited') {
+      requireDint(expr.length === 2 && pages.has(id), 'Missing visited page');
     } else if (op === 'input') {
       requireDint(['input', 'selector'].includes(blocks.get(id)?.type), 'Missing control');
     } else {
@@ -173,7 +175,14 @@ export function parseManifest(bytes) {
       visit(rule.expr);
     }
   }
+  const sounds = new Set();
+  for (const page of manifest.pages) {
+    const cues = page.blocks.filter(b => b.type === 'audio' && b.id && live.bindings?.[b.id]?.sound);
+    requireDint(cues.length <= 4, 'Too many sounds on this page');
+    for (const b of cues) sounds.add(b.id);
+  }
   for (const [name, spec] of Object.entries(live.bindings ?? {})) {
+    if (spec.sound) requireDint(sounds.has(name), 'Expected a page audio block');
     requireDint(blocks.has(name), 'Unknown binding target');
     for (const id of [spec.when, spec.progress, spec.differences]) {
       requireDint(id === undefined || rules.has(id), 'Unknown binding rule');

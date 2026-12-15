@@ -39,10 +39,14 @@ try
             {
                 var pair = item.Split('=',2);
                 if (pair.Length != 2) throw new InvalidDataException("Use campo=valor.");
-                session.SetValue(pair[0],pair[1]);
+                if (pair[0] == "--visit") session.Visit(pair[1]);
+                else session.SetValue(pair[0],pair[1]);
             }
             Contract.WriteJson(Console.OpenStandardOutput(),new {
                 rules = doc.Live?.Rules?.Keys.ToDictionary(k=>k,session.Calculate),
+                page = session.PageId,
+                visible = doc.Pages.FirstOrDefault(p => p.Id == session.PageId)?.Blocks
+                    .Where(b => b.Id != null && session.Shown(b)).Select(b => b.Id),
                 tables = doc.AllBlocks().Where(b=>b.Type=="table").ToDictionary(b=>b.Id!,b=>session.Visible(b).Select(r=>r.Values)),
                 texts = doc.AllBlocks().Where(b=>b.Type=="text" && session.Binding(b)!=null && session.Shown(b))
                     .ToDictionary(b=>b.Id!,b=>session.Resolve(b).Text)
@@ -86,7 +90,7 @@ try
                 dinter validar <archivo.dint>
                 dinter review <archivo.dint>
                 dinter index-pdf <origen.dint> <destino.dint>
-                dinter evaluate <archivo.dint> [campo=valor ...]
+                dinter evaluate <archivo.dint> [--visit=página ...] [campo=valor ...]
                 dinter exportar-v1 <origen.dint> <destino.dint>
                 dinter inspeccionar <archivo.dint> [--json|--canonical]
                 """);

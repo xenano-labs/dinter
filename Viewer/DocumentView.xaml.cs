@@ -29,6 +29,7 @@ public partial class DocumentView : UserControl, IDisposable
     private readonly Dictionary<string, Expander> _sections = new(StringComparer.Ordinal);
     private readonly Stack<Screen> _history = new();
     private readonly Action<string> _openExternalLink;
+    internal Func<ExternalDestination,bool>? ConfirmLink { get; set; }
     private readonly Func<OpenFileDialog, string?> _chooseSource;
     private readonly Func<string, string?> _choosePublishDestination;
     private Document? _document;
@@ -58,6 +59,12 @@ public partial class DocumentView : UserControl, IDisposable
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
         InitializeComponent();
+        SoundToggle.MouseEnter += (_, _) => SoundToggle.Opacity = 1;
+        SoundToggle.MouseLeave += (_, _) => SoundToggle.Opacity = SoundToggle.IsKeyboardFocused ? 1 : .5;
+        SoundToggle.GotKeyboardFocus += (_, _) => SoundToggle.Opacity = 1;
+        SoundToggle.LostKeyboardFocus += (_, _) => SoundToggle.Opacity = .5;
+        Unloaded += (_, _) => _sounds.Dispose();
+        Loaded += (_, _) => { if (ReferenceEquals(ContentHost.Content, _readingPage) && _readingPage != null) AttachSounds(); };
         SizeChanged+=(_,args)=> {
             bool compact=args.NewSize.Width<700;
             if(compact) PageLinks.MaxHeight=Math.Max(90,args.NewSize.Height*0.45);
@@ -94,6 +101,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
+        _sounds.Dispose();
         _settled.Stop();
         _session?.SaveProgress();
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
@@ -378,6 +386,8 @@ public partial class DocumentView : UserControl, IDisposable
         _liveRefresh.Clear();
         _sections.Clear();
         _session!.Visit(page.Id);
+        AttachSounds();
+        if (_session.HasSounds) body.Margin = new Thickness(0,0,0,60);
         if (_session.HasMemory) body.Children.Add(ReadingTools(page));
         AddBlocks(body, page.Blocks);
         RefreshData();
@@ -475,6 +485,7 @@ public partial class DocumentView : UserControl, IDisposable
             "image" => RenderImage(block),
             "video" or "audio" when _designSurface => RenderDesignMedia(block),
             "video" => Card(new DocumentVideo(block, embedded: block.Resource is { } video ? _resources[video] : null), 11),
+            "audio" when _session.Binding(block)?.Sound != null => Text(block.Text!, 13, "Muted"),
             "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
                 Action(block.Title!, () => new YouTubeWindow(Window.GetWindow(this)!, youtube, block.Title!, () => Follow(block)).ShowDialog()),
@@ -952,6 +963,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void RefreshData()
     {
         foreach (var redraw in _liveRefresh) redraw();
+        _sounds.Refresh();
         foreach (var binding in _metrics) binding.Value.Text = _session!.Measure(binding.Model);
         foreach (TableView table in _tables) RenderRows(table);
     }
@@ -1162,7 +1174,16 @@ public partial class DocumentView : UserControl, IDisposable
             ShowPage(_document!.Pages.First(page => page.Id == link.Page), true);
         else
         {
-            try { _openExternalLink(link.Url!); }
+            if (!ExternalDestination.TryCreate(link.Url, out var destination))
+            {
+                ShowError(UiText.Get("ExternalBlocked"));
+                return;
+            }
+            bool approved = ConfirmLink?.Invoke(destination) ??
+                MessageBox.Show(Window.GetWindow(this), destination.Warning, UiText.Get("ExternalOpen"),
+                    MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
+            if (!approved) return;
+            try { _openExternalLink(destination.Address.AbsoluteUri); }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
             { ShowError(UiText.Get("BrowserOpenFailed")); }
         }
@@ -1171,8 +1192,43 @@ public partial class DocumentView : UserControl, IDisposable
     private static void OpenInBrowser(string url) =>
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
+    private readonly PageSounds _sounds = new();
+    private void AttachSounds()
+    {
+        if (_session?.HasSounds != true)
+        {
+            _sounds.Dispose();
+            SoundToggle.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var page = _document!.Pages.First(p => p.Id == _session.PageId);
+        _sounds.Attach(_session, page, (block, loop) =>
+            PageRecording.Play(_resources[block.Resource!], loop, () => ShowError(UiText.Get("AudioPlaybackFailed"))));
+        SoundToggle.Visibility = Visibility.Visible;
+        UpdateSoundIcon();
+        _sounds.Refresh();
+    }
+
+    private void ToggleSound(object sender, RoutedEventArgs e)
+    {
+        _sounds.Toggle();
+        UpdateSoundIcon();
+    }
+
+    private void UpdateSoundIcon()
+    {
+        SoundToggle.Content = _sounds.Icon;
+        SoundToggle.ToolTip = _sounds.Label;
+        AutomationProperties.SetName(SoundToggle, _sounds.Label);
+    }
+
     private void Show(FrameworkElement element, Action rebuild)
     {
+        if (!ReferenceEquals(element, _readingPage))
+        {
+            _sounds.Dispose();
+            SoundToggle.Visibility = Visibility.Collapsed;
+        }
         _rebuild = rebuild;
         ContentHost.Content = element;
         Scroll.ScrollToTop();

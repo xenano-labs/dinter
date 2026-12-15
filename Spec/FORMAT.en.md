@@ -2,6 +2,15 @@
 
 The reader dispatches by the structure of the package, using the manifest at its root. See the [v1, v2 and v3 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
 
+## V3 interaction extensions in development
+
+These features require the updated engine. Preview 3.0.0 and SDK 0.3.0 predate these extensions.
+
+- The Boolean expression `["visited","archive"]` references an existing page ID. It starts false and becomes true on entry, before resolving blocks. Repeat visits are idempotent. Visits are session-local and persist only when remembering answers. Bookmarks omit visit history.
+- In `live.bindings`, `sound` accepts `once` and `loop` on up to four direct child `audio` blocks per page. Each needs an ID, a local WAV resource and the usual transcript. Audio without `sound` retains manual playback.
+- Sounds start muted. Once enabled, a cue starts on page entry or when its `when` condition becomes true. Without a condition it starts on entry or when sound is enabled. `once` plays once per activation and `loop` repeats. Hiding the block, leaving the page or muting the document stops playback. Redrawing the same state does not restart playback. Consent is never saved in the file.
+- To test a reading path silently, run `dinter evaluate book.dint --visit=start --visit=archive --visit=start`. The `visible` field lists the IDs of visible top-level blocks on the last page.
+
 ## Version 3 live documents
 
 Manifest version 3 uses the same binary container. Versions 1 and 2 reject `live`. Readers check the version before display. Export to v1 rejects live documents. Core checks expression semantics beyond the SDK structural schema.

@@ -1,6 +1,6 @@
 # Dinter 3 examples
 
-[Leer en español](README.es.md) · [Installers](../README.md#download-dinter-300-preview) · [Collection and cinema SHA-256](SHA256SUMS.txt) · [3.0.0 release SHA-256](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt)
+[Leer en español](README.es.md) · [Installers](../README.md#download-dinter-300-preview) · [Collection and cinema SHA-256](SHA256SUMS.txt) · [3.0.0 release SHA-256](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt) · [SDK 0.3.0](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip)
 
 Download a `.dint` file and open it offline with Dinter 3. Follow the source links to adapt the JSON manifests. [Explore the six publications and their interactions](collection/README.md)
 

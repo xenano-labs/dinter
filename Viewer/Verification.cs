@@ -85,6 +85,10 @@ internal static class Verification
                 ButtonNamed(window.ContentHost, "Consultar información sobre trazabilidad (GS1)").IsEnabled,
                 "Recurso local decodificado y enlace explícito visible");
             Require(outgoing.Count == 0, "Los enlaces externos esperan una acción");
+            window.ConfirmLink = _ => false;
+            Click(ButtonNamed(window.ContentHost, "Consultar información sobre trazabilidad (GS1)"));
+            Require(outgoing.Count == 0, "Cancelar conserva el documento sin abrir la web");
+            window.ConfirmLink = destination => destination.Address.IdnHost == "www.gs1.org";
             Click(ButtonNamed(window.ContentHost, "Consultar información sobre trazabilidad (GS1)"));
             Require(outgoing.SequenceEqual(["https://www.gs1.org/standards/traceability"]), "Destino externo al pulsar");
 

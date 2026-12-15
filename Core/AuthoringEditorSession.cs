@@ -331,7 +331,7 @@ public sealed class AuthoringEditorSession : IDisposable
     public async Task<AuthoringReply> SendAsync(IAuthoringProvider provider, string message, bool shareImages,
         CancellationToken token, Action<string>? activity = null, bool reviewChanges = false)
     {
-        message = message.Trim();
+        message = AuthoringOriginals.Requested(message) ? message.TrimStart() : message.Trim();
         Contract.Need(message.Length is > 0 and <= 20_000, UiText.Get("AuthoringQueryLimit"));
         if (!ReferenceEquals(_lastProvider, provider))
         {

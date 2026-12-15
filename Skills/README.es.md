@@ -8,11 +8,12 @@ Una skill reúne instrucciones y ejemplos que un agente puede consultar al prepa
 |---|---|---|
 | [dinter-documents.zip](dinter-documents.zip?raw=1) · [Ver instrucciones](../.agents/skills/dinter-documents/SKILL.md) | Crear, revisar y leer documentos de cualquier género. Incluye el esquema y manifiestos de referencia. | «Crea un .dint con estas dos recetas. Ajusta la compra al número de invitados». |
 | [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Ver instrucciones](dinter-relatos/SKILL.md) | Crear ficción con decisiones y pistas visuales o sonoras. Incluye el relato del tren con su ilustración y su audio. | «Escribe un misterio en un faro. Quiero que el sonido me ayude a elegir el camino». |
+| [dinter-direccion-creativa.zip](dinter-direccion-creativa.zip?raw=1) · [Ver instrucciones](dinter-direccion-creativa/SKILL.md) | Dar forma a un guion y coordinar tus propios medios respetando el original. Para los efectos y la memoria de visitas usa una compilación actualizada. | «Conserva mis cartelas. Al volver de la segunda sala, permite descubrir una grabación en la primera». |
 
 ## Usar una skill
 
 1. Revisa las instrucciones. Si tu agente admite importar skills en ZIP, usa el archivo descargado. Si trabaja con carpetas, extrae el ZIP y conserva la carpeta que contiene `SKILL.md` junto a sus referencias. En un proyecto de Codex puedes colocarla en `.agents/skills/` si aún no existe. En este repositorio la general ya está ahí.
-2. En un agente compatible, invoca `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
+2. En un agente compatible, invoca `$dinter-direccion-creativa`, `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
 3. Para recibir un documento terminado, el agente necesita acceso a un [empaquetador](../Sdk/README.es.md) o a la [CLI](../Tool/Program.cs) y poder entregar archivos. Pídele que valide el documento, pruebe la interacción y explique qué comprobó. Abre el resultado en Dinter.
 
 El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter 3.0.0 no importa skills adicionales desde el editor.

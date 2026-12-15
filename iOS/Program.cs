@@ -154,7 +154,7 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes());
+    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes(), PlayAudio);
     protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new IosAuthoringKeys();
     protected override Func<string, Task<bool>> CreateDocumentExporter() => ExportDocumentAsync;
 
@@ -237,11 +237,13 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    private static IDisposable? PlayAudio(byte[] content)
+    private static IDisposable? PlayAudio(byte[] content) => PlayAudio(content, false);
+    private static IDisposable? PlayAudio(byte[] content, bool loop)
     {
         using var recording = NSData.FromArray(content);
         var player = AVAudioPlayer.FromData(recording, out _);
         if (player is null) return null;
+        player.NumberOfLoops = loop ? -1 : 0;
         if (player.Play()) return player;
         player.Dispose();
         return null;

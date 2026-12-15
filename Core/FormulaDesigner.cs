@@ -172,6 +172,8 @@ public sealed class FormulaDesigner
             labels.Add(caption);
             options.Add(new JsonArray(parts.Select(p=>(JsonNode?)JsonValue.Create(p)).ToArray()));
         }
+        foreach (var page in document.Pages)
+            Add($"{UiText.Get("VisitedPage")} · {page.Title} · {page.Id}", "visited", page.Id);
         foreach(var block in document.AllBlocks().Where(b=>b.Type is "input" or "selector"))
             Add($"{block.Title} · {block.Id}","input",block.Id!);
         foreach(var name in live.Rules?.Keys ?? Enumerable.Empty<string>())

@@ -2,6 +2,15 @@
 
 Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y separan el estado del lector del archivo original.
 
+## Extensiones de interacción v3 en desarrollo
+
+Estas funciones necesitan el motor actualizado. La Preview 3.0.0 y el SDK 0.3.0 se publicaron antes de incorporarlas.
+
+- La expresión booleana `["visited","archivo"]` se refiere al identificador de una página existente. Comienza en falso y pasa a verdadero al entrar en esa página, antes de resolver los bloques. Una visita repetida es idempotente. El lector conserva las visitas en la sesión. Solo se guardan entre sesiones al recordar respuestas. Los marcadores no incluyen el historial.
+- En `live.bindings`, `sound` admite `once` y `loop` para un máximo de cuatro bloques `audio` hijos directos de cada página. Cada uno requiere un identificador, un recurso WAV local y la transcripción habitual. Un audio sin `sound` mantiene reproducción manual.
+- Los sonidos empiezan desactivados. Con el altavoz activo, un efecto se inicia al entrar en la página o cuando su condición `when` pasa a verdadera. Sin condición, se inicia al entrar o activar el altavoz. `once` suena una vez por activación y `loop` se repite. Al ocultarse el bloque, salir de la página o silenciar el documento, se detiene. Volver a dibujar el mismo estado no lo reinicia. La autorización del lector no se guarda en el archivo.
+- Para ensayar un recorrido sin reproducir audio, usa `dinter evaluate obra.dint --visit=inicio --visit=archivo --visit=inicio`. El campo `visible` enumera los identificadores de bloques directos visibles en la última página.
+
 ## Modelo interactivo v3
 
 La versión 3 del manifiesto conserva el contenedor binario. El lector comprueba `version` antes de abrir. Las versiones 1 y 2 rechazan `live`. Los lectores antiguos pueden rechazar un archivo v3. No existe conversión automática a v1 de un documento con reglas.

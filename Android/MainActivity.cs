@@ -151,7 +151,7 @@ public sealed partial class MainActivity : Activity
         if (!_editorVisible && _welcomeBar!=null && _readerTabs!=null)
         {
             _welcomeBar.Visibility=reading ? ViewStates.Gone : ViewStates.Visible;
-            _readerTabs.Visibility=focus || (reading && _tabs.Count==1 && _editor==null) ? ViewStates.Gone : ViewStates.Visible;
+            _readerTabs.Visibility=focus ? ViewStates.Gone : ViewStates.Visible;
         }
         if (reading && _content!=null)
             _content.SetPadding(Dp(16),Dp(14),Dp(focus || _sounds.HasVisibleCue ? 60 : 16),Dp(24));

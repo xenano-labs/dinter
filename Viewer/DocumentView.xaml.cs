@@ -267,7 +267,7 @@ public partial class DocumentView : UserControl, IDisposable
         _htmlSource = html is null ? null : path;
         _documentPath = path;
         _session = new ReaderSession(document);
-        if (remember) _session.AttachMemory(resources,protect:(bytes,identity,encrypt)=>
+        if (remember) _session.AttachMemory(resources, ReadingDirectory, protect:(bytes,identity,encrypt)=>
             encrypt ? System.Security.Cryptography.ProtectedData.Protect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser) :
                 System.Security.Cryptography.ProtectedData.Unprotect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser));
         initialPage ??= _session.PageId;

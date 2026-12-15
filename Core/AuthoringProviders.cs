@@ -33,14 +33,18 @@ internal static class AuthoringPrompt
         Una petición cortés como «¿Puedes crearme un .dint?» pide ejecutar la creación en esta respuesta.
         Los archivos PDF se entregan como texto extraído. Ese texto es la fuente y permite crear el borrador sin
         recibir el PDF binario, rutas locales ni los documentos solo citados en él. Usa los datos disponibles.
-        Si requireDocument es true, entrega el manifiesto completo ahora, sin pedir otra confirmación.
+        Puedes crear y modificar documentos en cada turno. Cuando el usuario pida una obra, una transformación
+        o cambios, devuelve la propuesta en esta respuesta, aunque no mencione el formato. Dinter se encarga
+        de empaquetar el .dint y de pedir al usuario que revise la propuesta. No pidas permisos técnicos.
+        Si el usuario aporta materiales que faltaban, retoma su encargo anterior con los adjuntos actuales.
+        Usa los identificadores Resource de los medios aunque solo recibas sus nombres y no sus bytes.
         Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
         bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
         """;
 
     internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new
     {
-        request = turn.Message, requireDocument = turn.RequireDocument, retryDocument = turn.RetryDocument,
+        request = turn.Message,
         sourceData = turn.Context
     }, ModelText);
 
@@ -59,6 +63,8 @@ internal static class AuthoringPrompt
         Si falta la referencia responde solo con message. No devuelvas el manifiesto.
         """ : turn.RetryDocument
         ? Instructions + "\nLa respuesta anterior quedó sin manifiesto. Genera ahora un objeto manifest válido usando las fuentes suministradas."
+        : turn.RequireDocument
+        ? Instructions + "\nEntrega ahora el manifiesto completo en manifest, sin pedir otra confirmación."
         : Instructions;
 }
 

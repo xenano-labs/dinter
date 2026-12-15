@@ -673,6 +673,9 @@ internal static class AuthoringChecks
                 Require(uri.AbsolutePath == generationPath, "The chosen provider's generation route is used");
                 using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
                 string payload = JsonSerializer.Serialize(body.RootElement, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                Require(!payload.Contains("requireDocument", StringComparison.OrdinalIgnoreCase) &&
+                    !payload.Contains("retryDocument", StringComparison.OrdinalIgnoreCase),
+                    "Provider requests do not expose internal recovery flags as permissions");
                 Require(payload.Contains("Dinter documents", StringComparison.Ordinal) && payload.Contains("Bienvenido", StringComparison.Ordinal) &&
                     payload.Contains(Convert.ToBase64String(turn.Images[0].Image!), StringComparison.Ordinal) && !payload.Contains(key, StringComparison.Ordinal),
                     "Generation forwards the skill, history and approved image without including the API key in context");
@@ -727,6 +730,9 @@ internal static class AuthoringChecks
         foreach (string request in new[]
         {
             "Generate a document from this PDF", "Please create a .dinter", "Convert this PDF to a .dint",
+            "Convierte La_casa.docx en un .dint de siete páginas.",
+            "Respeta el guion. Entrégame el archivo .dint terminado y validado.",
+            "Turn my screenplay into a .dint with the attached audio.",
             "¿Puedes crearme un .dint a partir de este PDF?", "Convierte este PDF en un borrador",
             "Convierte este informe en un .dint", "Quiero un .dint con estos datos",
             "I need a .dint with this text and audio", "Genérame un .dint", "Prepárame un .dint", "Crea un . dint con este texto"
@@ -735,6 +741,7 @@ internal static class AuthoringChecks
         foreach (string request in new[]
         {
             "Generate five questions about this PDF", "Create a list of concerns about this report",
+            "¿Cómo puedo crear un .dint?", "How do I create a .dint?",
             "Generate an outline for a report from this PDF", "Genera cinco preguntas sobre este PDF",
             "¿Puedes preparar un resumen de este documento?", "Necesito saber qué es un .dint", "I want to learn about .dint files"
         }) Require(!AuthoringGeneration.WantsDocument(request), $"Expected a conversational answer for {request}");
@@ -748,13 +755,35 @@ internal static class AuthoringChecks
                 using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
                 using var input = JsonDocument.Parse(payload.RootElement.GetProperty("messages").EnumerateArray().Last()
                     .GetProperty("content")[0].GetProperty("text").GetString()!);
-                Require(input.RootElement.GetProperty("retryDocument").GetBoolean() == (calls == 2),
-                    "Only the second transport request is marked as a retry");
+                Require(!input.RootElement.TryGetProperty("requireDocument", out _) &&
+                    !input.RootElement.TryGetProperty("retryDocument", out _) &&
+                    payload.RootElement.GetProperty("system").GetString()!.Contains("La respuesta anterior quedó sin manifiesto", StringComparison.Ordinal) == (calls == 2),
+                    "Retry guidance stays in the system instructions and never exposes a false permission");
                 return AnthropicReply(calls == 1 ? first : draft);
             }));
             var provider = new CloudAuthoringProvider(CloudAuthoringService.Anthropic, "fixture", "test", client);
             var result = await AuthoringGeneration.GenerateAsync(provider, turn with { RequireDocument = true }, CancellationToken.None);
             Require(calls == 2 && result.Document?.Title == "Manual convertido", "Completed text-only responses reach the draft retry");
+        }
+
+        using (var editor = new AuthoringEditorSession())
+        {
+            int calls = 0;
+            var provider = new TurnProvider(t =>
+            {
+                calls++;
+                if (calls <= 2) return new("Adjunta los archivos del guion.", null);
+                Require(t.RequireDocument && t.History.Count == 2 && t.Context.GetProperty("files").GetArrayLength() == 1,
+                    "The attachment handoff resumes the previous creation request");
+                return calls == 3 ? new("Ya tengo el archivo.", null) :
+                    new("Preparado", new Document(Contract.Format, 3, "La casa", [new("inicio", "Inicio", [new("text", Text: "La casa")])]));
+            });
+            await editor.SendAsync(provider, "Convierte La_casa.docx en un .dint de siete páginas.",
+                false, CancellationToken.None);
+            Require(editor.Proposal is null && editor.History.Count == 2, "Missing sources keep the original request in the conversation");
+            editor.Attach(new AuthoringAttachment("guion.txt", "La casa", null, null, null));
+            await editor.SendAsync(provider, "aquí las tienes", false, CancellationToken.None, reviewChanges: true);
+            Require(calls == 4 && editor.Proposal != null, "The handoff produces a proposal for review");
         }
 
         int questions = 0;

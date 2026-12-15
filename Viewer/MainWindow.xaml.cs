@@ -186,7 +186,7 @@ public partial class MainWindow : Window
         bool reading = reader?.DocumentPath != null;
         ProviderButton.Visibility = Documents.SelectedContent is AuthoringView ? Visibility.Visible : Visibility.Collapsed;
         EditorButton.Visibility = reader != null && !reading ? Visibility.Visible : Visibility.Collapsed;
-        strip.Visibility = reading && (reader!.FocusedReading || Documents.Items.Count == 1)
+        strip.Visibility = reading && reader!.FocusedReading
             ? Visibility.Collapsed : Visibility.Visible;
     }
 

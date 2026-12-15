@@ -57,6 +57,16 @@ internal static class Verification
             Require(version == DinterProduct.Version && workspace.Title == $"Dinter {version}",
                 "La barra de título muestra la versión completa del ejecutable.");
             var normal = workspace.ActiveView;
+            var tabs = (TabControl)workspace.Content;
+            Capture(tabs, folder, "pestana-unica");
+            var strip = (Grid)tabs.Template.FindName("TabStrip", tabs);
+            var addTab = (Button)tabs.Template.FindName("NewTabButton", tabs);
+            Require(workspace.DocumentCount == 1 && strip.Visibility == Visibility.Visible &&
+                addTab.ActualWidth > 0 && addTab.ActualHeight > 0, "El primer documento deja visible el botón +");
+            normal.FocusButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, normal.FocusButton));
+            Require(strip.Visibility == Visibility.Collapsed, "La lectura inmersiva oculta las pestañas");
+            normal.ExitFocus.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, normal.ExitFocus));
+            Require(strip.Visibility == Visibility.Visible, "Salir de lectura inmersiva recupera las pestañas");
             if (!Nodes(normal.ContentHost).OfType<ComboBox>().Any())
             {
                 var production = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "produccion"));
@@ -95,10 +105,8 @@ internal static class Verification
                 workspace.DocumentCount == 2, "Abrir un documento existente activa su pestaña");
             workspace.SwitchTab(1);
             Capture((FrameworkElement)workspace.Content, folder, "pestanas");
-            var tabs = (TabControl)workspace.Content;
             var firstTab = (TabItem)tabs.Items[0];
             var lastTab = (TabItem)tabs.Items[1];
-            var addTab = (Button)tabs.Template.FindName("NewTabButton", tabs);
             Point firstTabStart = firstTab.TranslatePoint(new Point(), tabs);
             Point lastTabStart = lastTab.TranslatePoint(new Point(), tabs);
             Point lastTabEnd = lastTab.TranslatePoint(new Point(lastTab.ActualWidth, 0), tabs);
@@ -108,6 +116,7 @@ internal static class Verification
                 "Pestañas en una sola fila con el botón de apertura junto a la última pestaña.");
             workspace.CloseActiveTab();
             Require(workspace.DocumentCount == 1 && ReferenceEquals(workspace.ActiveView, normal), "Cerrar la pestaña HTML conserva la interactiva");
+            Require(strip.Visibility == Visibility.Visible, "El botón + sigue disponible al cerrar la segunda pestaña");
             addTab.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addTab));
             var empty = workspace.ActiveView;
             Require(workspace.DocumentCount == 2 && !ReferenceEquals(empty, normal) &&
@@ -231,7 +240,7 @@ internal static class Verification
     private static int VerifyPresentation(string examples, string folder)
     {
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
-        using var reader = new DocumentView();
+        using var reader = new DocumentView { ReadingDirectory = Path.Combine(folder, "reading-" + Guid.NewGuid().ToString("N")) };
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
         if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
         {

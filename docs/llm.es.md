@@ -10,13 +10,13 @@
 
 ### Conserva, adapta o crea
 
-Indica al agente qué pasajes conservar, qué puede reorganizar y dónde puede inventar. En las compilaciones de desarrollo, empieza la petición con `/conservar` para proteger el texto de los adjuntos. Con un archivo de texto sin marcas se protege todo. Dentro de un guion, delimita cada pasaje protegido con `[[literal]]` y `[[/literal]]`. Las acotaciones exteriores quedan disponibles como contexto. Si solo tienes un mensaje, escribe la petición en la primera línea y el original en las siguientes.
+Indica al agente qué pasajes conservar, qué puede reorganizar y dónde puede inventar. En Dinter 3.1, empieza la petición con `/conservar` para proteger el texto de los adjuntos. Con un archivo de texto sin marcas se protege todo. Dentro de un guion, delimita cada pasaje protegido con `[[literal]]` y `[[/literal]]`. Las acotaciones exteriores quedan disponibles como contexto. Si solo tienes un mensaje, escribe la petición en la primera línea y el original en las siguientes.
 
 > /conservar Usa mi guion. Coloca la fotografía en la entrada y el vídeo junto a las instrucciones de montaje.
 
 El editor pide al agente referencias ordenadas y coloca localmente el texto original en la propuesta. Solo comprueba y sustituye referencias en bloques de texto. Usa un bloque por referencia. Si faltan, se repiten o están desordenadas, rechaza la propuesta. El proveedor sigue recibiendo el texto. La protección cubre los pasajes de esa petición tal como se extrajeron, sin garantizar la maquetación ni el OCR. Para un original largo, prepara cada parte en un documento nuevo y reúne el material revisado manualmente. Solo puedes repetir /conservar si el borrador carece de interacciones live y su tamaño serializado ocupa como máximo la mitad del límite de contexto. Revisa las aportaciones nuevas antes de guardar. La protección no bloquea cambios posteriores.
 
-Con una compilación compatible, el altavoz aparece solo si la página actual ofrece un sonido de escena. Puedes añadir una nota local con «note» en un fragmento de texto y activar un sonido al alcanzar un pasaje con «soundAt». La memoria de visitas se guarda entre sesiones si eliges recordar las respuestas. [Skill de dirección creativa](../Skills/dinter-direccion-creativa.zip?raw=1)
+El altavoz aparece solo si la página actual ofrece un sonido de escena. Puedes añadir una nota local con «note» en un fragmento de texto y activar un sonido al alcanzar un pasaje con «soundAt». La memoria de visitas se guarda entre sesiones si eliges recordar las respuestas. [Skill de dirección creativa](../Skills/dinter-direccion-creativa.zip?raw=1)
 
 ### Atajos opcionales
 
@@ -39,7 +39,7 @@ Al pulsar **Enviar**, Dinter comparte con el proveedor elegido la petición, la 
 
 ### Reutiliza contenido HTML
 
-Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** para usar la petición de conversión prellenada. Los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. Si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos, el editor conserva el borrador importado. Puedes guardarlo o pedir un cambio más concreto. [Descargar el ejemplo HTML](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
+Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** para usar la petición de conversión prellenada. Los enlaces a encabezados y secciones compatibles se convierten en enlaces a páginas de Dinter. Si la respuesta pierde páginas, destinos de enlaces internos o externos, o recursos, el editor conserva el borrador importado. Puedes guardarlo o pedir un cambio más concreto. [Descargar el ejemplo HTML](../Examples/authoring/guia.html?raw=1)
 
 ## Crea un .dint con un asistente externo
 

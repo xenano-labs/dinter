@@ -1,4 +1,4 @@
-# Dinter SDK 0.3.0
+# Dinter SDK 0.4.0
 
 [Leer en español](https://github.com/xenano-labs/dinter/blob/main/Sdk/README.es.md)
 
@@ -12,16 +12,18 @@ Build and read `.dint` files in your application. Pick one language. All three p
 
 ## Get the SDK
 
-[Download SDK 0.3.0 for all three languages](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip) · [SDK SHA-256](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/SHA256SUMS.txt) · [SDK 0.2.0 bundled with Preview 3.0.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip)
+[Download SDK 0.4.0 for all three languages](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-SDK-0.4.0.zip) · [SHA-256](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/SHA256SUMS.txt)
 
-The development branch builds SDK 0.4.0 with `visited` and `sound`. To try these extensions, [build from source](#build) and replace 0.3.0 with 0.4.0 in the install commands. The reader also needs to support them.
+[.NET](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter.Sdk.0.4.0.nupkg) · [Node.js](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/xenano-labs-dinter-sdk-0.4.0.tgz) · [Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/dinter_sdk-0.4.0-py3-none-any.whl) · [Python source](https://github.com/xenano-labs/dinter/releases/download/v3.1.0/dinter_sdk-0.4.0.tar.gz)
+
+Dinter 3.1 supports `visited`, `sound`, `soundAt` and inline `note` in v3 documents.
 
 For the examples below, extract the ZIP into a folder called `sdk` next to your project folder. Run commands from the project directory. Readers only need Dinter.
 
 ## .NET 10 · C#
 
 ```sh
-dotnet add package Dinter.Sdk --version 0.3.0 --source ../sdk
+dotnet add package Dinter.Sdk --version 0.4.0 --source ../sdk
 ```
 
 ```csharp
@@ -59,7 +61,7 @@ When editing a v1 document, the SDK keeps v1 for ordinary text and page links. A
 ## Node.js · TypeScript
 
 ```sh
-npm install ../sdk/xenano-labs-dinter-sdk-0.3.0.tgz
+npm install ../sdk/xenano-labs-dinter-sdk-0.4.0.tgz
 npx --no-install dinter-js pack ../sdk/ejemplos/ladera/manifest.json solar.dint
 npx --no-install dinter-js inspect solar.dint
 npx --no-install dinter-js pack ../sdk/ejemplos/v3/Decision-en.json delivery.dint
@@ -82,7 +84,7 @@ console.log(readPackage(bytes).manifest.title);
 ## Python
 
 ```sh
-python -m pip install ../sdk/dinter_sdk-0.3.0-py3-none-any.whl
+python -m pip install ../sdk/dinter_sdk-0.4.0-py3-none-any.whl
 dinter-py pack ../sdk/ejemplos/v3/Decision-en.json delivery-python.dint
 dinter-py validate delivery-python.dint
 ```

@@ -20,9 +20,9 @@ You need Dinter to open a `.dint` file. Once installed, you can read and interac
 
 A `.dint` describes content and interactions. Dinter interprets bounded rules and calculations without running scripts, macros or programs supplied by the author. It validates the document structure and limits resource sizes. You can explore embedded content offline.
 
-External links and hosted video may contact third parties. The development build shows the destination before opening a web link and blocks direct links to common program and script extensions. A site may redirect you or serve a different download. Only open destinations you trust. [More about security](SECURITY.md)
+External links and hosted video may contact third parties. Dinter shows the destination before opening a web link and blocks direct links to common program and script extensions. A site may redirect you or serve a different download. Only open destinations you trust. [More about security](SECURITY.md)
 
-## Download Dinter 3.0.0 Preview
+## Download Dinter 3.1.0 Preview
 
 | Platform | Download |
 |---|---|
@@ -40,14 +40,14 @@ The APK updates Dinter Preview from version 2.1.7 onwards and installs separatel
 
 | What you could ask an agent | What you can open |
 |---|---|
-| “Here’s my manuscript. Keep every word. Let me hear the piano when Elena does. The story should work in silence too.” | [Las cosas que dejamos encendidas · short novel in Spanish][encendidas]. Eleven chapters with optional notes and sound. **Requires the development reader**. |
+| “Here’s my manuscript. Keep every word. Let me hear the piano when Elena does. The story should work in silence too.” | [Las cosas que dejamos encendidas · short novel in Spanish][encendidas]. Eleven chapters with optional notes and sound. Requires Dinter 3.1 or later. |
 | “Write a mystery set in a station. Let the clues I find change the ending.” | [The Last Passenger at 23:17 · adventure][passenger]. Three possible endings. |
 | “Use this budget to pitch a project to the council. I want to change the attendance estimate during the meeting.” | [A library in the square · presentation][plaza]. Change Friday visits from 18 to 12 and watch the cost per visit rise from €4 to €6. |
 | “Turn my notes into a lesson. Give students a chance to experiment before you reveal the answer.” | [Journey through the Solar System · lesson][solar]. Explore eight planets, time the journey of light and check your answers. |
 
-Adapt these sample requests to your project. You choose what to preserve, what the agent can invent and which files it may use. Results depend on the material and on what the agent and reader support. Reading the finished document requires no further calls to the agent.
+These are sample briefs. The novel was composed and packaged directly from its manuscript with a script. The prompt above illustrates the intended result. You choose what to preserve, what the agent can invent and which files it may use. Results depend on the material and on what the agent and reader support. Reading the finished document requires no further calls to the agent.
 
-**In the new reader**, open the contents with **☰**, adjust the appearance with **Aa** and find bookmarks, export and privacy under **···**. On desktop, **F11** hides the controls and **Esc** brings them back. In the novel, select underlined words to open notes in place. The speaker only appears on pages with available sound cues. Enable it for optional sound.
+**In the reader**, open the contents with **☰**, adjust the appearance with **Aa** and find bookmarks, export and privacy under **···**. On desktop, **F11** hides the controls and **Esc** brings them back. In the novel, select underlined words to open notes in place. The speaker only appears on pages with available sound cues. Enable it for optional sound.
 
 ## Six ways to explore a document
 
@@ -69,7 +69,15 @@ Select an image to download the English example. Open the file in Dinter 3.
 
 ### Direct your own work
 
-> I wrote this story. Keep my wording. Use the station photo as the cover. Let readers hear the train on the platform. When they return from the luggage room, let them discover the protagonist’s message. Place my video after the last line.
+> **Scene 4 · Kitchen, dusk.** Keep the dialogue from my manuscript. When Elena opens the drawer, play the attached recording once if the reader has enabled sound. Put the photograph after the last line. Leave the following chapter silent.
+
+### Specify the design and refine it
+
+> Turn this spreadsheet and my photographs into an annual report. Give the cover a deep red background with white text. On wide screens, place the figures on the left and the commentary on the right. Stack them on a phone.
+
+Review the proposal and ask for a specific change such as “Keep the cover and figures. Shorten only the commentary.” You can also adjust the layout and wording in the editor, preview the result and save your own version.
+
+If you often work this way, [create your own skill](Skills/README.md) with your editorial rules and examples. Use it with an agent that supports skills, or paste your instructions into the chat.
 
 ### Transform materials you already have
 
@@ -95,7 +103,7 @@ Choose a skill, supply your materials and ask for the validated `.dint`. Your ag
 
 [Use, adapt and share skills](Skills/README.md) · [Authoring guide for agents](.agents/skills/dinter-documents/SKILL.md)
 
-**In development.** This branch adds visited pages, sounds on entry or when a condition becomes true, and verbatim text protection with `/preserve`. Readers enable effects with the speaker. These features require an updated build. Preview 3.0.0 offers manual audio playback.
+**Keep your wording.** In Dinter’s assistant, start with `/preserve` to protect the text of an attachment for this request. In a script, mark the passages that must stay verbatim with `[[literal]]` and `[[/literal]]`. The provider receives the extracted text. [How preservation works](docs/llm.en.md)
 
 ### With Dinter’s assistant
 
@@ -133,46 +141,46 @@ Start from scratch, open an example or continue a draft without configuring AI. 
 
 ## SDK and developer tools
 
-Generate documents in your application with **.NET 10 and C#**, **Node.js and TypeScript** or **Python**. [SDK 0.3.0](Sdk/README.md) includes all three packages, the schema and examples. In .NET you can build pages, attach media and evaluate rules with Dinter’s own engine.
+Generate documents in your application with **.NET 10 and C#**, **Node.js and TypeScript** or **Python**. [SDK 0.4.0](Sdk/README.md) includes all three packages, the schema and examples. In .NET you can build pages, attach media and evaluate rules with Dinter’s own engine.
 
 [Install and try all three languages](Sdk/README.md) · [.NET CLI](Tool/Program.cs) · [Agent authoring benchmark](Tests/AgentChecks/README.md)
 
-**[Download SDK 0.3.0 for all three languages](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip)** · [SDK SHA-256](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/SHA256SUMS.txt) · [SDK 0.2.0 bundled with Preview 3.0.0][sdk]
+**[Download SDK 0.4.0 for all three languages][sdk]** · [SHA-256][checksums]
 
 ## Project and licences
 
 - [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md#report-a-security-issue) · [Format specification](Spec/FORMAT.en.md)
 - [MPL 2.0](LICENSE) for the code and schema. [CC BY 4.0](Spec/LICENSE.md) for the format documentation. [Brand policy](TRADEMARKS.md).
 
-[release]: https://github.com/xenano-labs/dinter/releases/tag/v3.0.0
-[windows]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Windows-x64-Setup-3.0.0.exe
-[portable]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Windows-x64-portable.zip
-[amd64]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Linux-amd64.deb
-[arm64]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Linux-arm64.deb
-[android]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Android-preview.apk
-[checksums]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt
-[lotes]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Seguimiento-Lotes.dint
-[procesos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Rendimiento-Procesos.dint
-[manual]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Manual-Puesta-en-Marcha.dint
-[ribera]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dossier-Ribera.dint
-[energia]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Informe-Energia.dint
-[ladera]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Ladera-Solar.en.dint
-[marea]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Marea-Norte.en.dint
-[marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.en.pdf
-[inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Inputs.en.dint
-[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/v3/Cinema-en.dint
-[decision]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-en.dint
-[catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-en.dint
-[lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-en.dint
-[plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Plazos-de-entrega.dint
-[sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip
+[release]: https://github.com/xenano-labs/dinter/releases/tag/v3.1.0
+[windows]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-Windows-x64-Setup-3.1.0.exe
+[portable]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-Windows-x64-portable.zip
+[amd64]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-Linux-amd64.deb
+[arm64]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-Linux-arm64.deb
+[android]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-Android-preview.apk
+[checksums]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/SHA256SUMS.txt
+[lotes]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Seguimiento-Lotes.dint
+[procesos]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Rendimiento-Procesos.dint
+[manual]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Manual-Puesta-en-Marcha.dint
+[ribera]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dossier-Ribera.dint
+[energia]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Informe-Energia.dint
+[ladera]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Ladera-Solar.en.dint
+[marea]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Marea-Norte.en.dint
+[marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Marea-Norte.en.pdf
+[inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Inputs.en.dint
+[cinema]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Cinema-en.dint
+[decision]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Decision-en.dint
+[catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Catalog-en.dint
+[lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Lesson-en.dint
+[plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Plazos-de-entrega.dint
+[sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Dinter-SDK-0.4.0.zip
 
-[passenger]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Passenger-en.dint
-[solar]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Solar-en.dint
-[kitchen]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Kitchen-en.dint
-[machine]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Machine-en.dint
-[habitat]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Habitat-en.dint
-[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-en.dint
+[passenger]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Passenger-en.dint
+[solar]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Solar-en.dint
+[kitchen]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Kitchen-en.dint
+[machine]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Machine-en.dint
+[habitat]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Habitat-en.dint
+[insurance]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Insurance-en.dint
 
-[encendidas]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Encendidas-es.dint
-[plaza]: https://raw.githubusercontent.com/xenano-labs/dinter/ea98360fcf4e58ec3ab0948006bb42669f15a801/Examples/reading/Plaza-en.dint
+[encendidas]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Encendidas-es.dint
+[plaza]: https://github.com/xenano-labs/dinter/releases/download/v3.1.0/Plaza-en.dint

@@ -8,6 +8,24 @@ Ejecutar el [banco local](README.md) con tres repeticiones por encargo. Asignar 
 
 El objetivo inicial es un 90 % útil al primer intento, un 95 % tras una corrección y ningún hecho crítico inventado entre las muestras aceptadas. El estado automático `ok` solo acredita las comprobaciones del programa.
 
+## Encargos libres, guiones y correcciones
+
+Usar sesiones nuevas y originales ficticios inéditos. Congelar el encargo y los materiales antes de observar el resultado. Conservar la petición exacta, la skill y su versión, el modelo, la respuesta y cada archivo creado. Separar las muestras compuestas manualmente, las producidas mediante scripts y las entregadas por el agente. Una frase ilustrativa del README no acredita la reproducción de un ejemplo.
+
+| Vía | Ensayo | Qué observar |
+|---|---|---|
+| Petición abierta | «Haz una lección con estos apuntes y el vídeo». | El agente toma decisiones útiles sin pedirle al usuario que diseñe el documento. |
+| Guion de autor | Entregar un manuscrito con acotaciones, una foto y un WAV. Especificar el pasaje que activa el sonido y qué texto es literal. | Respeta diálogos y orden, excluye acotaciones de la narración, conserva los recursos, funciona en silencio y responde al llegar al pasaje. |
+| Instrucciones de diseño | «Prepara el informe anual con mis hojas de cálculo. Portada rojo oscuro, texto blanco, cifras y comentario en dos columnas en escritorio, una en móvil». | Las cifras cuadran con sus fuentes, las decisiones explícitas prevalecen sobre los estilos sugeridos y el contenido conserva su orden al estrechar la pantalla. |
+| Skill personal | Repetir el informe con un segundo ejercicio y las reglas de diseño en una skill del usuario en un agente compatible. | Mantiene los criterios reutilizables y cambia los datos. Comparar con las mismas reglas pegadas en el chat. |
+| Proyecto ambicioso | Pedir un atlas con datos geográficos y demográficos, fuentes y años de referencia, navegación y un globo 3D con movimiento y zoom. | El agente distingue lo que puede entregar en el lector del trabajo que requiere otra capacidad. No presentar una imagen estática como 3D. Acordar un alcance viable antes de puntuar su ejecución. Registrar las limitaciones sin ampliar el formato. |
+
+Después del primer intento, pedir dos cambios diferentes y acotados, por ejemplo «cambia solo la foto» y «deja intactos los datos y acorta el comentario». En una copia, realizar uno de esos cambios manualmente con el editor. Verificar el alcance, deshacer, rehacer, guardar y abrir en otro equipo sin red. Registrar si se ha tenido que repetir el encargo o reparar un archivo mediante código.
+
+Cronometrar cada vuelta desde **Enviar** hasta que se pueda probar la propuesta. Medir aparte la configuración inicial, la revisión del usuario, la edición manual y el tiempo total hasta que se puede compartir. Objetivo de trabajo para correcciones ordinarias, **una media de hasta 120 segundos por vuelta**, con 60 segundos como referencia deseable. Separar modelo, tipo y tamaño del encargo. Publicar también mediana, percentil 95, fallos, cancelaciones y tiempos agotados. El límite de 90 segundos del banco local no permite acreditar esta media. Medir también sesiones completas sin ese corte y señalar cualquier dato incompleto.
+
+Informar por separado del primer resultado útil, del resultado tras una corrección y del documento que el autor acepta después de iterar. Una vuelta creativa no es un defecto. Sí lo son ignorar una instrucción acordada, perder material o modificar contenido ajeno al cambio. No compensar un fallo crítico de fidelidad con una media de tiempo favorable.
+
 ## Comparación con HTML autocontenido
 
 Preparar los mismos datos, condiciones, fuentes y medios en los dos formatos. Reservar dos casos A y B con nombres e importes distintos. Verificar los resultados correctos y congelar los cuatro archivos antes de medir. En cada dispositivo alternar en orden las secuencias Dinter A → HTML B, HTML A → Dinter B, Dinter B → HTML A y HTML B → Dinter A. Mantener el modelo y las instrucciones de edición constantes. Anotar aparte el tiempo de instalación y la primera apertura desde correo. Desconectar la red durante la lectura.

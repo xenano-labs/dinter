@@ -47,4 +47,4 @@ Record the successful uploads separately. If one fails, verify what is already p
 
 ## Next app release
 
-Update the SDK ZIP links for the new app tag in `README.md`, `README.es.md`, `Sdk/README.md`, `Sdk/README.es.md`, `Examples/README.md`, `Examples/README.es.md` and `llms.txt`. From the repository root, run `python scripts/release-assets.py output output/release --check-links`.
+Run `python scripts/release-assets.py --sync-links` at the repository root. Review the English and Spanish guides and run `python scripts/release-assets.py --check-links`. The app release includes the SDK ZIP and the individual NuGet, npm and Python files. Publication to external registries is a separate operation.

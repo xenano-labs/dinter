@@ -2,9 +2,9 @@
 
 The reader dispatches by the structure of the package, using the manifest at its root. See the [v1, v2 and v3 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
 
-## V3 interaction extensions in development
+## V3 interaction extensions
 
-These features require the updated engine. Preview 3.0.0 and SDK 0.3.0 predate these extensions.
+Use Dinter 3.1 or later for these features. SDK 0.4.0 supports their declarations.
 
 - A text span may have a local plain text `note` (1 to 2000 UTF-16 units with non-whitespace content), exclusive with `url` and `page`. Readers open it in place. Concatenate span text to reproduce the original block text.
 - A binding with `sound` may use `soundAt` to reference a direct text block on the same page. Playback waits for the passage to reach the reading area. Anchored loops replace each other in document order. Missed one-shot cues do not queue up when sound is enabled. Timing depends on reading pace.

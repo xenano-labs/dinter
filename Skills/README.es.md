@@ -16,7 +16,7 @@ Una skill reúne instrucciones y ejemplos que un agente puede consultar al prepa
 2. En un agente compatible, invoca `$dinter-direccion-creativa`, `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
 3. Para recibir un documento terminado, el agente necesita acceso a un [empaquetador](../Sdk/README.es.md) o a la [CLI](../Tool/Program.cs) y poder entregar archivos. Pídele que valide el documento, pruebe la interacción y explique qué comprobó. Abre el resultado en Dinter.
 
-El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter 3.0.0 no importa skills adicionales desde el editor.
+El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter no importa skills adicionales desde el editor.
 
 ## Comparte tu propia especialidad
 
@@ -36,4 +36,4 @@ Prueba ambos recorridos y verifica que todas las imágenes se abran sin conexió
 
 Prueba la skill en una conversación nueva con una petición corta. Comparte las instrucciones, una muestra que tengas permiso para distribuir y los pasos para comprobarla. Usa rutas relativas y conserva las licencias. Evita incluir claves, datos privados y descargas automáticas.
 
-Para proponerla en el repositorio sigue la [guía de contribución](../CONTRIBUTING.es.md). Si modificas una de las dos skills distribuidas, ejecuta `python Skills/build.py` desde la raíz y luego `python Skills/build.py --check` para comprobar los ZIP y sus huellas.
+Para proponerla en el repositorio sigue la [guía de contribución](../CONTRIBUTING.es.md). Si modificas una de las skills distribuidas, ejecuta `python Skills/build.py` desde la raíz y luego `python Skills/build.py --check` para comprobar los ZIP y sus huellas.

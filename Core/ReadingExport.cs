@@ -9,9 +9,22 @@ public sealed partial class ReaderSession
 {
     public bool HasAnswers => document.AllBlocks().Any(b => b.Type is "input" or "selector" ||
         b.Type == "table" && b.Compare) || Engine?.UsesVisits == true;
-    public bool HasSelections => document.AllBlocks().Any(b => b.Type == "table" && b.Compare && Shown(b) && Selected(b).Count > 0);
-    public bool CanShare(Page page) => Document.Walk(page.Blocks).Any(b => Shown(b) &&
-        (Rememberable(b) || b.Type == "selector" || b.Type == "table" && b.Compare && Selected(b).Count > 0));
+    public bool HasSelections => document.Pages.Any(page => ShareableBlocks(page.Blocks, activeTabOnly:false)
+        .Any(b => b.Type == "table" && b.Compare && Selected(b).Count > 0));
+    public bool CanShare(Page page) => ShareableBlocks(page.Blocks, activeTabOnly:true).Any(b =>
+        Rememberable(b) || b.Type == "selector" || b.Type == "table" && b.Compare && Selected(b).Count > 0);
+
+    private IEnumerable<Block> ShareableBlocks(Block[] blocks, bool activeTabOnly)
+    {
+        foreach (var block in blocks)
+        {
+            if (!Shown(block)) continue;
+            yield return block;
+            if (block.Blocks is not { } children) continue;
+            if (activeTabOnly && block.Type == "tabs") children = [children[Tab(block)]];
+            foreach (var child in ShareableBlocks(children, activeTabOnly)) yield return child;
+        }
+    }
 
     // Build an immutable snapshot. The save command uses exactly the reviewed JSON.
     public IReadOnlyList<ReadingField> ExportFields(Page page)
@@ -24,29 +37,22 @@ public sealed partial class ReaderSession
             Contract.Need(budget >= 0 && fields.Count < 512,UiText.Get("LiveTooMany"));
             fields.Add(field);
         }
-        void Collect(Block[] blocks)
+        foreach (var b in ShareableBlocks(page.Blocks, activeTabOnly:true))
         {
-            foreach (var b in blocks)
+            if ((Rememberable(b) || b.Type=="selector") && Engine?.Answer(b) is { } answer)
+                Include(new(b.Id!,b.Title ?? b.Id!,b.InputKind ?? "selector",answer));
+            if (b.Type=="table" && b.Compare)
             {
-                if (!Shown(b)) continue;
-                if ((Rememberable(b) || b.Type=="selector") && Engine?.Answer(b) is { } answer)
-                    Include(new(b.Id!,b.Title ?? b.Id!,b.InputKind ?? "selector",answer));
-                if (b.Type=="table" && b.Compare)
+                var rows = Selected(b);
+                if (rows.Count==0) continue;
+                foreach (var column in Columns(b))
                 {
-                    var rows = Selected(b);
-                    if (rows.Count==0) continue;
-                    foreach (var column in Columns(b))
-                    {
-                        var cells = rows.Select(r => new { row = r.Index,
-                            value = r.Value(column.Id) is {ValueKind:not JsonValueKind.Undefined} v ? v : (JsonElement?)null }).ToArray();
-                        Include(new(b.Id+"."+column.Id,(b.Title ?? b.Id)+" · "+column.Label,"selection",cells,column.Unit));
-                    }
+                    var cells = rows.Select(r => new { row = r.Index,
+                        value = r.Value(column.Id) is {ValueKind:not JsonValueKind.Undefined} v ? v : (JsonElement?)null }).ToArray();
+                    Include(new(b.Id+"."+column.Id,(b.Title ?? b.Id)+" · "+column.Label,"selection",cells,column.Unit));
                 }
-                if (b.Type=="tabs") Collect([b.Blocks![Tab(b)]]);
-                else if (b.Blocks!=null) Collect(b.Blocks);
             }
         }
-        Collect(page.Blocks);
         return fields;
     }
 

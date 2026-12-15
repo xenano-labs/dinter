@@ -21,7 +21,7 @@ public static class AuthoringPresentation
         return new([new("ReadingNote", existing?.Note ?? "", Multiline:true)], values =>
         {
             string note = values[0].Trim();
-            var updated = Format(document, pageId, index, start, end, note.Length == 0 ? "unlink" : "note", note);
+            var updated = Format(document, pageId, index, start, end, note.Length == 0 ? "clearNote" : "note", note);
             Contract.Validate(updated);
             return updated;
         });
@@ -38,7 +38,7 @@ public static class AuthoringPresentation
             else command = "url";
         }
         var formatted = Replace(document, pageId, index, block => RichTextEditing.Format(block, start, end, command, target));
-        if (command == "note") return formatted with { Version=3 };
+        if (command == "note") return DocumentPresentation.Upgrade(formatted) with { Version=3 };
         return target is not null && command is ("page" or "url") ? DocumentPresentation.Upgrade(formatted) : formatted;
     }
 

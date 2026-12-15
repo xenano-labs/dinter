@@ -42,7 +42,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         Opacity = .5, CornerRadius = new CornerRadius(22), IsVisible = false
     };
     private readonly Bitmap? _brandIcon;
-    internal Action? EditAction, ChromeChanged;
+    internal Action? EditAction, ChromeChanged, CloseAction;
     internal bool FocusedReading => _restore.IsVisible;
     private readonly Border _welcomeBanner;
     private readonly Button _restore = new() { Content="↙", Opacity=.45, IsVisible=false,
@@ -149,7 +149,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _speaker.GotFocus += (_, _) => _speaker.Opacity = 1;
         _speaker.LostFocus += (_, _) => _speaker.Opacity = .5;
         DetachedFromVisualTree += (_, _) => SuspendPlayback();
-        AttachedToVisualTree += (_, _) => { if (_readingPage != null && _page != null) AttachSounds(_page); };
+        AttachedToVisualTree += (_, _) =>
+        {
+            if (_readingPage == null || _page == null) return;
+            AttachSounds(_page);
+            Avalonia.Threading.Dispatcher.UIThread.Post(ObservePassages,Avalonia.Threading.DispatcherPriority.Loaded);
+        };
         root.Children.Add(new Grid { Children = { _scroll, _speaker, _restore, _externalPrompt } });
         Content = root;
         ShowWelcome();
@@ -302,6 +307,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         Avalonia.Automation.AutomationProperties.SetName(_speaker, _sounds.Label);
     }
 
+    public void ReportAudioFailure(IDisposable track) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_sounds.ReleaseFailedTrack(track)) Notice(UiText.Get("AudioPlaybackFailed"));
+        });
+
     private void AttachSounds(Page page)
     {
         if (!_session!.HasSounds || _soundPlayer == null)
@@ -398,6 +409,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                 actions.Children.Add(language);
             }
             if (_session!.HasMemory) actions.Children.Add(ReadingTools(page));
+            if (CloseAction != null) actions.Children.Add(Button(UiText.Get("Close"),CloseAction));
             var pop=new Flyout {Content=new ScrollViewer { Content=actions, MaxHeight=Math.Max(120,Bounds.Height*.7) }};
             pop.ShowAt(more);
         };
@@ -462,6 +474,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _settled.Stop();
         _session?.SaveProgress();
         OpenInWorkspace = null;
+        CloseAction = null;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         _brandIcon?.Dispose();
         foreach (string file in _temporaryMediaFiles)

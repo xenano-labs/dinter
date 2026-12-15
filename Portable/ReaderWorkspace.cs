@@ -172,6 +172,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         reader.ChromeChanged = ShowTabs;
         if (_edit != null) reader.EditAction = () => _edit.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         var tab = new Tab(reader);
+        reader.CloseAction = () => Close(tab);
         _tabs.Add(tab);
         Select(tab);
         return tab;

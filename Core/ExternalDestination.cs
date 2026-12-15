@@ -26,8 +26,15 @@ public sealed record ExternalDestination
             if (string.IsNullOrEmpty(address.IdnHost) || address.OriginalString.Any(c =>
                 System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format))
                 return false;
-            string path = Uri.UnescapeDataString(address.AbsolutePath).Split(';')[0].TrimEnd(' ', '.', '/');
-            if (Programs.Contains(Path.GetExtension(path))) return false;
+            // A parameter belongs to its segment. Check the last non-empty filename after decoding.
+            foreach (string segment in Uri.UnescapeDataString(address.AbsolutePath).Split('/').Reverse())
+            {
+                if (Programs.Contains(Path.GetExtension(segment.TrimEnd(' ', '.')))) return false;
+                string name = segment.Split(';', 2)[0].TrimEnd(' ', '.');
+                if (name.Length == 0) continue;
+                if (Programs.Contains(Path.GetExtension(name))) return false;
+                break;
+            }
             result = new ExternalDestination(address);
             return true;
         }

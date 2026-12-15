@@ -64,7 +64,12 @@ public partial class DocumentView : UserControl, IDisposable
         SoundToggle.GotKeyboardFocus += (_, _) => SoundToggle.Opacity = 1;
         SoundToggle.LostKeyboardFocus += (_, _) => SoundToggle.Opacity = .5;
         Unloaded += (_, _) => _sounds.Dispose();
-        Loaded += (_, _) => { if (ReferenceEquals(ContentHost.Content, _readingPage) && _readingPage != null) AttachSounds(); };
+        Loaded += (_, _) =>
+        {
+            if (_readingPage == null || !ReferenceEquals(ContentHost.Content, _readingPage)) return;
+            AttachSounds();
+            Dispatcher.BeginInvoke(ObserveReading, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        };
         SizeChanged += (_, _) => LayoutReadingBar();
         IndexPopup.PreviewKeyDown += (_,args) =>
         {
@@ -1267,7 +1272,21 @@ public partial class DocumentView : UserControl, IDisposable
         _sections.Clear();
         foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
         _rebuild = previous.Rebuild;
-        if (_rebuild is { } rebuild) rebuild();
+        if (_rebuild is { } rebuild)
+        {
+            rebuild();
+            if (_document?.Live == null && previous.Language == UiText.Culture.Name)
+            {
+                foreach (var table in _tables)
+                    if (previous.Tables.FirstOrDefault(old => ReferenceEquals(old.Model, table.Model)) is { } saved)
+                    {
+                        table.PageIndex = saved.PageIndex;
+                        RenderRows(table);
+                    }
+                foreach (var (key, saved) in previous.Sections)
+                    if (_sections.TryGetValue(key, out var section)) section.IsExpanded = saved.IsExpanded;
+            }
+        }
         else
         {
             ContentHost.Content = previous.Content;

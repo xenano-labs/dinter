@@ -45,6 +45,17 @@ internal static class DirectionChecks
             if (loop) loops++; else shots++;
             return new Recording(() => disposed++);
         }
+        using (var failed = new PageSounds())
+        {
+            int calls = 0, releases = 0;
+            var track = new Recording(() => releases++);
+            failed.Attach(new ReaderSession(doc), home, (_,_) => { calls++; return track; });
+            failed.Toggle();
+            Check(failed.ReleaseFailedTrack(track), "Report failed playback on the current page");
+            failed.Refresh();
+            Check(calls == 1 && releases == 1 && !failed.ReleaseFailedTrack(track),
+                "No automatic retries, late errors or double disposal");
+        }
         var dir = Directory.CreateTempSubdirectory("direction-");
         try
         {
@@ -133,6 +144,14 @@ internal static class DirectionChecks
         Check(revisedNote.Pages[0].Blocks[0].Spans![0].Note=="A nearby star","Replace note in place");
         var plain=AuthoringPresentation.InlineNote(revisedNote,"page",0,0,3).Apply([""]);
         Check(plain.Pages[0].Blocks[0].Text=="Sun" && plain.Pages[0].Blocks[0].Spans==null,"Clear a note without touching the prose");
+        var legacy=plain with {Version=1};
+        var upgraded=AuthoringPresentation.InlineNote(legacy,"page",0,0,3).Apply(["Legacy"]);
+        Check(upgraded.Version==3 && upgraded.Pages[0].Blocks[0].Spans![0].Note=="Legacy","Upgrade for notes");
+        Check(AuthoringEditorSession.NormalizePrompt("  import  ")=="import" &&
+            AuthoringEditorSession.NormalizePrompt(" /preserve  ")=="/preserve  ","Trim only unprotected trailing spaces");
+        var linked=AuthoringPresentation.Format(plain,"page",0,0,3,"link","page");
+        var kept=AuthoringPresentation.InlineNote(linked,"page",0,0,3).Apply([""]);
+        Check(kept.Pages[0].Blocks[0].Spans![0].Page=="page","An empty note preserves an existing link");
         Reject(()=>Contract.Validate(annotated with {Version=2}));
         Reject(()=>Contract.Validate(annotated with {Pages=[new Page("page","Page",
             [new("text",Text:"Sun",Spans:[new("Sun",Page:"page",Note:"A star")])])]}));
@@ -140,8 +159,12 @@ internal static class DirectionChecks
         Check(edited.Live!.Bindings!["station"].Sound == "once", "Edit audio from the visual inspector");
 
         foreach (var url in new[]{"file:///tmp/test", "javascript:void(0)", "https://user@site.test/",
-            "https://site.test/a%2eEXE?x=1", "https://site.test/file.apk#here", "https://site.test/setup.msi"})
+            "https://site.test/a%2eEXE?x=1", "https://site.test/file.apk#here", "https://site.test/setup.msi",
+            "https://example.org/dir;v=1/setup.exe", "https://example.org/dir%3Bv=1/setup%2EEXE%3Bx=2/",
+            "https://example.org/dir;v=1/sub;lang=en/installer.apk;v=1?file=x.pdf", "https://example.org/a.cmd/;v=2"})
             Check(!ExternalDestination.TryCreate(url,out _), "Block unsafe web destinations");
+        Check(ExternalDestination.TryCreate("https://example.org/dir;v=1/guide.pdf;lang=en",out _),
+            "Allow web documents with path parameters");
         Check(ExternalDestination.TryCreate("https://example.org/guide", out var web) &&
             web.Warning.Contains("example.org"), "Preview the real external destination");
 
@@ -158,6 +181,8 @@ internal static class DirectionChecks
         draft.Attach(new AuthoringAttachment("script.txt", "Acto I [[literal]]Texto A[[/literal]] ... [[literal]]Texto B[[/literal]]",null,null,null));
         const string request = "/preserve Add a cover";
         var turn = new AuthoringTurn(request, draft.BuildContext(false,out _,request:request), [],"test",[]);
+        draft.Detach(draft.Attachments.Single());
+        draft.Attach(new AuthoringAttachment("replacement.txt","Replacement text",null,null,null));
         var before = draft.Definition;
         AuthoringReply Reply(params string[] words) => new("ok", new Document("interactive-document",3,"Test",
             [new Page("one","One",words.Select(s=>new Block("text",Text:s)).ToArray())]));

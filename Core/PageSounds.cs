@@ -107,6 +107,20 @@ public sealed class PageSounds : IDisposable
         }
     }
 
+    // A failed cue stays silent until the reader retries or leaves the page.
+    public bool ReleaseFailedTrack(IDisposable track)
+    {
+        foreach (var (id, current) in active)
+        {
+            if (!ReferenceEquals(current, track)) continue;
+            active[id] = null;
+            track.Dispose();
+            return true;
+        }
+        if (track is IVolumeTrack fading && retiring.Remove(fading)) fading.Dispose();
+        return false;
+    }
+
     private void Stop()
     {
         foreach (var playing in active.Values) playing?.Dispose();

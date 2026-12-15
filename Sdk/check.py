@@ -110,6 +110,13 @@ def check(dotnet, node):
         sample = direction / "direction.json"
         shutil.copyfile(REPO / "Skills/dinter-direccion-creativa/references/direction.json", sample)
         round_trip(direction, sample, 3, {"recursos/" + f.name: file_hash(f) for f in folder.iterdir()})
+        notes = work / "notes.json"
+        for index, (note, valid) in enumerate((("\u0085", False), ("\ufeff", True), ("🌘" * 1001, False))):
+            notes.write_text(json.dumps({"format": "interactive-document", "version": 3, "title": "Notes",
+                "pages": [{"id": "p", "title": "Note", "blocks": [{"type": "text", "text": "a",
+                    "spans": [{"text": "a", "note": note}]}]}]}), encoding="utf-8")
+            for writer in commands:
+                invoke(writer, "pack", notes, work / f"note-{index}-{writer}.dint", valid=valid)
         bad_visit = direction / "unknown-page.json"
         bad_sound = direction / "invalid-sound.json"
         test = json.loads(sample.read_text(encoding="utf-8"))

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Documentos;
 
 // Protected text stays under local control. The model arranges references in reading order.
@@ -69,10 +71,14 @@ internal static class AuthoringOriginals
         return result.ToArray();
     }
 
-    public static Document Restore(Document document, string request, IReadOnlyList<AuthoringAttachment> files)
+    public static Document Restore(Document document, AuthoringTurn turn)
     {
-        var originals = Read(request, files);
-        if (originals.Length == 0) return document;
+        if (!Requested(turn.Message)) return document;
+        // The serialized context is the exact snapshot sent to the provider.
+        if (turn.Context.ValueKind != JsonValueKind.Object ||
+            !turn.Context.TryGetProperty("originals", out var saved) || saved.ValueKind != JsonValueKind.Array ||
+            saved.Deserialize<Passage[]>() is not { Length: > 0 } originals)
+            throw new InvalidDataException(UiText.Get("LiteralMissing"));
         int next = 0;
         Block RestoreBlock(Block block)
         {

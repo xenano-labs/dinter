@@ -328,10 +328,13 @@ public sealed class AuthoringEditorSession : IDisposable
     public PublishedDocument Preview() => new(Document, _draft.AssetsFor(Document),
         System.Text.Encoding.UTF8.GetBytes(AuthoringDraft.Manifest(Document)));
 
+    public static string NormalizePrompt(string message) =>
+        AuthoringOriginals.Requested(message) ? message.TrimStart() : message.Trim();
+
     public async Task<AuthoringReply> SendAsync(IAuthoringProvider provider, string message, bool shareImages,
         CancellationToken token, Action<string>? activity = null, bool reviewChanges = false)
     {
-        message = AuthoringOriginals.Requested(message) ? message.TrimStart() : message.Trim();
+        message = NormalizePrompt(message);
         Contract.Need(message.Length is > 0 and <= 20_000, UiText.Get("AuthoringQueryLimit"));
         if (!ReferenceEquals(_lastProvider, provider))
         {

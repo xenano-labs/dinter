@@ -175,4 +175,4 @@ Genera documentos desde tu aplicación con **.NET 10 y C#**, **Node.js y TypeScr
 [insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-es.dint
 
 [encendidas]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Encendidas-es.dint
-[plaza]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Plaza-es.dint
+[plaza]: https://raw.githubusercontent.com/xenano-labs/dinter/ea98360fcf4e58ec3ab0948006bb42669f15a801/Examples/reading/Plaza-es.dint

@@ -75,6 +75,7 @@ public static class RichTextEditing
             "highlight" => Toggle(span => span.Highlight, (span, value) => span with { Highlight = value }),
             "page" => span => span with { Page = target, Url = null, Note = null },
             "url" => span => span with { Url = target, Page = null, Note = null },
+            "clearNote" => span => span with { Note = null },
             "note" => span => span with { Note = target, Page = null, Url = null },
             "unlink" => span => span with { Url = null, Page = null, Note = null },
             _ => throw new ArgumentException("Unknown text formatting command.", nameof(command))

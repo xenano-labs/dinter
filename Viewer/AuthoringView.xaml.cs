@@ -217,7 +217,7 @@ public partial class AuthoringView : UserControl, IDisposable
 
     internal Task SendAsync()
     {
-        string message = Prompt.Text.TrimStart();
+        string message = AuthoringEditorSession.NormalizePrompt(Prompt.Text);
         if (_busy || message.Length == 0) return Task.CompletedTask;
         return PendingResponse = RequestResponseAsync(message);
     }

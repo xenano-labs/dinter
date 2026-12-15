@@ -118,8 +118,12 @@ def parse_manifest(data):
             if "url" in item:
                 _validate_url(item["url"])
             if "note" in item:
-                require(manifest["version"] == 3 and item["note"].strip() and
-                        len(item["note"].encode("utf-16-le")) <= 4000, "Invalid note")
+                try:
+                    size = len(item["note"].encode("utf-16-le"))
+                except UnicodeEncodeError as error:
+                    raise DinterError("Invalid note") from error
+                require(manifest["version"] == 3 and size <= 4000 and
+                        re.search(r"[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]", item["note"]), "Invalid note")
         fields = field_types.get(block.get("dataset"), {})
         if "dataset" in block:
             require(block["dataset"] in datasets, f"Unknown dataset: {block['dataset']}")

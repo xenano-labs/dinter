@@ -35,11 +35,13 @@ try
         case ["evaluate", var file, .. var inputs]:
             var doc = Package.Open(file).Definition;
             var session = new ReaderSession(doc);
+            bool assignmentsOnly = false;
             foreach (var item in inputs)
             {
+                if (!assignmentsOnly && item == "--") { assignmentsOnly = true; continue; }
                 var pair = item.Split('=',2);
                 if (pair.Length != 2) throw new InvalidDataException("Use campo=valor.");
-                if (pair[0] == "--visit") session.Visit(pair[1]);
+                if (!assignmentsOnly && pair[0] == "--visit") session.Visit(pair[1]);
                 else session.SetValue(pair[0],pair[1]);
             }
             Contract.WriteJson(Console.OpenStandardOutput(),new {
@@ -90,7 +92,7 @@ try
                 dinter validar <archivo.dint>
                 dinter review <archivo.dint>
                 dinter index-pdf <origen.dint> <destino.dint>
-                dinter evaluate <archivo.dint> [--visit=página ...] [campo=valor ...]
+                dinter evaluate <archivo.dint> [--visit=página ...] [--] [campo=valor ...]
                 dinter exportar-v1 <origen.dint> <destino.dint>
                 dinter inspeccionar <archivo.dint> [--json|--canonical]
                 """);

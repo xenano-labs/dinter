@@ -242,7 +242,18 @@ internal static class Verification
                 !Nodes(reader.ContentHost).OfType<Expander>().Any() && reader.MoreButton.ActualWidth >= 40 &&
                 reader.MoreButton.TranslatePoint(new Point(reader.MoreButton.ActualWidth,0),reader.Surface).X <= 390,
                 "Reading measure and contextual commands on narrow screens");
+            reader.Measure(new Size(390,750));
+            reader.Arrange(new Rect(0,0,390,750));
+            reader.EditDocument = () => { };
             var menu = reader.ReadingTools(Package.Open(novel).Definition.Pages[0]);
+            menu.Measure(new Size(390, 750));
+            Capture(menu, folder, "lector-menu", 266, (int)Math.Ceiling(menu.DesiredSize.Height));
+            var appearance = reader.AppearanceMenu();
+            appearance.Measure(new Size(390, 750));
+            Capture(appearance, folder, "lector-apariencia", 266, (int)Math.Ceiling(appearance.DesiredSize.Height));
+            Require(menu.Items.OfType<MenuItem>().All(item => item.ActualHeight >= 38 && item.Icon != null) &&
+                appearance.Items.OfType<MenuItem>().Count(item => item.IsChecked) == 2,
+                "Styled reader commands and current zoom and colour marks");
             var entries = menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>())
                 .Select(m => (m.Header as TextBlock)?.Text).ToArray();
             Require(entries.Contains(UiText.Get("LiveSave")) && !entries.Contains(UiText.Get("LiveSelected")) &&

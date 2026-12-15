@@ -62,18 +62,50 @@ public partial class DocumentView
         close.Focus();
     }
 
-    private static MenuItem Option(string text, Action run, bool? selected = null)
+    private ContextMenu ReaderMenu(double width) => new()
     {
-        var item = new MenuItem { Header = new TextBlock { Text=text, MaxWidth=240, TextWrapping=TextWrapping.Wrap },
-            IsChecked = selected == true, IsCheckable = selected.HasValue, Padding=new Thickness(9,7,9,7) };
+        Style = (Style)FindResource("ReadingMenu"),
+        Width = Math.Min(width, Math.Max(180, ActualWidth - 8)),
+        MaxHeight = Math.Max(140, ActualHeight - 52)
+    };
+
+    private MenuItem Entry(string text, string? icon = null)
+    {
+        var item = new MenuItem
+        {
+            Style = (Style)FindResource("ReadingMenuItem"), Icon = icon,
+            Header = new TextBlock { Text = text, MaxWidth = 240, TextWrapping = TextWrapping.Wrap }
+        };
+        System.Windows.Automation.AutomationProperties.SetName(item, text);
+        return item;
+    }
+
+    private MenuItem Option(string text, Action run, bool? selected = null, string? icon = null)
+    {
+        var item = Entry(text, icon);
+        item.IsCheckable = selected.HasValue;
+        item.IsChecked = selected == true;
         item.Click += (_,_) => run();
         return item;
     }
 
+    private Separator Divider() => new()
+    {
+        Margin = new Thickness(10, 5, 10, 5), Height = 1,
+        Style = (Style)FindResource("ReadingDivider")
+    };
+
     private static void OpenMenuAt(Button button, ContextMenu menu)
     {
         menu.PlacementTarget = button;
-        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Custom;
+        menu.CustomPopupPlacementCallback = (popup, target, _) =>
+        [
+            new(new Point(target.Width - popup.Width + 6, target.Height),
+                System.Windows.Controls.Primitives.PopupPrimaryAxis.Horizontal),
+            new(new Point(target.Width - popup.Width + 6, -popup.Height),
+                System.Windows.Controls.Primitives.PopupPrimaryAxis.Horizontal)
+        ];
         menu.IsOpen = true;
     }
 
@@ -107,44 +139,53 @@ public partial class DocumentView
         if (focus) Scroll.Focus(); else FocusButton.Focus();
     }
 
-    private void Appearance_Click(object sender,RoutedEventArgs args)
+    private void Appearance_Click(object sender,RoutedEventArgs args) => OpenMenuAt(AppearanceButton, AppearanceMenu());
+
+    internal ContextMenu AppearanceMenu()
     {
-        var menu = new ContextMenu();
+        var menu = ReaderMenu(266);
         var reader = _session!;
         foreach (double zoom in new double[]{ .75, 1, 1.25, 1.5, 1.75, 2 })
             menu.Items.Add(Option($"{zoom*100}%", () => {
                 reader.SetZoom(zoom);
                 if (_readingPage != null) _readingPage.LayoutTransform = new ScaleTransform(zoom,zoom);
             }, reader.Zoom == zoom));
-        menu.Items.Add(new Separator());
+        menu.Items.Add(Divider());
         foreach (var (name,i) in ReaderSession.ColorOptions.Select((value,i)=>(value,i)))
             menu.Items.Add(Option(name, () => { reader.SetReadingColors(i); _rebuild?.Invoke(); }, reader.ReadingColors==i));
-        OpenMenuAt(AppearanceButton,menu);
+        return menu;
     }
 
     private void More_Click(object sender,RoutedEventArgs args) => OpenMenuAt(MoreButton, ReadingTools(_currentPage!));
 
     internal ContextMenu ReadingTools(Page page)
     {
-        var menu = new ContextMenu();
+        var menu = ReaderMenu(266);
         var reader = _session!;
+        var focus = Option(UiText.Get("ReadingFocus"), () => SetFocusMode(true), icon: "\uE740");
+        focus.InputGestureText = "F11";
+        menu.Items.Add(focus);
+        if (reader.HasMemory) AddReadingActions(menu, reader, page);
         if (!_preview)
         {
-            menu.Items.Add(Option(UiText.OpenDocument, () => Open_Click(this,new RoutedEventArgs())));
-            if (_html != null) menu.Items.Add(Option(UiText.Get("SaveAs"), () => PublishHtml_Click(this,new RoutedEventArgs())));
-            if (EditDocument != null) menu.Items.Add(Option(UiText.Get("AuthoringEditor"), EditDocument));
-            var languages = new MenuItem { Header=UiText.Get("Language") };
+            menu.Items.Add(Divider());
+            menu.Items.Add(Option(UiText.OpenDocument, () => Open_Click(this,new RoutedEventArgs()), icon: "\uE8E5"));
+            if (_html != null) menu.Items.Add(Option(UiText.Get("SaveAs"), () => PublishHtml_Click(this,new RoutedEventArgs()), icon: "\uE792"));
+            if (EditDocument != null) menu.Items.Add(Option(UiText.Get("AuthoringEditor"), EditDocument, icon: "\uE70F"));
+            var languages = Entry(UiText.Get("Language"), "\uE774");
             foreach (var option in ReaderLanguage.Current.Options)
                 languages.Items.Add(Option(option.Label, () => ReaderLanguage.Current.Code=option.Code, ReaderLanguage.Current.Code==option.Code));
             menu.Items.Add(languages);
-            menu.Items.Add(Option(UiText.Get("Licences"), () => Licenses_Click(this,new RoutedEventArgs())));
-            menu.Items.Add(new Separator());
+            menu.Items.Add(Option(UiText.Get("Licences"), () => Licenses_Click(this,new RoutedEventArgs()), icon: "\uE946"));
         }
-        menu.Items.Add(Option(UiText.Get("ReadingFocus"), () => SetFocusMode(true)));
-        if (!reader.HasMemory) return menu;
-        var marks = new MenuItem { Header=UiText.Get("ReadingBookmarks") };
-        var privacy = new MenuItem { Header=UiText.Get("ReadingPrivacy") };
-        var share = new MenuItem { Header=UiText.Get("ReadingShare") };
+        return menu;
+    }
+
+    private void AddReadingActions(ContextMenu menu, ReaderSession reader, Page page)
+    {
+        var marks = Entry(UiText.Get("ReadingBookmarks"), "\uE734");
+        var privacy = Entry(UiText.Get("ReadingPrivacy"), "\uE72E");
+        var share = Entry(UiText.Get("ReadingShare"), "\uE898");
         void CheckStorage()
         {
             if (reader.StorageError != null) ShowError(reader.StorageError);
@@ -173,9 +214,9 @@ public partial class DocumentView
         }));
         menu.Items.Add(marks);
         if (_document!.Live?.Evidence is { } index)
-            menu.Items.Add(Option(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
+            menu.Items.Add(Option(UiText.Get("SourceBrowse"),()=>ShowEvidence(index), icon: "\uE8F1"));
         if (_document.Live?.SourcePdf is { } pdf)
-            menu.Items.Add(Option(UiText.Get("LivePdf"),()=>SaveReading("Original.pdf",_resources[pdf])));
+            menu.Items.Add(Option(UiText.Get("LivePdf"),()=>SaveReading("Original.pdf",_resources[pdf]), icon: "\uE896"));
         share.Items.Add(Option(UiText.Get("LiveSummary"),()=> {
             try { ExportLetter(reader.PageText(page)); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
@@ -207,7 +248,6 @@ public partial class DocumentView
             else ShowPage(page);
         }));
         menu.Items.Add(privacy);
-        return menu;
     }
 
     private void ShowEvidence(SourceIndex index,Citation? cite=null)

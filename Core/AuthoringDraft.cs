@@ -362,7 +362,7 @@ public sealed class AuthoringDraft : IDisposable
         } while (excludedPages.Count != previousCount);
 
         if (pages.Length == 0) return new(UiText.Get("AuthoringNoSupportedContent"), null);
-        var revised = AuthoringOriginals.Restore(document with { Pages = pages }, turn.Message, _attachments);
+        var revised = AuthoringOriginals.Restore(document with { Pages = pages }, turn);
         token.ThrowIfCancellationRequested();
         if (initialHtmlImport) ApplyHtmlConversion(revised);
         else Apply(revised);

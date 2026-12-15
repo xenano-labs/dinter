@@ -111,7 +111,7 @@ export function parseManifest(bytes) {
     for (const item of [block, ...(block.spans ?? [])]) {
       if (item.page !== undefined) requireDint(pages.has(item.page), `Unknown page: ${item.page}`);
       if (item.url !== undefined) validateUrl(item.url);
-      if (item.note !== undefined) requireDint(manifest.version === 3 && item.note.trim() && item.note.length <= 2000, 'Invalid note');
+      if (item.note !== undefined) requireDint(manifest.version === 3 && /[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/u.test(item.note) && item.note.length <= 2000, 'Invalid note');
     }
     const fields = fieldTypes.get(block.dataset);
     if (block.dataset !== undefined) requireDint(fields, `Unknown dataset: ${block.dataset}`);

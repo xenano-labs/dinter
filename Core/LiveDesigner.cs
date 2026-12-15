@@ -16,7 +16,7 @@ public static class LiveDesigner
             new("LiveVariant",old.Variant ?? "",["","hero","accent","card","warning","caption"]),
             new("LiveWhen",old.When ?? "",refs)
         };
-        if (block.InputKind=="range")
+        if (block.Type=="input" && block.InputKind=="range")
             options.Add(new("RuleStep",old.Step?.ToString(CultureInfo.InvariantCulture) ?? ""));
         if (block.Type=="chart")
             options.Add(new("LiveView",old.View ?? "",["",..doc.AllBlocks().Where(b=>b.Type=="table" &&
@@ -47,7 +47,7 @@ public static class LiveDesigner
             var binding = old with { Variant=Option(0), When=Option(1) };
             if(options.Count>citation)
                 binding=binding with {Cite=Option(citation)==null ? null : new Citation(int.Parse(values[citation]),values[citation+1])};
-            if (block.InputKind=="range")
+            if (block.Type=="input" && block.InputKind=="range")
             {
                 Contract.Need(Option(2)==null || int.TryParse(values[2],out int amount) && amount>0,UiText.Get("RuleStep"));
                 binding=binding with { Step=Option(2)==null ? null : int.Parse(values[2]) };

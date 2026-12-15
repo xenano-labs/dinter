@@ -14,7 +14,7 @@ Tell your agent which passages to preserve, what to reorganise and where to inve
 
 > /preserve Follow my script. Use the photo at the entrance and place the video next to the assembly instructions.
 
-The editor asks for ordered references and inserts the original text locally into the proposal. Missing, repeated or out-of-order references cause rejection. The provider still receives the text. Protection covers passages as extracted for this request. Check layout, OCR and new contributions separately. Work in sections for long sources within the context limit. Subsequent edits remain possible.
+The editor asks for ordered references and inserts the original text locally into the proposal. Only references in text blocks are checked and replaced. Place each reference in a text block of its own. Missing, repeated or out-of-order references there cause rejection. The provider still receives the text. Protection covers passages as extracted for this request. Check layout, OCR and new contributions separately. For long sources, prepare separate parts in fresh documents and combine the reviewed material manually. A further /preserve request requires a draft without live interactions whose serialized size is at most half the context limit. Subsequent edits remain possible.
 
 In a compatible build the speaker appears only if the current page offers a sound cue. Use “note” on a text span for optional context and “soundAt” on a sound binding to wait for a passage. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
 

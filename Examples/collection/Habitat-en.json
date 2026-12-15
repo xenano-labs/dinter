@@ -1,0 +1,1251 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Habitar   /   Duna collection",
+  "theme": {
+    "page": {
+      "maxWidth": 1170,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "cover",
+      "title": "01  ·  Habitar",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "H A B I T A R      /      COLLECTION 01",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Duna",
+                  "style": {
+                    "fontSize": 48,
+                    "fontWeight": 500,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "An armchair by the window, two seats for sharing a book, three for long Sunday afternoons. One piece changes with the room.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "custom",
+                  "title": "Build my sofa",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#723A27",
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "measure",
+                  "title": "Measure the space",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "image",
+              "resource": "recursos/habitat.jpg",
+              "text": "Duna 02   ·   Clay upholstery   ·   Illustrative setting",
+              "style": {
+                "background": "#F1E9DD",
+                "foreground": "#33261F",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 310,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SIZE   /   01",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "100 cm",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "One seat",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "600 €",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#F1E9DD",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SIZE   /   02",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "180 cm",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Two seats",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "1020 €",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#F1E9DD",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SIZE   /   03",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "260 cm",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Three seats",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "1440 €",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#F1E9DD",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Fictional catalogue. Illustrative base prices in euros including both arms.",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 400,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "02  ·  Measurements",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Before you choose",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Keep the walkway clear. Measure only the space you want to give the sofa.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "AVAILABLE WIDTH",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#723A27",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "input",
+              "id": "space",
+              "title": "Usable space in cm",
+              "inputKind": "range",
+              "minimum": 80,
+              "maximum": 400,
+              "initial": "220"
+            },
+            {
+              "type": "text",
+              "text": "{{advice}}",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#33261F",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "fit"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1E9DD",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "text",
+          "text": "Each module is 80 cm wide. Both arms together add 20 cm. Depth · 90 cm. Height · 76 cm. The fit check only considers width.",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "page": "custom",
+          "title": "Try a different size",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#723A27",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "custom",
+      "title": "03  ·  Configure",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Make it yours",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "01   Clay",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 650,
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#984629",
+                "padding": [
+                  14,
+                  14,
+                  14,
+                  14
+                ],
+                "radius": 3
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "02   Olive",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 650,
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#455238",
+                "padding": [
+                  14,
+                  14,
+                  14,
+                  14
+                ],
+                "radius": 3
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "03   Natural linen",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 650,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#EAD8BB",
+                "padding": [
+                  14,
+                  14,
+                  14,
+                  14
+                ],
+                "radius": 3
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 170,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "input",
+                  "id": "seats",
+                  "title": "Seats",
+                  "inputKind": "range",
+                  "minimum": 1,
+                  "maximum": 3,
+                  "initial": "2"
+                },
+                {
+                  "type": "selector",
+                  "title": "Fabric",
+                  "id": "fabric",
+                  "default": 0,
+                  "options": [
+                    {
+                      "label": "Clay",
+                      "value": 0
+                    },
+                    {
+                      "label": "Olive",
+                      "value": 1
+                    },
+                    {
+                      "label": "Natural linen",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "input",
+                  "id": "carry",
+                  "title": "Home delivery · €75",
+                  "inputKind": "checkbox",
+                  "initial": "false"
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "YOUR SELECTION",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#723A27",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "{{cloth}}   /   {{width}} cm\nBase · {{base}}\nFabric · {{extra}}\nDelivery · {{shipping}}",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 550,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  },
+                  "id": "summary"
+                },
+                {
+                  "type": "text",
+                  "text": "Total   /   {{total}}",
+                  "style": {
+                    "fontSize": 24,
+                    "fontWeight": 550,
+                    "foreground": "#33261F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  },
+                  "id": "price"
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#F1E9DD",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 275,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Space of {{spaceChosen}} cm. {{advice}}",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "spaceCheck"
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "measure",
+              "title": "Adjust space",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#723A27",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "quote",
+              "title": "Prepare enquiry",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#723A27",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "section",
+          "title": "Pricing and swatches",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Fictional Duna price list. €180 for both arms and €420 per seat. Linen adds €60 per seat. Optional delivery €75.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#33261F",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "The photograph shows two seats in clay. Swatches are indicative.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#33261F",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quote",
+      "title": "04  ·  My selection",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A note for the studio",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Please confirm availability for Duna.\nSeats · {{seatsChosen}}\nFabric · {{cloth}}\nWidth · {{width}} cm in a space of {{spaceChosen}} cm.\n{{advice}}\n{{deliveryWord}} · Estimated total {{total}}",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#33261F",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "request"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1E9DD",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "text",
+          "text": "Review and save the text if you like. This sample does not place orders or send enquiries.",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "foreground": "#33261F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "page": "custom",
+          "title": "Edit selection",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#723A27",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "space": {
+        "step": 5
+      },
+      "fit": {},
+      "seats": {
+        "step": 1
+      },
+      "summary": {},
+      "price": {},
+      "spaceCheck": {},
+      "request": {
+        "export": "text"
+      }
+    },
+    "rules": {
+      "width": {
+        "expr": [
+          "add",
+          [
+            "mul",
+            [
+              "input",
+              "seats"
+            ],
+            80
+          ],
+          20
+        ],
+        "source": "80 cm per seat plus 20 cm for the arms."
+      },
+      "seatsChosen": {
+        "expr": [
+          "input",
+          "seats"
+        ],
+        "source": "Reader selection"
+      },
+      "spaceChosen": {
+        "expr": [
+          "input",
+          "space"
+        ],
+        "source": "Reader selection"
+      },
+      "advice": {
+        "expr": [
+          "if",
+          [
+            "le",
+            [
+              "rule",
+              "width"
+            ],
+            [
+              "input",
+              "space"
+            ]
+          ],
+          "Fits the stated width. Check depth and delivery access too.",
+          "Too wide for this space. Try fewer seats."
+        ],
+        "source": "Reader selection"
+      },
+      "cloth": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fabric"
+            ],
+            0
+          ],
+          "Clay",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "fabric"
+              ],
+              1
+            ],
+            "Olive",
+            "Natural linen"
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "base": {
+        "expr": [
+          "add",
+          [
+            "add",
+            0,
+            180
+          ],
+          [
+            "mul",
+            420,
+            [
+              "input",
+              "seats"
+            ]
+          ]
+        ],
+        "source": "Fictional Duna price list. €180 for both arms and €420 per seat. Linen adds €60 per seat. Optional delivery €75.",
+        "unit": "€"
+      },
+      "extra": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fabric"
+            ],
+            2
+          ],
+          [
+            "mul",
+            60,
+            [
+              "input",
+              "seats"
+            ]
+          ],
+          0
+        ],
+        "source": "Fictional Duna price list. €180 for both arms and €420 per seat. Linen adds €60 per seat. Optional delivery €75.",
+        "unit": "€"
+      },
+      "shipping": {
+        "expr": [
+          "if",
+          [
+            "input",
+            "carry"
+          ],
+          75,
+          0
+        ],
+        "source": "Fictional Duna price list. €180 for both arms and €420 per seat. Linen adds €60 per seat. Optional delivery €75.",
+        "unit": "€"
+      },
+      "total": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              0,
+              [
+                "rule",
+                "base"
+              ]
+            ],
+            [
+              "rule",
+              "extra"
+            ]
+          ],
+          [
+            "rule",
+            "shipping"
+          ]
+        ],
+        "source": "Fictional Duna price list. €180 for both arms and €420 per seat. Linen adds €60 per seat. Optional delivery €75.",
+        "unit": "€"
+      },
+      "deliveryWord": {
+        "expr": [
+          "if",
+          [
+            "input",
+            "carry"
+          ],
+          "Delivery",
+          "Collection"
+        ],
+        "source": "Reader selection"
+      }
+    }
+  }
+}

@@ -1,0 +1,854 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Inside the machine",
+  "theme": {
+    "page": {
+      "maxWidth": 1100,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "cover",
+      "title": "00  /  Overview",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "WORKSHOP 07     /     MECHANICAL MUSIC",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#FFD497",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Inside the machine",
+              "style": {
+                "fontSize": 33,
+                "fontWeight": 650,
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#122839",
+            "padding": [
+              21,
+              21,
+              21,
+              21
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/music.png",
+              "text": "M7 music box schematic. The strip moves from left to right.",
+              "style": {
+                "background": "#DDEDF1",
+                "foreground": "#122839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "The M7 music box",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Follow the paper path. Discover what makes each note sound or find out why a strip jams.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#122839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "parts",
+                  "title": "A   /   B   /   C     Explore the diagram",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#124B64",
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "start",
+                  "title": "Play my first tune",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "help",
+                  "title": "Troubleshoot",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#124B64",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 300,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Fictional mechanical model for a classroom activity. Simplified schematic.",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "01  /  Diagram",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "From paper to sound",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/music.png",
+              "text": "A · Feed     B · Tines     C · Rotation",
+              "style": {
+                "background": "#DDEDF1",
+                "foreground": "#122839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "selector",
+                  "title": "Choose a letter from the diagram",
+                  "id": "part",
+                  "default": 0,
+                  "options": [
+                    {
+                      "label": "A   /   Guide",
+                      "value": 0
+                    },
+                    {
+                      "label": "B   /   Comb",
+                      "value": 1
+                    },
+                    {
+                      "label": "C   /   Crank",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "{{explain}}",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 550,
+                    "foreground": "#122839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  },
+                  "id": "piece"
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#DDEDF1",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 300,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "link",
+          "page": "start",
+          "title": "Try the mechanism",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#124B64",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "02  /  First use",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The first turn",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "progress",
+          "title": "Checks",
+          "id": "meter",
+          "minimum": 0,
+          "maximum": 4,
+          "value": 0,
+          "style": {
+            "foreground": "#124B64"
+          }
+        },
+        {
+          "type": "input",
+          "id": "step0",
+          "title": "1    Place the box on a flat table.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step1",
+          "title": "2    Feed the strip into A with its arrow pointing inwards.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step2",
+          "title": "3    Turn C slowly in the feed direction without forcing it.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "step3",
+          "title": "4    Listen for clear, evenly spaced notes.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "text",
+          "text": "Ready! Try changing the speed.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "ready"
+        },
+        {
+          "type": "audio",
+          "title": "Reference melody   /   9 s",
+          "text": "Sixteen bell notes in two phrases, a steady beat and a ringing final note.",
+          "resource": "recursos/melody.wav"
+        },
+        {
+          "type": "link",
+          "page": "help",
+          "title": "Something is wrong",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#124B64",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "03  /  Diagnosis",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "What do you notice?",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "selector",
+          "title": "Symptom",
+          "id": "fault",
+          "default": 0,
+          "options": [
+            {
+              "label": "Paper will not move",
+              "value": 0
+            },
+            {
+              "label": "Paper moves silently",
+              "value": 1
+            },
+            {
+              "label": "Uneven rhythm",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "{{first}}",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#122839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "action"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#DDEDF1",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "selector",
+          "title": "Result for this test",
+          "id": "response",
+          "default": 0,
+          "options": [
+            {
+              "label": "Not tested yet",
+              "value": 0
+            },
+            {
+              "label": "Still the same",
+              "value": 1
+            },
+            {
+              "label": "Working now",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "{{next}}",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "again"
+        },
+        {
+          "type": "text",
+          "text": "Play a full strip to verify the rhythm.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "good"
+        },
+        {
+          "type": "text",
+          "text": "When trying a new symptom, select “Not tested yet” again.",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#122839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "parts",
+              "title": "See diagram",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#124B64",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "start",
+              "title": "Hear the tune",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#124B64",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "piece": {},
+      "meter": {
+        "progress": "count"
+      },
+      "ready": {
+        "when": "done"
+      },
+      "action": {},
+      "again": {
+        "when": "tested"
+      },
+      "good": {
+        "when": "fixed"
+      }
+    },
+    "rules": {
+      "explain": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "part"
+            ],
+            0
+          ],
+          "Align the strip with the arrow. The holes make a score you can feel with your fingers.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "part"
+              ],
+              1
+            ],
+            "As a tooth enters a hole it plucks a metal tine. Shorter tines produce higher notes.",
+            "Moves the rollers. Slower turns increase the interval between notes without changing pitch."
+          ]
+        ],
+        "source": "M7 teaching diagram"
+      },
+      "count": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              [
+                "add",
+                0,
+                [
+                  "if",
+                  [
+                    "input",
+                    "step0"
+                  ],
+                  1,
+                  0
+                ]
+              ],
+              [
+                "if",
+                [
+                  "input",
+                  "step1"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "step2"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "step3"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "done": {
+        "expr": [
+          "eq",
+          [
+            "rule",
+            "count"
+          ],
+          4
+        ],
+        "source": "Reader selection"
+      },
+      "first": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fault"
+            ],
+            0
+          ],
+          "Stop turning. Check A for a folded edge.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "fault"
+              ],
+              1
+            ],
+            "Check that the strip is punched and facing the arrow.",
+            "Check that the paper exit is clear."
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "next": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "fault"
+            ],
+            0
+          ],
+          "Try a flat, centred strip. If it stays blocked, ask the workshop leader for help.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "fault"
+              ],
+              1
+            ],
+            "Try the sample strip. If still silent, ask for a check of mechanism B.",
+            "Turn C steadily. If the strip slips, set the box aside for inspection."
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "tested": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "response"
+          ],
+          1
+        ],
+        "source": "Reader selection"
+      },
+      "fixed": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "response"
+          ],
+          2
+        ],
+        "source": "Reader selection"
+      }
+    }
+  }
+}

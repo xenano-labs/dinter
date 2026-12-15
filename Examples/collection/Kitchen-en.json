@@ -1,0 +1,1229 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "My grandmother’s kitchen",
+  "theme": {
+    "page": {
+      "maxWidth": 1000,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "table",
+      "title": "At the table",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "FAMILY NOTEBOOK     /     WINTER",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#7A391F",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "My grandmother’s kitchen",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/kitchen.jpg",
+              "text": "Orange, black olives, red onion and mint",
+              "style": {
+                "background": "#FAEEDB",
+                "foreground": "#3A291C",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Grandma always sliced one more orange than we needed. It was for whoever knocked on the door during lunch.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#3A291C",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Two recipes, one shopping list. Choose your menu and set the number of places.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#3A291C",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "basket",
+                  "title": "Plan the menu",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#7A391F",
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FAEEDB",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 310,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "01   Winter salad",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#7A391F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "12 min   ·   Sweet meets salty",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#3A291C",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "salad",
+                  "title": "Open recipe",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#7A391F",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "02   Orange yoghurt",
+                  "style": {
+                    "fontSize": 21,
+                    "fontWeight": 650,
+                    "foreground": "#7A391F",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "5 min   ·   Yoghurt, honey and cinnamon",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#3A291C",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "cream",
+                  "title": "Open recipe",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#7A391F",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "basket",
+      "title": "Shopping list",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "How many places today?",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "people",
+              "title": "Guests",
+              "inputKind": "range",
+              "minimum": 1,
+              "maximum": 12,
+              "initial": "4"
+            },
+            {
+              "type": "selector",
+              "title": "On the menu",
+              "id": "menu",
+              "default": 0,
+              "options": [
+                {
+                  "label": "Both dishes",
+                  "value": 0
+                },
+                {
+                  "label": "Salad only",
+                  "value": 1
+                },
+                {
+                  "label": "Yoghurt only",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "SHOPPING LIST",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#7A391F",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Oranges · {{oranges}}\nPitted black olives · {{olives}}\nRed onion · {{onion}} g\nOlive oil · {{oil}} ml\nMint leaves · {{mint}}\nPlain yoghurt · {{yogurt}} g\nHoney · {{honey}} g\nCinnamon to taste",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "list0"
+            },
+            {
+              "type": "text",
+              "text": "Oranges · {{oranges}}\nPitted black olives · {{olives}}\nRed onion · {{onion}} g\nOlive oil · {{oil}} ml\nMint leaves · {{mint}}",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "list1"
+            },
+            {
+              "type": "text",
+              "text": "Oranges · {{oranges}}\nPlain yoghurt · {{yogurt}} g\nHoney · {{honey}} g\nCinnamon to taste",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "list2"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FAEEDB",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "text",
+          "text": "One orange per guest per dish. Your list follows the menu. Both recipes remain available.",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "salad",
+              "title": "Salad",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#7A391F",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "cream",
+              "title": "Yoghurt",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#7A391F",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "salad",
+      "title": "Winter salad",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Winter salad",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Serves {{persons}}   /   {{persons}} oranges, {{olives}} black olives, {{onion}} g red onion, {{oil}} ml olive oil and {{mint}} mint leaves.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "saladportion"
+        },
+        {
+          "type": "progress",
+          "title": "Steps completed",
+          "id": "saladprogress",
+          "minimum": 0,
+          "maximum": 3,
+          "value": 0,
+          "style": {
+            "foreground": "#7A391F"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "salad0",
+              "title": "1   Prepare the onion",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Slice thinly, soak in cold water for five minutes and drain.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "salad1",
+              "title": "2   Slice the oranges",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Remove the peel and white pith. Slice over a plate to catch the juice.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "salad2",
+              "title": "3   Dress and serve",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Scatter onion, olives and mint over the fruit. Whisk the oil into the juice and drizzle just before serving.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "In the margin",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "If the orange is very sweet, taste one segment with an olive before adding salt.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ]
+        },
+        {
+          "type": "input",
+          "id": "saladnote",
+          "title": "My version",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "link",
+          "page": "basket",
+          "title": "Back to the list",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#7A391F",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cream",
+      "title": "Orange yoghurt",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Orange yoghurt",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Serves {{persons}}   /   {{persons}} oranges, {{yogurt}} g plain yoghurt, {{honey}} g honey and cinnamon to taste.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#3A291C",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "creamportion"
+        },
+        {
+          "type": "progress",
+          "title": "Steps completed",
+          "id": "creamprogress",
+          "minimum": 0,
+          "maximum": 3,
+          "value": 0,
+          "style": {
+            "foreground": "#7A391F"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "cream0",
+              "title": "1   Save the zest",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Wash the oranges and grate a little zest, avoiding the white pith.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "cream1",
+              "title": "2   Mix",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Whisk the yoghurt with honey and zest. Peel and segment the oranges.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "cream2",
+              "title": "3   Layer the glasses",
+              "inputKind": "checkbox",
+              "initial": "false"
+            },
+            {
+              "type": "text",
+              "text": "Alternate fruit and yoghurt. Finish with a pinch of cinnamon.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "In the margin",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Grandma chilled the glasses while she set the table.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#3A291C",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ]
+        },
+        {
+          "type": "input",
+          "id": "creamnote",
+          "title": "My version",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "link",
+          "page": "basket",
+          "title": "Back to the list",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#7A391F",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "people": {
+        "step": 1
+      },
+      "list0": {
+        "when": "show0",
+        "export": "text"
+      },
+      "list1": {
+        "when": "show1",
+        "export": "text"
+      },
+      "list2": {
+        "when": "show2",
+        "export": "text"
+      },
+      "saladportion": {},
+      "saladprogress": {
+        "progress": "saladcount"
+      },
+      "creamportion": {},
+      "creamprogress": {
+        "progress": "creamcount"
+      }
+    },
+    "rules": {
+      "olives": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          5
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "onion": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          15
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "oil": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          10
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "mint": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          3
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "yogurt": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          125
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "honey": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          5
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "persons": {
+        "expr": [
+          "input",
+          "people"
+        ],
+        "source": "Reader selection"
+      },
+      "oranges": {
+        "expr": [
+          "mul",
+          [
+            "input",
+            "people"
+          ],
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "menu"
+              ],
+              0
+            ],
+            2,
+            1
+          ]
+        ],
+        "source": "Fictional family recipe. Quantities per serving × guests."
+      },
+      "show0": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "menu"
+          ],
+          0
+        ],
+        "source": "Reader selection"
+      },
+      "show1": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "menu"
+          ],
+          1
+        ],
+        "source": "Reader selection"
+      },
+      "show2": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "menu"
+          ],
+          2
+        ],
+        "source": "Reader selection"
+      },
+      "saladcount": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              0,
+              [
+                "if",
+                [
+                  "input",
+                  "salad0"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "salad1"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "salad2"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "creamcount": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              0,
+              [
+                "if",
+                [
+                  "input",
+                  "cream0"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "cream1"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "cream2"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Reader selection"
+      }
+    }
+  }
+}

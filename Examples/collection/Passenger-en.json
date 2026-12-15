@@ -1,0 +1,1055 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "The Last Passenger at 23:17",
+  "theme": {
+    "page": {
+      "maxWidth": 1020,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "platform",
+      "title": "I   ·   The platform",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "image",
+              "resource": "recursos/night.jpg",
+              "text": "Valdehumo  /  November 1968",
+              "style": {
+                "background": "#F1EADB",
+                "foreground": "#142839",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "A STORY WITH THREE ENDINGS",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#8A3427",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "The Last Passenger at 23:17",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "The woman with the red suitcase took off one glove to wave at me. I had attended her funeral seventeen years ago.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "The station bell sounded behind me. The last train had passed in April.",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#142839",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 315,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "audio",
+          "title": "Listen to the platform  ·  10 s",
+          "text": "Rain. Three quick bells. Two whistles several seconds apart.",
+          "resource": "recursos/platform.wav"
+        },
+        {
+          "type": "text",
+          "text": "WHERE DO YOU START?",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#8A3427",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "Follow the woman",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "office",
+              "title": "Enter the ticket office",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Read the next two scenes in either order. Decide which clues to keep in your notebook.",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "woman",
+      "title": "II   ·   The suitcase",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The leather smelled of tangerines",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "My mother could peel a tangerine in one piece. That winter I kept the last spiral in a matchbox. When it turned to dust, I decided I was grown up.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The woman left the case on the bench. Up close, she had my eyes. She was also my age.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "“Keep your distance,” she said. “If we touch, one of us will have to stay.”",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1EADB",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "Open the case",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Inside lay a child’s coat with a ticket sewn into its lining. On the back, my own childish handwriting. “Mum, if you get lost, wait for three bells.”",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "input",
+              "id": "coat",
+              "title": "Copy the message from the coat",
+              "inputKind": "checkbox",
+              "initial": "false"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "office",
+              "title": "Visit the ticket office",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "book",
+              "title": "Open the notebook",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "III   ·   The ticket office",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The departure book",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "The stationmaster had taken even the nails out of the walls. A ledger lay open beneath the grille. I ran a finger down what looked like an empty column. Fresh ink stained my cuff.",
+          "style": {
+            "fontSize": 19,
+            "fontWeight": 400,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "17 NOV 1951    /    23:17",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "One boy leaves. One woman remains waiting.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "text",
+              "text": "17 NOV 1968    /    23:17",
+              "style": {
+                "fontSize": 13,
+                "fontWeight": 700,
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "One woman leaves. __________ remains waiting.",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#F1EADB",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "Hold the page to the light",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Tissue paper hid the regulations. “Three bells release the traveller. Two whistles bring back the companion. If both signals sound, the pair may travel without luggage.”",
+              "style": {
+                "fontSize": 19,
+                "fontWeight": 400,
+                "foreground": "#142839",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            },
+            {
+              "type": "input",
+              "id": "ledger",
+              "title": "Trace the regulations",
+              "inputKind": "checkbox",
+              "initial": "false"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "Return to the woman",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#8A3427",
+                "foreground": "#FFFFFF",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "book",
+              "title": "Open the notebook",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "title": "IV   ·   The notebook",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "What you carry",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "progress",
+          "title": "Clues kept",
+          "id": "record",
+          "minimum": 0,
+          "maximum": 2,
+          "value": 0,
+          "style": {
+            "foreground": "#8A3427"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The case and ledger each hold a clue. Go back or decide with what you know.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "incomplete"
+        },
+        {
+          "type": "text",
+          "text": "You remember both sounds. What if the only thing you need to leave is the case?",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "deduction"
+        },
+        {
+          "type": "input",
+          "id": "theory",
+          "title": "Who is waiting for whom?",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "page": "woman",
+              "title": "Suitcase",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "page": "office",
+              "title": "Ticket office",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#8A3427",
+                "margin": [
+                  0,
+                  0,
+                  8,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "selector",
+          "title": "As the train light returns…",
+          "id": "choice",
+          "default": 0,
+          "options": [
+            {
+              "label": "I sign the blank line",
+              "value": 0
+            },
+            {
+              "label": "I drop the case and run",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "page": "end",
+          "title": "Cross the tracks  →",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#8A3427",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "V   ·   The last train",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "23:18",
+              "style": {
+                "fontSize": 30,
+                "fontWeight": 500,
+                "foreground": "#FFE9B3",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ],
+                "fontFamily": "Georgia"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#142839",
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "radius": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "I signed. She boarded. I have swept this platform for seventeen years. This morning a boy came looking for his mother. I reached for the bell.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "a"
+        },
+        {
+          "type": "text",
+          "text": "I waited for the second whistle to fade. We crossed together, leaving the case behind. On the other side she had finally grown old. On the train she peeled a tangerine in one piece. This time I ate every thread of white pith.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "b"
+        },
+        {
+          "type": "text",
+          "text": "I ran at the first whistle. My reflection crossed with me. She stayed behind, a bare hand against the glass. In my pocket I found a glove that was still warm.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142839",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "c"
+        },
+        {
+          "type": "text",
+          "text": "END   /   VALDEHUMO",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#8A3427",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "page": "book",
+          "title": "Choose again",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#8A3427",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "record": {
+        "progress": "clues"
+      },
+      "incomplete": {
+        "when": "lost"
+      },
+      "deduction": {
+        "when": "both"
+      },
+      "a": {
+        "when": "signed",
+        "export": "text"
+      },
+      "b": {
+        "when": "together",
+        "export": "text"
+      },
+      "c": {
+        "when": "alone",
+        "export": "text"
+      }
+    },
+    "rules": {
+      "clues": {
+        "expr": [
+          "add",
+          [
+            "add",
+            0,
+            [
+              "if",
+              [
+                "input",
+                "coat"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "ledger"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "both": {
+        "expr": [
+          "eq",
+          [
+            "rule",
+            "clues"
+          ],
+          2
+        ],
+        "source": "Reader selection"
+      },
+      "lost": {
+        "expr": [
+          "lt",
+          [
+            "rule",
+            "clues"
+          ],
+          2
+        ],
+        "source": "Reader selection"
+      },
+      "signed": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "choice"
+          ],
+          0
+        ],
+        "source": "Reader selection"
+      },
+      "together": {
+        "expr": [
+          "and",
+          [
+            "eq",
+            [
+              "input",
+              "choice"
+            ],
+            1
+          ],
+          [
+            "rule",
+            "both"
+          ]
+        ],
+        "source": "Reader selection"
+      },
+      "alone": {
+        "expr": [
+          "and",
+          [
+            "eq",
+            [
+              "input",
+              "choice"
+            ],
+            1
+          ],
+          [
+            "rule",
+            "lost"
+          ]
+        ],
+        "source": "Reader selection"
+      }
+    }
+  }
+}

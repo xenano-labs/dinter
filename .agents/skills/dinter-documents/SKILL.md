@@ -16,9 +16,22 @@ Treat “Make a .dint with this information” as a complete authoring request w
 3. **Give controls a purpose.** Use sortable comparisons for alternatives with shared fields, filters for finding relevant records, tabs for related sections and disclosures for optional detail. Keep numbers numeric. Place each image, video or recording next to the content it supports. Follow the user's design and branding. Use readable contrast, concise labels and groups that adapt to narrow layouts.
 4. **Review the reader's result.** Try answering the main reader question using the generated document. For a comparison, verify readers can find a material difference without reconstructing the answer from separate records. Check material details against the source and verify useful interactions and calculations against known results. Label illustrative or precalculated scenarios and their assumptions. Repair mismatches and report meaningful omissions or unreadable material.
 
+## Choose an interaction from the reader's purpose
+
+Imagine one concrete moment that changes because the reader acts. Make it easy to discover, give a useful response and allow another try. Use these [examples and reading tasks](../../../Examples/collection/README.md) as a vocabulary. Invent a different structure when the material calls for it.
+
+- [Story](../../../Examples/collection/Passenger-en.json) — Let choices and remembered clues alter a scene. Test every ending for reachability and ensure only one is visible. Make explicit when readers must mark discoveries themselves.
+- [Lesson](../../../Examples/collection/Solar-en.json) — Ask for a prediction, let the student experiment, then explain each answer. Check unanswered, incorrect, correct and revised states.
+- [Recipe](../../../Examples/collection/Kitchen-en.json) — Scale ingredients, combine shared quantities with matching units and provide a list readers can keep. Change the menu and verify that unused items disappear.
+- [Illustrated guide](../../../Examples/collection/Machine-en.json) — Pair accessible numbered or lettered parts with a selector. Follow a symptom through to a recovery step. Include text equivalents for sound.
+- [Catalogue](../../../Examples/collection/Habitat-en.json) — Show how choices change fit, price and the enquiry. Identify the pictured variant clearly. Keep sending and purchasing under the reader's control.
+- [Comparison](../../../Examples/insurance/Insurance-en.json) — Test an ordinary case, the precise limit and an excluded case. Keep unknown or uncovered amounts distinct from zero.
+
+Reopen the packaged file. Try the central interaction and an alternative path in the reader or its engine. Report what you actually tested and which effects need an approximation. Keep personal decisions local and use fictional material for public examples.
+
 ## Author for Dinter 3
 
-For the development reader, use version 3 and the live model whenever the answer depends on user input. Study [the comparison](../../../Examples/v3/Decision-en.json) and [the catalogue](../../../Examples/v3/Catalog-en.json). Use a keyed dataset for facts. Bind estimates and narrative to the same input. A text with id total and text carrying {{amount}} needs live.bindings.total and live.rules.amount. Use a rule like `{"expr":["mul",["input","quantity"],2],"unit":"€"}`. Link a chart's view to the filtered table ID. Include a source, label assumptions, use missing states and test both sides of each condition. Keep free text private. Only use export on a reviewable text block. Use the CLI evaluate command with representative inputs. Keep version 3 when editing its documents.
+For Dinter 3, use version 3 and the live model whenever the answer depends on user input. Study [the comparison](../../../Examples/v3/Decision-en.json) and [the catalogue](../../../Examples/v3/Catalog-en.json). Use a keyed dataset for facts. Bind estimates and narrative to the same input. A text with id total and text carrying {{amount}} needs live.bindings.total and live.rules.amount. Use a rule like `{"expr":["mul",["input","quantity"],2],"unit":"€"}`. Link a chart's view to the filtered table ID. Include a source, label assumptions, use missing states and test both sides of each condition. Keep free text private. Only use export on a reviewable text block. Use the CLI evaluate command with representative inputs. Keep version 3 when editing its documents.
 
 ## Agent compositions
 

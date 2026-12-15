@@ -1,0 +1,1204 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Viaje al sistema solar",
+  "theme": {
+    "page": {
+      "maxWidth": 1100,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "mission",
+      "title": "01  ·  Despegue",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CIENCIAS    /    10 AÑOS    /    45 MIN",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#224B98",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Viaje al sistema solar",
+                  "style": {
+                    "fontSize": 32,
+                    "fontWeight": 500,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ],
+                    "fontFamily": "Segoe UI"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Tu nave recibe un destello de luz. Ha viajado unos 80 minutos desde el Sol. ¿Dónde estás?",
+                  "style": {
+                    "fontSize": 19,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "page": "atlas",
+                  "title": "Buscar pistas en los planetas",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "background": "#224B98",
+                    "foreground": "#FFFFFF",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#E2EEFC",
+                "padding": [
+                  18,
+                  18,
+                  18,
+                  18
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "image",
+              "resource": "recursos/solar.jpg",
+              "text": "Una exploradora sobre los anillos. Ilustración sin escala.",
+              "style": {
+                "background": "#E2EEFC",
+                "foreground": "#142856",
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 310,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "01   EXPLORA",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#224B98",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "10 min · Ordena los planetas desde el Sol.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "02   EXPERIMENTA",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#224B98",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "20 min · Dibuja una ruta y mide el viaje de la luz.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "03   COMPRUEBA",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 700,
+                    "foreground": "#224B98",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "15 min · Resuelve tres retos y explica tus respuestas.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  14,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "padding": [
+                  16,
+                  16,
+                  16,
+                  16
+                ],
+                "radius": 12
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "section",
+          "title": "Para quien enseña",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "En parejas, dibujad ocho tarjetas. Una persona las ordena y la otra explica cómo lo sabe. Luego intercambiad papeles. Materiales · papel, lápiz y una regla.",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "title": "02  ·  Atlas",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Ocho mundos, una estrella",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Despliega las fichas. ¿Qué cambia entre el cuarto y el quinto planeta?",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "section",
+              "title": "01   /   Mercurio",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El planeta más próximo al Sol. Empieza aquí la fila de mundos rocosos.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "02   /   Venus",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Segundo desde el Sol. Su atmósfera espesa atrapa calor.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "03   /   Tierra",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Nuestro punto de partida. La luz del Sol tarda unos 8 minutos en llegar.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "04   /   Marte",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El último de los cuatro rocosos. La luz tarda unos 13 minutos.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "05   /   Júpiter",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El mayor planeta del sistema. Con Saturno forma la pareja de gigantes gaseosos.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "06   /   Saturno",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Sus anillos contienen trozos de hielo y roca. La luz tarda unos 80 minutos.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "07   /   Urano",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Un gigante helado que gira casi tumbado.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "08   /   Neptuno",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "El otro gigante helado. Ocupa el octavo lugar.",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": 400,
+                    "foreground": "#142856",
+                    "margin": [
+                      0,
+                      0,
+                      11,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 225,
+              "gap": 14
+            }
+          }
+        },
+        {
+          "type": "link",
+          "page": "lab",
+          "title": "Entrar en el laboratorio",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#224B98",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "title": "03  ·  Laboratorio",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "MODELO A ESCALA",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 700,
+            "foreground": "#224B98",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "¿Cuánto tarda un destello?",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "text",
+          "text": "La luz recorre unos 300000 km por segundo. Elige una distancia. Usa 150 para la Tierra, 228 para Marte y 1440 para una aproximación a Saturno.",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": 400,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "distance",
+          "title": "Millones de kilómetros desde el Sol",
+          "inputKind": "range",
+          "minimum": 0,
+          "maximum": 1500,
+          "initial": "150"
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Tiempo de viaje   /   {{seconds}} s   ·   {{minutes}} min",
+              "style": {
+                "fontSize": 17,
+                "fontWeight": 550,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "time"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#E2EEFC",
+            "padding": [
+              18,
+              18,
+              18,
+              18
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "section",
+          "title": "Experimento con regla y papel",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Dibuja el Sol a la izquierda. Cada centímetro representa 100 millones de kilómetros. Marca la Tierra a 1,5 cm y Saturno a 14,4 cm. ¿Por qué tarda casi diez veces más la luz?",
+              "style": {
+                "fontSize": 16,
+                "fontWeight": 400,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "input",
+          "id": "idea",
+          "title": "Mi explicación",
+          "inputKind": "multiline"
+        },
+        {
+          "type": "link",
+          "page": "quiz",
+          "title": "Resolver la misión",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#224B98",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiz",
+      "title": "04  ·  Misión final",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "¿Qué has descubierto?",
+          "style": {
+            "fontSize": 32,
+            "fontWeight": 500,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ],
+            "fontFamily": "Segoe UI"
+          }
+        },
+        {
+          "type": "progress",
+          "title": "Aciertos",
+          "id": "score",
+          "minimum": 0,
+          "maximum": 3,
+          "value": 0,
+          "style": {
+            "foreground": "#224B98"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "title": "1   ¿Dónde está tu nave si la luz ha tardado 80 minutos?",
+              "id": "q0",
+              "default": 0,
+              "options": [
+                {
+                  "label": "Sin responder",
+                  "value": 0
+                },
+                {
+                  "label": "Marte",
+                  "value": 1
+                },
+                {
+                  "label": "Saturno",
+                  "value": 2
+                },
+                {
+                  "label": "Tierra",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "{{hintq0}}",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 550,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "replyq0"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "title": "2   ¿Qué planeta tiene superficie rocosa?",
+              "id": "q1",
+              "default": 0,
+              "options": [
+                {
+                  "label": "Sin responder",
+                  "value": 0
+                },
+                {
+                  "label": "Marte",
+                  "value": 1
+                },
+                {
+                  "label": "Júpiter",
+                  "value": 2
+                },
+                {
+                  "label": "Neptuno",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "{{hintq1}}",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 550,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "replyq1"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "title": "3   Si duplicas la distancia, el tiempo…",
+              "id": "q2",
+              "default": 0,
+              "options": [
+                {
+                  "label": "Sin responder",
+                  "value": 0
+                },
+                {
+                  "label": "Se reduce a la mitad",
+                  "value": 1
+                },
+                {
+                  "label": "No cambia",
+                  "value": 2
+                },
+                {
+                  "label": "Se duplica",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "{{hintq2}}",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 550,
+                "foreground": "#142856",
+                "margin": [
+                  0,
+                  0,
+                  11,
+                  0
+                ]
+              },
+              "id": "replyq2"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "background": "#FFFFFF",
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "radius": 12
+          }
+        },
+        {
+          "type": "text",
+          "text": "¡Misión cumplida! Inventa una pista para otro planeta.",
+          "style": {
+            "fontSize": 17,
+            "fontWeight": 550,
+            "foreground": "#142856",
+            "margin": [
+              0,
+              0,
+              11,
+              0
+            ]
+          },
+          "id": "finish"
+        },
+        {
+          "type": "link",
+          "page": "atlas",
+          "title": "Consultar el atlas",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 600,
+            "background": "#224B98",
+            "foreground": "#FFFFFF",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ]
+          }
+        },
+        {
+          "type": "section",
+          "title": "Fuentes para ampliar · NASA Science",
+          "blocks": [
+            {
+              "type": "link",
+              "title": "Solar System",
+              "url": "https://science.nasa.gov/solar-system/facts/"
+            },
+            {
+              "type": "link",
+              "title": "Earth",
+              "url": "https://science.nasa.gov/earth/facts/"
+            },
+            {
+              "type": "link",
+              "title": "Mars",
+              "url": "https://science.nasa.gov/mars/facts/"
+            },
+            {
+              "type": "link",
+              "title": "Saturn",
+              "url": "https://science.nasa.gov/saturn/facts/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "distance": {
+        "step": 1
+      },
+      "time": {},
+      "replyq0": {},
+      "replyq1": {},
+      "replyq2": {},
+      "score": {
+        "progress": "points"
+      },
+      "finish": {
+        "when": "done"
+      }
+    },
+    "rules": {
+      "seconds": {
+        "expr": [
+          "round",
+          [
+            "div",
+            [
+              "mul",
+              [
+                "input",
+                "distance"
+              ],
+              1000000
+            ],
+            300000
+          ],
+          0
+        ],
+        "source": "Distancia en millones de km. Velocidad aproximada de la luz de 300000 km/s."
+      },
+      "minutes": {
+        "expr": [
+          "round",
+          [
+            "div",
+            [
+              "rule",
+              "seconds"
+            ],
+            60
+          ],
+          1
+        ],
+        "source": "Segundos divididos entre 60."
+      },
+      "hintq0": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "q0"
+            ],
+            0
+          ],
+          "Elige una respuesta.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "q0"
+              ],
+              2
+            ],
+            "¡Correcto! Compara los tiempos del atlas. Marte solo necesita unos 13 minutos.",
+            "Vuelve a intentarlo. Compara los tiempos del atlas. Marte solo necesita unos 13 minutos."
+          ]
+        ],
+        "source": "Atlas y experimento de la lección."
+      },
+      "hintq1": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "q1"
+            ],
+            0
+          ],
+          "Elige una respuesta.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "q1"
+              ],
+              1
+            ],
+            "¡Correcto! Recuerda los cuatro planetas interiores, desde Mercurio hasta Marte.",
+            "Vuelve a intentarlo. Recuerda los cuatro planetas interiores, desde Mercurio hasta Marte."
+          ]
+        ],
+        "source": "Atlas y experimento de la lección."
+      },
+      "hintq2": {
+        "expr": [
+          "if",
+          [
+            "eq",
+            [
+              "input",
+              "q2"
+            ],
+            0
+          ],
+          "Elige una respuesta.",
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "q2"
+              ],
+              3
+            ],
+            "¡Correcto! Con velocidad constante, cada tramo igual añade el mismo tiempo.",
+            "Vuelve a intentarlo. Con velocidad constante, cada tramo igual añade el mismo tiempo."
+          ]
+        ],
+        "source": "Atlas y experimento de la lección."
+      },
+      "points": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              0,
+              [
+                "if",
+                [
+                  "eq",
+                  [
+                    "input",
+                    "q0"
+                  ],
+                  2
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "eq",
+                [
+                  "input",
+                  "q1"
+                ],
+                1
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "eq",
+              [
+                "input",
+                "q2"
+              ],
+              3
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Un punto por acierto."
+      },
+      "done": {
+        "expr": [
+          "eq",
+          [
+            "rule",
+            "points"
+          ],
+          3
+        ],
+        "source": "Selección del lector"
+      }
+    }
+  }
+}

@@ -207,7 +207,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
 
     private void ShowTabs()
     {
-        _tabBar.IsVisible = !_active.View.FocusedReading && (_tabs.Count > 1 || _active.View.Publication == null);
+        _tabBar.IsVisible = !_active.View.FocusedReading;
         if (_edit != null) _edit.IsVisible = _editor == null && _active.View.Publication == null;
         if (_provider != null) _provider.IsVisible = _editor != null;
         _headers.Children.Clear();

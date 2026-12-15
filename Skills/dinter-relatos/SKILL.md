@@ -5,6 +5,12 @@ description: Crea o adapta ficción y prosa literaria en .dint. Úsala para lect
 
 # Relatos para Dinter
 
+## Entrega en un chat externo
+
+Comprueba si puedes ejecutar un empaquetador y adjuntar archivos. En la skill descargable, desde su carpeta ejecuta `python scripts/deliver.py /ruta/manifest.json /ruta/Documento.dint` con Python 3.10+, Brotli y jsonschema. Usa rutas nuevas. Incluye el SDK de Python y el esquema. En el repositorio usa `python Skills/deliver.py`. El script genera y verifica el documento y un ZIP que contiene únicamente ese documento. Con otro SDK o la CLI, realiza las mismas comprobaciones.
+
+Adjunta el `.dint` en la respuesta. Si el chat impide esa extensión, adjunta el ZIP en el mismo turno, sin pedir otra confirmación. No incluyas originales, manifiestos sueltos, claves ni código en la entrega. Comprueba que hay un adjunto descargable antes de anunciar que lo entregaste. Si la plataforma impide generar o devolver archivos, explica el límite. Un manifiesto es un borrador y una ruta interna no entrega el documento. Dentro del asistente de Dinter devuelve la propuesta al editor, que se ocupa del archivo.
+
 Escribe en la lengua del autor. Si ha dado una premisa suficiente, toma decisiones creativas y entrega el documento. Pregunta por datos que cambien sustancialmente el encargo. Usa las funciones disponibles en el lector del destinatario.
 
 ## Encuentra el ritmo de la obra

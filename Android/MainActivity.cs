@@ -151,7 +151,7 @@ public sealed partial class MainActivity : Activity
         if (!_editorVisible && _welcomeBar!=null && _readerTabs!=null)
         {
             _welcomeBar.Visibility=reading ? ViewStates.Gone : ViewStates.Visible;
-            _readerTabs.Visibility=focus || (reading && _tabs.Count==1 && _editor==null) ? ViewStates.Gone : ViewStates.Visible;
+            _readerTabs.Visibility=focus ? ViewStates.Gone : ViewStates.Visible;
         }
         if (reading && _content!=null)
             _content.SetPadding(Dp(16),Dp(14),Dp(focus || _sounds.HasVisibleCue ? 60 : 16),Dp(24));
@@ -459,7 +459,12 @@ public sealed partial class MainActivity : Activity
                         await output.WriteAsync(buffer.AsMemory(0, count));
                     }
                 }
-                return Package.Open(file);
+                // Some content providers do not supply a display name for native documents.
+                string name;
+                try { name = EditorFileName(uri); }
+                catch (Exception ex) when (ex is IOException or Java.Lang.SecurityException or Java.Lang.IllegalArgumentException)
+                { name = file; }
+                return DocumentDelivery.Open(file, name);
             });
             if (_destroyed || !_tabs.Contains(target)) return;
             target.Document = document;
@@ -538,11 +543,12 @@ public sealed partial class MainActivity : Activity
         UpdateSpeaker();
         _sounds.Refresh();
         if (_session.StorageError is { } error) body.AddView(Label(error,14));
-        if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
+        var pageStyle = _session.ReadingPageStyle(page);
+        if (!page.HideTitle) body.AddView(Label(page.Title, 27, true, pageStyle?.Foreground ?? Ink));
         AddBlocks(body, page.Blocks);
         if (DocumentPresentation.NextPage(_publication.Definition,page) is { } next)
             body.AddView(Action(UiText.Get("ReadingNext")+"   →",()=>Navigate(next.Id)));
-        _content.AddView(Styled(body, _session!.ReadingPageStyle(page)));
+        _content.AddView(Styled(body, pageStyle));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>

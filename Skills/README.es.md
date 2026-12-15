@@ -14,7 +14,7 @@ Una skill reúne instrucciones y ejemplos que un agente puede consultar al prepa
 
 1. Revisa las instrucciones. Si tu agente admite importar skills en ZIP, usa el archivo descargado. Si trabaja con carpetas, extrae el ZIP y conserva la carpeta que contiene `SKILL.md` junto a sus referencias. En un proyecto de Codex puedes colocarla en `.agents/skills/` si aún no existe. En este repositorio la general ya está ahí.
 2. En un agente compatible, invoca `$dinter-direccion-creativa`, `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
-3. Para recibir un documento terminado, el agente necesita acceso a un [empaquetador](../Sdk/README.es.md) o a la [CLI](../Tool/Program.cs) y poder entregar archivos. Pídele que valide el documento, pruebe la interacción y explique qué comprobó. Abre el resultado en Dinter.
+3. Cada descarga incluye el SDK de Python y `scripts/deliver.py`. El agente necesita Python 3.10 o posterior con Brotli y jsonschema, o bien otro [SDK](../Sdk/README.es.md) o la [CLI](../Tool/Program.cs). Pide el `.dint` como adjunto y, si el chat restringe la extensión, un ZIP que contenga solo el documento. Extrae y abre el `.dint` con Dinter. Si el chat solo devuelve texto, usa el asistente de Dinter para crear y guardar el archivo con un proveedor conectado.
 
 El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter no importa skills adicionales desde el editor.
 

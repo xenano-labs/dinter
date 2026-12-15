@@ -37,7 +37,7 @@
     <value>Choose the .dint file you want to read.</value>
   </data>
   <data name="ChooseDinter" xml:space="preserve">
-    <value>Choose a file with the .dint extension.</value>
+    <value>Choose a .dint or a ZIP containing a single .dint.</value>
   </data>
   <data name="ChooseDocument" xml:space="preserve">
     <value>Choose document</value>
@@ -474,7 +474,7 @@
     <value>Dinter editor</value>
   </data>
   <data name="AuthoringOpen" xml:space="preserve">
-    <value>Open HTML or .dint</value>
+    <value>Open document</value>
   </data>
   <data name="AuthoringSave" xml:space="preserve">
     <value>Save .dint</value>
@@ -1144,4 +1144,5 @@
 <data name="ReadingNote" xml:space="preserve"><value>Note</value></data>
 <data name="ReadingNext" xml:space="preserve"><value>Next</value></data>
 <data name="ReadingPrev" xml:space="preserve"><value>Previous</value></data>
+<data name="InvalidDelivery" xml:space="preserve"><value>The ZIP must contain a single .dint at the top level. It may also include manifest.json.</value></data>
 </root>

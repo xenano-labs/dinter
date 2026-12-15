@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Read and write the native Dinter container for document models v1, v2 and v3."""
 
+import hashlib
 import json
 import struct
 from collections.abc import Mapping
@@ -12,6 +13,14 @@ from .contract import (
     DinterError, MANIFEST, MAX_MANIFEST, MAX_PACKAGE, MAX_RESOURCE,
     parse_manifest, require, resource_name, validate_resource,
 )
+
+
+def _check_evidence(manifest, name, content):
+    live = manifest.get("live", {})
+    if "evidence" in live and name == live["sourcePdf"]:
+        require(hashlib.sha256(content).hexdigest() == live["evidence"]["sha256"].lower(),
+                "PDF does not match evidence")
+
 
 __all__ = ["DinterDocument", "DinterError", "pack", "read_package", "formula"]
 
@@ -108,6 +117,7 @@ def read_package(data: bytes | bytearray | memoryview) -> DinterDocument:
     for name in sorted(expected):
         content = read(name)
         validate_resource(name, content)
+        _check_evidence(manifest, name, content)
         resources[name] = content
     return DinterDocument(manifest, raw, resources)
 
@@ -117,7 +127,7 @@ def pack(manifest: dict | bytes, resources: Mapping[str, bytes] | None = None) -
     raw = manifest if isinstance(manifest, bytes) else json.dumps(
         manifest, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).encode("utf-8")
-    _, expected = parse_manifest(raw)
+    parsed, expected = parse_manifest(raw)
     assets = {} if resources is None else resources
     require(set(assets) == expected, "Supplied resources do not match the manifest")
     require(len(assets) + 1 <= _MAX_ENTRIES, "Too many Dinter entries")
@@ -129,6 +139,7 @@ def pack(manifest: dict | bytes, resources: Mapping[str, bytes] | None = None) -
         total += len(content)
         require(total <= MAX_PACKAGE, "Uncompressed package exceeds 64 MiB")
         validate_resource(name, content)
+        _check_evidence(parsed, name, content)
         files.append((name, content))
 
     directory = bytearray(struct.pack("<I", len(files)))

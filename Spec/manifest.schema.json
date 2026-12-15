@@ -9,10 +9,7 @@
     "version": {
       "enum": [1, 2, 3]
     },
-    "title": {
-      "type": "string",
-      "minLength": 1
-    },
+    "title": { "$ref": "#/$defs/nonBlank" },
     "description": {
       "type": "string"
     },
@@ -43,6 +40,10 @@
   ],
   "additionalProperties": false,
   "allOf": [
+    { "if": { "properties": { "version": { "enum": [1, 2] } } },
+      "then": { "properties": { "pages": { "items": { "properties": {
+        "blocks": { "items": { "$ref": "#/$defs/noNotes" } }
+      } } } } } },
     { "if": { "required": ["live"] }, "then": { "properties": { "version": { "const": 3 } } } },
     {
       "if": { "properties": { "version": { "const": 1 } } },
@@ -64,6 +65,7 @@
     }
   ],
   "$defs": {
+    "nonBlank": { "type": "string", "pattern": "[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]" },
     "expression": {
       "anyOf": [
         {
@@ -77,6 +79,21 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 65,
+          "allOf": [
+            { "if": { "prefixItems": [{ "enum": ["rule","visited","input","row"] }] },
+              "then": { "minItems": 2, "maxItems": 2, "prefixItems": [{}, { "$ref": "#/$defs/id" }] } },
+            { "if": { "prefixItems": [{ "const": "missing" }] },
+              "then": { "minItems": 2, "maxItems": 2, "prefixItems": [{}, { "enum": ["unknown","excluded","unquoted","na"] }] } },
+            { "if": { "prefixItems": [{ "const": "cell" }] },
+              "then": { "minItems": 4, "maxItems": 4, "prefixItems": [{}, { "$ref": "#/$defs/id" }, { "$ref": "#/$defs/nonBlank" }, { "$ref": "#/$defs/id" }] } },
+            { "if": { "prefixItems": [{ "const": "aggregate" }] },
+              "then": { "minItems": 4, "maxItems": 4, "prefixItems": [{}, { "enum": ["sum","count","min","max","average"] },
+                { "$ref": "#/$defs/id" }, { "anyOf": [{ "$ref": "#/$defs/id" }, { "const": "*" }] }] } },
+            { "if": { "prefixItems": [{ "enum": ["date","not","abs","percent"] }] }, "then": { "minItems": 2, "maxItems": 2 } },
+            { "if": { "prefixItems": [{ "enum": ["days","and","or","eq","lt","gt","le","ge","add","sub","mul","div","min","max","round"] }] },
+              "then": { "minItems": 3, "maxItems": 3 } },
+            { "if": { "prefixItems": [{ "const": "if" }] }, "then": { "minItems": 4, "maxItems": 4 } }
+          ],
           "prefixItems": [
             {
               "enum": [
@@ -119,6 +136,7 @@
     },
     "live": {
       "type": "object",
+      "dependentRequired": { "evidence": ["sourcePdf"] },
       "additionalProperties": false,
       "properties": {
         "rules": {
@@ -195,6 +213,7 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
+            "dependentRequired": { "soundAt": ["sound"] },
             "properties": {
               "cite": { "type":"object", "additionalProperties":false, "required":["page","quote"],
                 "properties":{"page":{"type":"integer","minimum":1,"maximum":512},"quote":{"type":"string","minLength":1,"maxLength":2000}} },
@@ -250,7 +269,7 @@
             "items":{"type":"string","maxLength":65536}}} },
         "sourcePdf": {
           "type": "string",
-          "pattern": "^recursos/[a-zA-Z0-9._/-]+\\.[pP][dD][fF]$"
+          "pattern": "^recursos/(?:(?!\\.{1,2}/)[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.[pP][dD][fF]$"
         }
       }
     },
@@ -288,6 +307,12 @@
         { "required": ["blocks"], "properties": { "blocks": { "contains": { "$ref": "#/$defs/requiresV2" } } } }
       ]
     },
+    "noNotes": {
+      "properties": {
+        "blocks": { "items": { "$ref": "#/$defs/noNotes" } },
+        "spans": { "items": { "not": { "required": ["note"] } } }
+      }
+    },
     "checkV2": {
       "properties": { "blocks": { "items": { "$ref": "#/$defs/checkV2" } } },
       "if": { "required": ["spans"] },
@@ -304,7 +329,11 @@
         "borderWidth": { "type": "number", "minimum": 0, "maximum": 12 },
         "radius": { "type": "number", "minimum": 0, "maximum": 80 },
         "fontSize": { "type": "number", "minimum": 8, "maximum": 100 },
-        "fontFamily": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "fontFamily": {
+          "type": "string", "minLength": 1, "maxLength": 100,
+          "description": "The schema checks list structure. SDKs and readers verify at most 100 UTF-16 units and permit BMP letters, decimal digits, ASCII spaces, hyphens and underscores in each local family name.",
+          "pattern": "^(?! *[,])(?!.*, *[,])(?!.*, *$)(?! *$)[A-Za-z0-9_, \\u0080-\\uD7FF\\uE000-\\uFFFF-]+(?![\\s\\S])"
+        },
         "fontWeight": { "type": "integer", "minimum": 100, "maximum": 900 },
         "italic": { "type": "boolean" },
         "alignment": { "enum": ["left", "center", "right", "justify"] },
@@ -351,10 +380,7 @@
     "option": {
       "type": "object",
       "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
+        "label": { "$ref": "#/$defs/nonBlank" },
         "value": {
           "type": [
             "string",
@@ -394,10 +420,7 @@
         "id": {
           "$ref": "#/$defs/id"
         },
-        "title": {
-          "type": "string",
-          "minLength": 1
-        },
+        "title": { "$ref": "#/$defs/nonBlank" },
         "blocks": {
           "type": "array",
           "items": {
@@ -419,10 +442,7 @@
         "id": {
           "$ref": "#/$defs/id"
         },
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
+        "label": { "$ref": "#/$defs/nonBlank" },
         "type": {
           "enum": [
             "text",
@@ -511,10 +531,7 @@
         "id": {
           "$ref": "#/$defs/id"
         },
-        "title": {
-          "type": "string",
-          "minLength": 1
-        },
+        "title": { "$ref": "#/$defs/nonBlank" },
         "text": {
           "type": "string"
         },
@@ -590,7 +607,7 @@
         },
         "resource": {
           "type": "string",
-          "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][aA][vV]|[mM][pP]4)$"
+          "pattern": "^recursos/(?:(?!\\.{1,2}/)[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG]|[wW][aA][vV]|[mM][pP]4)$"
         }
       },
       "required": [
@@ -598,6 +615,16 @@
       ],
       "additionalProperties": false,
       "allOf": [
+        { "if": { "required": ["resource"] }, "then": { "properties": { "type": { "enum": ["audio","video","image","input"] } } } },
+        { "if": { "required": ["page"] }, "then": { "properties": { "type": { "const": "link" } } } },
+        { "if": { "required": ["url"] }, "then": { "properties": { "type": { "enum": ["video","link"] } } } },
+        { "if": { "required": ["dataset"] }, "then": { "properties": { "type": { "enum": ["table","chart"] } } } },
+        { "if": { "properties": { "type": { "enum": ["audio","image"] } } },
+          "then": { "properties": { "text": { "$ref": "#/$defs/nonBlank" } } } },
+        { "if": { "properties": { "type": { "const": "tabs" } } },
+          "then": { "properties": { "blocks": { "items": {
+            "required": ["title"], "properties": { "type": { "const": "group" } }
+          } } } } },
         {
           "if": { "properties": { "type": { "const": "chart" } } },
           "then": { "required": ["title", "dataset", "chart"] },
@@ -607,8 +634,16 @@
           "if": { "properties": { "type": { "const": "input" } } },
           "then": {
             "required": ["id", "title", "inputKind"],
+            "properties": { "resource": { "pattern": "\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$" } },
+            "allOf": [
+              { "if": { "properties": { "inputKind": { "enum": ["checkbox", "switch"] } } },
+                "then": { "properties": { "initial": { "enum": ["", "true", "false"] } } } },
+              { "if": { "properties": { "inputKind": { "enum": ["number", "range"] } } },
+                "then": { "properties": { "initial": { "pattern": "^(?:[ \\t-\\r]*[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?[ \\t-\\r]*)?(?![\\s\\S])" } } } }
+            ],
             "if": { "properties": { "inputKind": { "const": "range" } } },
-            "then": { "required": ["minimum", "maximum"] }
+            "then": { "required": ["minimum", "maximum"],
+              "properties": { "minimum": { "minimum": -1000000000000 }, "maximum": { "maximum": 1000000000000 } } }
           }
         },
         {
@@ -713,7 +748,7 @@
               "resource",
               "text"
             ],
-            "properties": { "resource": { "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$" } }
+            "properties": { "resource": { "pattern": "^recursos/(?:(?!\\.{1,2}/)[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:[pP][nN][gG]|[jJ][pP][eE]?[gG])$" } }
           }
         },
         {
@@ -744,7 +779,7 @@
                   "url": { "pattern": "^[hH][tT][tT][pP][sS]://[^/?#]+/[^?#]+\\.[mM][pP]4([?#].*)?$" }
               } },
               { "required": ["resource"], "not": { "anyOf": [{ "required": ["url"] }, { "required": ["offlineBytes"] }] }, "properties": {
-                  "resource": { "pattern": "^recursos/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.[mM][pP]4$" }
+                  "resource": { "pattern": "^recursos/(?:(?!\\.{1,2}/)[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.[mM][pP]4$" }
               } }
             ]
           }

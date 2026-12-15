@@ -49,6 +49,36 @@ try
     string invalid = Path.Combine(extensionChecks, "unrelated.zip");
     File.Copy(sample, invalid);
     Need(!Contract.IsDocumentPath(invalid) && Contract.IsDocumentPath("report.DINT"), "Document extension matching");
+    string Delivery(params (string Name, byte[] Bytes)[] entries)
+    {
+        string path = Path.Combine(extensionChecks, $"{Guid.NewGuid():N}.ZIP");
+        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach (var (name, bytes) in entries)
+        {
+            using var target = zip.CreateEntry(name).Open();
+            target.Write(bytes);
+        }
+        return path;
+    }
+    var enclosed = ("Report.dint", header);
+    string delivery = Delivery(enclosed, (Package.Manifest, "{}"u8.ToArray()));
+    Need(DocumentDelivery.Open(delivery).Manifest.SequenceEqual(document.Manifest), "Use the native manifest exclusively");
+    Need(DocumentDelivery.Open(Delivery(enclosed)).Resources.Keys.ToHashSet().SetEquals(document.Resources.Keys),
+        "The chat envelope preserves embedded resources");
+    using var editor = new AuthoringEditorSession();
+    editor.Open(delivery);
+    Need(editor.Document.Title == document.Definition.Title, "The editor opens the document from a ZIP");
+    var group = new Block("group", Blocks:[new Block("text", Text:"A")]);
+    editor.Edit(_ => new Document(Contract.Format, 3, "Title", [new Page("p","Page",[group])]));
+    editor.UpdateContent("Title", "p", "Page", 0, "", blockTitle: "  ");
+    Need(editor.Document.Pages[0].Blocks[0].Title == null, "Editing a group preserves an absent optional title");
+    foreach (string path in new[] { invalid, Delivery(enclosed, enclosed), Delivery(("../Report.dint", header)),
+        Delivery(enclosed, ("unrelated.txt", header)), Delivery(("nested.dint", File.ReadAllBytes(delivery))),
+        Delivery((Package.Manifest, document.Manifest)), Delivery(("broken.dint", new byte[24])) })
+    {
+        try { DocumentDelivery.Open(path); throw new Exception("Invalid delivery accepted"); }
+        catch (InvalidDataException) { }
+    }
 }
 finally { Directory.Delete(extensionChecks, recursive: true); }
 

@@ -14,7 +14,7 @@ A skill gives an authoring agent instructions and examples. Readers only need Di
 
 1. Review the instructions. If your agent supports importing a skill ZIP, use the downloaded file. For folder-based agents, extract it and keep the folder containing `SKILL.md` and its references together. In a Codex project you can place it under `.agents/skills/` if it is not already present. This repository already includes the general skill there.
 2. In a compatible agent, invoke `$dinter-direccion-creativa`, `$dinter-documents` or `$dinter-relatos` with your request. You can also supply the files as authoring instructions if your agent accepts attachments. Decide what material the agent can use and share.
-3. To return a finished document the agent needs access to a [packer](../Sdk/README.md) or the [CLI](../Tool/Program.cs) and the ability to deliver files. Ask it to validate the document, test the interaction and explain what it checked. Open the result in Dinter.
+3. Each download includes the Python SDK and `scripts/deliver.py`. Your agent needs Python 3.10 or later with Brotli and jsonschema, or another [SDK](../Sdk/README.md) or the [CLI](../Tool/Program.cs). Ask for a `.dint` attachment or, if the chat restricts extensions, a ZIP containing only the document. Extract and open the `.dint` in Dinter. For text-only chats, use Dinter’s assistant with a connected provider to create and save the file.
 
 Dinter’s assistant already includes the general instructions. The downloads are for external agents. Dinter cannot import additional skills through the editor.
 

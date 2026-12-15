@@ -57,6 +57,16 @@ internal static class Verification
             Require(version == DinterProduct.Version && workspace.Title == $"Dinter {version}",
                 "La barra de título muestra la versión completa del ejecutable.");
             var normal = workspace.ActiveView;
+            var tabs = (TabControl)workspace.Content;
+            Capture(tabs, folder, "pestana-unica");
+            var strip = (Grid)tabs.Template.FindName("TabStrip", tabs);
+            var addTab = (Button)tabs.Template.FindName("NewTabButton", tabs);
+            Require(workspace.DocumentCount == 1 && strip.Visibility == Visibility.Visible &&
+                addTab.ActualWidth > 0 && addTab.ActualHeight > 0, "El primer documento deja visible el botón +");
+            normal.FocusButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, normal.FocusButton));
+            Require(strip.Visibility == Visibility.Collapsed, "La lectura inmersiva oculta las pestañas");
+            normal.ExitFocus.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, normal.ExitFocus));
+            Require(strip.Visibility == Visibility.Visible, "Salir de lectura inmersiva recupera las pestañas");
             if (!Nodes(normal.ContentHost).OfType<ComboBox>().Any())
             {
                 var production = Nodes(normal.Navigation).OfType<Button>().Single(button => Equals(button.Tag, "produccion"));
@@ -95,10 +105,8 @@ internal static class Verification
                 workspace.DocumentCount == 2, "Abrir un documento existente activa su pestaña");
             workspace.SwitchTab(1);
             Capture((FrameworkElement)workspace.Content, folder, "pestanas");
-            var tabs = (TabControl)workspace.Content;
             var firstTab = (TabItem)tabs.Items[0];
             var lastTab = (TabItem)tabs.Items[1];
-            var addTab = (Button)tabs.Template.FindName("NewTabButton", tabs);
             Point firstTabStart = firstTab.TranslatePoint(new Point(), tabs);
             Point lastTabStart = lastTab.TranslatePoint(new Point(), tabs);
             Point lastTabEnd = lastTab.TranslatePoint(new Point(lastTab.ActualWidth, 0), tabs);
@@ -108,6 +116,7 @@ internal static class Verification
                 "Pestañas en una sola fila con el botón de apertura junto a la última pestaña.");
             workspace.CloseActiveTab();
             Require(workspace.DocumentCount == 1 && ReferenceEquals(workspace.ActiveView, normal), "Cerrar la pestaña HTML conserva la interactiva");
+            Require(strip.Visibility == Visibility.Visible, "El botón + sigue disponible al cerrar la segunda pestaña");
             addTab.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, addTab));
             var empty = workspace.ActiveView;
             Require(workspace.DocumentCount == 2 && !ReferenceEquals(empty, normal) &&
@@ -231,8 +240,49 @@ internal static class Verification
     private static int VerifyPresentation(string examples, string folder)
     {
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
-        using var reader = new DocumentView();
+        using var reader = new DocumentView { ReadingDirectory = Path.Combine(folder, "reading-" + Guid.NewGuid().ToString("N")) };
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        foreach (var path in paths.Where(p => File.Exists(p + ".zip")))
+            Require(reader.TryOpen(path + ".zip"), $"Open the ZIP attachment for {Path.GetFileName(path)}");
+        string delivery = Path.Combine(folder, "attachment.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(delivery, System.IO.Compression.ZipArchiveMode.Create))
+        using (var entry = zip.CreateEntry("Document.dint").Open())
+            entry.Write(File.ReadAllBytes(paths.First(path => Path.GetFileName(path) == "Informe-Energia.dint")));
+        Require(reader.TryOpen(delivery), "Open a native document wrapped by a chat provider");
+        using (var typography = new DocumentView())
+        {
+            var sample = new Document(Contract.Format, 3, "Typography", [
+                new Documentos.Page("p", "Scene", [
+                    new Block("text", Text:"A paragraph under the moon."),
+                    new Block("group", Blocks:[new Block("text", Text:"Midnight", Style:new(FontFamily:"Courier New, monospace"))])
+                ], Style:new(Foreground:"#E6E9EF", Background:"#0E1013", Padding:[16,16,16,16]))
+            ], Theme:new(Text:new(FontFamily:"Georgia, serif", FontSize:18)));
+            typography.ShowAuthoringPreview(sample, new Dictionary<string, byte[]>());
+            Capture(typography.Surface, folder, "tipografia", 820, 540);
+            var paragraphs = Nodes(typography.ContentHost).OfType<TextBlock>()
+                .Where(t => t.Text is "A paragraph under the moon." or "Midnight" or "Scene").ToArray();
+            Require(paragraphs.Length == 3 && paragraphs.All(t => t.Foreground is SolidColorBrush brush &&
+                brush.Color == Color.FromRgb(230,233,239)) &&
+                paragraphs.Any(t => t.FontFamily.Source.Contains("Georgia")) &&
+                paragraphs.Any(t => t.FontFamily.Source.Contains("Courier New")), "Local fonts and inherited page color in preview");
+
+            string darkFile = Path.Combine(folder, "typography.dint");
+            using (var draft = AuthoringDraft.CreateBlank())
+            {
+                draft.Apply(sample);
+                draft.Save(darkFile, replace: File.Exists(darkFile));
+            }
+            using var designer = new AuthoringView(darkFile, new AuthoringConnection());
+            Capture(designer, folder, "tipografia-lienzo", 1216, 800);
+            var paragraphsOnCanvas = Nodes(designer.CanvasSheet).OfType<TextBlock>()
+                .Where(t => t.Text is "A paragraph under the moon." or "Midnight" or "Scene").ToArray();
+            Require(designer.CanvasSheet.Background is SolidColorBrush paper && paper.Color == Color.FromRgb(14,16,19)
+                && paragraphsOnCanvas.Length == 3 && paragraphsOnCanvas.All(t => t.Foreground is SolidColorBrush ink &&
+                    ink.Color == Color.FromRgb(230,233,239)), "Page and anonymous paragraph colors in the designer");
+            Require(designer.SelectDesignerBlock(0, 0) && designer.CanvasText.Foreground is SolidColorBrush selectedInk &&
+                selectedInk.Color == Color.FromRgb(230,233,239) && designer.CanvasText.Background == Brushes.Transparent,
+                "Selecting a paragraph keeps its inherited foreground and the page background");
+        }
         if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
         {
             Require(reader.TryOpen(novel), "Native novel");

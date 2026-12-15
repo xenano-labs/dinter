@@ -127,7 +127,7 @@ public partial class DocumentView : UserControl, IDisposable
     {
         try
         {
-            PublishedDocument publication = Package.Open(path);
+            PublishedDocument publication = DocumentDelivery.Open(path);
             ShowDocument(publication.Definition, publication.Resources, path, remember: true);
             return true;
         }
@@ -144,8 +144,8 @@ public partial class DocumentView : UserControl, IDisposable
         CheckFileExists = true,
         Filter = htmlOnly
             ? UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
-            : UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.html;*.htm)|*.dint;*.dinter;*.html;*.htm"
-              + "|" + UiText.Get("DinterFile") + " (*.dint;*.dinter)|*.dint;*.dinter|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
+            : UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.zip;*.html;*.htm)|*.dint;*.dinter;*.zip;*.html;*.htm"
+              + "|" + UiText.Get("DinterFile") + " (*.dint;*.dinter;*.zip)|*.dint;*.dinter;*.zip|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
     };
 
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
@@ -167,6 +167,9 @@ public partial class DocumentView : UserControl, IDisposable
         _resources = resources;
         _session = new ReaderSession(document);
     }
+
+    internal void IndexDesignPage(Page page) => _session!.IndexDesignPage(page);
+    internal BlockStyle? DesignStyle(Block block) => _session!.ReadingStyle(block);
 
     internal FrameworkElement RenderDesignBlock(Block block, Func<Block, FrameworkElement, FrameworkElement> frame,
         Func<Block, int?> activeTab)
@@ -201,7 +204,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private static FileKind KindOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
-        Contract.Extension or Contract.LegacyExtension => FileKind.Dinter,
+        Contract.Extension or Contract.LegacyExtension or ".zip" => FileKind.Dinter,
         ".html" or ".htm" => FileKind.Html,
         _ => FileKind.Unsupported
     };
@@ -267,7 +270,7 @@ public partial class DocumentView : UserControl, IDisposable
         _htmlSource = html is null ? null : path;
         _documentPath = path;
         _session = new ReaderSession(document);
-        if (remember) _session.AttachMemory(resources,protect:(bytes,identity,encrypt)=>
+        if (remember) _session.AttachMemory(resources, ReadingDirectory, protect:(bytes,identity,encrypt)=>
             encrypt ? System.Security.Cryptography.ProtectedData.Protect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser) :
                 System.Security.Cryptography.ProtectedData.Unprotect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser));
         initialPage ??= _session.PageId;
@@ -373,7 +376,8 @@ public partial class DocumentView : UserControl, IDisposable
 
     private void PresentPage(Page page, bool showBack)
     {
-        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
+        var pageStyle = _session!.ReadingPageStyle(page);
+        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title, pageStyle?.Foreground);
         _currentPage = page;
         HistoryButton.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
         _anchors.Clear();
@@ -389,7 +393,7 @@ public partial class DocumentView : UserControl, IDisposable
         AddBlocks(body, page.Blocks);
         RefreshData();
         AddPageTurn(body, page);
-        var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
+        var pageElement=ApplyStyle(body, pageStyle, styleText: false);
         _readingPage=pageElement;
         var saved=_session.Offset;
         pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
@@ -425,6 +429,15 @@ public partial class DocumentView : UserControl, IDisposable
             }
         }
     }
+
+    private static FontFamily LocalFont(string families) =>
+        new(string.Join(", ", families.Split(',', StringSplitOptions.TrimEntries).Select(name => name.ToLowerInvariant() switch
+        {
+            "serif" => "Times New Roman",
+            "sans-serif" => "Arial",
+            "monospace" => "Consolas",
+            _ => name
+        })));
 
     private FrameworkElement Render(Block block)
     {
@@ -554,7 +567,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private static Thickness Insets(double[] values) => new(values[3], values[0], values[1], values[2]);
 
-    private static Brush? CssBrush(string? value) => value is null ? null : new SolidColorBrush(
+    internal static Brush? CssBrush(string? value) => value is null ? null : new SolidColorBrush(
         (Color)ColorConverter.ConvertFromString(value));
 
     private static FrameworkElement ApplyStyle(FrameworkElement element, BlockStyle? style, bool styleText = true)
@@ -591,7 +604,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             if (foreground is not null) text.Foreground = foreground;
             if (style.FontSize is { } size) text.FontSize = size;
-            if (style.FontFamily is { } family) text.FontFamily = new FontFamily(family);
+            if (style.FontFamily is { } family) text.FontFamily = LocalFont(family);
             if (style.FontWeight is { } weight) text.FontWeight = FontWeight.FromOpenTypeWeight(weight);
             if (style.Italic is { } italic) text.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
             if (Enum.TryParse(style.Alignment, true, out TextAlignment alignment)) text.TextAlignment = alignment;
@@ -600,7 +613,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             if (foreground is not null) control.Foreground = foreground;
             if (style.FontSize is { } size) control.FontSize = size;
-            if (style.FontFamily is { } family) control.FontFamily = new FontFamily(family);
+            if (style.FontFamily is { } family) control.FontFamily = LocalFont(family);
             if (style.FontWeight is { } weight) control.FontWeight = FontWeight.FromOpenTypeWeight(weight);
             if (style.Italic is { } italic) control.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
         }
@@ -1325,10 +1338,12 @@ public partial class DocumentView : UserControl, IDisposable
         }.ShowDialog();
     }
 
-    private StackPanel PageBody(string heading)
+    private StackPanel PageBody(string heading, string? foreground = null)
     {
         var content = new StackPanel();
-        content.Children.Add(new TextBlock { Text = heading, Style = (Style)FindResource("Heading") });
+        var title = new TextBlock { Text = heading, Style = (Style)FindResource("Heading") };
+        if (foreground != null) title.Foreground = CssBrush(foreground);
+        content.Children.Add(title);
         return content;
     }
 

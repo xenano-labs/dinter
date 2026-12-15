@@ -17,6 +17,10 @@ SOURCES = {
 
 def portable(name, source):
     files = {"LICENSE": ROOT / "LICENSE", "references/Spec/LICENSE.md": ROOT / "Spec/LICENSE.md"}
+    files["scripts/deliver.py"] = HERE / "deliver.py"
+    for module in ("__init__.py", "cli.py", "contract.py", "live.py"):
+        files["scripts/dinter_sdk/" + module] = ROOT / "Sdk/python/dinter_sdk" / module
+    files["scripts/dinter_sdk/manifest.schema.json"] = ROOT / "Spec/manifest.schema.json"
     if (source / "agents/openai.yaml").exists():
         files["agents/openai.yaml"] = source / "agents/openai.yaml"
 

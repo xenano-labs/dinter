@@ -158,7 +158,7 @@ public sealed partial class MainActivity
     {
         LinearLayout content = Column();
         bool heading = RichTextEditing.IsTitleText(block);
-        if (!heading && block.Title is { } title) content.AddView(Label(title, 20, true));
+        if (!heading && block.Title is { } title) content.AddView(Label(title, 20, true, block.Style?.Foreground ?? Ink));
         TextView Paragraph(string text)
         {
             var label=Label(text,heading ? 20 : _flow ? 18 : 16,heading,style:block.Style);
@@ -742,13 +742,32 @@ public sealed partial class MainActivity
         return global::Android.Graphics.Color.ParseColor(value);
     }
 
+    private static Typeface? LocalFont(string families, TypefaceStyle face)
+    {
+        // Android silently resolves an unknown name to the default face.
+        var fallback = Typeface.DefaultFromStyle(face);
+        foreach (string name in families.Split(',', StringSplitOptions.TrimEntries))
+        {
+            string alias = name.ToLowerInvariant() switch
+            {
+                "georgia" or "times new roman" => "serif",
+                "courier new" or "consolas" => "monospace",
+                "arial" or "helvetica" => "sans-serif",
+                _ => name
+            };
+            var candidate = Typeface.Create(alias, face);
+            if (alias == "sans-serif" || candidate != null && !candidate.Equals(fallback)) return candidate;
+        }
+        return fallback;
+    }
+
     private TextView Label(string value, float size = 16, bool bold = false, string color = Ink, BlockStyle? style = null)
     {
         var label = new TextView(this) { Text = value, TextSize = (float)((style?.FontSize ?? size)*(_editorVisible ? 1 : _session?.Zoom ?? 1)) };
         label.SetTextColor(Color(style?.Foreground ?? color));
         var face = (bold || style?.FontWeight >= 600 ? TypefaceStyle.Bold : TypefaceStyle.Normal) |
             (style?.Italic == true ? TypefaceStyle.Italic : TypefaceStyle.Normal);
-        label.SetTypeface(style?.FontFamily is { } family ? Typeface.Create(family, face) : Typeface.Default, face);
+        label.SetTypeface(style?.FontFamily is { } family ? LocalFont(family, face) : Typeface.Default, face);
         label.TextAlignment = style?.Alignment?.ToLowerInvariant() switch
         {
             "center" => global::Android.Views.TextAlignment.Center,

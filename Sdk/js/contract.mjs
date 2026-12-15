@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { checkLive } from './live.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -33,6 +34,30 @@ export function resourceName(name) {
     && name.slice(9).split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..');
 }
 
+// The schema already checked the syntax. Compare decimal digits without
+// rounding through binary64 or expanding arbitrarily large exponents.
+const decimalMax = '79228162514264337593543950335';
+function decimalParts(source) {
+  const [mantissa, exponent = '0'] = source.trim().replace(/^[+-]/, '').split(/[eE]/);
+  const fraction = mantissa.includes('.') ? mantissa.length - mantissa.indexOf('.') - 1 : 0;
+  const digits = mantissa.replace('.', '').replace(/^0+/, '');
+  const places = digits.length + Number(exponent) - fraction;
+  return { digits, places };
+}
+
+function inDecimalRange(source) {
+  const { digits, places } = decimalParts(source);
+  if (!digits || places < decimalMax.length) return true;
+  if (places > decimalMax.length) return false;
+  const head = digits.slice(0, places).padEnd(places, '0');
+  return head < decimalMax || (head === decimalMax && !/[1-9]/.test(digits.slice(places)));
+}
+
+function integral(source) {
+  const { digits, places } = decimalParts(source);
+  return !digits || (places > 0 && !/[1-9]/.test(digits.slice(places)));
+}
+
 function checkJsonTokens(source) {
   const containers = [];
   const colon = /\s*:/y;
@@ -56,16 +81,57 @@ function checkJsonTokens(source) {
   }
 }
 
+function checkStyle(style) {
+  const fonts = style?.fontFamily;
+  if (fonts !== undefined) requireDint(fonts.length <= 100 && fonts.split(',').every(name =>
+    name.trim() && /^[\p{L}\p{Nd} _-]+$/u.test(name)), 'Invalid local font list');
+}
+
+function checkBlock(block, manifest) {
+  checkStyle(block.style);
+  const { type, minimum: min, maximum: max, initial = '', inputKind: kind } = block;
+  if (manifest.version >= 2 && block.spans) {
+    requireDint(block.spans.map(s => s.text).join('') === block.text, 'Text does not match spans');
+  }
+  if (type === 'tabs' || type === 'selector') {
+    const choices = type === 'tabs' ? block.blocks : block.options;
+    requireDint((block.default ?? 0) < choices.length, 'Invalid initial selection');
+    if (type === 'selector') for (const { value } of choices)
+      requireDint(typeof value !== 'number' || matches(value, 'number'), 'Invalid numeric option');
+  }
+  if (type === 'progress') requireDint(min < max && Number.isFinite(max - min) &&
+    (block.value === undefined || (block.value >= min && block.value <= max)), 'Invalid progress interval');
+  if (type !== 'input') return;
+  requireDint(initial.length <= 4096 && (block.placeholder?.length ?? 0) <= 256, 'Input too long');
+  if (kind === 'number' || kind === 'range') {
+    if (initial) requireDint(inDecimalRange(initial), 'Invalid numeric input');
+    if (kind === 'range' || manifest.live) {
+      requireDint((min === undefined || min >= -1e12) && (max === undefined || max <= 1e12) &&
+        (min === undefined || max === undefined || min < max) &&
+        (!initial || ((min === undefined || Number(initial) >= min) &&
+          (max === undefined || Number(initial) <= max))), 'Invalid input interval');
+    }
+  }
+}
+
 export function parseManifest(bytes) {
   requireDint(bytes.length <= MAX_MANIFEST, 'Manifest exceeds 4 MiB');
   let manifest;
   let source;
+  const overflow = new WeakSet();
   try {
     source = utf8.decode(bytes);
-    manifest = JSON.parse(source);
+    // Track overflows only in decimal-bearing subtrees. Layout and progress
+    // use doubles. The reviver's source keeps the original JSON number token.
+    manifest = JSON.parse(source, function (key, value, context) {
+      if (overflow.has(value) || (typeof value === 'number' && Math.abs(value) >= Number(decimalMax) &&
+          !inDecimalRange(context.source))) overflow.add(this);
+      return value;
+    });
   } catch (error) {
     throw new DinterError('Manifest must be UTF-8 JSON without a BOM', { cause: error });
   }
+  requireDint(!overflow.has(manifest?.data) && !overflow.has(manifest?.live), 'Invalid decimal');
   checkJsonTokens(source);
   requireDint(validate(manifest), `Invalid manifest: ${validate.errors?.[0]?.instancePath || '/'} ${validate.errors?.[0]?.message || ''}`);
 
@@ -76,9 +142,12 @@ export function parseManifest(bytes) {
     requireDint(resourceName(manifest.live.sourcePdf), 'Invalid PDF path');
     resources.add(manifest.live.sourcePdf);
   }
+  for (const style of Object.values(manifest.theme ?? {})) checkStyle(style);
   const all = [];
   function collect(items) {
     for (const block of items) {
+      requireDint(!overflow.has(block.options), 'Invalid numeric option');
+      checkBlock(block, manifest);
       all.push(block);
       if (block.id) {
         requireDint(!blocks.has(block.id), `Duplicate block ID: ${block.id}`);
@@ -93,6 +162,7 @@ export function parseManifest(bytes) {
   }
   for (const page of manifest.pages) {
     requireDint(!pages.has(page.id), `Duplicate page ID: ${page.id}`);
+    checkStyle(page.style);
     pages.add(page.id);
     collect(page.blocks);
   }
@@ -110,7 +180,7 @@ export function parseManifest(bytes) {
   for (const block of all) {
     for (const item of [block, ...(block.spans ?? [])]) {
       if (item.page !== undefined) requireDint(pages.has(item.page), `Unknown page: ${item.page}`);
-      if (item.url !== undefined) validateUrl(item.url);
+      if (item.url !== undefined) validateUrl(item);
       if (item.note !== undefined) requireDint(manifest.version === 3 && /[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/u.test(item.note) && item.note.length <= 2000, 'Invalid note');
     }
     const fields = fieldTypes.get(block.dataset);
@@ -139,43 +209,6 @@ export function parseManifest(bytes) {
   }
   const live = manifest.live ?? {};
   const rules = new Map(Object.entries(live.rules ?? {}));
-  const seen = new Set();
-  const active = new Set();
-  function visit(expr, depth = 1) {
-    requireDint(depth <= 32, 'Live expression nesting exceeds 32');
-    if (!Array.isArray(expr)) return;
-    const [op, id] = expr;
-    if (op === 'rule') {
-      requireDint(rules.has(id) && !active.has(id), 'Missing or cyclic rule');
-      if (!seen.has(id)) {
-        active.add(id);
-        visit(rules.get(id).expr, depth + 1);
-        active.delete(id);
-        seen.add(id);
-      }
-    } else if (op === 'visited') {
-      requireDint(expr.length === 2 && pages.has(id), 'Missing visited page');
-    } else if (op === 'input') {
-      requireDint(['input', 'selector'].includes(blocks.get(id)?.type), 'Missing control');
-    } else {
-      for (const arg of expr.slice(1)) if (Array.isArray(arg)) visit(arg, depth + 1);
-    }
-  }
-  for (const rule of rules.values()) visit(rule.expr);
-  for (const [name, spec] of Object.entries(live.datasets ?? {})) {
-    const data = datasets.get(name);
-    requireDint(fieldTypes.get(name)?.get(spec.key) === 'text', 'Missing text key');
-    const keys = new Set();
-    for (const row of data.rows) {
-      const key = row[spec.key];
-      requireDint(typeof key === 'string' && key.trim() && !keys.has(key), 'Invalid or duplicate key');
-      keys.add(key);
-    }
-    for (const [field, rule] of Object.entries(spec.columns ?? {})) {
-      requireDint(fieldTypes.get(name).has(field) && data.rows.every(r => !Object.hasOwn(r, field)), 'Invalid computed column');
-      visit(rule.expr);
-    }
-  }
   const sounds = new Set();
   for (const page of manifest.pages) {
     const cues = page.blocks.filter(b => b.type === 'audio' && b.id && live.bindings?.[b.id]?.sound);
@@ -202,15 +235,15 @@ export function parseManifest(bytes) {
     }
     if (spec.view) requireDint(blocks.get(spec.view)?.type === 'table' &&
       blocks.get(spec.view).dataset === blocks.get(name).dataset, 'Invalid chart view');
-    if (spec.where !== undefined) visit(spec.where);
   }
+  if (manifest.live) checkLive(manifest, blocks, pages, requireDint, inputType, integral);
   return { manifest, resources };
 }
 
 function matches(value, type) {
   if (value === null) return true;
   return type === 'text' ? typeof value === 'string'
-    : type === 'number' ? typeof value === 'number' && Number.isFinite(value)
+    : type === 'number' ? Number.isFinite(value)
     : type === 'boolean' && typeof value === 'boolean';
 }
 
@@ -219,10 +252,13 @@ function inputType(kind) {
   return kind === 'checkbox' || kind === 'switch' ? 'boolean' : 'text';
 }
 
-function validateUrl(value) {
-  const url = URL.parse(value);
+function validateUrl(item) {
+  const url = URL.parse(item.url);
   requireDint(url && (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password,
     'External links require HTTP or HTTPS without credentials');
+  if (item.offlineBytes !== undefined)
+    requireDint(!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/.test(url.hostname.replace(/\.+$/, '')),
+      'Offline size requires an independent MP4');
 }
 
 export function validateResource(name, content) {

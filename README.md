@@ -95,7 +95,11 @@ Dinter’s assistant can extract text from searchable PDFs, Word (.docx), PowerP
 
 ### With your favourite agent
 
-Choose a skill, supply your materials and ask for the validated `.dint`. Your agent needs to be able to run a packer and return files.
+Choose a skill, supply your materials and request the document. Each downloadable skill includes the Python packer and schema. The agent needs to be able to run a packer and return files.
+
+> Create and check the document using these materials. Attach the `.dint`. If the chat blocks that extension, send a ZIP containing the `.dint` right away.
+
+If you receive a ZIP, extract the `.dint` and open it in Dinter. Builds with direct ZIP support also accept it in **Open document**.
 
 - [Creative direction](Skills/dinter-direccion-creativa.zip?raw=1) for your originals, stage directions and media.
 - [General authoring](Skills/dinter-documents.zip?raw=1) to create and review any document.

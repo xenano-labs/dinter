@@ -76,7 +76,7 @@ public class ReaderApp : Application
             else if (desktop.Args is { Length: > 0 } paths)
                 window.Opened += async (_, _) =>
                 {
-                    foreach (string path in paths.Where(Contract.IsDocumentPath))
+                    foreach (string path in paths.Where(DocumentDelivery.CanOpen))
                         await view.OpenPathAsync(path);
                 };
             desktop.MainWindow = window;

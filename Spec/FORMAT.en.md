@@ -2,6 +2,14 @@
 
 The reader dispatches by the structure of the package, using the manifest at its root. See the [v1, v2 and v3 JSON Schema](manifest.schema.json), the [full specification in Spanish](ESPECIFICACION.md) and the [example catalogue](../Examples/README.md).
 
+## Local fonts, text color and validation
+
+A style's `fontFamily` is a local family name or an ordered comma-separated list such as `Georgia, serif`. The entire string is limited to 100 UTF-16 units. Each name must contain a non-space character. Permitted characters are BMP letters, decimal digits, ASCII spaces, hyphens and underscores. Use plain names without quotes, paths or URLs. A reader uses available local faces and platform substitutes. It never downloads fonts. The schema checks the list structure. SDKs and readers also check Unicode character categories and count UTF-16 units.
+
+The page foreground applies to its heading and to paragraphs without a resolved text color. A nearer container foreground overrides the inherited color. Explicit text styles, live variants and the text theme take precedence over inheritance. Reader contrast preferences override document colors without rewriting the file.
+
+The JSON Schema checks structure and operator arity. Validate the package with an SDK or the CLI as well. Cross-references, matching rich text, selection indices, numeric ranges, computed types, units, operation budgets and source PDF hashes depend on the document or its assets.
+
 ## V3 interaction extensions
 
 Use Dinter 3.1 or later for these features. SDK 0.4.0 supports their declarations.

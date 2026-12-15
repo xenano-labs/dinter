@@ -13,6 +13,7 @@ public partial class DocumentView
     private bool _preview, _focused, _flow;
     private readonly Dictionary<string, FrameworkElement> _anchors = new();
     internal bool FocusedReading => _focused;
+    internal string? ReadingDirectory { get; init; }
     internal Action? ChromeChanged, EditDocument;
 
     private void ObserveReading()

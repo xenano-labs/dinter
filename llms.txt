@@ -1,10 +1,11 @@
 # Dinter
 
-> Create a single native .dint from a short request, text, data and optional media. Authors can use an agent or edit manually. Readers open the file in Dinter 3 to compare options, explore calculations and play embedded media offline without an AI provider.
+> Create a single native .dint from a short request, text, data and optional media. Authors can use an agent or edit manually. Readers open the file in Dinter 3 to follow stories, practise lessons, explore diagrams, compare options and play embedded media offline without an AI provider.
 
 ## Dinter 3.0.0 Preview
 
-- [Construction insurance](Examples/insurance/Insurance-en.json) and [comparativa de seguros](Examples/insurance/Insurance-es.json) demonstrate fictional quotes, coverage filters, claim simulation, deadlines and a draft enquiry. [Download the English example](https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/insurance/Insurance-en.dint) · [Descargar en español](https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/insurance/Insurance-es.dint)
+- [Six short prompts and reader tests](Examples/collection/README.md) · [Peticiones y pruebas en español](Examples/collection/README.es.md). Adapt the interaction to the reader's purpose. See [branching fiction](Examples/collection/Passenger-en.json), [classroom experiments](Examples/collection/Solar-en.json), [recipes](Examples/collection/Kitchen-en.json), [illustrated troubleshooting](Examples/collection/Machine-en.json) and [configurable products](Examples/collection/Habitat-en.json).
+- [Construction insurance](Examples/insurance/Insurance-en.json) and [comparativa de seguros](Examples/insurance/Insurance-es.json) demonstrate fictional quotes, coverage filters, claim simulation, deadlines and a draft enquiry. [Download the English example](https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-en.dint) · [Descargar en español](https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-es.dint)
 - [Agent compositions](Examples/v3/Cinema-en.json) combine an infographic, expandable topic map and offline simulator with data-derived filters. Dinter shows the authoring shortcuts only with a connected provider.
 - Run `dinter review file.dint` before delivery. For a trusted embedded PDF use `dinter index-pdf source.dint indexed.dint` and verify page quotes against the original.
 - [Live model](Spec/FORMAT.en.md) and [example](Examples/v3/Decision-en.json) for declarative calculations, filtered chart views, dynamic text and local reading state. Requires a v3 reader.

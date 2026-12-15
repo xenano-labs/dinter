@@ -1,9 +1,10 @@
 using Documentos;
 
+if (args is ["--collection", var directory]) return CollectionChecks.Run(directory);
 if (args.FirstOrDefault()=="--local") return await ProviderBench.Run(args);
 if (args.Length != 1)
 {
-    Console.Error.WriteLine("AgentChecks <file.dint>");
+    Console.Error.WriteLine("AgentChecks <file.dint> | --collection <directory>");
     return 2;
 }
 

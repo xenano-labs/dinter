@@ -1,12 +1,20 @@
-# Dinter 3
+# Dinter
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Logo de Dinter">
 
 [Read in English](README.md)
 
-**Crea un documento que el lector pueda explorar sin conexión.** Describe lo que quieres contar a un agente, añade tus datos y revisa su propuesta en Dinter. Comparte un único archivo `.dint` con el texto, las imágenes, el audio, el vídeo y las reglas de cálculo.
+## Imagina un documento que pueda hacer algo más que dejarse leer.
 
-Quien lo recibe necesita Dinter. Una vez instalado, puede comparar opciones, cambiar cifras y ver cómo se actualizan las conclusiones sin cuenta, servidor ni proveedor de IA. Los enlaces a contenido externo sí requieren conexión.
+Crea historias que se puedan explorar, lecciones que respondan al alumno, manuales que guíen, catálogos que se adapten e informes que permitan experimentar.
+
+Combina palabras, imágenes, sonido, vídeo, datos e interacción. Describe lo que imaginas y deja que tu agente te ayude a darle forma.
+
+Compártelo todo en un único archivo. Ábrelo, explóralo y consérvalo, incluso sin conexión.
+
+**Tu imaginación pone el límite.**
+
+Para abrir un archivo `.dint` necesitas Dinter. Una vez instalado, puedes leer e interactuar sin cuenta, servidor ni proveedor de IA. Los enlaces a contenido externo sí requieren conexión.
 
 ## Descargar Dinter 3.0.0 Preview
 
@@ -20,19 +28,23 @@ El APK actualiza Dinter Preview desde la versión 2.1.7 y se instala por separad
 
 [Notas de la versión][release] · [Sumas SHA-256][checksums] · [Guía de compilación](docs/release.md)
 
-## ¿Qué seguro cubre la obra hasta el último día?
+## Seis formas de explorar un documento
 
-**[Descarga Mirador de Lúmina · .dint][insurance]** y ábrelo con Dinter 3. La oferta de Zenvora cuesta 250 € menos que la de Talvén, pero vence 61 días antes de que termine la obra. En **Calendario**, cambia la fecha prevista y comprueba qué ofertas necesitan una prórroga.
+Pulsa una imagen para descargar el ejemplo en español. Abre el archivo en Dinter 3.
 
-[![Comparativa de cuatro seguros de construcción en Dinter con primas, plazos, puntuaciones y franquicias](docs/screenshots/insurance-es.png)][insurance]
+| Ficción | Educación |
+|---|---|
+| [![El último pasajero de las 23:17](docs/screenshots/collection/Passenger-es.png)][passenger]<br>**[El último pasajero de las 23:17 · .dint][passenger]**<br>Escucha el andén, busca dos pistas y descubre tres finales posibles. | [![Viaje al sistema solar](docs/screenshots/collection/Solar-es.png)][solar]<br>**[Viaje al sistema solar · .dint][solar]**<br>Explora ocho planetas, mide el viaje de la luz y comprueba tus respuestas. |
+| **Cocina** | **Manual de instrucciones** |
+| [![La cocina de mi abuela](docs/screenshots/collection/Kitchen-es.png)][kitchen]<br>**[La cocina de mi abuela · .dint][kitchen]**<br>Elige los platos y los comensales para obtener tu lista de la compra. | [![Dentro de la máquina](docs/screenshots/collection/Machine-es.png)][machine]<br>**[Dentro de la máquina · .dint][machine]**<br>Explora el plano de una caja de música y escucha la melodía de prueba. |
+| **Catálogo** | **Comparativa** |
+| [![Habitar · Colección Duna](docs/screenshots/collection/Habitat-es.png)][habitat]<br>**[Habitar · Colección Duna · .dint][habitat]**<br>Mide tu salón, configura el sofá y comprueba si cabe y cuánto cuesta. | [![Mirador de Lúmina](docs/screenshots/insurance-es.png)][insurance]<br>**[Mirador de Lúmina · .dint][insurance]**<br>Simula un siniestro y compara cuatro ofertas ficticias para una obra. |
 
-Pulsa **Simular siniestro**. Con 50.000 € de daños por agua, la franquicia va de 400 € a 7.500 €. Cambia el importe o la causa y compara los resultados. En **Pendientes**, selecciona las dudas que quieras incluir en un borrador de consulta.
-
-El proyecto, las compañías, los importes y las condiciones son ficticios. [Ver los datos y las reglas de cálculo](Examples/insurance/Insurance-es.json) · [Comprobar la descarga](Examples/SHA256SUMS.txt)
+[Cómo se hicieron y qué probar en cada uno](Examples/collection/README.es.md) · [SHA-256](Examples/SHA256SUMS.txt)
 
 ## Crea tu primer documento
 
-> Crea un .dint con estas cuatro ofertas de seguro. Quiero comparar las coberturas y saber cuánto pagaría si hay un siniestro o si se retrasa la obra.
+> Escribe un misterio breve en una estación de tren. Quiero que las pistas que encuentre el lector cambien el final.
 
 1. Abre **Editor** y elige **Asistente** en escritorio o **IA** en Android. Conecta un modelo de Ollama, OpenAI, Anthropic o Google Gemini. Pega el texto o los datos y añade los archivos que necesites. Puedes empezar sin un documento previo.
 2. Con un proveedor conectado puedes pedir una infografía con `/infographic`, un mapa de temas desplegables con `/mindmap` o una simulación con `/interactive`. Revisa qué información enviarás al proveedor y pulsa **Enviar**.
@@ -62,7 +74,7 @@ Dinter recuerda tus preferencias de lectura en el dispositivo. Puedes exportar m
 | [Dossier de proyectos Ribera · .dint][ribera] | Filtra una cartera de proyectos y consulta los indicadores y el gráfico de costes. |
 | [Informe visual de energía · .dint][energia] | Explora un gráfico con valores positivos, negativos y ausentes. |
 
-[Catálogo completo · 22 archivos y sus fuentes](Examples/README.es.md)
+[Catálogo completo · 32 archivos y sus fuentes](Examples/README.es.md)
 
 ## SDK y herramientas para desarrolladores
 
@@ -91,11 +103,16 @@ Crea, lee e inspecciona archivos `.dint` desde JavaScript, TypeScript o Python. 
 [marea]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Marea-Norte.es.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.es.pdf
 [inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Inputs.es.dint
-[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/v3/Cinema-es.dint
+[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/v3/Cinema-es.dint
 [decision]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-es.dint
 [catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-es.dint
 [lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-es.dint
 [plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Plazos-de-entrega.dint
 [sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip
 
-[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/insurance/Insurance-es.dint
+[passenger]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Passenger-es.dint
+[solar]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Solar-es.dint
+[kitchen]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Kitchen-es.dint
+[machine]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Machine-es.dint
+[habitat]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Habitat-es.dint
+[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-es.dint

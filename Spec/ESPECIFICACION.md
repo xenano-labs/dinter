@@ -2,9 +2,9 @@
 
 Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y separan el estado del lector del archivo original.
 
-## Extensiones de interacción v3 en desarrollo
+## Extensiones de interacción v3
 
-Estas funciones necesitan el motor actualizado. La Preview 3.0.0 y el SDK 0.3.0 se publicaron antes de incorporarlas.
+Estas funciones requieren Dinter 3.1 o posterior. El SDK 0.4.0 admite sus declaraciones.
 
 - Un fragmento de texto en `spans` admite una `note` opcional de texto plano local (1 a 2000 unidades UTF-16, con contenido visible), incompatible con `url` y `page`. Al activarlo se consulta la nota sin navegar. La concatenación de los fragmentos sigue reproduciendo `text`.
 - En un enlace de audio con `sound`, `soundAt` puede indicar el identificador de un bloque de texto directo de la misma página. El efecto espera a que el pasaje aparezca en la zona de lectura. Los bucles con ancla se relevan en orden de documento. Los efectos puntuales ya recorridos no se acumulan al activar el sonido. No presupongas una velocidad de lectura ni sincronía exacta.

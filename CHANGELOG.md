@@ -1,3 +1,8 @@
+# Dinter 3.1.0 · Preview
+
+- **Español.** El lector agrupa los controles de lectura, permite despejar la pantalla y muestra el altavoz solo si hay sonido de escena disponible. Puedes abrir notas en el texto y escuchar efectos al llegar a un pasaje. El formato v3 permite recordar páginas visitadas. El asistente admite `/conservar` para proteger pasajes de la petición. El lector pide confirmación para los enlaces web y rechaza extensiones de programas y scripts conocidas. Incluye los 35 ejemplos y el SDK 0.4.0 para .NET, Node.js y Python.
+- **English.** The reader groups reading controls, offers focus mode and shows the speaker only when a scene sound is available. Open inline notes and hear optional sounds as you reach a passage. The v3 format can remember visited pages. Use `/preserve` to protect passages in an authoring request. The reader asks before opening web links and rejects known program and script extensions. Includes all 35 examples and SDK 0.4.0 for .NET, Node.js and Python.
+
 # Dinter 3.0.0 · Preview
 
 - **Español.** Crea documentos a partir de una petición breve, datos y medios. Con un proveedor conectado puedes pedir infografías, mapas desplegables y simulaciones, revisar la propuesta y aplicarla al borrador. El formato v3 permite vincular cálculos locales con texto, gráficos y condiciones. El lector conserva preferencias y permite exportar marcadores. Incluye el SDK 0.2.0 y un catálogo de 20 archivos con cuatro nuevos ejemplos bilingües de v3. [Probar Luz de patio](Examples/v3/Cinema-es.dint)

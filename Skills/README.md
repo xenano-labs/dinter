@@ -16,7 +16,7 @@ A skill gives an authoring agent instructions and examples. Readers only need Di
 2. In a compatible agent, invoke `$dinter-direccion-creativa`, `$dinter-documents` or `$dinter-relatos` with your request. You can also supply the files as authoring instructions if your agent accepts attachments. Decide what material the agent can use and share.
 3. To return a finished document the agent needs access to a [packer](../Sdk/README.md) or the [CLI](../Tool/Program.cs) and the ability to deliver files. Ask it to validate the document, test the interaction and explain what it checked. Open the result in Dinter.
 
-Dinter’s assistant already includes the general instructions. The downloads are for external agents. Dinter 3.0.0 cannot import additional skills through the editor.
+Dinter’s assistant already includes the general instructions. The downloads are for external agents. Dinter cannot import additional skills through the editor.
 
 ## Share a specialisation
 
@@ -36,4 +36,4 @@ Test both routes and verify that every image opens offline.
 
 Test the skill in a fresh conversation with a brief request. Share the instructions, a sample you have permission to distribute and steps to verify it. Use relative paths and preserve licences. Keep credentials, private data and automatic downloads out of the package.
 
-To propose a skill for this repository, follow the [contribution guide](../CONTRIBUTING.md). If you change either distributed skill, run `python Skills/build.py` from the root, followed by `python Skills/build.py --check` to verify the downloads and checksums.
+To propose a skill for this repository, follow the [contribution guide](../CONTRIBUTING.md). If you change a distributed skill, run `python Skills/build.py` from the root, followed by `python Skills/build.py --check` to verify the downloads and checksums.

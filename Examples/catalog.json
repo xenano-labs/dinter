@@ -226,7 +226,7 @@
     "asset": "Encendidas-es.dint",
     "tracked": "reading/Encendidas-es.dint",
     "format": 3,
-    "minimumReader": "development"
+    "minimumReader": "3.1.0"
   },
   {
     "manifest": "reading/Plaza-es.json",

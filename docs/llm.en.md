@@ -10,13 +10,13 @@
 
 ### Preserve, adapt or create
 
-Tell your agent which passages to preserve, what to reorganise and where to invent. In development builds, start the request with `/preserve` to protect text attachments. An unmarked file protects all its text. Inside a script, wrap each protected passage in `[[literal]]` and `[[/literal]]`. Surrounding stage directions remain available as context. For a message without text attachments, put the request on the first line and the original on the following lines.
+Tell your agent which passages to preserve, what to reorganise and where to invent. In Dinter 3.1, start the request with `/preserve` to protect text attachments. An unmarked file protects all its text. Inside a script, wrap each protected passage in `[[literal]]` and `[[/literal]]`. Surrounding stage directions remain available as context. For a message without text attachments, put the request on the first line and the original on the following lines.
 
 > /preserve Follow my script. Use the photo at the entrance and place the video next to the assembly instructions.
 
 The editor asks for ordered references and inserts the original text locally into the proposal. Only references in text blocks are checked and replaced. Place each reference in a text block of its own. Missing, repeated or out-of-order references there cause rejection. The provider still receives the text. Protection covers passages as extracted for this request. Check layout, OCR and new contributions separately. For long sources, prepare separate parts in fresh documents and combine the reviewed material manually. A further /preserve request requires a draft without live interactions whose serialized size is at most half the context limit. Subsequent edits remain possible.
 
-In a compatible build the speaker appears only if the current page offers a sound cue. Use “note” on a text span for optional context and “soundAt” on a sound binding to wait for a passage. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
+The speaker appears only if the current page offers a sound cue. Use “note” on a text span for optional context and “soundAt” on a sound binding to wait for a passage. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
 
 ### Optional shortcuts
 
@@ -39,7 +39,7 @@ When you select **Send**, Dinter passes your request, the built-in skill, the sc
 
 ### Reuse existing HTML
 
-If you already have content in HTML, open it in the editor and select **Send** to use the prefilled conversion request. Links to supported headings and sections become links to Dinter pages. If the response drops pages, internal or external link destinations, or resources, the editor keeps the imported draft. You can save it or request a more specific change. [Download the Spanish HTML sample](https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/guia.html)
+If you already have content in HTML, open it in the editor and select **Send** to use the prefilled conversion request. Links to supported headings and sections become links to Dinter pages. If the response drops pages, internal or external link destinations, or resources, the editor keeps the imported draft. You can save it or request a more specific change. [Download the Spanish HTML sample](../Examples/authoring/guia.html?raw=1)
 
 ## Create a .dint with an external assistant
 

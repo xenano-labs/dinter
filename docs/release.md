@@ -24,7 +24,7 @@ Para un candidato local de Windows, indica una versión preliminar con `-Candida
 
 The script runs the versioned installer executable in name-verification mode. Generate every catalogue package with `python scripts/build-examples.py` and add `-ExampleDirectory ./artifacts/examples` to open all of them during the Windows test.
 
-El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir los 32 paquetes durante la prueba de Windows.
+El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir todos los paquetes del catálogo durante la prueba de Windows.
 
 For Microsoft Store, run the [MSIX workflow](../.github/workflows/store-msix.yml) on `main` with the Partner Center identity variables and a Store package version ending in `.0`. It builds an unsigned submission package.
 
@@ -76,11 +76,18 @@ The release workflow verifies the tag and its ancestry on `main`. It assembles a
 
 El workflow de publicación comprueba la etiqueta y su ascendencia en `main`. Prepara un borrador con los paquetes de Windows y Linux, la Preview de Android firmada obligatoria, la beta de Android firmada opcional y el catálogo de ejemplos. Genera nombres, enlaces, tamaños y SHA-256 a partir de los archivos del borrador y los coteja con GitHub. Un mantenedor puede publicar el borrador tras la aprobación. [Workflow de publicación](../.github/workflows/release.yml) · [Catálogo de ejemplos](../Examples/README.es.md)
 
-## Candidato 3.0.0 y tiendas
+## Una versión, un inventario de descargas
+
+1. Actualiza `DinterVersion` y `DinterBuildNumber` en `Directory.Build.props`. Mantén alineadas las versiones de los tres proyectos del SDK. En `Examples/catalog.json` indica el lector mínimo real de cada ejemplo.
+2. Ejecuta `python scripts/release-assets.py --sync-links` y revisa el resultado. Revisa también el texto de ambos README, el historial y las capturas según las funciones que recibe el usuario. Las versiones mínimas y los cambios históricos se conservan.
+3. Ejecuta `python scripts/release-assets.py --check-links` y `python Skills/build.py --check`. El control de enlaces compara la documentación con el inventario de entrega. No acredita que los archivos sean públicos.
+4. Tras integrar la revisión en main, etiqueta ese commit con la versión del producto. Verifica los activos del borrador y sus SHA-256. Después de publicar, descarga los archivos enlazados en ambos idiomas y compara sus bytes con `assets.json` y `SHA256SUMS.txt`.
+
+## Candidatas y tiendas
 
 La candidata se prepara desde una revisión concreta. El flujo de etiquetas crea un borrador preliminar y comprueba los archivos y sus huellas. El SDK se incluye junto con los paquetes de la aplicación. La publicación estable requiere revisar esos mismos archivos antes de cambiar el canal.
 
-- **Windows.** Ejecuta `pwsh -File scripts/Build-Windows.ps1 -CandidateVersion 3.0.0-rc.1 -Verify`. Una vez integrada la revisión en main, ejecuta `store-msix.yml` con `3.0.0.0` y la identidad de Partner Center. Comprueba la apertura de .dint desde el explorador y el guardado tras actualizar.
+- **Windows.** Ejecuta `pwsh -File scripts/Build-Windows.ps1 -CandidateVersion 3.1.0-rc.1 -Verify`. Una vez integrada la revisión en main, ejecuta `store-msix.yml` con `3.1.0.0` y la identidad de Partner Center. Comprueba la apertura de .dint desde el explorador y el guardado tras actualizar.
 - **Google Play.** Ejecuta `python scripts/prepare-android-store.py` para generar y verificar el AAB de `app.dinter.reader`. El modo `--check-only` revisa la compilación existente. Para preparar una entrega usa `--sign` con el almacén, el alias, las dos contraseñas y la huella SHA-256 del certificado de subida en `DINTER_PLAY_KEYSTORE`, `DINTER_PLAY_ALIAS`, `DINTER_PLAY_STORE_PASS`, `DINTER_PLAY_KEY_PASS` y `DINTER_PLAY_CERT_SHA256`. Sube únicamente el resultado verificado de `artifacts/play` a una pista interna. La Preview y la beta tienen otras identidades.
 - **Apple.** Ejecuta `ios-development.yml` para Mac Intel y Apple Silicon, iPhone y iPad. Verifica los ZIP extraídos en Mac y los simuladores. Firma y notariza la aplicación de Mac antes de distribuirla. Prepara el [archivo de iOS](../iOS/README.md) con la cuenta y el perfil correspondientes y verifica la instalación en dispositivos mediante TestFlight.
 - **Aceptación.** En cada plataforma ofrecida comprueba apertura offline, edición y reapertura de los ejemplos, tipografía y controles en ventana estrecha, reproducción local, instalación limpia y actualización conservando los documentos. Repite la [prueba de autoría](../Tests/AgentChecks/README.md) con los proveedores disponibles. Registra las versiones, resultados y límites. Publica únicamente los paquetes de producto revisados.

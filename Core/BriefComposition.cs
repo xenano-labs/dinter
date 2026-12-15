@@ -35,7 +35,13 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
         if(command==null && Regex.IsMatch(request,@"\b(aprender|explique|lección|enseña|learn|teach|explain)\b",RegexOptions.IgnoreCase))
             return new("map",Shape(("title",Word),("branches",new {type="array",minItems=2,maxItems=6,
                 items=Shape(("heading",Word),("details",Word))})),Policy+"Crea una lección breve con preguntas y respuestas. Cada heading es una pregunta y details explica la respuesta.");
+        if(command==null && Regex.IsMatch(request,@"\b(casillas|checklist|checkboxes)\b",RegexOptions.IgnoreCase))
+            return new("checklist",Shape(("title",Word),("items",new {type="array",items=Word,minItems=1,maxItems=24})),
+                Policy+"Extrae cada tarea como una etiqueta breve. Mantén todas las tareas originales, una por casilla.");
         var amounts=Numbers(request);
+        if(command=="/interactive" && amounts.Length==2 && Rate(request)!=null)
+            return new("rate",Shape(("title",Word),("inputLabel",Word),("resultLabel",Word)),
+                Policy+"Identifica la cantidad variable (inputLabel) y el resultado total (resultLabel). El editor calcula el producto y añade la unidad. Escribe etiquetas sin cifras ni unidades.");
         if(command=="/interactive" && amounts.Length==1 &&
             Regex.IsMatch(request,@"\b(horas? (a|en) minutos?|hours? (to|into) minutes?|minutos? (a|en) segundos?|minutes? (to|into) seconds?)\b",RegexOptions.IgnoreCase))
             return new("minutes",Shape(("title",Word),("inputLabel",Word),("resultLabel",Word),("unit",Word)),
@@ -53,6 +59,25 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
                 ("rows",new {type="array",minItems=2,maxItems=24,items=Shape(("name",Word),("value",supplied),("detail",new {type="string"}))})),
                 Policy+"Extrae una fila por alternativa. category es el nombre de la columna de etiquetas. metric es la magnitud numérica común. unit es su unidad literal (p. ej. días). Conserva cifras, condiciones y otros detalles en detail. No añadas filas ni totales.");
         return null;
+    }
+
+    // A single explicit per-item rate fixes both the operation and the unit. Do not
+    // ask the model to infer arithmetic from two unrelated numbers.
+    private static (decimal Quantity,decimal Factor,string Unit)? Rate(string request)
+    {
+        if(Regex.IsMatch(request,@"[%≥≤]|mínimo|máximo|descuento|tramo|condici|impuesto|interés|resta|suma|divide|subtract|add |divide|discount|tax",RegexOptions.IgnoreCase))
+            return null;
+        const string units=@"€|\$|euros?\b|EUR\b|metros?\b|minutes?\b|minutos?\b|horas?\b|hours?\b|segundos?\b|seconds?\b|litros?\b|kg\b|km\b|m\b";
+        var matches=Regex.Matches(request,@"(?<n>\d+(?:[.,]\d+)?)\s*(?<unit>"+units+")",RegexOptions.IgnoreCase);
+        var values=Numbers(request);
+        if(matches.Count!=1 || values.Length!=2 || values.Any(n=>n<0)) return null;
+        var match=matches[0];
+        string after=request[(match.Index+match.Length)..], before=request[..match.Index];
+        if(!Regex.IsMatch(after,@"^\s*(por\b|cada\b|each\b|per\b|/)",RegexOptions.IgnoreCase) &&
+           !Regex.IsMatch(before,@"\b(a|at)\s*$",RegexOptions.IgnoreCase)) return null;
+        int pos=Numbers(before).Length;
+        string unit=match.Groups["unit"].Value;
+        return (values[1-pos],values[pos],Regex.IsMatch(unit,"^eur",RegexOptions.IgnoreCase)?"€":unit);
     }
 
     private static decimal[] Numbers(string text) => Regex.Matches(text,@"[-+]?\d+(?:[.,]\d+)?")
@@ -74,7 +99,13 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
             var datasets=new Dictionary<string,Dataset>();
             string brief=AgentComposition.Command(message) is { } cmd ? message.TrimStart()[cmd.Length..].Trim() : message;
             var numbers=Numbers(brief);
-            if(Kind=="media")
+            if(Kind=="checklist")
+            {
+                foreach(var item in result.GetProperty("items").EnumerateArray())
+                    blocks.Add(new("input","check"+blocks.Count,item.GetString(),InputKind:"checkbox",Initial:"false"));
+                Contract.Need(blocks.Count is >=1 and <=24,UiText.Get("AgentIncomplete"));
+            }
+            else if(Kind=="media")
             {
                 string resource=turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
                 string type=Path.GetExtension(resource).ToLowerInvariant() switch {".wav"=>"audio",".mp4"=>"video",_=>"image"};
@@ -89,20 +120,22 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
                         Blocks:[new("text",Text:branch.GetProperty("details").GetString())]));
                 Contract.Need(blocks.Count is >=2 and <=12,UiText.Get("AgentIncomplete"));
             }
-            else if(Kind is "calculator" or "minutes")
+            else if(Kind is "calculator" or "minutes" or "rate")
             {
                 if(Kind=="minutes") numbers=[..numbers,60m];
-                decimal initial=Kind=="minutes"?numbers[0]:result.GetProperty("initial").GetDecimal();
-                decimal factor=Kind=="minutes"?60m:result.GetProperty("factor").GetDecimal();
+                var rate=Kind=="rate" ? Rate(brief) : null;
+                decimal initial=rate?.Quantity ?? (Kind=="minutes"?numbers[0]:result.GetProperty("initial").GetDecimal());
+                decimal factor=rate?.Factor ?? (Kind=="minutes"?60m:result.GetProperty("factor").GetDecimal());
                 Contract.Need(numbers.Order().SequenceEqual(new[]{initial,factor}.Order()),UiText.Get("AgentIncomplete"));
-                string op=Kind=="minutes"?"mul":result.GetProperty("operation").GetString()!;
+                string op=Kind is "minutes" or "rate"?"mul":result.GetProperty("operation").GetString()!;
                 Contract.Need(op is "mul" or "sub" or "add" or "div" && (op!="div" || factor!=0),UiText.Get("AgentIncomplete"));
-                string unit=result.GetProperty("unit").GetString() ?? throw new InvalidDataException(UiText.Get("AgentIncomplete"));
+                string unit=rate?.Unit ?? (Kind=="minutes" ? Regex.Match(brief,@"\b(minutos?|minutes?|segundos?|seconds?)\b",RegexOptions.IgnoreCase|RegexOptions.RightToLeft).Value : null) ?? result.GetProperty("unit").GetString() ?? throw new InvalidDataException(UiText.Get("AgentIncomplete"));
                 blocks.Add(new("input","quantity",result.GetProperty("inputLabel").GetString(),InputKind:"number",
                     Initial:initial.ToString(CultureInfo.InvariantCulture)));
                 var expr=JsonSerializer.SerializeToElement(new object[]{op,new[]{"input","quantity"},factor});
                 if(unit is "€" or "$" or "EUR") expr=JsonSerializer.SerializeToElement(new object[]{"round",expr,2});
-                rules["total"]=new(expr,unit.Length==0?null:unit);
+                rules["total"]=new(expr,unit.Length==0?null:unit,Source:rate!=null || Kind=="minutes"
+                    ? "× "+factor.ToString(CultureInfo.InvariantCulture)+" "+unit : null);
                 blocks.Add(new("text","answer",Text:result.GetProperty("resultLabel").GetString()+" · {{total}}"));
                 bindings["answer"]=new(Variant:"hero");
             }
@@ -121,10 +154,34 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
                     new("value",metric,"number",unit.Length==0?null:unit)};
                 if(detail) fields.Add(new("detail",UiText.Get("BriefDetail"),"text"));
                 else foreach(var row in rows) row.Remove("detail");
+                // Keep secondary quantities associated with their original alternative,
+                // even if the provider only copied the headline number.
+                var groups=Regex.Matches(brief,@"\(([^()]+)\)");
+                if(groups.Count==rows.Length && rows.All(row=>groups.Count(g=>
+                    Numbers(g.Groups[1].Value).Contains(row["value"].GetDecimal()))==1))
+                {
+                    if(!detail) fields.Add(new("detail",UiText.Get("BriefDetail"),"text"));
+                    foreach(var row in rows) row["detail"]=JsonSerializer.SerializeToElement(groups.Single(g=>
+                        Numbers(g.Groups[1].Value).Contains(row["value"].GetDecimal())).Groups[1].Value);
+                }
+                var warnings=Regex.Matches(brief,@"(?:^|(?<=[.!?])\s+)(?:falta\b|pendiente\b|sin confirmar\b|unconfirmed\b|pending\b)[^.!?]+[.!?]?",RegexOptions.IgnoreCase);
+                foreach(System.Text.RegularExpressions.Match notice in warnings)
+                {
+                    string key="notice"+blocks.Count;
+                    bindings[key]=new(Variant:"warning");
+                    blocks.Add(new("text",key,Text:notice.Value.Trim()));
+                }
                 datasets["items"]=new(fields.ToArray(),rows);
                 blocks.Add(new("chart","bars",metric,Dataset:"items",Chart:new("name","value",rows.Length)));
                 blocks.Add(new("table","choices",title,Dataset:"items",Sort:true,Compare:true,Search:true));
                 bindings["bars"]=new(View:"choices");
+                if(Regex.IsMatch(brief,@"\b(filtrable|filtrar|filterable|filter)\b",RegexOptions.IgnoreCase))
+                {
+                    blocks[^1]=blocks[^1] with {Filters=[new("name","filter")]};
+                    blocks.Insert(0,new("selector","filter",fields[0].Label,
+                        Options:[new(UiText.Get("LiveAll"),JsonSerializer.SerializeToElement<object?>(null))]));
+                    bindings["filter"]=new(OptionsFrom:"choices");
+                }
             }
 
             var doc=new Document(Contract.Format,3,title,[new("start",title,blocks.ToArray())],

@@ -68,6 +68,7 @@ internal sealed partial class EditorView
         if (block.Type=="table")
         {
             Add("LiveFilter", () => ShowInspector(doc=>AdvancedDesigner.Filter(doc,page.Id,index)));
+            Add("ColumnUses", () => ShowInspector(doc=>ColumnDesigner.Start(doc,block.Dataset!)));
             Add("LiveImport", () => ShowInspector(doc=>AdvancedDesigner.Import(doc,block.Dataset!)));
         }
         if (block.Type == "text")

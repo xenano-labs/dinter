@@ -42,12 +42,16 @@ public sealed partial class ReaderSession
     {
         Contract.Need(!string.IsNullOrWhiteSpace(reviewed) && reviewed.Length<=400000,UiText.Get("LiveLimit"));
         // The portable printer has a deliberately bounded font repertoire.
-        string text=reviewed.ReplaceLineEndings("\n").Normalize().Replace("\t","    ").Replace('\u202f',' ')
+        string text=reviewed.ReplaceLineEndings("\n").Normalize().Replace('\u202f',' ')
             .Replace("≥",">=").Replace("≤","<=").Replace("→","->").Replace('−','-').Replace('✓','+').Replace('✕','x');
-        Contract.Need(text.All(c=>c=='\n' || !char.IsControl(c)),UiText.Get("LiveLimit"));
+        Contract.Need(text.All(c=>c is '\n' or '\t' || !char.IsControl(c)),UiText.Get("LiveLimit"));
         var pages=new List<List<string>> { new() };
-        foreach (var paragraph in text.Split('\n'))
+        List<string>? heading=null;
+        foreach (var raw in text.Split('\n'))
         {
+            bool tabular=raw.Contains('\t');
+            if(!tabular) heading=null;
+            string paragraph=raw.Replace("\t"," · ");
             var lines=new List<string>();
             int pos=0;
             do
@@ -61,7 +65,12 @@ public sealed partial class ReaderSession
                 lines.Add(paragraph.Substring(pos,count).TrimEnd());
                 pos+=count;
             } while (pos<paragraph.Length);
-            if (lines.Count<=48 && pages[^1].Count+lines.Count>48) pages.Add([]);
+            if(lines.Count<=48 && pages[^1].Count+lines.Count>48)
+            {
+                pages.Add([]);
+                if(heading!=null && heading.Count+lines.Count<=48) pages[^1].AddRange(heading);
+            }
+            if(tabular && heading==null && lines.Count<=8) heading=lines;
             foreach (string line in lines)
             {
                 if (pages[^1].Count>=48) pages.Add([]);

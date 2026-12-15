@@ -20,6 +20,10 @@ public sealed partial class MainActivity
     private AuthoringProviderSession? _editorConnection;
     private ReaderTab? _editorReader;
     private ReaderTab? _editorPreview;
+    private int _previewSize;
+    private float ReaderWidth => _editorPreview!=null && _previewSize!=0
+        ? AuthoringPresentation.PreviewWidths[_previewSize]
+        : Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
     private TaskCompletionSource<Uri[]>? _editorPick;
     private int _editorRow;
     private CancellationTokenSource? _editorJob;
@@ -206,7 +210,21 @@ public sealed partial class MainActivity
             case "manifest": BuildManifest(panel); break;
             case "preview":
             case "proposal":
-                BuildReaderSurface(panel);
+                panel.AddView(Choose(AuthoringPresentation.PreviewLabels,_previewSize,index=>{
+                    if(index<0 || index==_previewSize || _editorPreview==null) return;
+                    _previewSize=index;
+                    StopVideos();
+                    RenderEditor(mode);
+                },UiText.Get("PreviewSize")));
+                if(_previewSize==0) BuildReaderSurface(panel);
+                else
+                {
+                    var viewport=new HorizontalScrollView(this);
+                    var preview=Column();
+                    viewport.AddView(preview,Dp(AuthoringPresentation.PreviewWidths[_previewSize]),-1);
+                    panel.AddView(viewport,new LinearLayout.LayoutParams(-1,0,1));
+                    BuildReaderSurface(preview);
+                }
                 RenderActive();
                 break;
             default:

@@ -25,7 +25,7 @@ public sealed partial class MainActivity
     private void AddBlocks(LinearLayout body, Block[] blocks)
     {
         int index = 0;
-        bool wide = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density >= 350;
+        bool wide = ReaderWidth >= 350;
         while (index < blocks.Length)
         {
             Block block = blocks[index++];
@@ -121,7 +121,7 @@ public sealed partial class MainActivity
         double density = Resources!.DisplayMetrics!.Density;
         int columns = 0;
         int gap = Dp(layout.Gap);
-        PlaceChildren(Resources.DisplayMetrics.WidthPixels / density - 32);
+        PlaceChildren(ReaderWidth - 32);
         group.LayoutChange += (_, args) => PlaceChildren((args.Right - args.Left) / density);
         return group;
 

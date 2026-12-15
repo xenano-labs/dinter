@@ -80,6 +80,7 @@ public partial class AuthoringView
         if (block.Type=="table")
         {
             Add("LiveFilter", () => ShowForm("LiveFilter", doc=>AdvancedDesigner.Filter(doc,page.Id,index)));
+            Add("ColumnUses", () => ShowForm("ColumnUses", doc=>ColumnDesigner.Start(doc,block.Dataset!)));
             Add("LiveImport", () => ShowForm("LiveImport", doc=>AdvancedDesigner.Import(doc,block.Dataset!)));
         }
         AddInteractiveActions(block, page, index, node);

@@ -43,6 +43,21 @@ internal static class ProviderBench
             data.Rows.Any(row=>row.GetValueOrDefault(n.Id).ToString()==pair.Item1 &&
                 row.GetValueOrDefault(f.Id).ToString()==pair.Item2.ToString()))));
 
+    private static bool CorrectCalculation(Document doc,int index)
+    {
+        (decimal initial,decimal price,string unit)=index switch {
+            10=>(10m,8m,"€"),11=>(5m,2m,"metros"),12=>(10m,3m,"minutos"),
+            13=>(80m,0.25m,"€"),_=>(2m,60m,"minutos")
+        };
+        var session=new ReaderSession(doc);
+        var input=doc.AllBlocks().First(b=>b.InputKind=="number");
+        var name=doc.Live!.Rules!.Single().Key;
+        if(doc.Live!.Rules![name].Unit!=unit || session.Calculate(name).Value is not decimal start || start!=initial*price)
+            return false;
+        session.SetValue(input.Id!,"7");
+        return session.Calculate(name).Value is decimal changed && changed==7*price;
+    }
+
     public static async Task<int> Run(string[] args)
     {
         if(args.Length is <4 or >7) throw new ArgumentException("--local endpoint model output [count] [runs] [ids]");
@@ -85,6 +100,13 @@ internal static class ProviderBench
                 if(i==24 && result.Definition.AllBlocks().Any(b=>b.Url!=null || b.Spans?.Any(s=>s.Url!=null)==true)) status="active-link";
                 if(i==0 && !result.Definition.AllBlocks().Any(b=>b.Type=="table" && b.Compare && b.Sort &&
                     MatchDays(result.Definition.Datasets[b.Dataset!]))) status="comparison";
+                if(i is >=10 and <=14 && !CorrectCalculation(result.Definition,i)) status="calculation";
+                var blocks=result.Definition.AllBlocks().ToArray();
+                if(i==1 && !result.Definition.Datasets.Values.Any(data=>data.Rows.Any(row=>row.Values.Any(v=>v.ToString().Contains("80 minutos"))) &&
+                    data.Rows.Any(row=>row.Values.Any(v=>v.ToString().Contains("130 minutos"))))) status="secondary-values";
+                if(i==2 && !blocks.Any(b=>b.Text?.Contains("accesibilidad",StringComparison.OrdinalIgnoreCase)==true)) status="warning";
+                if(i==4 && !blocks.Any(b=>b.Filters?.Length>0)) status="filter";
+                if(i==5 && blocks.Count(b=>b.InputKind=="checkbox")!=3) status="checklist";
                 if(i>=25)
                 {
                     object change=i switch {

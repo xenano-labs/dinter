@@ -23,6 +23,21 @@ internal static class CompletionChecks
             step.Fields.Select((field,i)=>i==0 && first!=null ? first : field.Value).ToArray();
         static PresentationInspector Next(PresentationInspector step,string selected) =>
             step.Next!(Values(step,selected));
+        Check(ColumnDesigner.Uses(cinema,"budget","fixed").Any(),"References before deletion");
+        var fields=ColumnDesigner.Start(cinema,"budget");
+        var used=Next(fields,"fixed");
+        Check(!used.Fields[0].Choices!.Contains("remove"),"Cannot delete a referenced field");
+        Reject(()=>Next(used,"remove"));
+        var budget=cinema.Datasets["budget"];
+        var extended=cinema with {Data=new(cinema.Datasets) {["budget"]=budget with {
+            Fields=[..budget.Fields,new("extra","Extra","number")]}}};
+        var extra=Next(ColumnDesigner.Start(extended,"budget"),"extra");
+        var cleared=Next(extra,"remove").Apply([]);
+        Check(AuthoringDraft.Manifest(cleared)==AuthoringDraft.Manifest(cinema),"Remove only unused column");
+        var computed=Next(extra,"formula");
+        var modified=computed.Apply(Values(computed));
+        Check(modified.Live!.Datasets!["budget"].Columns!.ContainsKey("extra"),"New calculated column");
+        Check(AuthoringPresentation.PreviewWidths.SequenceEqual(new[]{0,320,390,768,1024,1440}),"Preview widths");
         var form=FormulaDesigner.Start(cinema).Next!(["","budget"]);
         form=Next(Next(form,"0"),"if");
         form=Next(Next(form,"1"),"gt");
@@ -79,6 +94,9 @@ internal static class CompletionChecks
             Check(another.StorageError==null && folder.GetFiles("*.json").Length==1,"Resume memory");
             another.ForgetAll();
             Check(folder.GetFiles().Length==0,"Clean all memory");
+            var tableText="Concepto\tPrecio\n"+string.Join("\n",Enumerable.Repeat("Sala\t100",60));
+            var printed=SourceIndex.Create(ReaderSession.PrintPdf(tableText),CancellationToken.None);
+            Check(printed.Pages.Length==2 && printed.Pages.All(s=>s.Contains("Concepto")),"Repeat table headings");
             var bytes=ReaderSession.PrintPdf("Page one\n\nEvidence 42 euros.");
             var index=SourceIndex.Create(bytes,CancellationToken.None);
             const string pdf="recursos/source.pdf";

@@ -36,6 +36,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private readonly WrapPanel _modes = new();
     private Action? _commit;
     private ReaderView? _preview;
+    private int _previewSize;
     private string? _pageId;
     private int _blockIndex;
     private int _rowIndex;
@@ -164,7 +165,26 @@ internal sealed partial class EditorView : UserControl, IDisposable
         {
             _preview = _reader();
             _preview.ShowPublication(mode == "proposal" ? _draft.Proposal!.Preview() : _draft.Preview(), _pageId);
-            _body.Content = _preview;
+            var preview=_preview;
+            var shell=new DockPanel();
+            var bar=new WrapPanel();
+            DockPanel.SetDock(bar,Dock.Top);
+            var choice=Select(bar,"PreviewSize",AuthoringPresentation.PreviewLabels,_previewSize);
+            shell.Children.Add(bar);
+            var scroll=new ScrollViewer { Content=preview, VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,
+                HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch };
+            void Resize()
+            {
+                if(choice.SelectedIndex<0) return;
+                _previewSize=choice.SelectedIndex;
+                int width=AuthoringPresentation.PreviewWidths[_previewSize];
+                preview.Width=width==0 ? double.NaN : width;
+                scroll.HorizontalScrollBarVisibility=width==0 ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+            }
+            choice.SelectionChanged+=(_,_)=>Resize();
+            Resize();
+            shell.Children.Add(scroll);
+            _body.Content=shell;
             return;
         }
         _body.Content = mode == "manifest" ? DesignerScroll(Manifest()) : DesignWorkspace();

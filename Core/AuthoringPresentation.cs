@@ -10,6 +10,8 @@ public sealed record PresentationInspector(InspectorField[] Fields, Func<string[
 
 public static class AuthoringPresentation
 {
+    public static IReadOnlyList<int> PreviewWidths { get; } = Array.AsReadOnly(new[]{0,320,390,768,1024,1440});
+    public static string[] PreviewLabels => PreviewWidths.Select(n=>n==0 ? UiText.Get("PreviewFit") : n.ToString()).ToArray();
     public static Document Format(Document document, string pageId, int index, int start, int end,
         string command, string? target = null)
     {

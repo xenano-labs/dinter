@@ -432,8 +432,22 @@ public partial class AuthoringView : UserControl, IDisposable
         finally { _updating = false; }
     }
 
+    private void ResizePreview(object sender, SelectionChangedEventArgs args)
+    {
+        if(PreviewSize.SelectedIndex<0) return;
+        int width=AuthoringPresentation.PreviewWidths[PreviewSize.SelectedIndex];
+        PreviewHost.Width=width==0 ? double.NaN : width;
+        PreviewScroll.HorizontalScrollBarVisibility=width==0 ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        args.Handled=true;
+    }
+
     private void UpdatePreview()
     {
+        if(PreviewSize.ItemsSource==null)
+        {
+            PreviewSize.ItemsSource=AuthoringPresentation.PreviewLabels;
+            PreviewSize.SelectedIndex=0;
+        }
         if (_previewingProposal && _proposal is { } proposal)
         {
             var preview = proposal.Preview();

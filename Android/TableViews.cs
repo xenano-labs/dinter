@@ -19,7 +19,7 @@ public sealed partial class MainActivity
     {
         ReaderSession session = _session!;
         IReadOnlyList<Field> fields = session.Columns(block);
-        float screen = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
+        float screen = ReaderWidth;
         var columns = TableLayout.Columns(fields, block.Compare);
         bool narrow=session.IsLive && screen<600 && columns.Length>3;
         double[] widths = TableLayout.Widths(columns, screen - 28);

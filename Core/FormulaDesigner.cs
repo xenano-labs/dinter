@@ -54,6 +54,18 @@ public sealed class FormulaDesigner
             new("RuleCreate","")],Pending,builder.Select,CanApply:false);
     }
 
+    internal static PresentationInspector Column(Document doc,string dataset,Field field)
+    {
+        var builder=new FormulaDesigner(doc);
+        string name=dataset+" · "+field.Id;
+        if(builder.targets.ContainsKey(name)) return builder.Select([name,""]);
+        builder.target=name;
+        builder.scoped[name]=(dataset,field.Id);
+        builder.unit=field.Unit ?? "";
+        builder.root=field.Type switch { "boolean"=>JsonValue.Create(false), "text"=>JsonValue.Create(""), _=>JsonValue.Create(0) };
+        return builder.Tree();
+    }
+
     private PresentationInspector Select(string[] values)
     {
         target=values[0];
@@ -217,7 +229,7 @@ public sealed class FormulaDesigner
         else if(scope.Column is { } column)
         {
             var set=live.Datasets![scope.Table];
-            updated=live with {Datasets=new(live.Datasets){[scope.Table]=set with {Columns=new(set.Columns!){[column]=formula}}}};
+            updated=live with {Datasets=new(live.Datasets){[scope.Table]=set with {Columns=new(set.Columns ?? []){[column]=formula}}}};
         }
         else updated=live with {Bindings=new(live.Bindings!){[scope.Table]=live.Bindings![scope.Table] with {Where=formula.Expr}}};
         var candidate=document with {Version=3,Live=updated};

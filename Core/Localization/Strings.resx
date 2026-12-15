@@ -1115,4 +1115,11 @@
 <data name="ReaderDark" xml:space="preserve"><value>Dark text panels</value></data>
 <data name="ReaderContrast" xml:space="preserve"><value>High contrast</value></data>
 <data name="BriefTranscript" xml:space="preserve"><value>Transcript not supplied. Review before sharing.</value></data>
+<data name="ColumnUses" xml:space="preserve"><value>Column references</value></data>
+<data name="ColumnKeep" xml:space="preserve"><value>Choose another column</value></data>
+<data name="ColumnKey" xml:space="preserve"><value>Unique row key</value></data>
+<data name="ColumnRemove" xml:space="preserve"><value>Remove column</value></data>
+<data name="ColumnConfirm" xml:space="preserve"><value>Apply to remove “{0}” from {1} rows. You can undo this edit.</value></data>
+<data name="PreviewSize" xml:space="preserve"><value>Preview width</value></data>
+<data name="PreviewFit" xml:space="preserve"><value>Fit window</value></data>
 </root>

@@ -95,6 +95,8 @@ public sealed partial class ReaderSession
                 if (b.Title != null) output.AppendLine(b.Title);
                 if (b.Text != null) output.AppendLine(b.Text);
                 else if (b.Spans != null) output.AppendLine(string.Concat(b.Spans.Select(span=>span.Text)));
+                if(Binding(raw)?.Cite is { } citation)
+                    output.AppendLine(document.Live!.Evidence!.Label(citation.Page)+" · "+citation.Quote);
                 if (b.Type=="progress" && b.Value!=null) output.AppendLine($"{b.Value} / {b.Maximum}");
                 if (b.Type=="chart")
                     foreach (var point in Chart(b).Points) output.AppendLine(point.Label+" · "+point.Value);
@@ -102,12 +104,13 @@ public sealed partial class ReaderSession
                 if (b.Type == "table")
                 {
                     var fields = Columns(b);
-                    output.AppendLine(string.Join(" · ", fields.Select(f=>f.Label)));
+                    output.AppendLine(string.Join("\t", fields.Select(f=>f.Label)));
                     foreach (var row in Visible(b))
                     {
-                        output.AppendLine(string.Join(" · ",fields.Select(f=>Display(row.Value(f.Id),f))));
+                        output.AppendLine(string.Join("\t",fields.Select(f=>Display(row.Value(f.Id),f).ReplaceLineEndings(" "))));
                         Contract.Need(output.Length <= 2000000,"Resumen demasiado largo.");
                     }
+                    output.AppendLine();
                 }
                 if (b.Blocks != null) Add(b.Blocks);
                 Contract.Need(output.Length <= 2000000,"Resumen demasiado largo.");

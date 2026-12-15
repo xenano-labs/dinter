@@ -86,6 +86,7 @@ public sealed partial class MainActivity
         if (block.Type=="table")
         {
             Add("LiveFilter", doc=>AdvancedDesigner.Filter(doc,page.Id,index));
+            Add("ColumnUses", doc=>ColumnDesigner.Start(doc,block.Dataset!));
             Add("LiveImport", doc=>AdvancedDesigner.Import(doc,block.Dataset!));
         }
         if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)

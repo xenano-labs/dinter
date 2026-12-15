@@ -321,7 +321,15 @@
           </Grid>
         </TabItem>
         <TabItem Header="{Binding [AuthoringPreview], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="PreviewMode">
-          <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,4">
+              <Label Target="{Binding ElementName=PreviewSize}" Content="{Binding [PreviewSize], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              <ComboBox x:Name="PreviewSize" MinWidth="155" SelectionChanged="ResizePreview"/>
+            </StackPanel>
+            <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+              <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </ScrollViewer>
+          </DockPanel>
         </TabItem>
         <TabItem Header="{Binding [AuthoringManifest], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="ManifestMode">
           <DockPanel Margin="10">

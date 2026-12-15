@@ -1115,4 +1115,11 @@
 <data name="ReaderDark" xml:space="preserve"><value>Paneles de lectura oscuros</value></data>
 <data name="ReaderContrast" xml:space="preserve"><value>Alto contraste</value></data>
 <data name="BriefTranscript" xml:space="preserve"><value>Transcripción no facilitada. Revisa antes de compartir.</value></data>
+<data name="ColumnUses" xml:space="preserve"><value>Usos de la columna</value></data>
+<data name="ColumnKeep" xml:space="preserve"><value>Elegir otra columna</value></data>
+<data name="ColumnKey" xml:space="preserve"><value>Clave única de fila</value></data>
+<data name="ColumnRemove" xml:space="preserve"><value>Quitar columna</value></data>
+<data name="ColumnConfirm" xml:space="preserve"><value>Al aplicar, se quitará «{0}» de {1} filas. Podrás deshacerlo.</value></data>
+<data name="PreviewSize" xml:space="preserve"><value>Ancho de vista previa</value></data>
+<data name="PreviewFit" xml:space="preserve"><value>Ajustar a la ventana</value></data>
 </root>

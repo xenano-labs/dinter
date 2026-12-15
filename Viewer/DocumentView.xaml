@@ -8,7 +8,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
-      <RowDefinition Height="32"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <Border x:Name="DocumentToolbar" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" MinHeight="64">
       <Grid Margin="20,8">
@@ -31,12 +31,31 @@
         </WrapPanel>
       </Grid>
     </Border>
+    <Border x:Name="ReaderBar" Visibility="Collapsed" Background="{StaticResource Paper}"
+            BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,4">
+      <DockPanel>
+        <Button x:Name="ContentsButton" AutomationProperties.Name="{Binding [ReadingContents], Source={x:Static ui:ReaderLanguage.Current}}" Click="Contents_Click" Content="☰" Padding="8,0" MinWidth="40" FontSize="17"
+                ToolTip="{Binding [ReadingContents], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="HistoryButton" AutomationProperties.Name="{Binding [Back], Source={x:Static ui:ReaderLanguage.Current}}" Click="History_Click" Content="←" Padding="8,0" MinWidth="40" FontSize="17"
+                ToolTip="{Binding [Back], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="MoreButton" AutomationProperties.Name="{Binding [ReadingMore], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Click="More_Click" Content="···" MinWidth="40" FontSize="17"
+                Padding="8,0" ToolTip="{Binding [ReadingMore], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="AppearanceButton" AutomationProperties.Name="{Binding [ReadingAppearance], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Click="Appearance_Click" Content="Aa" Padding="8,0"
+                MinWidth="40" FontFamily="Georgia" FontSize="16" ToolTip="{Binding [ReadingAppearance], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="FocusButton" AutomationProperties.Name="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}" DockPanel.Dock="Right" Click="Focus_Click" Content="⛶" Padding="8,0" MinWidth="40"
+                FontFamily="Segoe UI Symbol" FontSize="16" ToolTip="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}"/>
+      <Button x:Name="SoundToggle" DockPanel.Dock="Right" Click="ToggleSound"
+              Visibility="Collapsed" VerticalAlignment="Center"
+              FontFamily="Segoe UI Emoji" FontSize="18" Width="44" Height="40"
+              Padding="0" Margin="0,0,0,0" Opacity="0.5"/>
+        <TextBlock x:Name="ReadingTitle" VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center"/>
+      </DockPanel>
+    </Border>
     <Grid Grid.Row="1">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-      <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="194"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Expander x:Name="CompactNavigation" Grid.ColumnSpan="2" Visibility="Collapsed" Margin="8,4"
-                Header="{Binding [Section], Source={x:Static ui:ReaderLanguage.Current}}"/>
-      <Border x:Name="Sidebar" Grid.Row="1" Background="#FBFCFE" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+      <Popup x:Name="IndexPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom"
+             PlacementTarget="{Binding ElementName=ContentsButton}">
+        <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8">
         <ScrollViewer x:Name="PageLinks" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="14,22,14,15">
             <TextBlock x:Name="SidebarTitle" Foreground="{StaticResource Muted}" FontSize="12"
@@ -44,8 +63,9 @@
             <StackPanel x:Name="Navigation"/>
           </StackPanel>
         </ScrollViewer>
-      </Border>
-      <ScrollViewer Grid.Row="1" Grid.Column="1" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        </Border>
+      </Popup>
+      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel x:Name="ReadingArea" Margin="24,22,25,20" MaxWidth="1460">
           <Border x:Name="Banner" Background="#F8E8EB" CornerRadius="8" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
             <TextBlock x:Name="ErrorText" Foreground="#892936"/>
@@ -56,8 +76,15 @@
           <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch"/>
         </StackPanel>
       </ScrollViewer>
+      <Button x:Name="MuteInFocus" Click="ToggleSound" Visibility="Collapsed" HorizontalAlignment="Right"
+          VerticalAlignment="Bottom" Margin="0,0,20,6" FontFamily="Segoe UI Emoji" FontSize="17" Opacity=".55"
+          Padding="0" Width="40" Height="40"/>
+      <Button x:Name="ExitFocus" AutomationProperties.Name="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}" Click="Focus_Click" Content="↙"
+          Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,20,0"
+          Padding="0" Width="40" Height="40" Opacity=".35" FontSize="17"
+          ToolTip="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}"/>
     </Grid>
-    <Border x:Name="DocumentFooter" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+    <Border x:Name="DocumentFooter" Height="32" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
       <DockPanel Margin="18,0">
         <Button Content="{Binding [Licences], Source={x:Static ui:ReaderLanguage.Current}}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
                 Padding="5,2" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>

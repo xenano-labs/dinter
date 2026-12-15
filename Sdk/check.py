@@ -102,7 +102,30 @@ def check(dotnet, node):
         live = json.loads((REPO / "Examples" / "v3" / "Decision-es.json").read_text(encoding="utf-8"))
         live["live"]["rules"]["volume"]["expr"] = ["rule", "volume"]
         cycle.write_text(json.dumps(live), encoding="utf-8")
-        for bad in (missing, duplicate, unsafe, cycle):
+        direction = work / "direction"
+        folder = direction / "recursos"
+        folder.mkdir(parents=True)
+        for name in ("melody.wav", "platform.wav", "night.jpg"):
+            shutil.copyfile(REPO / "Examples/collection/recursos" / name, folder / name)
+        sample = direction / "direction.json"
+        shutil.copyfile(REPO / "Skills/dinter-direccion-creativa/references/direction.json", sample)
+        round_trip(direction, sample, 3, {"recursos/" + f.name: file_hash(f) for f in folder.iterdir()})
+        notes = work / "notes.json"
+        for index, (note, valid) in enumerate((("\u0085", False), ("\ufeff", True), ("🌘" * 1001, False))):
+            notes.write_text(json.dumps({"format": "interactive-document", "version": 3, "title": "Notes",
+                "pages": [{"id": "p", "title": "Note", "blocks": [{"type": "text", "text": "a",
+                    "spans": [{"text": "a", "note": note}]}]}]}), encoding="utf-8")
+            for writer in commands:
+                invoke(writer, "pack", notes, work / f"note-{index}-{writer}.dint", valid=valid)
+        bad_visit = direction / "unknown-page.json"
+        bad_sound = direction / "invalid-sound.json"
+        test = json.loads(sample.read_text(encoding="utf-8"))
+        test["live"]["rules"]["found"]["expr"] = ["visited", "unknown"]
+        bad_visit.write_text(json.dumps(test), encoding="utf-8")
+        test["live"]["rules"]["found"]["expr"] = ["visited", "archive"]
+        test["live"]["bindings"]["key"]["sound"] = "loop"
+        bad_sound.write_text(json.dumps(test), encoding="utf-8")
+        for bad in (missing, duplicate, unsafe, cycle, bad_visit, bad_sound):
             for writer in commands:
                 invoke(writer, "pack", bad, work / "never-created.dint", valid=False)
             assert not (work / "never-created.dint").exists()

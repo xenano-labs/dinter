@@ -117,6 +117,13 @@ def parse_manifest(data):
                 require(item["page"] in pages, f"Unknown page: {item['page']}")
             if "url" in item:
                 _validate_url(item["url"])
+            if "note" in item:
+                try:
+                    size = len(item["note"].encode("utf-16-le"))
+                except UnicodeEncodeError as error:
+                    raise DinterError("Invalid note") from error
+                require(manifest["version"] == 3 and size <= 4000 and
+                        re.search(r"[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]", item["note"]), "Invalid note")
         fields = field_types.get(block.get("dataset"), {})
         if "dataset" in block:
             require(block["dataset"] in datasets, f"Unknown dataset: {block['dataset']}")
@@ -152,7 +159,9 @@ def parse_manifest(data):
         if not isinstance(expr, list):
             return
         op = expr[0]
-        if op in ("rule", "input"):
+        if op == "visited":
+            require(len(expr) == 2 and isinstance(expr[1], str) and expr[1] in pages, "Missing visited page")
+        elif op in ("rule", "input"):
             require(len(expr) == 2 and isinstance(expr[1], str), "Invalid reference")
             identifier = expr[1]
             if op == "input":
@@ -182,7 +191,21 @@ def parse_manifest(data):
         for field, rule in spec.get("columns", {}).items():
             require(field in field_types[name] and all(field not in r for r in rows), "Invalid computed column")
             visit(rule["expr"])
+    sounds = set()
+    for page in manifest["pages"]:
+        cues = [b["id"] for b in page["blocks"] if b["type"] == "audio" and b.get("id")
+                and live.get("bindings", {}).get(b["id"], {}).get("sound")]
+        require(len(cues) <= 4, "Too many sounds on this page")
+        sounds.update(cues)
+        for cue in cues:
+            anchor = live["bindings"][cue].get("soundAt")
+            if anchor:
+                require(any(t["type"] == "text" and t.get("id") == anchor for t in page["blocks"]),
+                        "Expected a local text anchor")
     for name, spec in live.get("bindings", {}).items():
+        require("soundAt" not in spec or "sound" in spec, "Missing sound mode")
+        if "sound" in spec:
+            require(name in sounds, "Expected a page audio block")
         require(name in blocks, "Unknown binding target")
         for prop in ("when", "progress", "differences"):
             require(prop not in spec or spec[prop] in rules, "Unknown binding rule")

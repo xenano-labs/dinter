@@ -37,6 +37,7 @@ public partial class MainWindow : Window
             else if (SelectedTab.Reader is { } reader) await reader.PickDocumentAsync();
         }));
         AddTab();
+        Loaded += (_,_) => SyncStrip();
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -95,7 +96,7 @@ public partial class MainWindow : Window
         WorkspaceTab target = SelectedTab.Reader is not null && SelectedTab.Path is null ? SelectedTab : AddTab();
         target.Path = fullPath;
         SetTabTitle(target.Item, Path.GetFileName(fullPath));
-        if (await target.Reader!.OpenDocumentAsync(fullPath)) return true;
+        if (await target.Reader!.OpenDocumentAsync(fullPath)) { SyncStrip(); return true; }
 
         target.Path = null;
         SetTabTitle(target.Item, null);
@@ -105,6 +106,8 @@ public partial class MainWindow : Window
     private WorkspaceTab AddTab()
     {
         var view = new DocumentView { OpenInWorkspace = OpenDocumentAsync };
+        view.EditDocument = () => Editor_Click(this, new RoutedEventArgs());
+        view.ChromeChanged = SyncStrip;
         return AddTab(view, null, "NewDocumentTab");
     }
 
@@ -124,6 +127,7 @@ public partial class MainWindow : Window
         _tabs.Add(tab);
         Documents.Items.Add(item);
         Documents.SelectedItem = item;
+        SyncStrip();
         return tab;
     }
 
@@ -168,15 +172,28 @@ public partial class MainWindow : Window
         Documents.Items.RemoveAt(index);
         if (_tabs.Count == 0) AddTab();
         else if (selected) Documents.SelectedIndex = Math.Min(index, _tabs.Count - 1);
+        SyncStrip();
     }
 
     internal void SwitchTab(int direction) =>
         Documents.SelectedIndex = (Documents.SelectedIndex + direction + _tabs.Count) % _tabs.Count;
 
+    private void SyncStrip()
+    {
+        Documents.ApplyTemplate();
+        if (Documents.Template?.FindName("TabStrip", Documents) is not Grid strip) return;
+        var reader = Documents.SelectedContent as DocumentView;
+        bool reading = reader?.DocumentPath != null;
+        ProviderButton.Visibility = Documents.SelectedContent is AuthoringView ? Visibility.Visible : Visibility.Collapsed;
+        EditorButton.Visibility = reader != null && !reading ? Visibility.Visible : Visibility.Collapsed;
+        strip.Visibility = reading && (reader!.FocusedReading || Documents.Items.Count == 1)
+            ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void Documents_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (ReferenceEquals(args.Source, Documents) && Documents.SelectedItem is TabItem selected)
-            selected.Dispatcher.InvokeAsync(selected.BringIntoView);
+            selected.Dispatcher.InvokeAsync(() => { selected.BringIntoView(); SyncStrip(); });
     }
 
     private void Workspace_KeyDown(object sender, KeyEventArgs args)

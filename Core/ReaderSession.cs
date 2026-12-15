@@ -16,6 +16,20 @@ public sealed partial class ReaderSession(Document document)
     partial void NoteChanged(Block block);
     partial void SelectionChanged();
 
+    private readonly HashSet<string> _visited = new(StringComparer.Ordinal);
+    public bool Visited(string page) => _visited.Contains(page);
+    public string? PageId { get; private set; }
+    partial void OnVisit(bool moved);
+
+    public void Visit(string page)
+    {
+        Contract.Need(document.Pages.Any(p => p.Id == page), "Página desconocida.");
+        bool moved = PageId != page;
+        PageId = page;
+        if (_visited.Add(page)) _engine?.Invalidate("@visited");
+        OnVisit(moved);
+    }
+
     private static CultureInfo Culture => UiText.Culture;
     private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
     private readonly Dictionary<string, Block> _blocks = document.AllBlocks().Where(block => block.Id is not null)

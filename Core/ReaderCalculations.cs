@@ -7,7 +7,7 @@ public sealed partial class ReaderSession
 {
     private LiveEngine? _engine;
     private LiveEngine? Engine => document.Live == null ? null :
-        _engine ??= new LiveEngine(document,_blocks,Input,Choice,Visible);
+        _engine ??= new LiveEngine(document,_blocks,Input,Choice,Visible,Visited);
     private void Invalidate(string id)
     {
         Engine?.Invalidate(id);

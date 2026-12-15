@@ -32,7 +32,8 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
         if(command=="/mindmap")
             return new("map",Shape(("title",Word),("branches",new {type="array",minItems=2,maxItems=12,
                 items=Shape(("heading",Word),("details",Word))})),Policy+"Organiza la idea principal en ramas, cada una con su título y detalles concretos.");
-        if(command==null && Regex.IsMatch(request,@"\b(aprender|explique|lección|enseña|learn|teach|explain)\b",RegexOptions.IgnoreCase))
+        // A request to teach can call for many different forms. Only specialize explicit Q&A.
+        if(command==null && Regex.IsMatch(request,@"\b(preguntas y respuestas|questions and answers|faq)\b",RegexOptions.IgnoreCase))
             return new("map",Shape(("title",Word),("branches",new {type="array",minItems=2,maxItems=6,
                 items=Shape(("heading",Word),("details",Word))})),Policy+"Crea una lección breve con preguntas y respuestas. Cada heading es una pregunta y details explica la respuesta.");
         if(command==null && Regex.IsMatch(request,@"\b(casillas|checklist|checkboxes)\b",RegexOptions.IgnoreCase))

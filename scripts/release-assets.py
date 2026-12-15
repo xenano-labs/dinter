@@ -33,6 +33,7 @@ def check_downloads(version, catalog, sources, sdk_name):
             raise ValueError(f"Invalid example checksum: {relative}")
         pinned[relative] = (tracked[relative], digest)
     raw = re.escape("https://raw.githubusercontent.com/xenano-labs/dinter/") + r"[^\s)<>]+"
+    sdk_release = "https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip"
     checked = set()
     linked = set()
     for lang, filename in (("en", "README.md"), ("es", "README.es.md")):
@@ -41,6 +42,8 @@ def check_downloads(version, catalog, sources, sdk_name):
                                  ("Sdk", {sdk_name})):
             path = ROOT / folder / filename
             text = path.read_text(encoding="utf-8")
+            if version == "3.0.0" and sdk_release not in text:
+                raise ValueError(f"{path}: missing standalone SDK download")
             links = set(re.findall(re.escape(base) + r"([\w.-]+)", text))
             for url in re.findall(raw, text):
                 target = url.removeprefix("https://raw.githubusercontent.com/xenano-labs/dinter/")
@@ -69,7 +72,10 @@ def check_downloads(version, catalog, sources, sdk_name):
                     raise ValueError(f"{path}: missing release or localized demo")
     if linked != examples:
         raise ValueError(f"Examples missing from project READMEs: {sorted(examples - linked)}")
-    if base + sdk_name not in (ROOT / "llms.txt").read_text(encoding="utf-8"):
+    index = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    if version == "3.0.0" and sdk_release not in index:
+        raise ValueError("llms.txt needs the standalone SDK download")
+    if base + sdk_name not in index:
         raise ValueError("llms.txt needs the current SDK download")
 
 

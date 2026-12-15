@@ -125,6 +125,7 @@ internal static class Verification
             await VerifyToolboxAsync(interactive, folder);
             VerifyCanvasAuthoringWorkflow(folder);
             VerifyAdaptiveContainers(folder);
+            VerifyReadingControls(interactive, folder);
             VerifyDesignerPlacement(folder);
             int examplesOpened = exampleDirectory is null ? 0 : VerifyPresentation(exampleDirectory, folder);
 
@@ -187,11 +188,88 @@ internal static class Verification
         }
     }
 
+    private static void VerifyReadingControls(string sample, string folder)
+    {
+        var publication = Package.Open(sample);
+        var audio = publication.Definition.AllBlocks().First(b => b.Type == "audio") with { Id = "ambience" };
+        var document = new Document(Contract.Format, 3, "Visita a la planta",
+            [new("entry", "El camino de la ladera", [
+                new("text", Text: "Recorre la planta. Al volver, podrás escuchar la descripción del paisaje."),
+                new("link", Title: "Visitar la planta", Page: "plant"),
+                new("link", Title: "Consultar la guía", Url: "https://example.org/guide"),
+                audio]),
+             new("plant", "La planta solar", [new("link", Title: "Volver al camino", Page: "entry")])],
+            Live: new(Rules: new() { ["seen"] = new(System.Text.Json.JsonSerializer.SerializeToElement(new[]{"visited","plant"})) },
+                Bindings: new() { ["ambience"] = new(When: "seen", Sound: "once") }));
+        Contract.Validate(document);
+        var opened = new List<string>();
+        using var view = new DocumentView(opened.Add);
+        view.ShowAuthoringPreview(document, publication.Resources);
+        Capture(view, folder, "lector-sonido-estrecho", 390, 650);
+        var speaker = view.SoundToggle;
+        static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
+        Require(speaker.Visibility == Visibility.Collapsed, "Conditional sound stays hidden until available");
+        var guide = Nodes(view.ContentHost).OfType<Button>().Single(b => Equals(b.Content, "Consultar la guía"));
+        view.ConfirmLink = _ => false;
+        Click(guide);
+        Require(opened.Count == 0, "Cancellation keeps the reader offline");
+        view.ConfirmLink = destination => destination.Address.IdnHost == "example.org";
+        Click(guide);
+        Require(opened.SequenceEqual(["https://example.org/guide"]), "Only the confirmed URL is handed off");
+        foreach (var target in new[] { "plant", "entry" })
+            Click(Nodes(view.Navigation).OfType<Button>().Single(b => Equals(b.Tag, target)));
+        Capture(view, folder, "lector-sonido-regreso", 390, 650);
+        Require(speaker.Visibility == Visibility.Visible && speaker.ActualWidth is >= 40 and <= 48 &&
+            Equals(speaker.ToolTip, UiText.Get("EnableSounds")), "One muted control on a narrow screen");
+        Click(speaker);
+        Require(Equals(speaker.ToolTip, UiText.Get("MuteSounds")), "Enable page sounds");
+        Click(speaker);
+        Require(Nodes(view.ContentHost).OfType<TextBlock>().Any(label => label.Text == audio.Text) &&
+            !Nodes(view.ContentHost).OfType<DocumentAudio>().Any(), "Accessible cue without extra audio buttons");
+    }
+
     private static int VerifyPresentation(string examples, string folder)
     {
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
         using var reader = new DocumentView();
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
+        {
+            Require(reader.TryOpen(novel), "Native novel");
+            Capture(reader.Surface, folder, "novela", 1240, 900);
+            Capture(reader.Surface, folder, "novela-movil", 390, 750);
+            Require(reader.ReadingArea.ActualWidth <= 704 && reader.DocumentToolbar.Visibility == Visibility.Collapsed &&
+                !Nodes(reader.ContentHost).OfType<Expander>().Any() && reader.MoreButton.ActualWidth >= 40 &&
+                reader.MoreButton.TranslatePoint(new Point(reader.MoreButton.ActualWidth,0),reader.Surface).X <= 390,
+                "Reading measure and contextual commands on narrow screens");
+            reader.Measure(new Size(390,750));
+            reader.Arrange(new Rect(0,0,390,750));
+            reader.EditDocument = () => { };
+            var menu = reader.ReadingTools(Package.Open(novel).Definition.Pages[0]);
+            menu.Measure(new Size(390, 750));
+            Capture(menu, folder, "lector-menu", 266, (int)Math.Ceiling(menu.DesiredSize.Height));
+            var appearance = reader.AppearanceMenu();
+            appearance.Measure(new Size(390, 750));
+            Capture(appearance, folder, "lector-apariencia", 266, (int)Math.Ceiling(appearance.DesiredSize.Height));
+            Require(menu.Items.OfType<MenuItem>().All(item => item.ActualHeight >= 38 && item.Icon != null) &&
+                appearance.Items.OfType<MenuItem>().Count(item => item.IsChecked) == 2,
+                "Styled reader commands and current zoom and colour marks");
+            var entries = menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>())
+                .Select(m => (m.Header as TextBlock)?.Text).ToArray();
+            Require(entries.Contains(UiText.Get("LiveSave")) && !entries.Contains(UiText.Get("LiveSelected")) &&
+                !entries.Contains(UiText.Get("LiveFields")), "Reader only offers applicable exports");
+            reader.FocusButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,reader.FocusButton));
+            Capture(reader.Surface,folder,"novela-inmersiva",1060,800);
+            Require(reader.ReaderBar.Visibility==Visibility.Collapsed && reader.ExitFocus.Visibility==Visibility.Visible,
+                "Focus hides the chrome and keeps an exit");
+            reader.ExitFocus.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,reader.ExitFocus));
+            var turn=Nodes(reader.ContentHost).OfType<Button>().Single(b => b.Content?.ToString()?.Contains("→")==true);
+            turn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,turn));
+            Capture(reader.Surface,folder,"novela-segunda",1060,800);
+            Require(reader.HistoryButton.Visibility==Visibility.Visible && reader.SoundToggle.Visibility==Visibility.Collapsed &&
+                Nodes(reader.ContentHost).OfType<TextBlock>().Any(t=>t.Text.Contains("pollo asado")),
+                "Reading the next chapter works without a choice");
+        }
         string report = paths.Single(path => Path.GetFileName(path) == "Informe-Energia.dint");
         Require(reader.TryOpen(report), "Apertura del informe v2");
         Capture(reader.Surface, folder, "presentacion-informe", 1180, 900);
@@ -262,11 +340,9 @@ internal static class Verification
         VerifyCells();
         Capture(view.Surface, folder, "tabla-alineada-estrecha", 650, 780);
         VerifyCells();
-        var brand = Nodes(view.Surface).OfType<TextBlock>().Single(label => label.Text == "Dinter");
-        var brandEnd = brand.TranslatePoint(new Point(brand.ActualWidth, 0), view.Surface);
-        Require(brand.ActualWidth > 35 && brandEnd.X < view.LanguagePicker.TranslatePoint(new Point(), view.Surface).X &&
-            view.OpenButton.TranslatePoint(new Point(view.OpenButton.ActualWidth, 0), view.Surface).X <= 650,
-            "La barra estrecha mantiene la marca y dispone las acciones sin solaparlas");
+        Require(view.ReaderBar.Visibility==Visibility.Visible && view.DocumentToolbar.Visibility==Visibility.Collapsed &&
+            view.MoreButton.TranslatePoint(new Point(view.MoreButton.ActualWidth,0),view.Surface).X <= 650,
+            "The compact reading bar fits without the welcome toolbar");
         Require(scroller.ScrollableWidth > 1, "La tabla estrecha permite desplazarse sin cortar columnas");
         scroller.ScrollToRightEnd();
         view.Surface.UpdateLayout();
@@ -626,19 +702,20 @@ internal static class Verification
         var tabs = (TabControl)workspace.Content;
         Capture(tabs, folder, "proveedor-pestana-vacia");
         var providerButton = workspace.ProviderButton;
-        Require(providerButton.IsEnabled && providerButton.Visibility == Visibility.Visible &&
-            Equals(providerButton.Content, "Proveedor de IA"), "La pestaña vacía muestra el acceso al proveedor desde el inicio");
-        providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
-        Require(settingsOpened == 1 && workspace.DocumentCount == 1 && connection.Provider is null,
-            "El acceso de la barra abre la configuración sin crear una pestaña de editor");
+        Require(providerButton.Visibility == Visibility.Collapsed, "La página de inicio mantiene la configuración dentro del editor");
         var editorButton = workspace.EditorButton;
         editorButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editorButton));
+        Require(providerButton.IsEnabled && providerButton.Visibility == Visibility.Visible &&
+            Equals(providerButton.Content, "Proveedor de IA"), "El editor ofrece el acceso al proveedor");
+        providerButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, providerButton));
+        Require(settingsOpened == 1 && workspace.DocumentCount == 2 && connection.Provider is null,
+            "La configuración se abre dentro del flujo de edición");
         Require(tabs.SelectedContent is AuthoringView blank && blank.SaveDraft.IsEnabled && !blank.Send.IsEnabled &&
             blank.Structure.Items.Count == 1 && blank.AddTextButton.IsEnabled &&
             blank.CanvasSelection.Visibility == Visibility.Collapsed && settingsOpened == 1,
             "El botón Editor abre un borrador editable desde el inicio sin proveedor");
         workspace.CloseActiveTab();
-        Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.IsEnabled, "El lector conserva el acceso al proveedor");
+        Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.Visibility == Visibility.Collapsed, "El lector deja la configuración al editor");
         var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");
         var provider = new AuthoringStub();
         try { await connection.ConnectAsync(choice, new AuthoringStub(available: false), CancellationToken.None); }

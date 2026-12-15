@@ -111,6 +111,7 @@ export function parseManifest(bytes) {
     for (const item of [block, ...(block.spans ?? [])]) {
       if (item.page !== undefined) requireDint(pages.has(item.page), `Unknown page: ${item.page}`);
       if (item.url !== undefined) validateUrl(item.url);
+      if (item.note !== undefined) requireDint(manifest.version === 3 && /[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/u.test(item.note) && item.note.length <= 2000, 'Invalid note');
     }
     const fields = fieldTypes.get(block.dataset);
     if (block.dataset !== undefined) requireDint(fields, `Unknown dataset: ${block.dataset}`);
@@ -152,6 +153,8 @@ export function parseManifest(bytes) {
         active.delete(id);
         seen.add(id);
       }
+    } else if (op === 'visited') {
+      requireDint(expr.length === 2 && pages.has(id), 'Missing visited page');
     } else if (op === 'input') {
       requireDint(['input', 'selector'].includes(blocks.get(id)?.type), 'Missing control');
     } else {
@@ -173,7 +176,19 @@ export function parseManifest(bytes) {
       visit(rule.expr);
     }
   }
+  const sounds = new Set();
+  for (const page of manifest.pages) {
+    const cues = page.blocks.filter(b => b.type === 'audio' && b.id && live.bindings?.[b.id]?.sound);
+    requireDint(cues.length <= 4, 'Too many sounds on this page');
+    for (const b of cues) {
+      sounds.add(b.id);
+      const at = live.bindings[b.id].soundAt;
+      if (at) requireDint(page.blocks.some(t => t.type === 'text' && t.id === at), 'Expected a local text anchor');
+    }
+  }
   for (const [name, spec] of Object.entries(live.bindings ?? {})) {
+    if (spec.soundAt) requireDint(spec.sound, "Missing sound mode");
+    if (spec.sound) requireDint(sounds.has(name), 'Expected a page audio block');
     requireDint(blocks.has(name), 'Unknown binding target');
     for (const id of [spec.when, spec.progress, spec.differences]) {
       requireDint(id === undefined || rules.has(id), 'Unknown binding rule');

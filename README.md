@@ -16,6 +16,12 @@ Share it all in a single file. Open it, explore it and keep it, even offline.
 
 You need Dinter to open a `.dint` file. Once installed, you can read and interact without an account, a server or an AI provider. Links to external content still require a connection.
 
+### Reading without scripts
+
+A `.dint` describes content and interactions. Dinter interprets bounded rules and calculations without running scripts, macros or programs supplied by the author. It validates the document structure and limits resource sizes. You can explore embedded content offline.
+
+External links and hosted video may contact third parties. The development build shows the destination before opening a web link and blocks direct links to common program and script extensions. A site may redirect you or serve a different download. Only open destinations you trust. [More about security](SECURITY.md)
+
 ## Download Dinter 3.0.0 Preview
 
 | Platform | Download |
@@ -27,6 +33,21 @@ You need Dinter to open a `.dint` file. Once installed, you can read and interac
 The APK updates Dinter Preview from version 2.1.7 onwards and installs separately from the beta. The macOS, iOS and iPadOS apps are in development.
 
 [Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md)
+
+## What would you like to make?
+
+**Describe what you imagine and bring the material you want to use.** A short request lets the agent choose a layout. Give it precise directions when you already know how the piece should unfold. A [skill](Skills/README.md) collects guidance and examples you can adapt, share or write yourself.
+
+| What you could ask an agent | What you can open |
+|---|---|
+| “Here’s my manuscript. Keep every word. Let me hear the piano when Elena does. The story should work in silence too.” | [Las cosas que dejamos encendidas · short novel in Spanish][encendidas]. Eleven chapters with optional notes and sound. **Requires the development reader**. |
+| “Write a mystery set in a station. Let the clues I find change the ending.” | [The Last Passenger at 23:17 · adventure][passenger]. Three possible endings. |
+| “Use this budget to pitch a project to the council. I want to change the attendance estimate during the meeting.” | [A library in the square · presentation][plaza]. Change Friday visits from 18 to 12 and watch the cost per visit rise from €4 to €6. |
+| “Turn my notes into a lesson. Give students a chance to experiment before you reveal the answer.” | [Journey through the Solar System · lesson][solar]. Explore eight planets, time the journey of light and check your answers. |
+
+Adapt these sample requests to your project. You choose what to preserve, what the agent can invent and which files it may use. Results depend on the material and on what the agent and reader support. Reading the finished document requires no further calls to the agent.
+
+**In the new reader**, open the contents with **☰**, adjust the appearance with **Aa** and find bookmarks, export and privacy under **···**. On desktop, **F11** hides the controls and **Esc** brings them back. In the novel, select underlined words to open notes in place. The speaker only appears on pages with available sound cues. Enable it for optional sound.
 
 ## Six ways to explore a document
 
@@ -42,25 +63,43 @@ Select an image to download the English example. Open the file in Dinter 3.
 
 [How the examples work and what to try](Examples/collection/README.md) · [SHA-256](Examples/SHA256SUMS.txt)
 
-## From an idea to an interactive document
+## From your ideas and files to an interactive document
 
-Start with what you want to tell your readers and what you want them to be able to do.
+**Start with a blank page or years of work.** Share your originals and tell your agent what readers should be able to do. If you have a script, decide what to **preserve** word for word, what to **adapt** and where the agent can **create** something new.
 
-> Write a short mystery set in a train station. Let the clues the reader finds change the ending.
+### Direct your own work
 
-> Turn these family recipes into a cookbook that adjusts quantities to the number of guests.
+> I wrote this story. Keep my wording. Use the station photo as the cover. Let readers hear the train on the platform. When they return from the luggage room, let them discover the protagonist’s message. Place my video after the last line.
 
-> Prepare a lesson on the Solar System with an experiment and a quiz that explains each answer.
+### Transform materials you already have
+
+> Turn these four PDF quotes and my spreadsheet into a comparison. Let me change the claim amount, see the differences and find the page behind each condition.
+
+> Bring together my grandmother’s recipes, her photos and recordings of her voice. Keep her words. Adjust quantities and the shopping list when I change the number of guests.
+
+> Use my slides and the experiment video to build a lesson. Ask students to predict the result before watching it and explain each answer.
+
+### Or start with a single sentence
+
+> Invent a mystery set in a train station. Let the clues readers discover change the ending.
+
+Dinter’s assistant can extract text from searchable PDFs, Word (.docx), PowerPoint (.pptx), Excel, HTML, Markdown, TXT and CSV files, among other formats. You can embed PNG and JPEG images, PCM WAV audio and MP4 video. [Supported formats, limits and what your provider receives](docs/llm.en.md)
 
 ### With your favourite agent
 
-Download the [general Dinter skill](Skills/dinter-documents.zip?raw=1) or the [interactive fiction skill](Skills/dinter-relatos.zip?raw=1). A skill gives your agent instructions and examples. Share your idea and any material you want to use. Ask for the validated `.dint` file. Your agent needs to be able to run a packer and return files.
+Choose a skill, supply your materials and ask for the validated `.dint`. Your agent needs to be able to run a packer and return files.
+
+- [Creative direction](Skills/dinter-direccion-creativa.zip?raw=1) for your originals, stage directions and media.
+- [General authoring](Skills/dinter-documents.zip?raw=1) to create and review any document.
+- [Interactive fiction](Skills/dinter-relatos.zip?raw=1) for continuous reading, enriched fiction or branching stories.
 
 [Use, adapt and share skills](Skills/README.md) · [Authoring guide for agents](.agents/skills/dinter-documents/SKILL.md)
 
+**In development.** This branch adds visited pages, sounds on entry or when a condition becomes true, and verbatim text protection with `/preserve`. Readers enable effects with the speaker. These features require an updated build. Preview 3.0.0 offers manual audio playback.
+
 ### With Dinter’s assistant
 
-1. **Describe your idea.** Open **Editor**. The first time, set up **AI provider** (under **⋮** on Android). Once connected, open **Authoring assistant** on desktop or **AI** on Android. Write your request, review your attachments and select **Send**.
+1. **Share your materials or idea.** Open **Editor**. The first time, set up **AI provider** (under **⋮** on Android). Once connected, open **Authoring assistant** on desktop or **AI** on Android. Write your request, review your attachments and select **Send**.
 2. **Explore the proposal.** Select **Preview proposal**. Try the choices, request changes and select **Apply proposal** when you want to add it to your draft.
 3. **Make it yours.** Refine the text and layout on the canvas. Open **Preview** to try the document as your readers will experience it.
 4. **Share it.** Review any warnings and select **Save .dint** (**Save** on Android). Embed WAV or MP4 files for offline playback.
@@ -98,7 +137,7 @@ Generate documents in your application with **.NET 10 and C#**, **Node.js and Ty
 
 [Install and try all three languages](Sdk/README.md) · [.NET CLI](Tool/Program.cs) · [Agent authoring benchmark](Tests/AgentChecks/README.md)
 
-The [3.0.0 Preview download][sdk] contains SDK 0.2.0 for Node.js and Python. [Preview SHA-256 checksums][checksums]
+**[Download SDK 0.3.0 for all three languages](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip)** · [SDK SHA-256](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/SHA256SUMS.txt) · [SDK 0.2.0 bundled with Preview 3.0.0][sdk]
 
 ## Project and licences
 
@@ -134,3 +173,6 @@ The [3.0.0 Preview download][sdk] contains SDK 0.2.0 for Node.js and Python. [Pr
 [machine]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Machine-en.dint
 [habitat]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Habitat-en.dint
 [insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-en.dint
+
+[encendidas]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Encendidas-es.dint
+[plaza]: https://raw.githubusercontent.com/xenano-labs/dinter/ea98360fcf4e58ec3ab0948006bb42669f15a801/Examples/reading/Plaza-en.dint

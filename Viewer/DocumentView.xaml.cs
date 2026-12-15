@@ -29,6 +29,7 @@ public partial class DocumentView : UserControl, IDisposable
     private readonly Dictionary<string, Expander> _sections = new(StringComparer.Ordinal);
     private readonly Stack<Screen> _history = new();
     private readonly Action<string> _openExternalLink;
+    internal Func<ExternalDestination,bool>? ConfirmLink { get; set; }
     private readonly Func<OpenFileDialog, string?> _chooseSource;
     private readonly Func<string, string?> _choosePublishDestination;
     private Document? _document;
@@ -58,26 +59,23 @@ public partial class DocumentView : UserControl, IDisposable
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
         InitializeComponent();
-        SizeChanged+=(_,args)=> {
-            bool compact=args.NewSize.Width<700;
-            if(compact) PageLinks.MaxHeight=Math.Max(90,args.NewSize.Height*0.45);
-            if(compact==(CompactNavigation.Visibility==Visibility.Visible)) return;
-            if(compact)
-            {
-                Sidebar.Child=null;
-                CompactNavigation.Content=PageLinks;
-            }
-            else
-            {
-                CompactNavigation.Content=null;
-                PageLinks.MaxHeight=double.PositiveInfinity;
-                Sidebar.Child=PageLinks;
-            }
-            CompactNavigation.IsExpanded=false;
-            CompactNavigation.Visibility=compact ? Visibility.Visible : Visibility.Collapsed;
-            SidebarColumn.Width=new GridLength(compact ? 0 : 194);
-            ReadingArea.Margin=compact ? new Thickness(10,8,10,14) : new Thickness(24,22,25,20);
+        SoundToggle.MouseEnter += (_, _) => SoundToggle.Opacity = 1;
+        SoundToggle.MouseLeave += (_, _) => SoundToggle.Opacity = SoundToggle.IsKeyboardFocused ? 1 : .5;
+        SoundToggle.GotKeyboardFocus += (_, _) => SoundToggle.Opacity = 1;
+        SoundToggle.LostKeyboardFocus += (_, _) => SoundToggle.Opacity = .5;
+        Unloaded += (_, _) => _sounds.Dispose();
+        Loaded += (_, _) =>
+        {
+            if (_readingPage == null || !ReferenceEquals(ContentHost.Content, _readingPage)) return;
+            AttachSounds();
+            Dispatcher.BeginInvoke(ObserveReading, System.Windows.Threading.DispatcherPriority.ContextIdle);
         };
+        SizeChanged += (_, _) => LayoutReadingBar();
+        IndexPopup.PreviewKeyDown += (_,args) =>
+        {
+            if (args.Key == Key.Escape) { IndexPopup.IsOpen=false; ContentsButton.Focus(); args.Handled=true; }
+        };
+        Scroll.ScrollChanged += (_, _) => ObserveReading();
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
         Scroll.ScrollChanged+=(_,e)=> {
             if (_session?.HasMemory!=true || !ReferenceEquals(e.OriginalSource,Scroll) ||
@@ -94,6 +92,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
+        _sounds.Dispose();
         _settled.Stop();
         _session?.SaveProgress();
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
@@ -156,7 +155,7 @@ public partial class DocumentView : UserControl, IDisposable
     internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources, string? page = null)
     {
         DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
-        Surface.RowDefinitions[0].Height = Surface.RowDefinitions[2].Height = new GridLength(0);
+        _preview = true;
         ShowDocument(document, resources, document.Title + Contract.Extension, initialPage: page);
     }
 
@@ -275,6 +274,9 @@ public partial class DocumentView : UserControl, IDisposable
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
         SidebarTitle.Text = document.Title;
+        DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
+        ReaderBar.Visibility = _focused ? Visibility.Collapsed : Visibility.Visible;
+        ReadingTitle.Text = document.Title;
         _fileName = Path.GetFileName(path);
         _savedName = null;
         RefreshStatus();
@@ -346,7 +348,7 @@ public partial class DocumentView : UserControl, IDisposable
         Navigation.Children.Clear();
         foreach (Page page in _document!.Pages)
         {
-            var link = Action(page.Title, () => { CompactNavigation.IsExpanded=false; ShowPage(page); });
+            var link = Action(page.Title, () => { IndexPopup.IsOpen=false; ShowPage(page); });
             link.Style = (Style)FindResource("Nav");
             link.ToolTip = page.Title;
             link.Name = "nav_" + page.Id.Replace('-', '_');
@@ -354,12 +356,12 @@ public partial class DocumentView : UserControl, IDisposable
             link.HorizontalAlignment = HorizontalAlignment.Stretch;
             Navigation.Children.Add(link);
         }
-        var search = Action(UiText.Get("SearchDocument"), () => { CompactNavigation.IsExpanded=false; ShowSearch(true); });
+        var search = Action(UiText.Get("SearchDocument"), () => { IndexPopup.IsOpen=false; ShowSearch(true); });
         search.Style = (Style)FindResource("Nav");
         search.Name = "nav_search";
         search.HorizontalAlignment = HorizontalAlignment.Stretch;
         search.Margin = new Thickness(0, 12, 0, 0);
-        Navigation.Children.Add(search);
+        Navigation.Children.Insert(0,search);
     }
 
     private void ShowPage(Page page, bool keepPrevious = false)
@@ -372,20 +374,27 @@ public partial class DocumentView : UserControl, IDisposable
     private void PresentPage(Page page, bool showBack)
     {
         var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
-        if (showBack) body.Children.Insert(0, BackButton());
+        _currentPage = page;
+        HistoryButton.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
+        _anchors.Clear();
         _tables.Clear();
         _metrics.Clear();
         _liveRefresh.Clear();
         _sections.Clear();
         _session!.Visit(page.Id);
-        if (_session.HasMemory) body.Children.Add(ReadingTools(page));
+        AttachSounds();
+
+        SetReadingWidth(page);
+        if (_session.StorageError != null) ShowError(_session.StorageError);
         AddBlocks(body, page.Blocks);
         RefreshData();
+        AddPageTurn(body, page);
         var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
         _readingPage=pageElement;
         var saved=_session.Offset;
         pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
         Show(pageElement, () => PresentPage(page, showBack));
+        Dispatcher.BeginInvoke(ObserveReading, System.Windows.Threading.DispatcherPriority.ContextIdle);
         if (saved>0) Dispatcher.BeginInvoke(()=> {
             if (ReferenceEquals(ContentHost.Content,pageElement)) Scroll.ScrollToVerticalOffset(saved);
         },System.Windows.Threading.DispatcherPriority.Loaded);
@@ -397,6 +406,8 @@ public partial class DocumentView : UserControl, IDisposable
         foreach (Block block in blocks)
         {
             FrameworkElement content = Render(block);
+            if (!_designSurface && block.Type == "text" && block.Id != null && _session!.HasSounds)
+                _anchors[block.Id] = content;
             if (block.Type == "metric")
             {
                 if (indicators is null)
@@ -475,6 +486,7 @@ public partial class DocumentView : UserControl, IDisposable
             "image" => RenderImage(block),
             "video" or "audio" when _designSurface => RenderDesignMedia(block),
             "video" => Card(new DocumentVideo(block, embedded: block.Resource is { } video ? _resources[video] : null), 11),
+            "audio" when _session.Binding(block)?.Sound != null => Text(block.Text!, 13, "Muted"),
             "audio" => Card(new DocumentAudio(block, _resources[block.Resource!]), 11),
             "link" when block.Page is null && YouTubeVideo.FromLink(block.Url) is { } youtube =>
                 Action(block.Title!, () => new YouTubeWindow(Window.GetWindow(this)!, youtube, block.Title!, () => Follow(block)).ShowDialog()),
@@ -603,7 +615,13 @@ public partial class DocumentView : UserControl, IDisposable
         if (!heading && !string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
         if (block.Text is not null)
         {
-            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, 14);
+            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, _flow ? 19 : 14);
+            if (_flow && !heading)
+            {
+                paragraph.LineHeight = (block.Style?.FontSize ?? 19) * 1.58;
+                if (block.Style?.FontFamily == null) paragraph.FontFamily = new FontFamily("Georgia");
+                paragraph.Margin = new Thickness(0,0,0,9);
+            }
             if (block.Text?.Length == 0) paragraph.MinHeight = (block.Style?.FontSize ?? 14) * 1.2;
             if (block.Spans is { Length: > 0 })
             {
@@ -611,7 +629,13 @@ public partial class DocumentView : UserControl, IDisposable
                 foreach (TextSpan span in RichTextEditing.RenderSpans(block))
                 {
                     var run = CanvasTextEditor.StyledRun(span);
-                    if (span.Page is not null || span.Url is not null)
+                    if (span.Note is { } note)
+                    {
+                        var local = new Hyperlink(run) { ToolTip = UiText.Get("ReadingNote") };
+                        local.Click += (_, _) => ShowNote(paragraph, note);
+                        paragraph.Inlines.Add(local);
+                    }
+                    else if (span.Page is not null || span.Url is not null)
                     {
                         var link = new Hyperlink(run);
                         link.Click += (_, _) => Follow(new("link", Page: span.Page, Url: span.Url));
@@ -952,6 +976,8 @@ public partial class DocumentView : UserControl, IDisposable
     private void RefreshData()
     {
         foreach (var redraw in _liveRefresh) redraw();
+        _sounds.Refresh();
+        if (!_designSurface) UpdateSoundIcon();
         foreach (var binding in _metrics) binding.Value.Text = _session!.Measure(binding.Model);
         foreach (TableView table in _tables) RenderRows(table);
     }
@@ -1162,7 +1188,16 @@ public partial class DocumentView : UserControl, IDisposable
             ShowPage(_document!.Pages.First(page => page.Id == link.Page), true);
         else
         {
-            try { _openExternalLink(link.Url!); }
+            if (!ExternalDestination.TryCreate(link.Url, out var destination))
+            {
+                ShowError(UiText.Get("ExternalBlocked"));
+                return;
+            }
+            bool approved = ConfirmLink?.Invoke(destination) ??
+                MessageBox.Show(Window.GetWindow(this), destination.Warning, UiText.Get("ExternalOpen"),
+                    MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
+            if (!approved) return;
+            try { _openExternalLink(destination.Address.AbsoluteUri); }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
             { ShowError(UiText.Get("BrowserOpenFailed")); }
         }
@@ -1171,8 +1206,48 @@ public partial class DocumentView : UserControl, IDisposable
     private static void OpenInBrowser(string url) =>
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
+    private readonly PageSounds _sounds = new();
+    private void AttachSounds()
+    {
+        if (_session?.HasSounds != true)
+        {
+            _sounds.Dispose();
+            MuteInFocus.Visibility = SoundToggle.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var page = _document!.Pages.First(p => p.Id == _session.PageId);
+        _sounds.Attach(_session, page, (block, loop) =>
+            PageRecording.Play(_resources[block.Resource!], loop, () => ShowError(UiText.Get("AudioPlaybackFailed"))));
+        UpdateSoundIcon();
+        _sounds.Refresh();
+    }
+
+    private void ToggleSound(object sender, RoutedEventArgs e)
+    {
+        _sounds.Toggle();
+        UpdateSoundIcon();
+    }
+
+    private void UpdateSoundIcon()
+    {
+        SoundToggle.Visibility = _sounds.HasVisibleCue ? Visibility.Visible : Visibility.Collapsed;
+        MuteInFocus.Content = SoundToggle.Content = _sounds.Icon;
+        MuteInFocus.ToolTip = _sounds.Label;
+        AutomationProperties.SetName(MuteInFocus,_sounds.Label);
+        MuteInFocus.Visibility = _focused && _sounds.HasVisibleCue ? Visibility.Visible : Visibility.Collapsed;
+        SoundToggle.ToolTip = _sounds.Label;
+        AutomationProperties.SetName(SoundToggle, _sounds.Label);
+    }
+
     private void Show(FrameworkElement element, Action rebuild)
     {
+        if (!ReferenceEquals(element, _readingPage))
+        {
+            ReadingArea.MaxWidth = 1460;
+            HistoryButton.Visibility = Visibility.Collapsed;
+            _sounds.Dispose();
+            MuteInFocus.Visibility = SoundToggle.Visibility = Visibility.Collapsed;
+        }
         _rebuild = rebuild;
         ContentHost.Content = element;
         Scroll.ScrollToTop();
@@ -1197,7 +1272,21 @@ public partial class DocumentView : UserControl, IDisposable
         _sections.Clear();
         foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
         _rebuild = previous.Rebuild;
-        if ((_document?.Live != null || previous.Language != UiText.Culture.Name) && _rebuild is { } rebuild) rebuild();
+        if (_rebuild is { } rebuild)
+        {
+            rebuild();
+            if (_document?.Live == null && previous.Language == UiText.Culture.Name)
+            {
+                foreach (var table in _tables)
+                    if (previous.Tables.FirstOrDefault(old => ReferenceEquals(old.Model, table.Model)) is { } saved)
+                    {
+                        table.PageIndex = saved.PageIndex;
+                        RenderRows(table);
+                    }
+                foreach (var (key, saved) in previous.Sections)
+                    if (_sections.TryGetValue(key, out var section)) section.IsExpanded = saved.IsExpanded;
+            }
+        }
         else
         {
             ContentHost.Content = previous.Content;
@@ -1210,6 +1299,12 @@ public partial class DocumentView : UserControl, IDisposable
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
+        if (_document != null && (e.Key == Key.F11 || (e.Key == Key.Escape && _focused)))
+        {
+            SetFocusMode(!_focused);
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Escape && _history.Count > 0) { Back(); e.Handled = true; }
     }
 

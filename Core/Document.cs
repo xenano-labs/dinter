@@ -39,7 +39,7 @@ public sealed record FlowLayout(int Columns = 0, double MinimumWidth = 160, doub
     }
 }
 public sealed record TextSpan(string Text, bool? Bold = null, bool? Italic = null, bool? Code = null, bool? Highlight = null,
-    string? Page = null, string? Url = null);
+    string? Page = null, string? Url = null, string? Note = null);
 public sealed record Dataset(Field[] Fields, Dictionary<string, JsonElement>[] Rows);
 public sealed record Field(string Id, string Label, string Type, string? Unit = null);
 public sealed record SelectionOption(string Label, JsonElement Value);

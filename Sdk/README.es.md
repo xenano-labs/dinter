@@ -12,7 +12,9 @@ Crea y lee archivos `.dint` desde tu aplicación. Elige un solo lenguaje. Los tr
 
 ## Obtener el SDK
 
-Para probar la versión 0.3.0, abre una [compilación correcta de esta revisión](https://github.com/xenano-labs/dinter/actions/workflows/ci.yml) con sesión de GitHub, descarga el artefacto `dinter-sdk` y extrae `Dinter-SDK-0.3.0.zip`. También puedes [compilar desde el código fuente](#compilar). La [descarga de la Preview 3.0.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip) sigue ofreciendo la versión 0.2.0 para Node.js y Python.
+[Descarga el SDK 0.3.0 para los tres lenguajes](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/Dinter-SDK-0.3.0.zip) · [SHA-256 del SDK](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.3.0/SHA256SUMS.txt) · [SDK 0.2.0 incluido en la Preview 3.0.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip)
+
+La rama de desarrollo prepara el SDK 0.4.0 con `visited` y `sound`. Para probar esas extensiones, [compila desde las fuentes](#compilar) y sustituye 0.3.0 por 0.4.0 en los comandos de instalación. El lector también debe admitirlas.
 
 En los ejemplos, extrae el ZIP en una carpeta `sdk` junto a tu proyecto. Ejecuta los comandos desde el directorio del proyecto. El lector final solo necesita Dinter.
 

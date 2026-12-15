@@ -82,6 +82,7 @@ public sealed partial class ReaderView
             "link" => Button(block.Title!, async () => await OpenLinkAsync(block.Url!)),
             "video" or "audio" when _designerFrame is not null => Text(block.Title!, bold: true),
             "video" => VideoLink(block),
+            "audio" when _soundPlayer != null && _session!.Binding(block)?.Sound != null => Text(block.Text!, 13),
             "audio" => AudioLink(block),
             "section" when _designerFrame is not null => new StackPanel
                 { Spacing = 6, Children = { Text(block.Title!, bold: true), Group(block) } },
@@ -105,11 +106,34 @@ public sealed partial class ReaderView
         return _designerFrame?.Invoke(original, styled) ?? styled;
     }
 
-    private async Task OpenLinkAsync(string url)
+    private Task OpenLinkAsync(string url)
     {
-        if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme is "https" or "http" &&
-            TopLevel.GetTopLevel(this)?.Launcher is { } launcher && !await launcher.LaunchUriAsync(uri))
-            Notice(UiText.Get("OpenLinkError"));
+        if (!ExternalDestination.TryCreate(url, out var destination))
+        {
+            Notice(UiText.Get("ExternalBlocked"));
+            return Task.CompletedTask;
+        }
+        void Dismiss()
+        {
+            _externalPrompt.IsVisible = false;
+            _externalPrompt.Child = null;
+        }
+        var cancel = Button(UiText.Get("Cancel"), Dismiss);
+        var open = Button(UiText.Get("ExternalOpen"), async () =>
+        {
+            Dismiss();
+            if (TopLevel.GetTopLevel(this)?.Launcher is not { } launcher ||
+                !await launcher.LaunchUriAsync(destination.Address))
+                Notice(UiText.Get("OpenLinkError"));
+        });
+        _externalPrompt.Child = new StackPanel { Spacing = 8, Children =
+        {
+            new WrapPanel { Children = { cancel, open } },
+            new ScrollViewer { MaxHeight = 170, Content = Text(destination.Warning, 14) }
+        }};
+        _externalPrompt.IsVisible = true;
+        cancel.Focus();
+        return Task.CompletedTask;
     }
 
     private StackPanel AudioLink(Block block)
@@ -277,7 +301,12 @@ public sealed partial class ReaderView
         bool heading = RichTextEditing.IsTitleText(block);
         if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
         if (block.Text is null && block.Spans is null) return content;
-        var label = Text(block.Text ?? "", heading ? 19 : 16, bold: heading, styled: block.Style);
+        var label = Text(block.Text ?? "", heading ? 19 : _flow ? 19 : 16, bold: heading, styled: block.Style);
+        if (_flow && !heading)
+        {
+            label.LineHeight = label.FontSize * 1.58;
+            if (block.Style?.FontFamily == null) label.FontFamily = new FontFamily("Georgia, DejaVu Serif, serif");
+        }
         if (block.Text?.Length == 0) label.MinHeight = label.FontSize * 1.2;
         if (block.Spans is { Length: > 0 })
         {
@@ -291,7 +320,7 @@ public sealed partial class ReaderView
                     Background = span.Highlight == true ? Brush("#F6D98A") : null,
                     FontFamily = span.Code == true ? new FontFamily("monospace") : label.FontFamily
                 };
-                if (span.Page is null && span.Url is null) label.Inlines!.Add(run);
+                if (span.Page is null && span.Url is null && span.Note is null) label.Inlines!.Add(run);
                 else
                 {
                     var link = new Button
@@ -302,7 +331,15 @@ public sealed partial class ReaderView
                     };
                     link.Click += async (_, _) =>
                     {
-                        if (span.Page is { } page) Navigate(page);
+                        if (span.Note is { } note)
+                        {
+                            var popup = new Avalonia.Controls.Flyout { Content = new ScrollViewer {
+                                MaxHeight=Math.Max(100,Bounds.Height*.45),
+                                Content = new TextBlock { Text=note, TextWrapping=TextWrapping.Wrap, FontSize=16,
+                                    MaxWidth=Math.Clamp(Bounds.Width-90,150,360) } } };
+                            popup.ShowAt(link);
+                        }
+                        else if (span.Page is { } page) Navigate(page);
                         else await OpenLinkAsync(span.Url!);
                     };
                     label.Inlines!.Add(new InlineUIContainer { Child = link });
@@ -505,6 +542,8 @@ public sealed partial class ReaderView
     private void Refresh()
     {
         foreach (Action redraw in _refresh) redraw();
+        _sounds.Refresh();
+        if (_designerFrame == null && _speaker.IsVisible != _sounds.HasVisibleCue) UpdateSpeaker();
         if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 

@@ -1,4 +1,4 @@
-"""Build the two portable agent skills from reviewed sources, or check the public downloads."""
+"""Build the portable agent skills from reviewed sources, or check the public downloads."""
 import argparse
 import hashlib
 import io
@@ -11,6 +11,7 @@ ROOT = HERE.parent
 SOURCES = {
     "dinter-documents": ROOT / ".agents/skills/dinter-documents",
     "dinter-relatos": HERE / "dinter-relatos",
+    "dinter-direccion-creativa": HERE / "dinter-direccion-creativa",
 }
 
 
@@ -31,7 +32,11 @@ def portable(name, source):
 
     guide = (source / "SKILL.md").read_text(encoding="utf-8")
     guide = re.sub(r"\]\((\.\./[^)]+)\)", link, guide)
-    if name == "dinter-relatos":
+    if name == "dinter-direccion-creativa":
+        files["references/direction.json"] = source / "references/direction.json"
+        for asset in ("night.jpg", "platform.wav", "melody.wav"):
+            files["references/recursos/" + asset] = ROOT / "Examples/collection/recursos" / asset
+    elif name == "dinter-relatos":
         for asset in ("night.jpg", "platform.wav"):
             relative = "Examples/collection/recursos/" + asset
             files["references/" + relative] = ROOT / relative

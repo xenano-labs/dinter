@@ -1,0 +1,122 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "La consigna del andén",
+  "pages": [
+    {
+      "id": "hall",
+      "title": "El vestíbulo",
+      "blocks": [
+        {
+          "type": "image",
+          "resource": "recursos/night.jpg",
+          "text": "El andén de noche."
+        },
+        {
+          "type": "text",
+          "id": "hook",
+          "text": "A las 23:17, alguien abrió mi taquilla desde dentro."
+        },
+        {
+          "type": "audio",
+          "id": "station",
+          "resource": "recursos/platform.wav",
+          "title": "Andén",
+          "text": "Llueve. Tres campanadas y dos silbidos."
+        },
+        {
+          "type": "link",
+          "page": "archive",
+          "title": "Leer el registro de equipajes"
+        },
+        {
+          "type": "link",
+          "page": "box",
+          "id": "key",
+          "title": "Usar la llave de la consigna 32"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "Registro de equipajes",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "El último asiento está a mi nombre. Entre las hojas, una llave con el número 32."
+        },
+        {
+          "type": "link",
+          "page": "hall",
+          "title": "Volver con la llave"
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "title": "Consigna 32",
+      "blocks": [
+        {
+          "type": "input",
+          "id": "lift",
+          "inputKind": "checkbox",
+          "title": "Levantar la tapa de la caja de música"
+        },
+        {
+          "type": "audio",
+          "id": "chime",
+          "resource": "recursos/melody.wav",
+          "title": "La melodía",
+          "text": "La caja toca las primeras notas de una canción de cuna."
+        },
+        {
+          "type": "text",
+          "id": "answer",
+          "text": "En el espejo de la tapa, mi madre me peina para mi primer viaje. Aún no hemos salido de casa."
+        },
+        {
+          "type": "link",
+          "page": "hall",
+          "title": "Volver al vestíbulo"
+        }
+      ]
+    }
+  ],
+  "live": {
+    "rules": {
+      "found": {
+        "expr": [
+          "visited",
+          "archive"
+        ],
+        "source": "Página visitada durante la lectura"
+      },
+      "open": {
+        "expr": [
+          "input",
+          "lift"
+        ],
+        "source": "Acción del lector"
+      }
+    },
+    "bindings": {
+      "station": {
+        "sound": "loop"
+      },
+      "key": {
+        "when": "found"
+      },
+      "chime": {
+        "sound": "once",
+        "when": "open"
+      },
+      "answer": {
+        "when": "open",
+        "variant": "card"
+      },
+      "hook": {
+        "variant": "hero"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Relatos sonoros para Dinter"
-  short_description: "Crea ficción interactiva con pistas visuales y sonoras"
-  default_prompt: "Usa $dinter-relatos para crear un misterio breve en un faro con dos finales y una pista sonora."
+  display_name: "Relatos para Dinter"
+  short_description: "Da forma a ficción literaria y aventuras interactivas"
+  default_prompt: "Usa $dinter-relatos para preparar una edición de mi texto que respete la voz y el ritmo del original."

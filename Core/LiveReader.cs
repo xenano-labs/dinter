@@ -94,7 +94,6 @@ public sealed partial class ReaderSession
     }
     private byte[]? _priorState;
     private static readonly object ReadingLock = new();
-    public string? PageId { get; private set; }
     public bool RememberAnswers => _remember;
     public string? StorageError { get; private set; }
     public bool HasMemory => _fingerprint != null;
@@ -140,7 +139,7 @@ public sealed partial class ReaderSession
         SaveProgress();
     }
     private sealed record State(Bookmark Mark,Dictionary<string,string>? Inputs,Dictionary<string,int>? Choices,
-        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null, double Offset=0, double Zoom=1,byte[]? Notes=null,int Colors=0);
+        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null, double Offset=0, double Zoom=1,byte[]? Notes=null,int Colors=0,string[]? Visits=null);
     public string BookmarkJson() => JsonSerializer.Serialize(new Bookmark(1,_fingerprint ??
         throw new InvalidOperationException(),PageId ?? document.Pages[0].Id));
     public string ReadBookmark(string text)
@@ -198,6 +197,11 @@ public sealed partial class ReaderSession
                     _tabs[position] = index;
             _remember = state.Inputs != null;
             if (!_remember) return;
+            if (state.Visits is { } visits)
+            {
+                _visited.UnionWith(document.Pages.Select(p => p.Id).Intersect(visits, StringComparer.Ordinal));
+                _engine?.Invalidate("@visited");
+            }
             foreach (var (id,indices) in state.SelectedRows ?? [])
                 if (indices != null && _blocks.TryGetValue(id,out var table) && table.Type=="table" && table.Compare)
                     _selection[id] = indices.Where(i => (uint)i < document.Datasets[table.Dataset!].Rows.Length).ToHashSet();
@@ -221,10 +225,9 @@ public sealed partial class ReaderSession
         _ => decimal.TryParse(s.Replace(',','.'),System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture,out _)
     };
-    public void Visit(string page)
+    partial void OnVisit(bool moved)
     {
-        if (PageId!=page) Offset=0;
-        PageId = page;
+        if (moved) Offset=0;
         SaveProgress();
     }
     public void Remember(bool enabled)
@@ -240,6 +243,8 @@ public sealed partial class ReaderSession
             lock (ReadingLock)
             {
                 File.Delete(_statePath);
+                _visited.Clear();
+                _engine?.Invalidate("@visited");
                 File.Delete(Path.ChangeExtension(_statePath,".paused"));
                 _priorState=null;
                 RememberNotes=false;
@@ -266,7 +271,8 @@ public sealed partial class ReaderSession
             var state = new State(new(1,_fingerprint!,PageId),
                 _remember ? _inputs.Where(p=>ValidMemory(_blocks[p.Key],p.Value)).ToDictionary() : null,
                 _remember ? _choices : null,_tabs,
-                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null,Offset,Zoom,_protectedNotes,ReadingColors);
+                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null,Offset,Zoom,_protectedNotes,ReadingColors,
+                _remember && document.Live != null ? _visited.Order(StringComparer.Ordinal).ToArray() : null);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
             Contract.Need(bytes.Length <= 262144,"Demasiadas respuestas para guardar.");
             Directory.CreateDirectory(Path.GetDirectoryName(_statePath)!);

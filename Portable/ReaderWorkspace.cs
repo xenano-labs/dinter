@@ -23,6 +23,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     private readonly ContentControl _reader = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch,
         VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Button _newTab;
+    private readonly Grid _tabBar;
     private readonly Button? _edit;
     private readonly Button? _provider;
     private readonly DockPanel _workspace;
@@ -54,7 +55,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
             _provider.HorizontalAlignment = HorizontalAlignment.Right;
             _provider.Margin = new Thickness(10, 4);
         }
-        var bar = new Grid { Background = Brush.Parse("#F5F6F1") };
+        var bar = _tabBar = new Grid { Background = Brush.Parse("#F5F6F1") };
         bar.Children.Add(new Border { BorderBrush = Brush.Parse("#D5E0DB"), BorderThickness = new Thickness(0, 0, 0, 1) });
         bar.Children.Add(new ScrollViewer
         {
@@ -87,9 +88,11 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         {
             _editor?.Dispose();
             _editor = null;
+            ShowTabs();
             _surface.Content = _workspace;
         });
         _surface.Content = _editor;
+        ShowTabs();
     }
 
     private void OpenProviderSettings(AuthoringProviderSession connection)
@@ -156,7 +159,7 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
         target.Identity = identity;
         target.Name = name;
         ShowTabs();
-        if (await load(target.View)) return;
+        if (await load(target.View)) { ShowTabs(); return; }
         target.Identity = null;
         target.Name = null;
         if (!_disposed) ShowTabs();
@@ -166,7 +169,10 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
     {
         var reader = _createReader();
         reader.OpenInWorkspace = OpenFileAsync;
+        reader.ChromeChanged = ShowTabs;
+        if (_edit != null) reader.EditAction = () => _edit.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         var tab = new Tab(reader);
+        reader.CloseAction = () => Close(tab);
         _tabs.Add(tab);
         Select(tab);
         return tab;
@@ -201,6 +207,9 @@ internal sealed class ReaderWorkspace : UserControl, IDisposable
 
     private void ShowTabs()
     {
+        _tabBar.IsVisible = !_active.View.FocusedReading && (_tabs.Count > 1 || _active.View.Publication == null);
+        if (_edit != null) _edit.IsVisible = _editor == null && _active.View.Publication == null;
+        if (_provider != null) _provider.IsVisible = _editor != null;
         _headers.Children.Clear();
         SetLabel(_newTab, UiText.Get("NewDocumentTab"));
         if (_edit is not null)

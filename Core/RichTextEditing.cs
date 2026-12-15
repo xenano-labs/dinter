@@ -73,9 +73,11 @@ public static class RichTextEditing
             "italic" => Toggle(span => span.Italic, (span, value) => span with { Italic = value }),
             "code" => Toggle(span => span.Code, (span, value) => span with { Code = value }),
             "highlight" => Toggle(span => span.Highlight, (span, value) => span with { Highlight = value }),
-            "page" => span => span with { Page = target, Url = null },
-            "url" => span => span with { Url = target, Page = null },
-            "unlink" => span => span with { Url = null, Page = null },
+            "page" => span => span with { Page = target, Url = null, Note = null },
+            "url" => span => span with { Url = target, Page = null, Note = null },
+            "clearNote" => span => span with { Note = null },
+            "note" => span => span with { Note = target, Page = null, Url = null },
+            "unlink" => span => span with { Url = null, Page = null, Note = null },
             _ => throw new ArgumentException("Unknown text formatting command.", nameof(command))
         };
         return WithSpans(block, text, Slice(spans, 0, start).Concat(selection.Select(change))

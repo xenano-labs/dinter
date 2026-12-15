@@ -154,7 +154,7 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes());
+    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes(), PlayAudio);
     protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new IosAuthoringKeys();
     protected override Func<string, Task<bool>> CreateDocumentExporter() => ExportDocumentAsync;
 
@@ -237,12 +237,21 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    private static IDisposable? PlayAudio(byte[] content)
+    private sealed class VolumeTrack(AVAudioPlayer player) : Documentos.IVolumeTrack
+    {
+        public void SetLevel(double level) => player.Volume = (float)level;
+        public void Dispose() { player.Stop(); player.Dispose(); }
+    }
+
+    private static IDisposable? PlayAudio(byte[] content) => PlayAudio(content, false);
+    private static IDisposable? PlayAudio(byte[] content, bool loop)
     {
         using var recording = NSData.FromArray(content);
         var player = AVAudioPlayer.FromData(recording, out _);
         if (player is null) return null;
-        if (player.Play()) return player;
+        player.NumberOfLoops = loop ? -1 : 0;
+        if (loop) player.Volume = 0;
+        if (player.Play()) return loop ? new VolumeTrack(player) : player;
         player.Dispose();
         return null;
     }

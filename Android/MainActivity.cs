@@ -36,6 +36,8 @@ public sealed partial class MainActivity : Activity
     private Stack<(string Page, int Scroll)> _history => _active.History;
     private bool _destroyed;
     private readonly List<Action> _refresh = [];
+    private readonly PageSounds _sounds = new();
+    private Button? _speaker;
     private readonly List<VideoView> _videos = [];
     private readonly List<(global::Android.Media.MediaPlayer Player, string File)> _audio = [];
     private readonly List<string> _embeddedVideos = [];
@@ -54,6 +56,7 @@ public sealed partial class MainActivity : Activity
     protected override void OnPause()
     {
         foreach (var tab in _tabs) tab.Session?.SaveProgress();
+        if (_sounds.Enabled) { _sounds.Toggle(); UpdateSpeaker(); }
         base.OnPause();
     }
 
@@ -79,6 +82,7 @@ public sealed partial class MainActivity : Activity
 
     private void ShowWelcome()
     {
+        ReaderChrome(false);
         var welcome = Column();
         welcome.Background = Background(Surface, Line, 22);
         welcome.SetPadding(Dp(22), Dp(23), Dp(22), Dp(22));
@@ -122,6 +126,39 @@ public sealed partial class MainActivity : Activity
         base.OnDestroy();
     }
 
+    private LinearLayout? _welcomeBar, _readerTabs;
+    private Button? _showControls;
+    private bool _readingFocus, _flow;
+    private readonly Dictionary<string,View> _passages = new();
+
+    private void ObservePassages()
+    {
+        if (_passages.Count==0 || _scroll.Height<=0) return;
+        var origin=new int[2];
+        _scroll.GetLocationOnScreen(origin);
+        _sounds.Observe(_scroll.Height,id => {
+            if (!_passages.TryGetValue(id,out var item) || !item.IsShown || item.Height==0) return null;
+            var xy=new int[2];
+            item.GetLocationOnScreen(xy);
+            return xy[1]-origin[1];
+        });
+    }
+
+    private void ReaderChrome(bool focus)
+    {
+        _readingFocus=focus;
+        bool reading=_publication!=null;
+        if (!_editorVisible && _welcomeBar!=null && _readerTabs!=null)
+        {
+            _welcomeBar.Visibility=reading ? ViewStates.Gone : ViewStates.Visible;
+            _readerTabs.Visibility=focus || (reading && _tabs.Count==1 && _editor==null) ? ViewStates.Gone : ViewStates.Visible;
+        }
+        if (reading && _content!=null)
+            _content.SetPadding(Dp(16),Dp(14),Dp(focus || _sounds.HasVisibleCue ? 60 : 16),Dp(24));
+        _navigation.Visibility=focus ? ViewStates.Gone : ViewStates.Visible;
+        if (_showControls!=null) _showControls.Visibility=focus ? ViewStates.Visible : ViewStates.Gone;
+    }
+
     private void BuildShell()
     {
         var root = Column();
@@ -142,8 +179,8 @@ public sealed partial class MainActivity : Activity
         language.ContentDescription = UiText.Get("InterfaceLanguage");
         header.AddView(language, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
         header.AddView(Action(UiText.Get("OpenDocument"), Pick, gold: true));
-        root.AddView(header);
-        root.AddView(BuildDocumentTabs());
+        root.AddView(_welcomeBar=header);
+        root.AddView(_readerTabs=BuildDocumentTabs());
         BuildReaderSurface(root);
         SetContentView(root);
     }
@@ -158,10 +195,10 @@ public sealed partial class MainActivity : Activity
         _tabHeaders = Row();
         _tabScroll.AddView(_tabHeaders);
         tabs.AddView(_tabScroll, new LinearLayout.LayoutParams(0, -2, 1));
-        if (!_editorVisible)
+        if (!_editorVisible && _publication==null)
         {
             tabs.AddView(Action(UiText.Get("AuthoringEditor"), ShowVisualEditor, gold: true), -2, -2);
-            if (_editorConnection?.Provider!=null) tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringAssistant", ShowReaderAssistant, 14), Dp(48), -2);
+
         }
         strip.AddView(tabs);
         var divider = new View(this);
@@ -181,6 +218,7 @@ public sealed partial class MainActivity : Activity
         int generation=0;
         var view=_scroll;
         view.ScrollChange+=(_,args)=> {
+            if (ReferenceEquals(view,_scroll)) ObservePassages();
             if (_editorVisible || !ReferenceEquals(view,_scroll) || _session is not {HasMemory:true} session) return;
             session.ScrollPosition(args.ScrollY);
             int change=++generation;
@@ -189,7 +227,23 @@ public sealed partial class MainActivity : Activity
         _content = Column();
         _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(25));
         _scroll.AddView(_content);
-        root.AddView(_scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        var host = new FrameLayout(this);
+        host.AddView(_scroll, -1, -1);
+        _showControls=Action("↙",()=>ReaderChrome(false));
+        _showControls.SetPadding(0,0,0,0);
+        _showControls.ContentDescription=UiText.Get("ReadingFocus");
+        _showControls.Visibility=ViewStates.Gone;
+        _showControls.Alpha=.5f;
+        host.AddView(_showControls,new FrameLayout.LayoutParams(Dp(48),Dp(48),GravityFlags.Top | GravityFlags.End));
+        _speaker = Action("", () => { _sounds.Toggle(); UpdateSpeaker(); });
+        _speaker.SetPadding(0,0,0,0);
+        _speaker.TextSize = 18;
+        _speaker.Background = Background(Surface, null, 24);
+        _speaker.Visibility = ViewStates.Gone;
+        _speaker.FocusChange += (_, e) => { if (_speaker != null) _speaker.Alpha = e.HasFocus ? 1f : .55f; };
+        host.AddView(_speaker, new FrameLayout.LayoutParams(Dp(48), Dp(48), GravityFlags.Bottom | GravityFlags.End)
+            { MarginEnd = Dp(10), BottomMargin = Dp(10) });
+        root.AddView(host, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void ChooseLanguage()
@@ -431,11 +485,14 @@ public sealed partial class MainActivity : Activity
 
     private void ShowPage(Page page, int position = 0)
     {
-        StopVideos();
+        StopVideos(leaving: false);
         _page = page.Id;
         _refresh.Clear();
         _navigation.RemoveAllViews();
         _content.RemoveAllViews();
+        _passages.Clear();
+        _flow=DocumentPresentation.ReadingColumn(page);
+        ReaderChrome(_readingFocus);
         Page[] pages = _publication!.Definition.Pages;
         var bar = Row();
         if (_history.Count > 0)
@@ -448,23 +505,53 @@ public sealed partial class MainActivity : Activity
             bar.AddView(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page),
                 index => { if (pages[index].Id != _page) { _history.Clear(); ShowPage(pages[index]); } }, UiText.Get("Section")),
                 new LinearLayout.LayoutParams(0, -2, 1));
-        var search = Action(UiText.Get("Search"), SearchDocument);
-        if (_editorPreview is not null) StyleEditorAction(search);
-        bar.AddView(search,
-            new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(6) });
+        void Tool(string icon,string key,Action run)
+        {
+            var tool=Action(icon,run);
+            tool.SetPadding(0,0,0,0);
+            tool.ContentDescription=UiText.Get(key);
+            tool.TooltipText=tool.ContentDescription;
+            bar.AddView(tool,Dp(48),Dp(48));
+        }
+        Tool("Aa","ReadingAppearance",()=>ReadingOptions(page,"ReadingAppearance"));
+        Tool("···","ReadingMore",()=> {
+            var options=new List<(string Key,Action Run)> {
+                ("SearchDocument", SearchDocument), ("ReadingFocus",()=>ReaderChrome(true))
+            };
+            if (_session!.HasMemory)
+                foreach (string key in new[]{"ReadingBookmarks","ReadingShare","ReadingPrivacy"})
+                    options.Add((key,()=>ReadingOptions(page,key)));
+            if (!_editorVisible)
+            {
+                options.Add(("OpenDocument",Pick));
+                options.Add(("AuthoringEditor",ShowVisualEditor));
+                options.Add(("InterfaceLanguage",ChooseLanguage));
+            }
+            new AlertDialog.Builder(this).SetItems(options.Select(o=>UiText.Get(o.Key)).ToArray(),
+                (_,args)=>options[args.Which].Run())!.Show();
+        });
         _navigation.AddView(bar);
         LinearLayout body = Column();
         _session!.Visit(page.Id);
-        if (_session.HasMemory) body.AddView(Action(_session.StorageError ?? UiText.Get("LiveRead"), () => ReadingOptions(page)));
+        _sounds.Attach(_session, page, StartSound);
+
+        UpdateSpeaker();
+        _sounds.Refresh();
+        if (_session.StorageError is { } error) body.AddView(Label(error,14));
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
+        if (DocumentPresentation.NextPage(_publication.Definition,page) is { } next)
+            body.AddView(Action(UiText.Get("ReadingNext")+"   →",()=>Navigate(next.Id)));
         _content.AddView(Styled(body, _session!.ReadingPageStyle(page)));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>
         {
             if (ReferenceEquals(_active, displayed) && ReferenceEquals(scroll, _scroll) && _page == page.Id)
+            {
                 scroll.ScrollTo(0, position);
+                ObservePassages();
+            }
         });
     }
 
@@ -495,8 +582,70 @@ public sealed partial class MainActivity : Activity
             })!.Show();
     }
 
-    private void StopVideos()
+    private void UpdateSpeaker()
     {
+        if (_speaker == null) return;
+        _speaker.Visibility = _sounds.HasVisibleCue ? ViewStates.Visible : ViewStates.Gone;
+        ReaderChrome(_readingFocus);
+        if (!_sounds.HasVisibleCue) return;
+        _speaker.ContentDescription = _sounds.Label;
+        _speaker.Text = _sounds.Icon;
+        _speaker.Animate()!.Cancel();
+        _speaker.Alpha = 1f;
+        _speaker.Animate()!.Alpha(.55f)!.SetStartDelay(1800)!.SetDuration(400);
+    }
+
+    private IDisposable? StartSound(Block block, bool loop)
+    {
+        string file = System.IO.Path.Combine(CacheDir!.AbsolutePath, $"{Guid.NewGuid():N}.wav");
+        global::Android.Media.MediaPlayer? player = null;
+        try
+        {
+            File.WriteAllBytes(file, _publication!.Resources[block.Resource!]);
+            using var recording = new Java.IO.File(file);
+            player = global::Android.Media.MediaPlayer.Create(this, Uri.FromFile(recording))
+                ?? throw new IOException("Unable to play WAV");
+            player.Looping = loop;
+            if (loop) player.SetVolume(0,0);
+            player.Start();
+            return new PageRecording(player);
+        }
+        catch (Exception ex) when (ex is IOException or Java.IO.IOException or UnauthorizedAccessException
+            or Java.Lang.IllegalStateException or InvalidOperationException)
+        {
+            player?.Release();
+            player?.Dispose();
+            Toast.MakeText(this, UiText.Get("AudioPlaybackFailed"), ToastLength.Short)!.Show();
+            return null;
+        }
+        finally
+        {
+            try { File.Delete(file); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private sealed class PageRecording(global::Android.Media.MediaPlayer player) : IVolumeTrack
+    {
+        public void SetLevel(double level)
+        {
+            try { player.SetVolume((float)level, (float)level); }
+            catch (Java.Lang.IllegalStateException) { }
+        }
+        public void Dispose()
+        {
+            player.Release();
+            player.Dispose();
+        }
+    }
+
+    private void StopVideos(bool leaving = true)
+    {
+        if (leaving)
+        {
+            _sounds.Dispose();
+            if (_speaker != null) _speaker.Visibility = ViewStates.Gone;
+        }
         foreach (VideoView video in _videos) video.StopPlayback();
         _videos.Clear();
         foreach (string file in _embeddedVideos)

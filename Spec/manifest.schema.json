@@ -81,6 +81,7 @@
             {
               "enum": [
                 "rule",
+                "visited",
                 "input",
                 "row",
                 "cell",
@@ -212,6 +213,8 @@
                   }
                 }
               },
+              "sound": { "enum": ["once", "loop"] },
+              "soundAt": { "$ref": "#/$defs/id" },
               "when": {
                 "$ref": "#/$defs/id"
               },
@@ -331,10 +334,11 @@
         "italic": { "type": "boolean" },
         "code": { "type": "boolean" },
         "highlight": { "type": "boolean" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]" },
         "page": { "$ref": "#/$defs/id" },
         "url": { "type": "string", "pattern": "^[hH][tT][tT][pP][sS]?://" }
       },
-      "not": { "required": ["page", "url"] }
+      "not": { "anyOf": [ { "required": ["page", "url"] }, { "required": ["page", "note"] }, { "required": ["url", "note"] } ] }
     },
     "edges": {
       "type": "array", "minItems": 4, "maxItems": 4,

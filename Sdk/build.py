@@ -53,9 +53,14 @@ def build(output, *, no_isolation=False):
                 if package != bundle:
                     archive.write(package, package.name)
             for name in ("README.md", "README.es.md"):
-                archive.write(SDK / name, name)
+                guide = (SDK / name).read_text(encoding="utf-8")
+                # Keep published URLs intact. The commands in the ZIP install the enclosed builds.
+                guide = "\n".join(line.replace("0.3.0", version) if line.startswith(
+                    ("# ", "dotnet add package ", "npm install ", "python -m pip install ")) else line
+                    for line in guide.split("\n"))
+                archive.writestr(name, guide)
             archive.write(REPO / "LICENSE", "LICENSE")
-            for name in ("dinter-documents.zip", "dinter-relatos.zip", "SHA256SUMS.txt"):
+            for name in ("dinter-documents.zip", "dinter-relatos.zip", "dinter-direccion-creativa.zip", "SHA256SUMS.txt"):
                 archive.write(REPO / "Skills" / name, "Skills/" + name)
             for name in ("manifest.schema.json", "FORMAT.en.md", "ESPECIFICACION.md", "LICENSE.md"):
                 archive.write(REPO / "Spec" / name, f"Spec/{name}")

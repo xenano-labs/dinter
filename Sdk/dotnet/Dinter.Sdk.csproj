@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Core</RootNamespace>
     <PackageId>Dinter.Sdk</PackageId>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Authors>xeNano Labs</Authors>
     <Description>Create, read and evaluate interactive Dinter documents with the native offline format engine.</Description>
     <PackageTags>dinter;dint;documents;offline</PackageTags>

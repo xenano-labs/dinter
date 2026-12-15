@@ -7,17 +7,31 @@ namespace Dinter.Portable;
 
 public sealed partial class ReaderView
 {
+    private Control Appearance(Page page)
+    {
+        var reader=_session!;
+        var panel=new StackPanel { Spacing=6 };
+        var colors=Choose(ReaderSession.ColorOptions,reader.ReadingColors,i=>{reader.SetReadingColors(i);ShowPage(page);});
+        Avalonia.Automation.AutomationProperties.SetName(colors,UiText.Get("ReaderColors"));
+        panel.Children.Add(colors);
+        panel.Children.Add(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
+            reader.SetZoom((index+3)/4d);
+            if (_readingPage is LayoutTransformControl host) host.LayoutTransform=new Avalonia.Media.ScaleTransform(reader.Zoom,reader.Zoom);
+        }));
+        return panel;
+    }
+
     private Control ReadingTools(Page page)
     {
         var reader = _session!;
-        var panel = new WrapPanel();
+        var panel = new StackPanel { Spacing=6 };
         var remember = new CheckBox { Content = UiText.Get("LiveMemory"),IsChecked = reader.RememberAnswers };
         remember.IsCheckedChanged += (_,_) => reader.Remember(remember.IsChecked == true);
         panel.Children.Add(Button(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"),()=>{
             reader.Pause(!reader.Paused);
             if(reader.StorageError!=null) Notice(reader.StorageError); else ShowPage(page);
         }));
-        if(!reader.Paused) panel.Children.Add(remember);
+        if(!reader.Paused && reader.HasAnswers) panel.Children.Add(remember);
         if(reader.CanProtect && !reader.Paused)
         {
             var notes=new CheckBox { Content=UiText.Get("LiveNotes"),IsChecked=reader.RememberNotes };
@@ -29,14 +43,9 @@ public sealed partial class ReaderView
             };
             panel.Children.Add(notes);
         }
-        else panel.Children.Add(Text(UiText.Get("LiveSession"),13));
-        var colors=Choose(ReaderSession.ColorOptions,reader.ReadingColors,i=>{reader.SetReadingColors(i);ShowPage(page);});
-        Avalonia.Automation.AutomationProperties.SetName(colors,UiText.Get("ReaderColors"));
-        panel.Children.Add(colors);
-        panel.Children.Add(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
-            reader.SetZoom((index+3)/4d);
-            if (_readingPage is LayoutTransformControl host) host.LayoutTransform=new Avalonia.Media.ScaleTransform(reader.Zoom,reader.Zoom);
-        }));
+
+        var privateOptions=panel;
+        panel=new StackPanel { Spacing=6 };
         panel.Children.Add(Button(UiText.Get("LiveSave"),()=>_ = SaveReading("Marcador.json",Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
         panel.Children.Add(Button(UiText.Get("LiveOpen"),async ()=>
         {
@@ -58,26 +67,28 @@ public sealed partial class ReaderView
             panel.Children.Add(EvidenceView(index));
         if (_interactive.Definition.Live?.SourcePdf is { } pdf)
             panel.Children.Add(Button(UiText.Get("LivePdf"),()=>_ = SaveReading("Original.pdf",_interactive.Resources[pdf])));
+        var marks=panel;
+        panel=new StackPanel { Spacing=6 };
         var review = new StackPanel { Spacing=6 };
         panel.Children.Add(Button(UiText.Get("LiveSummary"),()=> {
             try { review.Children.Clear(); review.Children.Add(ReviewText(reader.PageText(page))); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
-        panel.Children.Add(Button(UiText.Get("LiveSelected"),()=> {
+        if (reader.HasSelections) panel.Children.Add(Button(UiText.Get("LiveSelected"),()=> {
             try { review.Children.Clear(); review.Children.Add(ReviewText(reader.SelectionText())); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
-        panel.Children.Add(Button(UiText.Get("LiveReport"),()=> {
+        if (_interactive.Definition.Pages.Length>1) panel.Children.Add(Button(UiText.Get("LiveReport"),()=> {
             try { review.Children.Clear(); review.Children.Add(ReviewText(reader.ReportText())); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
-        panel.Children.Add(Button(UiText.Get("LiveFields"),()=> {
+        if (reader.CanShare(page)) panel.Children.Add(Button(UiText.Get("LiveFields"),()=> {
             review.Children.Clear();
             try { PickAnswers(review,reader.ExportFields(page)); }
             catch (InvalidDataException ex) { Notice(ex.Message); }
         }));
-        panel.Children.Add(Button(UiText.Get("LiveClear"),()=> { reader.Forget(); if(reader.StorageError!=null) Notice(reader.StorageError); else ShowPage(page); }));
-        panel.Children.Add(Button(UiText.Get("LiveErase"),()=> {
+        privateOptions.Children.Add(Button(UiText.Get("LiveClear"),()=> { reader.Forget(); if(reader.StorageError!=null) Notice(reader.StorageError); else ShowPage(page); }));
+        privateOptions.Children.Add(Button(UiText.Get("LiveErase"),()=> {
             review.Children.Clear();
             review.Children.Add(Button(UiText.Get("LiveConfirm"),()=> {
                 reader.ForgetAll();
@@ -85,7 +96,10 @@ public sealed partial class ReaderView
                 else ShowPage(page);
             }));
         }));
-        return new Expander { Header = reader.StorageError ?? UiText.Get("LiveRead"), Content = new StackPanel { Children = { panel,review } } };
+        return new StackPanel { Children = {
+            new Expander { Header=UiText.Get("ReadingBookmarks"),Content=marks },
+            new Expander { Header=UiText.Get("ReadingShare"),Content=panel },
+            new Expander { Header=reader.StorageError ?? UiText.Get("ReadingPrivacy"),Content=privateOptions },review } };
     }
     private Control EvidenceView(SourceIndex index,Citation? cite=null)
     {

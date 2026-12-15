@@ -1,20 +1,24 @@
 ---
 name: dinter-relatos
-description: Crea o adapta relatos interactivos en archivos .dint de Dinter 3, con decisiones, pistas visuales o sonoras y desenlaces que responden al lector. Úsala cuando se pida ficción para Dinter.
+description: Crea o adapta ficción y prosa literaria en .dint. Úsala para lectura continua, obras enriquecidas y relatos en los que el lector participa en la trama.
 ---
 
 # Relatos para Dinter
 
 Escribe en la lengua del autor. Si ha dado una premisa suficiente, toma decisiones creativas y entrega el documento. Pregunta por datos que cambien sustancialmente el encargo. Usa las funciones disponibles en el lector del destinatario.
 
-## Decide qué cambia
+## Encuentra el ritmo de la obra
 
-Elige una acción del lector que tenga consecuencias en la historia. Escribe la escena antes de elegir los controles. Formula las opciones como acciones del personaje. Haz que el desenlace revele el sentido de una pista anterior. Mantén el argumento comprensible sin sonido.
+Lee la voz, el punto de vista y el ritmo del manuscrito antes de componer la página. Conserva los pasajes originales salvo permiso para adaptarlos. Si escribes por encargo, sostén la escena con acciones, diálogos y detalles concretos. Comprueba el arco completo y la continuidad. Deja que el género y la intención determinen el recorrido.
+
+Un relato puede sostenerse con lectura continua. El lector puede descubrir un matiz al tocar una palabra, oír un ambiente si lo activa o simplemente seguir leyendo. Respeta las pausas y el silencio. Elige un ancho cómodo, contraste e interlineado legible. Evita títulos duplicados, desvelar la trama en el índice y explicar la interfaz dentro de la obra. En v3 en desarrollo un fragmento de spans con note muestra una nota de texto local. Un enlace de audio de página con soundAt apunta al id de un texto directo de la misma página. El sonido se habilita al alcanzar ese texto.
+
+Si la obra pide participación en la trama, plantea acciones con consecuencias comprensibles. Comprueba cada alternativa y el regreso.
 
 En [El último pasajero de las 23:17](../../Examples/collection/Passenger-es.json), las casillas `coat` y `ledger` registran las pistas. La decisión `choice` y las pistas determinan tres desenlaces. Estudia las páginas `book` y `end`. Las reglas de `live.rules` se conectan con los bloques mediante `live.bindings` y su condición `when`. Adapta el recurso al encargo. El género y el número de finales son propios del ejemplo.
 
 - Para recuperar una decisión en otra página, referencia el mismo campo de entrada desde una regla. Si el lector debe recordar una pista, permite marcarla. En Dinter 3.0.0 visitar una página por sí solo no activa una regla.
-- Si el sonido aporta información, incluye WAV PCM de 16 bits mono o estéreo de 8 a 48 kHz, título y transcripción en el campo `text`. La reproducción la inicia el lector. Si hay efectos repentinos, avisa antes del primer control. Usa imágenes con descripción y recursos locales autorizados.
+- Si el sonido aporta información, incluye WAV PCM de 16 bits mono o estéreo de 8 a 48 kHz, título y transcripción en el campo `text`. La reproducción la inicia el lector. Si el lector y la CLI admiten las extensiones en desarrollo, usa `["visited","idPagina"]` para recordar una visita. En un audio directo de página, `live.bindings` admite `sound` con `once` o `loop` y una condición `when`. El altavoz permite activar esos sonidos. En la Preview 3.0.0 usa audio manual y elecciones explícitas. Si hay efectos repentinos, avisa antes del primer control. Usa imágenes con descripción y recursos locales autorizados.
 - Si falta un medio, conserva su función en la narración e indica qué quedó sin incorporar. Comprueba las condiciones del índice y los títulos para evitar revelar el desenlace antes de tiempo.
 
 Consulta el [esquema oficial](../../Spec/manifest.schema.json) y la [especificación](../../Spec/ESPECIFICACION.md) si necesitas comprobar un control o una expresión.
@@ -29,4 +33,4 @@ dinter validate historia.dint
 dinter review historia.dint
 ```
 
-Si usas el repositorio, sustituye `dinter` por `dotnet run --project <ruta-al-repo>/Tool --`. Comprueba en el documento empaquetado la primera lectura, cada respuesta, un cambio de opinión y la lectura silenciosa. Verifica que solo aparezca el desenlace que corresponde y que cada recurso esté incluido. Entrega el archivo con una instrucción breve para empezar, sin desvelar la sorpresa. Indica qué pruebas quedaron pendientes.
+Si usas el repositorio, sustituye `dinter` por `dotnet run --project <ruta-al-repo>/Tool --`. Comprueba en el documento empaquetado la lectura completa en silencio, el acceso opcional a los detalles, la fidelidad al original y la inclusión de recursos. Prueba las decisiones solo si existen. Entrega el archivo y explica las limitaciones reales.

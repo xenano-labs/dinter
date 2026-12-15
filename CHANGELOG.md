@@ -1,4 +1,7 @@
-# Pendiente de publicación · Unreleased
+# Dinter 3.1.1 · Preview
+
+- **Español.** El lector y el editor abren directamente el ZIP de un agente con un único `.dint` en la raíz. La barra de pestañas sigue visible con un solo documento salvo en modo inmersivo. El asistente puede retomar una petición cuando llega el archivo que faltaba. Se corrigen la herencia de colores y las listas de fuentes locales. El SDK 0.4.1 y las tres skills incluyen las correcciones de validación.
+- **English.** The reader and editor open an agent’s ZIP containing a single `.dint` at the root. Tabs stay visible with one document outside focus mode. The assistant can resume a request when you attach a missing file. This release fixes inherited colors and local font lists. SDK 0.4.1 and all three skills include the validation fixes.
 
 - **Español.** El lector exige números JSON en los campos numéricos de los manifiestos de todas las versiones. Algunos archivos antiguos con valores entre comillas dejarán de abrirse. En un bloque de progreso, escribe `"minimum": 0` en lugar de `"minimum": "0"`. El valor `initial` de un campo de entrada sigue siendo texto.
 - **English.** The reader now requires JSON numbers in numeric manifest fields in every version. Older files with quoted numbers in those fields may stop opening. In a progress block, use `"minimum": 0` instead of `"minimum": "0"`. An input's `initial` value remains a string.

@@ -20,7 +20,7 @@ def checksum(path):
 
 def download_guides():
     for name in ("README.md", "README.es.md"):
-        for folder in ("", "Examples", "Sdk"):
+        for folder in ("", "Examples", "Sdk", "Skills"):
             yield ROOT / folder / name
     yield ROOT / "llms.txt"
 
@@ -48,7 +48,8 @@ def check_downloads(version, catalog, sources, sdk_version, sync=False):
     examples = {entry["asset"] for entry in catalog}
     packages = {name for name, artifact in sources.items() if artifact == "dinter-sdk"}
     bundle = f"Dinter-SDK-{sdk_version}.zip"
-    installers = set(sources) - examples - packages - {"Dinter-Android-beta.apk",
+    skills = {name for name, artifact in sources.items() if artifact == ROOT / "Skills"}
+    installers = set(sources) - examples - packages - skills - {"Dinter-Android-beta.apk",
                                                         "Marea-Norte.es.pdf", "Marea-Norte.en.pdf"}
     tracked = {entry["tracked"] for entry in catalog if "tracked" in entry}
     for line in (ROOT / "Examples" / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
@@ -68,12 +69,14 @@ def check_downloads(version, catalog, sources, sdk_version, sync=False):
         if stale or re.search(r"raw\.githubusercontent\.com/xenano-labs/dinter/\S+\.dint", text):
             raise ValueError(f"{path}: stale or unversioned download {sorted(stale)}")
         links = {url.removeprefix(base) for url in urls}
-        required = {bundle}
+        required = skills.copy() if path.parent.name == "Skills" else {bundle}
+        if path.name == "llms.txt":
+            required.update(skills)
         if path.name != "llms.txt":
             required.add("SHA256SUMS.txt")
             if path.parent == ROOT:
                 lang = "es" if path.name == "README.es.md" else "en"
-                required.update(installers)
+                required.update(installers | packages | skills)
                 required.add(f"Marea-Norte.{lang}.pdf")
                 required.update(name for name in examples if name.endswith((f"-{lang}.dint", f".{lang}.dint")))
                 linked.update(links & examples)
@@ -81,7 +84,7 @@ def check_downloads(version, catalog, sources, sdk_version, sync=False):
                     raise ValueError(f"{path}: missing release or version heading")
             elif path.parent.name == "Examples":
                 required.update(examples)
-            else:
+            elif path.parent.name == "Sdk":
                 required.update(packages)
         missing = required - links
         unknown = links - set(sources) - {"SHA256SUMS.txt", "assets.json"}
@@ -125,6 +128,8 @@ def main():
         "Dinter-Linux-arm64.deb": "desktop-linux-arm64",
         "Dinter-Android-preview.apk": "android-preview-signed",
     }
+    for skill in ("dinter-documents.zip", "dinter-relatos.zip", "dinter-direccion-creativa.zip"):
+        sources[skill] = ROOT / "Skills"
     sources.update({entry["asset"]: "release-examples" for entry in catalog})
     check_downloads(version, catalog, sources, sdk_version, args.sync_links)
     if args.check_links or args.sync_links:

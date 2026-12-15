@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-The [published SDK 0.1.0](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip) supports v1 and v2. For v3 run `python Sdk/build.py` at the repository root and extract the 0.2.0 ZIP in `artifacts/sdk`. Find a comparison and a catalogue in two languages under `ejemplos/v3`.
+[Download SDK 0.2.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip) and extract the ZIP. You can also build it with `python Sdk/build.py` from the repository root. Find the package in `artifacts/sdk`. The `ejemplos/v3` folder contains a comparison, a catalogue and a cinema simulator in English and Spanish.
 
 Use `formula(["mul", ["input", "n"], 2], "€")` in JavaScript or Python to construct a rule. Run `dinter evaluate Decision-en.dint n=40 days=3` with the .NET CLI to check results. The SDK validates structure. The reference engine checks expression types, cycles and dependencies.
 

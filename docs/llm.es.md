@@ -31,7 +31,7 @@ Puedes partir directamente de lo que escribas en el mensaje. Añade imágenes, v
 
 > Crea un .dint para presentar la producción del trimestre. Norte: 120 MWh, en servicio. Sur: 90 MWh, en revisión. Este: 70 MWh, en servicio. Usa la foto de la instalación que te adjunto.
 
-Comparte la especificación, el esquema v1 y v2 o un ejemplo como referencia de formato. La skill dinter-documents incluye instrucciones de estilo, empaquetado y validación. Puedes activarla en un asistente que admita skills o adjuntar el archivo `SKILL.md`. [Especificación](../Spec/ESPECIFICACION.md) · [Esquema](../Spec/manifest.schema.json) · [Ejemplos](../Examples/README.es.md) · [Skill dinter-documents](../.agents/skills/dinter-documents/SKILL.md)
+Comparte la especificación, el esquema v1, v2 y v3 o un ejemplo como referencia de formato. La skill dinter-documents incluye instrucciones de estilo, empaquetado y validación. Puedes activarla en un asistente que admita skills o adjuntar el archivo `SKILL.md`. [Especificación](../Spec/ESPECIFICACION.md) · [Esquema](../Spec/manifest.schema.json) · [Ejemplos](../Examples/README.es.md) · [Skill dinter-documents](../.agents/skills/dinter-documents/SKILL.md)
 
 ### Qué es `manifest.json`
 

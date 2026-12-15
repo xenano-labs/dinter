@@ -6,7 +6,7 @@ Lee y crea paquetes nativos `.dint` con manifiestos v1, v2 o v3. El SDK incluye 
 
 ## Instalar y usar
 
-La [versión publicada 0.1.0](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip) admite v1 y v2. Para v3 genera el paquete 0.2.0 con `python Sdk/build.py` desde la raíz y extrae el ZIP de `artifacts/sdk`. La carpeta `ejemplos/v3` contiene una comparativa y un catálogo en dos idiomas.
+[Descarga el SDK 0.2.0](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip) y extrae el ZIP. También puedes generarlo con `python Sdk/build.py` desde la raíz del repositorio. Encontrarás el paquete en `artifacts/sdk`. La carpeta `ejemplos/v3` contiene una comparativa, un catálogo y un simulador de cine en español e inglés.
 
 La función `formula(["mul", ["input", "n"], 2], "€")` construye una regla tanto en JavaScript como en Python. Usa `dinter evaluate Decision-es.dint n=40 days=3` con la CLI .NET para comprobar los resultados. El SDK verifica la estructura. El motor de referencia verifica los tipos, ciclos y relaciones de las expresiones.
 

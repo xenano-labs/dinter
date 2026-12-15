@@ -91,11 +91,11 @@ Create, read and inspect `.dint` files in JavaScript, TypeScript or Python. The 
 [marea]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Marea-Norte.en.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.en.pdf
 [inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Inputs.en.dint
-[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/v3/Cinema-en.dint
+[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/v3/Cinema-en.dint
 [decision]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-en.dint
 [catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-en.dint
 [lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-en.dint
 [plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Plazos-de-entrega.dint
 [sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip
 
-[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/insurance/Insurance-en.dint
+[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/d08259ebc4d250b40c4268e0ca531a733ae096e9/Examples/insurance/Insurance-en.dint

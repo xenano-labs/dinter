@@ -993,4 +993,18 @@
   <data name="AuthoringEmbeddedVideoInvalid" xml:space="preserve"><value>The file must be a valid MP4 up to 24 MiB.</value></data>
   <data name="AuthoringTableColumns" xml:space="preserve"><value>Columns</value></data>
   <data name="AuthoringApplyStyle" xml:space="preserve"><value>Apply</value></data>
+  <data name="PresentationCollection" xml:space="preserve"><value>Document design</value></data>
+  <data name="PresentationParagraph" xml:space="preserve"><value>Paragraph style</value></data>
+  <data name="PresentationLook" xml:space="preserve"><value>Document theme</value></data>
+  <data name="PresentationKeep" xml:space="preserve"><value>Keep current</value></data>
+  <data name="PresentationAtlas" xml:space="preserve"><value>Atlas · ink and blue</value></data>
+  <data name="PresentationFolio" xml:space="preserve"><value>Folio · paper and sepia</value></data>
+  <data name="PresentationGrove" xml:space="preserve"><value>Grove · green and slate</value></data>
+  <data name="PresentationRole" xml:space="preserve"><value>Text hierarchy</value></data>
+  <data name="PresentationHeadline" xml:space="preserve"><value>Headline</value></data>
+  <data name="PresentationSubhead" xml:space="preserve"><value>Subheading</value></data>
+  <data name="PresentationLead" xml:space="preserve"><value>Lead paragraph</value></data>
+  <data name="PresentationBody" xml:space="preserve"><value>Body</value></data>
+  <data name="PresentationAside" xml:space="preserve"><value>Callout</value></data>
+  <data name="PresentationCaption" xml:space="preserve"><value>Caption</value></data>
 </root>

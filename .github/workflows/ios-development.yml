@@ -1,4 +1,4 @@
-name: Verify iOS simulator manually
+name: Verify Apple editors
 
 on:
   workflow_dispatch:
@@ -7,8 +7,53 @@ permissions:
   contents: read
 
 jobs:
+  macos:
+    name: macOS ${{ matrix.runtime }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: osx-arm64
+            runner: macos-26
+          - runtime: osx-x64
+            runner: macos-26-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Verify the editor inside the extracted application
+        env:
+          RID: ${{ matrix.runtime }}
+        run: |
+          python -m pip install Pillow
+          dotnet publish Desktop/Desktop.csproj -c Release -r "$RID" --self-contained -o output/publish
+          python Desktop/package.py mac output/publish "output/Dinter-$RID.zip"
+          ditto -x -k "output/Dinter-$RID.zip" "$RUNNER_TEMP/verify"
+          app="$RUNNER_TEMP/verify/Dinter.app"
+          plutil -lint "$app/Contents/Info.plist"
+          test -x "$app/Contents/MacOS/Dinter"
+          "$app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/editor.dint"
+          dotnet run --project Tool -c Release -- validate "$RUNNER_TEMP/editor.dint"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-verification-${{ matrix.runtime }}
+          path: output/Dinter-*.zip
+          if-no-files-found: error
+
   ios:
-    name: iOS simulator
+    name: ${{ matrix.family }} simulator
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
     runs-on: xcode-27
     timeout-minutes: 25
     env:
@@ -39,7 +84,7 @@ jobs:
           printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ios-simulator-verification
+          name: ios-simulator-verification-${{ matrix.family }}
           path: output/ios-verification/Dinter-iOS-simulator.zip
           if-no-files-found: error
       - name: Install and launch in the simulator
@@ -47,10 +92,11 @@ jobs:
         shell: bash
         env:
           DINTER_IOS_BUNDLE: ${{ steps.ios-bundle.outputs.app }}
+          DEVICE_FAMILY: ${{ matrix.family }}
         run: |
           evidence="$PWD/output/ios-verification"
           mkdir -p "$evidence"
-          device="$(xcrun simctl list devices available -j | jq -er '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"] | map(select(.name == "iPhone 17")) | first.udid')"
+          device="$(xcrun simctl list devices available -j | jq -er --arg family "$DEVICE_FAMILY" '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"] | map(select(.name | startswith($family))) | first.udid // error("No matching simulator")')"
           echo "Booting $device"
           xcrun simctl boot "$device"
           trap 'xcrun simctl shutdown "$device" || true' EXIT
@@ -65,7 +111,7 @@ jobs:
             if launch="$(SIMCTL_CHILD_DINTER_VERIFY_EDITOR=1 xcrun simctl launch --stdout="$evidence/stdout.txt" --stderr="$evidence/stderr.txt" "$device" app.dinter.reader --verify-editor 2>&1)"; then
               echo "$launch"
               pid="${launch##*: }"
-              for editor_attempt in {1..24}; do
+              for editor_attempt in {1..60}; do
                 if [[ -s "$document" && -s "$trace" ]] && grep -qFx 'The editor saved and reopened the document.' "$trace"; then
                   cp "$document" "$trace" "$evidence/"
                   xcrun simctl io "$device" screenshot "$evidence/editor.png"
@@ -99,7 +145,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && steps.ios-bundle.outcome == 'success'
         with:
-          name: ios-verification
+          name: ios-verification-${{ matrix.family }}
           path: |
             output/ios-verification/
             !output/ios-verification/Dinter-iOS-simulator.zip

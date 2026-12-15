@@ -1,0 +1,24 @@
+using Documentos;
+
+if (args.Length != 1)
+{
+    Console.Error.WriteLine("AgentChecks <file.dint>");
+    return 2;
+}
+
+var doc = Package.Open(args[0]).Definition;
+var expected = new Dictionary<string, int> { ["Norte"] = 3, ["Sur"] = 7, ["Este"] = 5 };
+bool correct = doc.AllBlocks().Any(block =>
+{
+    if (block.Type != "table" || !block.Sort || !block.Compare) return false;
+    var data = doc.Datasets[block.Dataset!];
+    bool Visible(Field f) => block.Columns is null || block.Columns.Contains(f.Id);
+    return data.Rows.Length == expected.Count && data.Fields.Any(label => Visible(label) && label.Type == "text" &&
+        data.Fields.Any(days => Visible(days) && days.Type == "number" && days.Unit == "días" &&
+            expected.All(pair => data.Rows.Any(row =>
+                row.TryGetValue(label.Id, out var name) && name.ToString().Trim() == pair.Key &&
+                row.TryGetValue(days.Id, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.Number &&
+                value.TryGetDecimal(out var number) && number == pair.Value))));
+});
+Console.WriteLine($"{args[0]} · valid package · correct interactive rows = {correct}");
+return correct ? 0 : 1;

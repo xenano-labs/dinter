@@ -73,5 +73,12 @@
     "tracked": "presentacion/Informe-Energia.dint",
     "format": 2,
     "minimumReader": "2.2.0"
+  },
+  {
+    "manifest": "plazos/manifest.json",
+    "asset": "Plazos-de-entrega.dint",
+    "tracked": "plazos/Plazos-de-entrega.dint",
+    "format": 2,
+    "minimumReader": "2.2.0"
   }
 ]

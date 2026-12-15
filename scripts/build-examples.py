@@ -30,7 +30,7 @@ def main():
     assert manifests == {path.relative_to(EXAMPLES).as_posix() for path in EXAMPLES.rglob("*.json")
                          if path.name != "catalog.json"}, "Example source inventory differs from the catalogue"
     if not args.update_v2:
-        assert tracked == {path.relative_to(EXAMPLES).as_posix() for path in EXAMPLES.rglob("*.dint")}, +            "Tracked packages differ from the catalogue"
+        assert tracked == {path.relative_to(EXAMPLES).as_posix() for path in EXAMPLES.rglob("*.dint")}, "Tracked packages differ from the catalogue"
     assert len({entry["asset"] for entry in catalog}) == len(catalog), "Duplicate example output names"
     subprocess.run(["dotnet", "build", "Tool", "-c", "Release", "--nologo"], cwd=ROOT, check=True)
     args.output.mkdir(parents=True, exist_ok=True)

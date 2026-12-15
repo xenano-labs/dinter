@@ -2,6 +2,8 @@
 
 [Español](README.es.md)
 
+[Download the SDK ZIP](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip), extract it and open a terminal in the extracted folder.
+
 Read and write native `.dint` packages with v1 and v2 manifests. The SDK includes a Node.js library and CLI with TypeScript declarations, and a Python library and CLI. Both use the [official schema](https://github.com/xenano-labs/dinter/blob/main/Spec/manifest.schema.json).
 
 ## Install and use

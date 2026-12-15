@@ -6,6 +6,8 @@ Lee y crea paquetes nativos `.dint` con manifiestos v1 o v2. El SDK incluye una 
 
 ## Instalar y usar
 
+[Descarga el ZIP del SDK](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip), descomprímelo y abre una terminal en la carpeta extraída.
+
 Usa una versión actualizada de Node.js 22, 24 o 26, o Python 3.10 o posterior. Instala el paquete de tu lenguaje desde el ZIP del SDK. npm o pip descargan las dependencias en la instalación. Después los comandos funcionan localmente.
 
 ```sh

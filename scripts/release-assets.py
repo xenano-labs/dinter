@@ -29,7 +29,9 @@ def main():
 
     version = ElementTree.parse(ROOT / "Directory.Build.props").findtext("./PropertyGroup/DinterVersion")
     catalog = json.loads((ROOT / "Examples" / "catalog.json").read_text(encoding="utf-8"))
+    sdk = json.loads((ROOT / "Sdk" / "js" / "package.json").read_text(encoding="utf-8"))
     sources = {
+        f"Dinter-SDK-{sdk['version']}.zip": "dinter-sdk",
         f"Dinter-Windows-x64-Setup-{version}.exe": "windows-x64",
         "Dinter-Windows-x64-portable.zip": "windows-x64",
         "Dinter-Linux-amd64.deb": "desktop-linux-x64",

@@ -58,6 +58,7 @@ public partial class AuthoringView
         }
         if (page is null)
         {
+            Add("PresentationCollection", () => ShowForm("PresentationCollection", AuthoringLooks.Theme));
             Style("PresentationThemePage", "themePage", document.Pages[0].Id, -1);
             Style("PresentationThemeText", "themeText", document.Pages[0].Id, -1);
             Style("PresentationThemeGroup", "themeGroup", document.Pages[0].Id, -1);
@@ -66,6 +67,8 @@ public partial class AuthoringView
         int index = block is null ? -1 : Array.FindIndex(AuthoringEditorSession.BlocksForEditing(page).ToArray(),
             item => ReferenceEquals(item, block));
         Style(block is null ? "PresentationPageStyle" : "PresentationStyle", "local", page.Id, index);
+        if (block?.Type == "text")
+            Add("PresentationParagraph", () => ShowForm("PresentationParagraph", doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
         if (block is null) return;
         AddInteractiveActions(block, page, index, node);
         if (block.Type == "chart")

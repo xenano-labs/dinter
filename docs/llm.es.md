@@ -5,7 +5,7 @@
 ## Crea desde el editor de Dinter
 
 1. Pulsa **Editor** para abrir el borrador. Abre **Asistente** en escritorio o **IA** en Android. Usa **Proveedor de IA** para elegir un proveedor y un modelo si aún no tienes uno guardado.
-2. Describe el documento que quieres crear y las acciones que podrá realizar el lector. Por ejemplo, pide un informe con una tabla de producción, un filtro por estado y un total que se recalcule con las filas visibles. Añade el material de partida y pulsa **Enviar**.
+2. Pide el documento en lenguaje natural. Puedes escribir «Crea un .dint para presentar estos datos» y pegar el texto o los datos en el mensaje. Adjunta imágenes, documentos u otros materiales si los tienes. El asistente propone la estructura y los controles según el contenido y el objetivo. Pulsa **Enviar**.
 3. Usa **Ver propuesta** antes de aplicarla al borrador. Puedes seguir editando mientras llega la respuesta. Si has cambiado el borrador desde el envío, pide otra propuesta para conservar tus cambios. Pulsa **Guardar .dint** para validar y empaquetar el resultado.
 
 ### Conexión y adjuntos
@@ -16,7 +16,7 @@ Para OpenAI, Anthropic y Google Gemini, introduce una clave de API en el diálog
 
 En Linux, macOS, Android, iOS y iPadOS, también puedes indicar la dirección HTTPS de un servidor Ollama de confianza en otro equipo. El catálogo muestra los modelos instalados en ese servidor.
 
-- **Adjuntar archivos** muestra todos los archivos en el selector. Dinter lee localmente el texto de PDF, Word (.docx), Excel (.xlsx y .xls), PowerPoint (.pptx), HTML, TXT, Markdown, CSV, TSV, JSON, XML, YAML y archivos de registro. Para PDF escaneados, aplica OCR primero. Guarda los archivos de Word antiguos (.doc) como .docx o PDF.
+- **Adjuntar archivos** admite audio WAV PCM y vídeo MP4 como recursos para incluir en el documento. Dinter comparte con el proveedor sus nombres y referencias, y conserva los archivos para empaquetarlos localmente. También lee localmente el texto de PDF, Word (.docx), Excel (.xlsx y .xls), PowerPoint (.pptx), HTML, TXT, Markdown, CSV, TSV, JSON, XML, YAML y archivos de registro. Para PDF escaneados, aplica OCR primero. Guarda los archivos de Word antiguos (.doc) como .docx o PDF.
 - **Adjuntar imágenes** añade archivos PNG y JPEG locales. Puedes insertarlos en el `.dint` para verlos sin conexión o marcar **Enviar imágenes adjuntas al modelo** si quieres que los analice un modelo con visión. Si el sistema admite arrastrar archivos entre aplicaciones, puedes soltar documentos e imágenes juntos en el chat.
 
 Al pulsar **Enviar**, Dinter comparte con el proveedor elegido la petición, la skill, el esquema y el contexto del documento, incluido el texto extraído de los adjuntos.
@@ -27,9 +27,9 @@ Si ya tienes contenido en HTML, puedes abrirlo en el editor y pulsar **Enviar** 
 
 ## Crea un .dint con un asistente externo
 
-Adjunta los archivos que quieres usar y describe qué debe poder hacer el destinatario. Pueden ser imágenes, datos, un PDF, un documento de Word, una hoja de Excel, una presentación de PowerPoint o un script como referencia. El asistente debe poder leer esos archivos, generar un archivo binario y entregártelo.
+Puedes partir directamente de lo que escribas en el mensaje. Añade imágenes, vídeo, sonido o documentos si forman parte del contenido. Indica el objetivo cuando importe, y deja que el asistente elija cómo presentarlo según la skill. El asistente debe poder acceder al material que utilice, generar el archivo binario y entregártelo.
 
-> Crea `Informe.dint` con los archivos adjuntos. Usa la hoja de datos para una tabla ordenable, un filtro por estado y un total que se recalcule con las filas visibles. Resume el PDF en una vista de contexto e incluye la imagen de portada. Conserva los valores y las unidades del origen. Prepara los recursos, genera y valida el archivo y devuélvemelo listo para abrir en Dinter.
+> Crea un .dint para presentar la producción del trimestre. Norte: 120 MWh, en servicio. Sur: 90 MWh, en revisión. Este: 70 MWh, en servicio. Usa la foto de la instalación que te adjunto.
 
 Comparte la especificación, el esquema v1 y v2 o un ejemplo como referencia de formato. La skill dinter-documents incluye instrucciones de estilo, empaquetado y validación. Puedes activarla en un asistente que admita skills o adjuntar el archivo `SKILL.md`. [Especificación](../Spec/ESPECIFICACION.md) · [Esquema](../Spec/manifest.schema.json) · [Ejemplos](../Examples/README.es.md) · [Skill dinter-documents](../.agents/skills/dinter-documents/SKILL.md)
 
@@ -41,7 +41,7 @@ El asistente puede usar cualquier empaquetador que implemente la especificación
 
 ## Crea un documento interactivo a partir de un PDF
 
-Adjunta el PDF y los datos originales que tengas. Indica qué quieres que el lector pueda buscar, filtrar o comparar. Pide al asistente que convierta las secciones del PDF en vistas navegables y extraiga los valores en tablas estructuradas. Para un PDF escaneado, usa un asistente capaz de reconocer su texto. Pídele que compruebe los valores y las unidades con el original antes de entregar el `.dint`.
+Adjunta el PDF y pide «Convierte este informe en un .dint». Si tienes un público u objetivo concreto, indícalo. La skill guía al asistente para decidir la estructura de lectura, conservar las condiciones y referencias relevantes y verificar los valores. Para un PDF escaneado, usa un asistente capaz de reconocer su texto.
 
 ## Añadir imágenes y vídeo
 

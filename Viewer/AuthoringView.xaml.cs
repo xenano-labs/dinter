@@ -835,7 +835,7 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void ShowImageSharing(bool busy)
     {
-        bool attached = _draft.Attachments.Any(attachment => attachment.Image is not null);
+        bool attached = _draft.Attachments.Any(attachment => attachment.IsImage);
         bool supportsImages = _authoring.Provider?.SupportsImageInput == true;
         if (!attached || !supportsImages) ShareImages.IsChecked = false;
         ShareImages.Visibility = attached && supportsImages ? Visibility.Visible : Visibility.Collapsed;

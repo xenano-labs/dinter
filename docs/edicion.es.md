@@ -1,5 +1,13 @@
 # Edita un Dinter directamente
 
+## Empieza con tus datos
+
+Con el asistente conectado, prueba «Créame un .dint para comparar plazos de entrega. Norte tarda 3 días, Sur 7 días y Este 5 días». Puedes empezar con texto y datos, sin PDF. Abre el [ejemplo terminado](../Examples/plazos/Plazos-de-entrega.dint), comprueba los números en la tabla, ordénala y selecciona dos opciones. Si hay condiciones especiales, inclúyelas en la petición.
+
+Puedes añadir PNG, JPEG, WAV y MP4 locales. Revisa las imágenes que autorizas a enviar al proveedor. Guarda el documento, vuelve a abrirlo y prueba los medios sin conexión.
+
+En las propiedades de presentación elige Atlas, Folio o Grove para el documento. En un bloque de texto puedes aplicar un estilo de título, subtítulo, entradilla, cuerpo, destacado o pie. Comprueba el resultado en la vista previa y usa Deshacer si quieres recuperar el estilo anterior.
+
 Pulsa **Editor** desde el lector para editar el documento actual o empezar un borrador. Puedes trabajar sin conectar un proveedor. Abre el asistente de IA desde el mismo editor cuando quieras ayuda.
 
 En **Diseño** de Windows, arrastra un control desde **Herramientas** hasta el lienzo. La línea indica dónde se insertará. El recuadro indica que se soltará dentro de una sección o un grupo. También puedes pulsar la herramienta para insertarla junto a la selección actual. Selecciona un bloque directamente en la página para editarlo o ajustar sus **Propiedades**. Arrastra el tirador inferior para cambiar el ancho de un contenedor. Al estrecharlo, el texto se ajusta y los bloques se distribuyen en menos columnas cuando hace falta.

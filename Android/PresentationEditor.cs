@@ -61,8 +61,10 @@ public sealed partial class MainActivity
     private void AddPresentationTools(LinearLayout panel, Page page, Block? block, int index, int row)
     {
         Style(block is null ? "PresentationPageStyle" : "PresentationStyle", "local", index);
+        if (block?.Type == "text") Add("PresentationParagraph", doc => AuthoringLooks.Paragraph(doc, page.Id, index));
         if (block is null)
         {
+            Add("PresentationCollection", AuthoringLooks.Theme);
             Style("PresentationThemePage", "themePage", -1);
             Style("PresentationThemeText", "themeText", -1);
             Style("PresentationThemeGroup", "themeGroup", -1);

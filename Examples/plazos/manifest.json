@@ -1,0 +1,44 @@
+{
+  "format": "interactive-document",
+  "version": 2,
+  "title": "Plazos de entrega",
+  "pages": [{
+    "id": "entrega",
+    "title": "Plazos de entrega",
+    "hideTitle": true,
+    "blocks": [
+      {
+        "type": "group",
+        "style": { "background": "#113344", "padding": [18, 22, 18, 22], "radius": 12, "margin": [0, 0, 14, 0] },
+        "blocks": [
+          { "type": "text", "text": "PLAZOS DE ENTREGA", "style": { "fontSize": 14, "fontWeight": 700, "foreground": "#8DE8D3" } },
+          { "type": "text", "text": "Norte entrega en 3 días", "style": { "fontSize": 29, "fontWeight": 700, "foreground": "#FFFFFF" } },
+          { "type": "text", "text": "Es la opción más rápida. Llega 2 días antes que Este y 4 antes que Sur.", "style": { "fontSize": 17, "foreground": "#E1F1F7" } }
+        ]
+      },
+      {
+        "type": "chart", "title": "¿Cuánto tarda cada opción?", "dataset": "plazos",
+        "chart": { "category": "opcion", "value": "dias", "positiveColor": "#087767" }
+      },
+      { "type": "text", "text": "Selecciona dos opciones para comparar sus plazos. La última columna indica cuánto más tarda cada una respecto a Norte.", "style": { "fontSize": 15 } },
+      {
+        "type": "table", "id": "comparar", "title": "Comparar entregas", "dataset": "plazos",
+        "sort": true, "compare": true
+      }
+    ]
+  }],
+  "data": {
+    "plazos": {
+      "fields": [
+        { "id": "opcion", "label": "Opción", "type": "text" },
+        { "id": "dias", "label": "Plazo", "type": "number", "unit": "días" },
+        { "id": "extra", "label": "Demora adicional", "type": "number", "unit": "días" }
+      ],
+      "rows": [
+        { "opcion": "Norte", "dias": 3, "extra": 0 },
+        { "opcion": "Este", "dias": 5, "extra": 2 },
+        { "opcion": "Sur", "dias": 7, "extra": 4 }
+      ]
+    }
+  }
+}

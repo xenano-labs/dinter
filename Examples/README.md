@@ -1,12 +1,13 @@
 # Dinter 3 examples
 
-[Leer en español](README.es.md) · [Installers](../README.md#download-dinter-300-preview) · [SHA-256 checksums](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt)
+[Leer en español](README.es.md) · [Installers](../README.md#download-dinter-300-preview) · [Insurance and cinema SHA-256](SHA256SUMS.txt) · [3.0.0 release SHA-256](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt)
 
-Download a `.dint` file and open it offline with Dinter 3. Follow the source links to adapt the JSON manifests. The first four examples use v3 calculations and conditions.
+Download a `.dint` file and open it offline with Dinter 3. Follow the source links to adapt the JSON manifests. The first five examples use v3 calculations and conditions.
 
 | Example | Features | Format · minimum reader |
 |---|---|---|
-| [Courtyard lights](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Cinema-en.dint) · [source](v3/Cinema-en.json) · [ES](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Cinema-es.dint) · [source ES](v3/Cinema-es.json) | Try changing ticket sales, exploring the topic map and filtering costs. The filtered subtotal and overall balance have different scopes. | v3 · 3.0.0 |
+| [Lumina Heights](https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/insurance/Insurance-en.dint) · [source](insurance/Insurance-en.json) · [ES](https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/insurance/Insurance-es.dint) · [source ES](insurance/Insurance-es.json) | Simulate water damage, compare four insurance quotes and change the construction end date. Fictional case. | v3 · 3.0.0 |
+| [Courtyard lights](https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/v3/Cinema-en.dint) · [source](v3/Cinema-en.json) · [ES](https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/v3/Cinema-es.dint) · [source ES](v3/Cinema-es.json) | Try changing ticket sales, exploring the topic map and filtering costs. The filtered subtotal and overall balance have different scopes. | v3 · 3.0.0 |
 | [Deliveries](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-en.dint) · [source](v3/Decision-en.json) · [ES](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-es.dint) · [source ES](v3/Decision-es.json) | Set 40 deliveries and a 3-day deadline to see two routes at 90 and 110 euros. | v3 · 3.0.0 |
 | [Field equipment](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-en.dint) · [source](v3/Catalog-en.json) · [ES](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-es.dint) · [source ES](v3/Catalog-es.json) | Try 15 hours to see why no kit matches. | v3 · 3.0.0 |
 | [Solar energy](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-en.dint) · [source](ladera/Lesson-en.json) · [ES](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-es.dint) · [source ES](ladera/Lesson-es.json) | Enter 36 to complete the exercise. | v3 · 3.0.0 |
@@ -20,4 +21,4 @@ Download a `.dint` file and open it offline with Dinter 3. Follow the source lin
 | [Batch tracking](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Seguimiento-Lotes.dint) · [source](lotes/manifest.json) | Filter inventory by status and compare batches. | v1 · 2.1.7 |
 | [Process performance](https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Rendimiento-Procesos.dint) · [source](rendimiento/manifest.json) | Compare duration measurements. | v1 · 2.1.7 |
 
-Run `python scripts/build-examples.py` from the repository root to generate all 20 packages in `artifacts/examples`. The script validates each file through the official CLI and checks the interpreted manifest and each resource SHA-256 against tracked packages. The machine-readable catalogue lists the sources and download names used by CI. [JSON catalogue](catalog.json)
+Run `python scripts/build-examples.py` from the repository root to generate all 22 packages in `artifacts/examples`. The script validates each file through the official CLI and checks the interpreted manifest and each resource SHA-256 against tracked packages. The machine-readable catalogue lists the sources and download names used by CI. [JSON catalogue](catalog.json)

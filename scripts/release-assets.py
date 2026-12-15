@@ -23,6 +23,15 @@ def check_downloads(version, catalog, sources, sdk_name):
     base = f"https://github.com/xenano-labs/dinter/releases/download/v{version}/"
     examples = {entry["asset"] for entry in catalog}
     packages = set(sources) - examples - {"Dinter-Android-beta.apk"}
+    # Examples added between releases link to a fixed revision of the tracked package.
+    tracked = {entry["tracked"]: entry["asset"] for entry in catalog if "tracked" in entry}
+    pinned = {}
+    for line in (ROOT / "Examples" / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+        digest, relative = line.split("  ", 1)
+        if relative not in tracked or checksum(ROOT / "Examples" / relative) != digest:
+            raise ValueError(f"Invalid example checksum: {relative}")
+        pinned[relative] = tracked[relative]
+    raw = r"https://raw\.githubusercontent\.com/xenano-labs/dinter/[0-9a-f]{40}/Examples/([\w./-]+\.dint)"
     linked = set()
     for lang, filename in (("en", "README.md"), ("es", "README.es.md")):
         for folder, required in (("", packages | {"SHA256SUMS.txt"}),
@@ -31,13 +40,17 @@ def check_downloads(version, catalog, sources, sdk_name):
             path = ROOT / folder / filename
             text = path.read_text(encoding="utf-8")
             links = set(re.findall(re.escape(base) + r"([\w.-]+)", text))
+            for relative in re.findall(raw, text):
+                if relative not in pinned:
+                    raise ValueError(f"{path}: missing checksum for {relative}")
+                links.add(pinned[relative])
             missing = required - links
             unknown = links - set(sources) - {"SHA256SUMS.txt", "assets.json"}
             if missing or unknown:
                 raise ValueError(f"{path}: missing {sorted(missing)}, unknown {sorted(unknown)}")
             if not folder:
                 linked.update(links & examples)
-                if f"/releases/tag/v{version}" not in text or f"Cinema-{lang}.dint" not in links:
+                if f"/releases/tag/v{version}" not in text or f"Insurance-{lang}.dint" not in links:
                     raise ValueError(f"{path}: missing release or localized demo")
     if linked != examples:
         raise ValueError(f"Examples missing from project READMEs: {sorted(examples - linked)}")

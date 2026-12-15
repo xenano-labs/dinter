@@ -20,17 +20,19 @@ The APK updates Dinter Preview from version 2.1.7 onwards and installs separatel
 
 [Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md)
 
-## Will 120 tickets cover the cost of an outdoor cinema night?
+## Which insurance quote covers the project through completion?
 
-**[Download Courtyard lights · .dint][cinema]** and open it in Dinter 3. Selling 120 tickets at €8 leaves €20 after expenses. Select **Change attendance and price**, set **Guests** to 100 and return to the first page. Now you're **€100 short**. Expand **Calculation details** to see why.
+**[Download Lumina Heights · .dint][insurance]** and open it in Dinter 3. Zenvora costs €250 less than Talvén, but cover ends 61 days before construction finishes. Change the completion date in **Schedule** to see which quotes need an extension.
 
-![Courtyard lights in Dinter showing €960 in ticket sales, €940 in expenses and a €20 balance](docs/screenshots/cinema-en.png)
+[![Four construction insurance quotes in Dinter with premiums, dates, scores and deductibles](docs/screenshots/insurance-en.png)][insurance]
 
-Explore the **Map of the night** and expand each team's tasks. In **Plan the screening**, filter expenses by category. The subtotal changes while the balance still includes the entire budget.
+Select **Simulate a claim**. For €50,000 of water damage, deductibles range from €400 to €7,500. Change the amount or cause and compare the results. In **Follow-up**, select questions to include in a draft enquiry.
+
+The project, companies, amounts and terms are fictional. [View data and formulas](Examples/insurance/Insurance-en.json) · [Verify the download](Examples/SHA256SUMS.txt)
 
 ## Create your first document
 
-> Create a .dint from these shipping rates. Let me change the number of deliveries and the deadline to see which options arrive on time and how much they cost.
+> Create a .dint from these four insurance quotes. Let me compare cover and see how much I would pay if I made a claim or construction ran late.
 
 1. Open **Editor** and select **Assistant** on desktop or **AI** on Android. Connect a model from Ollama, OpenAI, Anthropic or Google Gemini. Paste text or data and attach any files you need. You can start with just a message.
 2. With a provider connected, use `/infographic` for a visual summary, `/mindmap` for an expandable topic map or `/interactive` for a simulation. Check what you'll share with the provider and select **Send**.
@@ -45,6 +47,7 @@ Dinter remembers reading preferences on your device. You can export bookmarks an
 
 | Document | What to try |
 |---|---|
+| [Lumina Heights][insurance] | Compare four quotes, simulate nine types of claims and check the dates. |
 | [Courtyard lights][cinema] | Change attendance and ticket price to cover the cost of the screening. |
 | [Deliveries][decision] | Set 40 deliveries and a 3-day deadline. Compare the €90 and €110 routes. |
 | [Field equipment][catalog] | Request 15 hours of battery life to see why no kit qualifies. |
@@ -59,7 +62,7 @@ Dinter remembers reading preferences on your device. You can export bookmarks an
 | [Ribera projects dossier · .dint][ribera] | Filter a project portfolio and explore its metrics and cost chart. |
 | [Visual energy report · .dint][energia] | Explore a chart with positive, negative and missing values. |
 
-[Full catalogue · 20 files and their sources](Examples/README.md)
+[Full catalogue · 22 files and their sources](Examples/README.md)
 
 ## SDK and developer tools
 
@@ -88,9 +91,11 @@ Create, read and inspect `.dint` files in JavaScript, TypeScript or Python. The 
 [marea]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Marea-Norte.en.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.en.pdf
 [inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Inputs.en.dint
-[cinema]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Cinema-en.dint
+[cinema]: https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/v3/Cinema-en.dint
 [decision]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-en.dint
 [catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-en.dint
 [lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-en.dint
 [plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Plazos-de-entrega.dint
 [sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip
+
+[insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/1660087d5dc0294c994f89475938b0213bffd771/Examples/insurance/Insurance-en.dint

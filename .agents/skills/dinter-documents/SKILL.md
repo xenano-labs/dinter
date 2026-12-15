@@ -5,6 +5,12 @@ description: Design, create, and read interactive Dinter documents. Use for .din
 
 # Dinter documents
 
+## Delivery in an external chat
+
+Check that you can run a packer and return downloadable attachments. From the downloaded skill folder, run `python scripts/deliver.py /path/manifest.json /path/Document.dint` with Python 3.10+, Brotli and jsonschema. Use fresh output paths. The download includes the Python SDK and schema. From the repository use `python Skills/deliver.py`. It creates and verifies the native document and a ZIP containing only that document. With another SDK or the CLI, perform the same checks.
+
+Attach the `.dint` in your response. If the chat blocks that extension, immediately attach the ZIP in the same turn without asking again. Keep source files, separate manifests, credentials and code out of the delivery. Confirm a downloadable attachment exists before reporting delivery. If generation or file export is unavailable, state the limitation. A manifest is a draft and a sandbox path does not deliver a file. Inside Dinter's assistant, return the proposal to the editor, which handles the file.
+
 Use the [schema](../../../Spec/manifest.schema.json) and a working example in [English](../../../Examples/ladera-en/manifest.json) or [Spanish](../../../Examples/ladera/manifest.json). Resolve these paths from the skill folder or the [Dinter repository](https://github.com/xenano-labs/dinter). Match the user's language and target reader release.
 
 ## Follow the author's brief

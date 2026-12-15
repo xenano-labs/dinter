@@ -37,7 +37,7 @@
     <value>Elige en tu dispositivo el archivo .dint que quieres leer.</value>
   </data>
   <data name="ChooseDinter" xml:space="preserve">
-    <value>Elige un archivo con extensión .dint.</value>
+    <value>Elige un .dint o un ZIP que contenga un único .dint.</value>
   </data>
   <data name="ChooseDocument" xml:space="preserve">
     <value>Elegir documento</value>
@@ -474,7 +474,7 @@
     <value>Editor de Dinter</value>
   </data>
   <data name="AuthoringOpen" xml:space="preserve">
-    <value>Abrir HTML o .dint</value>
+    <value>Abrir documento</value>
   </data>
   <data name="AuthoringSave" xml:space="preserve">
     <value>Guardar .dint</value>
@@ -1144,4 +1144,5 @@
 <data name="ReadingNote" xml:space="preserve"><value>Nota</value></data>
 <data name="ReadingNext" xml:space="preserve"><value>Siguiente</value></data>
 <data name="ReadingPrev" xml:space="preserve"><value>Anterior</value></data>
+<data name="InvalidDelivery" xml:space="preserve"><value>El ZIP debe contener un solo .dint en la raíz. También puede incluir manifest.json.</value></data>
 </root>

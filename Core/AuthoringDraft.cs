@@ -102,9 +102,9 @@ public sealed class AuthoringDraft : IDisposable
 
     public void Open(string path)
     {
-        if (Contract.IsDocumentPath(path))
+        if (DocumentDelivery.CanOpen(path))
         {
-            var publication = Package.Open(path);
+            var publication = DocumentDelivery.Open(path);
             Load(publication.Definition, publication.Resources, null, []);
             return;
         }

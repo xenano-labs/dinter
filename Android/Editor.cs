@@ -999,7 +999,7 @@ public sealed partial class MainActivity
         {
             string path = Path.Combine(folder.FullName, AuthoringFile.AttachmentName(EditorFileName(uri)));
             using Stream source = ContentResolver!.OpenInputStream(uri) ?? throw new IOException(UiText.Get("FileProviderError"));
-            if (openingDraft && !Contract.IsDocumentPath(path)) limit = 4L * 1024 * 1024;
+            if (openingDraft && !DocumentDelivery.CanOpen(path)) limit = 4L * 1024 * 1024;
             await AuthoringFile.StageAsync(source, path, limit, _editorJob!.Token);
             await action(path, _editorJob.Token);
         }

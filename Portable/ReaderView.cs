@@ -210,8 +210,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_busy || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } picker) return;
         var type = new FilePickerFileType(UiText.Get("DinterFile"))
         {
-            Patterns = [$"*{Contract.Extension}", $"*{Contract.LegacyExtension}"], MimeTypes = ["application/vnd.dinter.document"],
-            AppleUniformTypeIdentifiers = ["app.dinter.document"]
+            Patterns = [$"*{Contract.Extension}", $"*{Contract.LegacyExtension}", "*.zip"], MimeTypes = ["application/vnd.dinter.document", "application/zip"],
+            AppleUniformTypeIdentifiers = ["app.dinter.document", "public.zip-archive"]
         };
         try
         {
@@ -240,7 +240,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private async Task<bool> OpenAsync(string name, Func<Task<Stream>> getStream)
     {
         if (_busy || _disposed) return false;
-        if (!Contract.IsDocumentPath(name))
+        if (!DocumentDelivery.CanOpen(name))
         { Notice(UiText.Get("ChooseDinter")); return false; }
         _busy = true;
         _notice.IsVisible = false;
@@ -258,7 +258,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
                     await output.WriteAsync(buffer.AsMemory(0, count));
                 }
             }
-            var publication = await Task.Run(() => Package.Open(local));
+            var publication = await Task.Run(() => DocumentDelivery.Open(local, name));
             if (_disposed) return false;
             ShowPublication(publication, remember: true);
             return true;

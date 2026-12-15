@@ -127,7 +127,7 @@ public partial class DocumentView : UserControl, IDisposable
     {
         try
         {
-            PublishedDocument publication = Package.Open(path);
+            PublishedDocument publication = DocumentDelivery.Open(path);
             ShowDocument(publication.Definition, publication.Resources, path, remember: true);
             return true;
         }
@@ -144,8 +144,8 @@ public partial class DocumentView : UserControl, IDisposable
         CheckFileExists = true,
         Filter = htmlOnly
             ? UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
-            : UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.html;*.htm)|*.dint;*.dinter;*.html;*.htm"
-              + "|" + UiText.Get("DinterFile") + " (*.dint;*.dinter)|*.dint;*.dinter|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
+            : UiText.Get("SupportedFiles") + " (*.dint;*.dinter;*.zip;*.html;*.htm)|*.dint;*.dinter;*.zip;*.html;*.htm"
+              + "|" + UiText.Get("DinterFile") + " (*.dint;*.dinter;*.zip)|*.dint;*.dinter;*.zip|" + UiText.Get("HtmlFile") + " (*.html;*.htm)|*.html;*.htm"
     };
 
     private async void Open_Click(object sender, RoutedEventArgs args) => await PickDocumentAsync();
@@ -201,7 +201,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private static FileKind KindOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
-        Contract.Extension or Contract.LegacyExtension => FileKind.Dinter,
+        Contract.Extension or Contract.LegacyExtension or ".zip" => FileKind.Dinter,
         ".html" or ".htm" => FileKind.Html,
         _ => FileKind.Unsupported
     };

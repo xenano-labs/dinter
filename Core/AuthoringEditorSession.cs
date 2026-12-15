@@ -55,7 +55,7 @@ public sealed class AuthoringEditorSession : IDisposable
 
     public void Open(string path)
     {
-        if (!Contract.IsDocumentPath(path) && Path.GetExtension(path).ToLowerInvariant() is not (".htm" or ".html"))
+        if (!DocumentDelivery.CanOpen(path) && Path.GetExtension(path).ToLowerInvariant() is not (".htm" or ".html"))
             throw new InvalidDataException(UiText.Get("AuthoringOpen"));
         _draft.Open(path);
         ResetConversation();
@@ -123,7 +123,7 @@ public sealed class AuthoringEditorSession : IDisposable
                 block = pages.Any(item => item.Id == target)
                     ? block with { Page = target, Url = null }
                     : block with { Page = null, Url = target };
-            return blockTitle is null ? block : block with { Title = blockTitle };
+            return blockTitle is null ? block : block with { Title = string.IsNullOrWhiteSpace(blockTitle) ? null : blockTitle };
         });
         pages[index] = page with { Title = pageTitle, Blocks = blocks };
         var revised = Document with { Title = title, Pages = pages };

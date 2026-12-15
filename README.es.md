@@ -95,7 +95,11 @@ El asistente de Dinter puede extraer texto de PDF con texto seleccionable, Word 
 
 ### Con tu agente favorito
 
-Elige una skill, comparte los materiales y pide que te entregue el `.dint` validado. Tu agente debe poder ejecutar un empaquetador y entregar archivos.
+Elige una skill, comparte tus materiales y pide el documento. El ZIP de cada skill incluye el empaquetador de Python y el esquema. El agente necesita poder ejecutar el empaquetador y entregar archivos.
+
+> Con estos materiales, crea y comprueba el documento. Adjunta el `.dint`. Si el chat bloquea esa extensión, entrégame directamente un ZIP con el `.dint` dentro.
+
+Si recibes un ZIP, extrae el `.dint` y ábrelo en Dinter. Las compilaciones con apertura directa de ZIP también permiten seleccionarlo en **Abrir documento**.
 
 - [Dirección creativa](Skills/dinter-direccion-creativa.zip?raw=1) para dar forma a tus originales, acotaciones y medios.
 - [Autoría general](Skills/dinter-documents.zip?raw=1) para crear o revisar cualquier documento.

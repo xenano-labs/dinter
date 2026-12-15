@@ -242,6 +242,13 @@ internal static class Verification
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
         using var reader = new DocumentView { ReadingDirectory = Path.Combine(folder, "reading-" + Guid.NewGuid().ToString("N")) };
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        foreach (var path in paths.Where(p => File.Exists(p + ".zip")))
+            Require(reader.TryOpen(path + ".zip"), $"Open the ZIP attachment for {Path.GetFileName(path)}");
+        string delivery = Path.Combine(folder, "attachment.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(delivery, System.IO.Compression.ZipArchiveMode.Create))
+        using (var entry = zip.CreateEntry("Document.dint").Open())
+            entry.Write(File.ReadAllBytes(paths.First(path => Path.GetFileName(path) == "Informe-Energia.dint")));
+        Require(reader.TryOpen(delivery), "Open a native document wrapped by a chat provider");
         using (var typography = new DocumentView())
         {
             var sample = new Document(Contract.Format, 3, "Typography", [

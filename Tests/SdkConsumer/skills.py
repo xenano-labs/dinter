@@ -27,6 +27,14 @@ with tempfile.TemporaryDirectory() as work:
         output = skill / "sample.dint"
         subprocess.run(["dotnet", cli, "pack", manifest, output], cwd=skill, check=True)
         subprocess.run(["dotnet", cli, "validate", output], cwd=skill, check=True)
+        # Act as an external agent with only the downloaded skill, dependencies and source files.
+        attachment = skill / "delivery.dint"
+        command = [sys.executable, "-E", skill / "scripts/deliver.py", manifest, attachment]
+        subprocess.run(command, cwd=skill, check=True)
+        subprocess.run(["dotnet", cli, "validate", attachment], cwd=skill, check=True)
+        with zipfile.ZipFile(attachment.with_suffix(".zip")) as delivery:
+            assert delivery.namelist() == [attachment.name]
+            assert delivery.read(attachment.name) == attachment.read_bytes()
         if name == "dinter-direccion-creativa":
             def evaluate(*steps):
                 return json.loads(subprocess.check_output(["dotnet", cli, "evaluate", output, *steps], cwd=skill))

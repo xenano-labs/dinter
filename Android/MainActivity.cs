@@ -459,7 +459,12 @@ public sealed partial class MainActivity : Activity
                         await output.WriteAsync(buffer.AsMemory(0, count));
                     }
                 }
-                return Package.Open(file);
+                // Some content providers do not supply a display name for native documents.
+                string name;
+                try { name = EditorFileName(uri); }
+                catch (Exception ex) when (ex is IOException or Java.Lang.SecurityException or Java.Lang.IllegalArgumentException)
+                { name = file; }
+                return DocumentDelivery.Open(file, name);
             });
             if (_destroyed || !_tabs.Contains(target)) return;
             target.Document = document;

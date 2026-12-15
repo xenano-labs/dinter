@@ -390,7 +390,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private async Task OpenAsync()
     {
         if (HasPendingChanges() && !await ConfirmDiscardAsync("AuthoringOpen")) return;
-        if (await PickAsync(false, ["*.dint", "*.dinter", "*.html", "*.htm"], "AuthoringOpen") is not [var file]) return;
+        if (await PickAsync(false, ["*.dint", "*.dinter", "*.zip", "*.html", "*.htm"], "AuthoringOpen") is not [var file]) return;
         string sourceName = file.Name;
         using (file)
         {
@@ -404,7 +404,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
                     string staged = Path.Combine(folder.FullName, AuthoringFile.AttachmentName(file.Name));
                     await using var stream = await file.OpenReadAsync();
                     await AuthoringFile.StageAsync(stream, staged,
-                        Contract.IsDocumentPath(staged) ? Package.MaxArchiveBytes : 4L * 1024 * 1024, _pending!.Token);
+                        DocumentDelivery.CanOpen(staged) ? Package.MaxArchiveBytes : 4L * 1024 * 1024, _pending!.Token);
                     await Task.Run(() => _draft.Open(staged), _pending.Token);
                 }
                 finally { folder.Delete(true); }

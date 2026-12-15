@@ -7,9 +7,8 @@ public sealed record ReadingField(string Id, string Label, string Kind, object V
 
 public sealed partial class ReaderSession
 {
-    public bool HasNotes => document.AllBlocks().Any(IsNote);
     public bool HasAnswers => document.AllBlocks().Any(b => b.Type is "input" or "selector" ||
-        b.Type == "table" && b.Compare) || document.Live?.Rules?.Values.Any(r => r.Expr.ToString().Contains("\"visited\"")) == true;
+        b.Type == "table" && b.Compare) || Engine?.UsesVisits == true;
     public bool HasSelections => document.AllBlocks().Any(b => b.Type == "table" && b.Compare && Shown(b) && Selected(b).Count > 0);
     public bool CanShare(Page page) => Document.Walk(page.Blocks).Any(b => Shown(b) &&
         (Rememberable(b) || b.Type == "selector" || b.Type == "table" && b.Compare && Selected(b).Count > 0));

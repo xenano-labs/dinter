@@ -647,6 +647,8 @@ public sealed partial class MainActivity
     {
         foreach (Action update in _refresh) update();
         _sounds.Refresh();
+        if (_designerFrame == null && _speaker != null &&
+            (_speaker.Visibility == ViewStates.Visible) != _sounds.HasVisibleCue) UpdateSpeaker();
         if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 

@@ -32,7 +32,7 @@ public sealed partial class ReaderView
             if(reader.StorageError!=null) Notice(reader.StorageError); else ShowPage(page);
         }));
         if(!reader.Paused && reader.HasAnswers) panel.Children.Add(remember);
-        if(reader.CanProtect && !reader.Paused && reader.HasNotes)
+        if(reader.CanProtect && !reader.Paused)
         {
             var notes=new CheckBox { Content=UiText.Get("LiveNotes"),IsChecked=reader.RememberNotes };
             notes.IsCheckedChanged+=(_,_)=>{

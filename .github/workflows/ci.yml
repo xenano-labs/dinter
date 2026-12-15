@@ -54,7 +54,7 @@ jobs:
           dotnet build Tool -c Release
           python Sdk/check.py --dotnet-cli Tool/bin/Release/net10.0/dinter
           unzip -q output/sdk/*.zip -d "$RUNNER_TEMP/unpacked"
-          python Tests/SdkConsumer/check.py "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/unpacked/ejemplos" Examples/collection/*.dint Examples/insurance/*.dint
+          python Tests/SdkConsumer/check.py "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/unpacked/ejemplos" Examples/collection/*.dint Examples/insurance/*.dint Examples/reading/*.dint
           python Tests/SdkConsumer/skills.py "$RUNNER_TEMP/unpacked/Skills"
           cd "$RUNNER_TEMP/unpacked"
           "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" pack ejemplos/ladera/manifest.json node.dint

@@ -34,6 +34,21 @@ El APK actualiza Dinter Preview desde la versión 2.1.7 y se instala por separad
 
 [Notas de la versión][release] · [Sumas SHA-256][checksums] · [Guía de compilación](docs/release.md)
 
+## ¿Qué te gustaría crear?
+
+**Describe lo que imaginas y aporta los materiales que quieras utilizar.** Con una petición breve puedes dejar las decisiones de diseño al agente. Si sabes cómo quieres que se lea, dale instrucciones precisas. Una [skill](Skills/README.es.md) reúne criterios y ejemplos que puedes adaptar, compartir o escribir tú mismo.
+
+| Lo que le pides al agente | Lo que puedes abrir |
+|---|---|
+| «Te paso mi manuscrito. Respeta cada palabra. Quiero oír el piano cuando lo oiga Elena, pero que la historia también funcione en silencio». | [Las cosas que dejamos encendidas · novela breve][encendidas]. Once capítulos, notas al margen y sonido opcional. **Requiere el lector en desarrollo**. |
+| «Escribe un misterio en una estación. Que las pistas que descubra cambien el desenlace». | [El último pasajero de las 23:17 · aventura][passenger]. Tres finales posibles. |
+| «Con este presupuesto, prepara una presentación para el ayuntamiento. Quiero poder cambiar la asistencia durante la reunión». | [La biblioteca sale a la plaza · presentación][plaza]. Pasa de 18 a 12 visitas por viernes y verás cómo el coste por visita sube de 4 € a 6 €. |
+| «Convierte mis apuntes en una clase. Quiero que antes de darles la respuesta puedan experimentar». | [Viaje al sistema solar · lección][solar]. Explora ocho planetas, calcula cuánto tarda la luz y comprueba tus respuestas. |
+
+Son ejemplos de encargos que puedes adaptar. El autor elige qué conservar, qué puede inventar el agente y qué archivos puede usar. El resultado depende del material disponible y de las funciones del lector y del agente. Puedes leer el documento terminado sin volver a llamar al agente.
+
+**En el nuevo lector**, abre el índice con **☰**, ajusta la lectura con **Aa** y busca marcadores, exportación y privacidad en **···**. En escritorio, **F11** oculta los controles y **Esc** permite volver. En la novela, las palabras subrayadas abren notas sin cambiar de página. El altavoz aparece solo en páginas con sonidos de escena disponibles. Actívalo para escuchar los ambientes.
+
 ## Seis formas de explorar un documento
 
 Pulsa una imagen para descargar el ejemplo en español. Abre el archivo en Dinter 3.
@@ -76,7 +91,7 @@ Elige una skill, comparte los materiales y pide que te entregue el `.dint` valid
 
 - [Dirección creativa](Skills/dinter-direccion-creativa.zip?raw=1) para dar forma a tus originales, acotaciones y medios.
 - [Autoría general](Skills/dinter-documents.zip?raw=1) para crear o revisar cualquier documento.
-- [Relatos interactivos](Skills/dinter-relatos.zip?raw=1) para escribir historias con pistas y decisiones.
+- [Relatos interactivos](Skills/dinter-relatos.zip?raw=1) para lectura continua, ficción enriquecida o aventuras con decisiones.
 
 [Cómo usar, adaptar y compartir skills](Skills/README.es.md) · [Guía para agentes](.agents/skills/dinter-documents/SKILL.md)
 
@@ -158,3 +173,6 @@ Genera documentos desde tu aplicación con **.NET 10 y C#**, **Node.js y TypeScr
 [machine]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Machine-es.dint
 [habitat]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/collection/Habitat-es.dint
 [insurance]: https://raw.githubusercontent.com/xenano-labs/dinter/0e239b4d14f5990cde211907db3efb63738217cf/Examples/insurance/Insurance-es.dint
+
+[encendidas]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Encendidas-es.dint
+[plaza]: https://raw.githubusercontent.com/xenano-labs/dinter/52c7eaee727c48ae58269edfb509d2546dd625b8/Examples/reading/Plaza-es.dint

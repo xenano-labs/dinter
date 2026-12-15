@@ -20,7 +20,7 @@ public sealed partial class MainActivity
                 else { body.RemoveAllViews(); body.AddView(Label(UiText.Get(reader.Paused?"ReviewIdle":"LiveRead"),14)); }
             }));
             if(!reader.Paused && reader.HasAnswers) body.AddView(remember);
-            if (reader.CanProtect && !reader.Paused && reader.HasNotes)
+            if (reader.CanProtect && !reader.Paused)
             {
                 var notes=new CheckBox(this) { Text=UiText.Get("LiveNotes"),Checked=reader.RememberNotes };
                 notes.CheckedChange+=(_,args)=> {

@@ -65,12 +65,10 @@ public partial class DocumentView : UserControl, IDisposable
         SoundToggle.LostKeyboardFocus += (_, _) => SoundToggle.Opacity = .5;
         Unloaded += (_, _) => _sounds.Dispose();
         Loaded += (_, _) => { if (ReferenceEquals(ContentHost.Content, _readingPage) && _readingPage != null) AttachSounds(); };
-        SidebarColumn.Width = new GridLength(0);
-        Sidebar.Visibility = Visibility.Collapsed;
-        SizeChanged += (_, args) =>
+        SizeChanged += (_, _) => LayoutReadingBar();
+        IndexPopup.PreviewKeyDown += (_,args) =>
         {
-            ReadingArea.Margin = args.NewSize.Width < 700 ? new Thickness(16,14,16,20) : new Thickness(28,32,28,30);
-            PageLinks.MaxHeight = Math.Max(90,args.NewSize.Height * .5);
+            if (args.Key == Key.Escape) { IndexPopup.IsOpen=false; ContentsButton.Focus(); args.Handled=true; }
         };
         Scroll.ScrollChanged += (_, _) => ObserveReading();
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
@@ -345,7 +343,7 @@ public partial class DocumentView : UserControl, IDisposable
         Navigation.Children.Clear();
         foreach (Page page in _document!.Pages)
         {
-            var link = Action(page.Title, () => { CompactNavigation.IsExpanded=false; ShowPage(page); });
+            var link = Action(page.Title, () => { IndexPopup.IsOpen=false; ShowPage(page); });
             link.Style = (Style)FindResource("Nav");
             link.ToolTip = page.Title;
             link.Name = "nav_" + page.Id.Replace('-', '_');
@@ -353,12 +351,12 @@ public partial class DocumentView : UserControl, IDisposable
             link.HorizontalAlignment = HorizontalAlignment.Stretch;
             Navigation.Children.Add(link);
         }
-        var search = Action(UiText.Get("SearchDocument"), () => { CompactNavigation.IsExpanded=false; ShowSearch(true); });
+        var search = Action(UiText.Get("SearchDocument"), () => { IndexPopup.IsOpen=false; ShowSearch(true); });
         search.Style = (Style)FindResource("Nav");
         search.Name = "nav_search";
         search.HorizontalAlignment = HorizontalAlignment.Stretch;
         search.Margin = new Thickness(0, 12, 0, 0);
-        Navigation.Children.Add(search);
+        Navigation.Children.Insert(0,search);
     }
 
     private void ShowPage(Page page, bool keepPrevious = false)
@@ -380,7 +378,7 @@ public partial class DocumentView : UserControl, IDisposable
         _sections.Clear();
         _session!.Visit(page.Id);
         AttachSounds();
-        if (_session.HasSounds) body.Margin = new Thickness(0,0,0,60);
+
         SetReadingWidth(page);
         if (_session.StorageError != null) ShowError(_session.StorageError);
         AddBlocks(body, page.Blocks);
@@ -974,6 +972,7 @@ public partial class DocumentView : UserControl, IDisposable
     {
         foreach (var redraw in _liveRefresh) redraw();
         _sounds.Refresh();
+        if (!_designSurface) UpdateSoundIcon();
         foreach (var binding in _metrics) binding.Value.Text = _session!.Measure(binding.Model);
         foreach (TableView table in _tables) RenderRows(table);
     }
@@ -1208,13 +1207,12 @@ public partial class DocumentView : UserControl, IDisposable
         if (_session?.HasSounds != true)
         {
             _sounds.Dispose();
-            SoundToggle.Visibility = Visibility.Collapsed;
+            MuteInFocus.Visibility = SoundToggle.Visibility = Visibility.Collapsed;
             return;
         }
         var page = _document!.Pages.First(p => p.Id == _session.PageId);
         _sounds.Attach(_session, page, (block, loop) =>
             PageRecording.Play(_resources[block.Resource!], loop, () => ShowError(UiText.Get("AudioPlaybackFailed"))));
-        SoundToggle.Visibility = Visibility.Visible;
         UpdateSoundIcon();
         _sounds.Refresh();
     }
@@ -1227,7 +1225,11 @@ public partial class DocumentView : UserControl, IDisposable
 
     private void UpdateSoundIcon()
     {
-        SoundToggle.Content = _sounds.Icon;
+        SoundToggle.Visibility = _sounds.HasVisibleCue ? Visibility.Visible : Visibility.Collapsed;
+        MuteInFocus.Content = SoundToggle.Content = _sounds.Icon;
+        MuteInFocus.ToolTip = _sounds.Label;
+        AutomationProperties.SetName(MuteInFocus,_sounds.Label);
+        MuteInFocus.Visibility = _focused && _sounds.HasVisibleCue ? Visibility.Visible : Visibility.Collapsed;
         SoundToggle.ToolTip = _sounds.Label;
         AutomationProperties.SetName(SoundToggle, _sounds.Label);
     }
@@ -1239,7 +1241,7 @@ public partial class DocumentView : UserControl, IDisposable
             ReadingArea.MaxWidth = 1460;
             HistoryButton.Visibility = Visibility.Collapsed;
             _sounds.Dispose();
-            SoundToggle.Visibility = Visibility.Collapsed;
+            MuteInFocus.Visibility = SoundToggle.Visibility = Visibility.Collapsed;
         }
         _rebuild = rebuild;
         ContentHost.Content = element;

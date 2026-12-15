@@ -122,6 +122,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _notice.Margin = new Thickness(18, 0, 18, 9);
         _notice.IsVisible = false;
         _scroll.Content = _body;
+        SizeChanged += (_,_)=>FitReadingMargin();
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
         _scroll.ScrollChanged += (_,_) => ObservePassages();
         _restore.Click += (_,_) => SetFocusMode(false);
@@ -290,6 +291,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void UpdateSpeaker()
     {
+        _speaker.IsVisible = _sounds.HasVisibleCue && _soundPlayer != null;
+        FitReadingMargin();
         // Vector paths keep the control readable without an emoji font.
         var symbol = "M2,9 H6 L12,4 V20 L6,15 H2 Z " + (_sounds.Enabled
             ? "M14,8 Q19,12 14,16 L14,14 Q16,12 14,10 Z M16,4 Q26,12 16,20 L16,18 Q23,12 16,6 Z"
@@ -301,8 +304,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void AttachSounds(Page page)
     {
-        _speaker.IsVisible = _session!.HasSounds && _soundPlayer != null;
-        if (!_speaker.IsVisible) { _sounds.Dispose(); return; }
+        if (!_session!.HasSounds || _soundPlayer == null)
+        {
+            _sounds.Dispose();
+            UpdateSpeaker();
+            return;
+        }
         _sounds.Attach(_session, page, (block, loop) =>
         {
             var playing = _soundPlayer!(_interactive!.Resources[block.Resource!], loop);
@@ -325,7 +332,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         var blocks = new StackPanel { Spacing = 10 };
         _session!.Visit(page.Id);
         AttachSounds(page);
-        if (_speaker.IsVisible) blocks.Margin = new Thickness(0,0,0,60);
+        FitReadingMargin();
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks)
         {
@@ -403,10 +410,17 @@ public sealed partial class ReaderView : UserControl, IDisposable
             item.IsEffectivelyVisible && item.Bounds.Height>0 ? item.TranslatePoint(default,_scroll)?.Y : null);
     }
 
+    private void FitReadingMargin()
+    {
+        var inset=Bounds.Width<830 && (_speaker.IsVisible || FocusedReading) ? 58 : 18;
+        _body.Margin=new Thickness(18,18,inset,18);
+    }
+
     private void SetFocusMode(bool focus)
     {
         _navigation.IsVisible=!focus;
         _restore.IsVisible=focus;
+        FitReadingMargin();
         ChromeChanged?.Invoke();
     }
 

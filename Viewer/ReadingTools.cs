@@ -77,14 +77,21 @@ public partial class DocumentView
         menu.IsOpen = true;
     }
 
+    private void LayoutReadingBar()
+    {
+        bool narrow = ActualWidth < 830;
+        double gutter = narrow && _focused ? 56 : narrow ? 16 : 28;
+        ReadingArea.Margin = new Thickness(narrow ? 16 : 28,narrow ? 14 : 32,gutter,24);
+        PageLinks.MaxHeight = Math.Max(90,ActualHeight*.7);
+        PageLinks.Width = Math.Clamp(ActualWidth - 30,150,355);
+    }
+
     private void Contents_Click(object sender,RoutedEventArgs args)
     {
-        var menu = new ContextMenu();
-        menu.Items.Add(Option(UiText.Get("SearchDocument"), () => ShowSearch(true)));
-        menu.Items.Add(new Separator());
-        foreach (var page in _document!.Pages)
-            menu.Items.Add(Option(page.Title, () => ShowPage(page), page == _currentPage));
-        OpenMenuAt(ContentsButton, menu);
+        IndexPopup.IsOpen = true;
+        var current = Navigation.Children.OfType<Button>().FirstOrDefault(b=>Equals(b.Tag,_currentPage?.Id));
+        current?.Focus();
+        current?.BringIntoView();
     }
 
     private void History_Click(object sender,RoutedEventArgs args) => Back();
@@ -92,6 +99,8 @@ public partial class DocumentView
     private void SetFocusMode(bool focus)
     {
         _focused = focus;
+        LayoutReadingBar();
+        MuteInFocus.Visibility = focus && _sounds.HasVisibleCue ? Visibility.Visible : Visibility.Collapsed;
         ReaderBar.Visibility = focus ? Visibility.Collapsed : Visibility.Visible;
         ExitFocus.Visibility = focus ? Visibility.Visible : Visibility.Collapsed;
         ChromeChanged?.Invoke();
@@ -146,7 +155,7 @@ public partial class DocumentView
         }));
         if (!reader.Paused && reader.HasAnswers)
             privacy.Items.Add(Option(UiText.Get("LiveMemory"), () => { reader.Remember(!reader.RememberAnswers); CheckStorage(); },reader.RememberAnswers));
-        if (reader.CanProtect && !reader.Paused && reader.HasNotes)
+        if (reader.CanProtect && !reader.Paused)
             privacy.Items.Add(Option(UiText.Get("LiveNotes"), () => { reader.KeepNotes(!reader.RememberNotes); CheckStorage(); },reader.RememberNotes));
         marks.Items.Add(Option(UiText.Get("LiveSave"),()=>SaveReading("Marcador.json",System.Text.Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
         marks.Items.Add(Option(UiText.Get("LiveOpen"),()=>

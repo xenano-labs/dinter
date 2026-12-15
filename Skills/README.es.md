@@ -7,7 +7,7 @@ Una skill reúne instrucciones y ejemplos que un agente puede consultar al prepa
 | Descarga | Cuándo usarla | Una petición para empezar |
 |---|---|---|
 | [dinter-documents.zip](dinter-documents.zip?raw=1) · [Ver instrucciones](../.agents/skills/dinter-documents/SKILL.md) | Crear, revisar y leer documentos de cualquier género. Incluye el esquema y manifiestos de referencia. | «Crea un .dint con estas dos recetas. Ajusta la compra al número de invitados». |
-| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Ver instrucciones](dinter-relatos/SKILL.md) | Crear ficción con decisiones y pistas visuales o sonoras. Incluye el relato del tren con su ilustración y su audio. | «Escribe un misterio en un faro. Quiero que el sonido me ayude a elegir el camino». |
+| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Ver instrucciones](dinter-relatos/SKILL.md) | Dar forma a una novela de lectura continua o a una historia con decisiones. Incluye el relato del tren con su ilustración y su audio. | «Conserva el relato y deja que el lector descubra las cartas del protagonista a su ritmo». |
 | [dinter-direccion-creativa.zip](dinter-direccion-creativa.zip?raw=1) · [Ver instrucciones](dinter-direccion-creativa/SKILL.md) | Dar forma a un guion y coordinar tus propios medios respetando el original. Para los efectos y la memoria de visitas usa una compilación actualizada. | «Conserva mis cartelas. Al volver de la segunda sala, permite descubrir una grabación en la primera». |
 
 ## Usar una skill

@@ -33,6 +33,7 @@ internal sealed class LiveEngine
     private readonly Func<Block,string> input;
     private readonly Func<Block,int> choice;
     private readonly Func<string,bool> visited;
+    internal bool UsesVisits { get; private set; }
     private readonly HashSet<string> pageIds;
     private readonly Func<Block,IReadOnlyList<VisibleRow>> visible;
     private const string ViewChange = "@view";
@@ -330,6 +331,7 @@ internal sealed class LiveEngine
                 Count(1);
                 string pageId = Name(1);
                 Contract.Need(pageIds.Contains(pageId), $"Página desconocida en {target}.");
+                UsesVisits=true;
                 dependencies[target].Add("@visited");
                 return new(Kind.Flag, _ => visited(pageId), 1);
             case "input":

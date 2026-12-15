@@ -153,6 +153,8 @@ public sealed partial class MainActivity : Activity
             _welcomeBar.Visibility=reading ? ViewStates.Gone : ViewStates.Visible;
             _readerTabs.Visibility=focus || (reading && _tabs.Count==1 && _editor==null) ? ViewStates.Gone : ViewStates.Visible;
         }
+        if (reading && _content!=null)
+            _content.SetPadding(Dp(16),Dp(14),Dp(focus || _sounds.HasVisibleCue ? 60 : 16),Dp(24));
         _navigation.Visibility=focus ? ViewStates.Gone : ViewStates.Visible;
         if (_showControls!=null) _showControls.Visibility=focus ? ViewStates.Visible : ViewStates.Gone;
     }
@@ -532,7 +534,7 @@ public sealed partial class MainActivity : Activity
         LinearLayout body = Column();
         _session!.Visit(page.Id);
         _sounds.Attach(_session, page, StartSound);
-        _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(_session.HasSounds ? 68 : 25));
+
         UpdateSpeaker();
         _sounds.Refresh();
         if (_session.StorageError is { } error) body.AddView(Label(error,14));
@@ -583,7 +585,9 @@ public sealed partial class MainActivity : Activity
     private void UpdateSpeaker()
     {
         if (_speaker == null) return;
-        _speaker.Visibility = _session?.HasSounds == true ? ViewStates.Visible : ViewStates.Gone;
+        _speaker.Visibility = _sounds.HasVisibleCue ? ViewStates.Visible : ViewStates.Gone;
+        ReaderChrome(_readingFocus);
+        if (!_sounds.HasVisibleCue) return;
         _speaker.ContentDescription = _sounds.Label;
         _speaker.Text = _sounds.Icon;
         _speaker.Animate()!.Cancel();

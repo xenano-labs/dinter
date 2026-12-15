@@ -48,6 +48,7 @@ public partial class AuthoringView
             Add("PresentationCode", () => FormatSelection("code"), RichTextActions);
             Add("PresentationHighlight", () => FormatSelection("highlight"), RichTextActions);
             Add("PresentationLink", () => FormatSelection("link"), RichTextActions);
+            Add("ReadingNote", () => FormatSelection("note"), RichTextActions);
             foreach (Button button in RichTextActions.Children)
             {
                 button.ToolTip = UiText.Get("AuthoringFormatScope");
@@ -134,7 +135,9 @@ public partial class AuthoringView
         var page = document.Pages[node.Page];
         int index = Array.FindIndex(AuthoringEditorSession.BlocksForEditing(page).ToArray(),
             item => ReferenceEquals(item, GetBlock(document, node)));
-        if (command == "link")
+        if (command == "note")
+            ShowForm("ReadingNote", doc => AuthoringPresentation.InlineNote(doc,page.Id,index,start,end),RestoreSelection);
+        else if (command == "link")
             ShowForm("PresentationLink", doc => new([
                 new("AuthoringLinkPage", "", ["", ..doc.Pages.Select(item => item.Id)],
                     [UiText.Get("AuthoringNone"), ..doc.Pages.Select(item => item.Title)]),

@@ -16,7 +16,7 @@ Indica al agente qué pasajes conservar, qué puede reorganizar y dónde puede i
 
 El editor pide al agente referencias ordenadas y coloca localmente el texto original en la propuesta. Si faltan referencias, se repiten o están desordenadas, rechaza la propuesta. El proveedor sigue recibiendo el texto. La protección cubre los pasajes de esa petición tal como se extrajeron, sin garantizar la maquetación ni el OCR. Para un original largo, trabaja por partes dentro de los límites del contexto. Revisa las aportaciones nuevas antes de guardar. La protección no bloquea cambios posteriores.
 
-Con una compilación compatible, el altavoz activa sonidos de página y efectos. La memoria de visitas se guarda entre sesiones si eliges recordar las respuestas. [Skill de dirección creativa](../Skills/dinter-direccion-creativa.zip?raw=1)
+Con una compilación compatible, el altavoz aparece solo si la página actual ofrece un sonido de escena. Puedes añadir una nota local con «note» en un fragmento de texto y activar un sonido al alcanzar un pasaje con «soundAt». La memoria de visitas se guarda entre sesiones si eliges recordar las respuestas. [Skill de dirección creativa](../Skills/dinter-direccion-creativa.zip?raw=1)
 
 ### Atajos opcionales
 

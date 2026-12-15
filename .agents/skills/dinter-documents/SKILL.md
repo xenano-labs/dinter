@@ -20,7 +20,9 @@ Treat “Make a .dint with this information” as a complete authoring request w
 
 Read through once without opening optional material. A document can be complete with continuous reading and subtle, optional layers. Include choices only when the author wants the reader to decide. Keep technical instructions outside the work. For authored prose, respect voice, timing, silence and line length. Use these [examples and reading tasks](../../../Examples/collection/README.md) as a vocabulary. Invent a different structure when the material calls for it.
 
-- [Story](../../../Examples/collection/Passenger-en.json) — Let choices and remembered clues alter a scene. Test every ending for reachability and ensure only one is visible. Make explicit when readers must mark discoveries themselves.
+- [Continuous reading](../../../Examples/reading/Encendidas-es.json) — Let readers follow an entire work in silence, with optional local notes or sounds in development builds. A literary voice can carry a scene on its own.
+- [Presentation](../../../Examples/reading/Plaza-en.json) — Tell the story of a proposal. Use a single live assumption when it helps the audience understand its implications.
+- [Branching story](../../../Examples/collection/Passenger-en.json) — Let choices and remembered clues alter a scene. Test every ending for reachability and ensure only one is visible. Make explicit when readers must mark discoveries themselves.
 - [Lesson](../../../Examples/collection/Solar-en.json) — Ask for a prediction, let the student experiment, then explain each answer. Check unanswered, incorrect, correct and revised states.
 - [Recipe](../../../Examples/collection/Kitchen-en.json) — Scale ingredients, combine shared quantities with matching units and provide a list readers can keep. Change the menu and verify that unused items disappear.
 - [Illustrated guide](../../../Examples/collection/Machine-en.json) — Pair accessible numbered or lettered parts with a selector. Follow a symptom through to a recovery step. Include text equivalents for sound.

@@ -543,6 +543,7 @@ public sealed partial class ReaderView
     {
         foreach (Action redraw in _refresh) redraw();
         _sounds.Refresh();
+        if (_designerFrame == null && _speaker.IsVisible != _sounds.HasVisibleCue) UpdateSpeaker();
         if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 

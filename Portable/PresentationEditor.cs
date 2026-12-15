@@ -38,6 +38,7 @@ internal sealed partial class EditorView
         tools.Children.Add(Button("PresentationCode", () => Format("code")));
         tools.Children.Add(Button("PresentationHighlight", () => Format("highlight")));
         tools.Children.Add(Button("PresentationLink", () => Format("link")));
+        tools.Children.Add(Button("ReadingNote", () => Format("note")));
         panel.Children.Add(tools);
 
         void Format(string command)
@@ -48,7 +49,9 @@ internal sealed partial class EditorView
             var (start, end) = RichTextEditing.SelectionOrParagraph(RichTextEditing.Normalize(value),
                 RichTextEditing.Normalize(value[..first]).Length, RichTextEditing.Normalize(value[..last]).Length);
             if (start == end) return;
-            if (command == "link")
+            if (command == "note")
+                ShowInspector(doc => AuthoringPresentation.InlineNote(doc,page,index,start,end));
+            else if (command == "link")
                 ShowInspector(doc => new([new("PresentationTextLinkTarget", "")],
                     values => AuthoringPresentation.Format(doc, page, index, start, end, command, values[0])));
             else Change(doc => AuthoringPresentation.Format(doc, page, index, start, end, command));

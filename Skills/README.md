@@ -7,7 +7,7 @@ A skill gives an authoring agent instructions and examples. Readers only need Di
 | Download | When to use it | Try asking |
 |---|---|---|
 | [dinter-documents.zip](dinter-documents.zip?raw=1) · [Instructions](../.agents/skills/dinter-documents/SKILL.md) | Create, review and read any kind of document. Includes the schema and reference manifests. | “Create a .dint from these two recipes. Adjust the shopping list to the number of guests.” |
-| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Write interactive fiction with choices and visual or audio clues. Includes a Spanish railway mystery with its illustration and sound. | “Write a mystery set in a lighthouse. Let the sound help me choose a path.” |
+| [dinter-relatos.zip](dinter-relatos.zip?raw=1) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Create prose for continuous reading or a story with choices. Includes a Spanish railway mystery with its illustration and sound. | “Keep the story intact and let the reader discover the letters at their own pace.” |
 | [dinter-direccion-creativa.zip](dinter-direccion-creativa.zip?raw=1) · [Instructions](dinter-direccion-creativa/SKILL.md) | Stage your own material with precise media placement and verbatim passages. Use an updated build for sounds and visited pages. | “Keep my labels intact. Reveal a recording in the first gallery after a visit to the second.” |
 
 ## Use a skill

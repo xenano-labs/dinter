@@ -16,7 +16,7 @@ Tell your agent which passages to preserve, what to reorganise and where to inve
 
 The editor asks for ordered references and inserts the original text locally into the proposal. Missing, repeated or out-of-order references cause rejection. The provider still receives the text. Protection covers passages as extracted for this request. Check layout, OCR and new contributions separately. Work in sections for long sources within the context limit. Subsequent edits remain possible.
 
-In a compatible build the speaker enables page audio and effects. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
+In a compatible build the speaker appears only if the current page offers a sound cue. Use “note” on a text span for optional context and “soundAt” on a sound binding to wait for a passage. Visited pages persist between sessions if you choose to remember answers. [Creative direction skill](../Skills/dinter-direccion-creativa.zip?raw=1)
 
 ### Optional shortcuts
 

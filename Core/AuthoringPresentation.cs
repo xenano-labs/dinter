@@ -12,6 +12,21 @@ public static class AuthoringPresentation
 {
     public static IReadOnlyList<int> PreviewWidths { get; } = Array.AsReadOnly(new[]{0,320,390,768,1024,1440});
     public static string[] PreviewLabels => PreviewWidths.Select(n=>n==0 ? UiText.Get("PreviewFit") : n.ToString()).ToArray();
+    public static PresentationInspector InlineNote(Document document, string pageId, int index, int start, int end)
+    {
+        var page = document.Pages.Single(p => p.Id == pageId);
+        var block = AuthoringEditorSession.BlocksForEditing(page).ElementAt(index);
+        int position = 0;
+        var existing = RichTextEditing.RenderSpans(block).FirstOrDefault(s => (position += s.Text.Length) > start);
+        return new([new("ReadingNote", existing?.Note ?? "", Multiline:true)], values =>
+        {
+            string note = values[0].Trim();
+            var updated = Format(document, pageId, index, start, end, note.Length == 0 ? "unlink" : "note", note);
+            Contract.Validate(updated);
+            return updated;
+        });
+    }
+
     public static Document Format(Document document, string pageId, int index, int start, int end,
         string command, string? target = null)
     {
@@ -23,6 +38,7 @@ public static class AuthoringPresentation
             else command = "url";
         }
         var formatted = Replace(document, pageId, index, block => RichTextEditing.Format(block, start, end, command, target));
+        if (command == "note") return formatted with { Version=3 };
         return target is not null && command is ("page" or "url") ? DocumentPresentation.Upgrade(formatted) : formatted;
     }
 

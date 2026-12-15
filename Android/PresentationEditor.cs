@@ -40,7 +40,8 @@ public sealed partial class MainActivity
             EditorButton("PresentationItalic", () => FormatAsync("italic")), top: 0);
         AddEditorPair(panel, EditorButton("PresentationCode", () => FormatAsync("code")),
             EditorButton("PresentationHighlight", () => FormatAsync("highlight")), top: 0);
-        panel.AddView(EditorButton("PresentationLink", () => FormatAsync("link")), -2, -2);
+        AddEditorPair(panel, EditorButton("PresentationLink", () => FormatAsync("link")),
+            EditorButton("ReadingNote", () => FormatAsync("note")), top: 0);
 
         Task FormatAsync(string command)
         {
@@ -50,6 +51,8 @@ public sealed partial class MainActivity
             var (start, end) = RichTextEditing.SelectionOrParagraph(RichTextEditing.Normalize(value),
                 RichTextEditing.Normalize(value[..first]).Length, RichTextEditing.Normalize(value[..last]).Length);
             if (start == end) return Task.CompletedTask;
+            if (command == "note")
+                return ShowPresentationInspectorAsync("ReadingNote", doc => AuthoringPresentation.InlineNote(doc,page,index,start,end));
             if (command == "link")
                 return ShowPresentationInspectorAsync("PresentationLink", doc => new([new("PresentationTextLinkTarget", "")],
                     values => AuthoringPresentation.Format(doc, page, index, start, end, command, values[0])));

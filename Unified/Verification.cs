@@ -207,12 +207,8 @@ internal static class Verification
         view.ShowAuthoringPreview(document, publication.Resources);
         Capture(view, folder, "lector-sonido-estrecho", 390, 650);
         var speaker = view.SoundToggle;
-        Require(speaker.Visibility == Visibility.Visible && speaker.ActualWidth is >= 40 and <= 48 &&
-            Equals(speaker.ToolTip, UiText.Get("EnableSounds")), "One muted control on a narrow screen");
         static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
-        Click(speaker);
-        Require(Equals(speaker.ToolTip, UiText.Get("MuteSounds")), "Enable page sounds");
-        Click(speaker);
+        Require(speaker.Visibility == Visibility.Collapsed, "Conditional sound stays hidden until available");
         var guide = Nodes(view.ContentHost).OfType<Button>().Single(b => Equals(b.Content, "Consultar la guía"));
         view.ConfirmLink = _ => false;
         Click(guide);
@@ -223,6 +219,11 @@ internal static class Verification
         foreach (var target in new[] { "plant", "entry" })
             Click(Nodes(view.Navigation).OfType<Button>().Single(b => Equals(b.Tag, target)));
         Capture(view, folder, "lector-sonido-regreso", 390, 650);
+        Require(speaker.Visibility == Visibility.Visible && speaker.ActualWidth is >= 40 and <= 48 &&
+            Equals(speaker.ToolTip, UiText.Get("EnableSounds")), "One muted control on a narrow screen");
+        Click(speaker);
+        Require(Equals(speaker.ToolTip, UiText.Get("MuteSounds")), "Enable page sounds");
+        Click(speaker);
         Require(Nodes(view.ContentHost).OfType<TextBlock>().Any(label => label.Text == audio.Text) &&
             !Nodes(view.ContentHost).OfType<DocumentAudio>().Any(), "Accessible cue without extra audio buttons");
     }
@@ -254,7 +255,7 @@ internal static class Verification
             var turn=Nodes(reader.ContentHost).OfType<Button>().Single(b => b.Content?.ToString()?.Contains("→")==true);
             turn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,turn));
             Capture(reader.Surface,folder,"novela-segunda",1060,800);
-            Require(reader.HistoryButton.Visibility==Visibility.Visible &&
+            Require(reader.HistoryButton.Visibility==Visibility.Visible && reader.SoundToggle.Visibility==Visibility.Collapsed &&
                 Nodes(reader.ContentHost).OfType<TextBlock>().Any(t=>t.Text.Contains("pollo asado")),
                 "Reading the next chapter works without a choice");
         }

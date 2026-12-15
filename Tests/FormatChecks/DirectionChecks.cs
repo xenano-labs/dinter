@@ -53,7 +53,7 @@ internal static class DirectionChecks
             Check(!viewer.Shown(key), "Do not reveal before visiting");
             audio.Attach(viewer, home, Start);
             audio.Refresh();
-            Check(loops == 0 && !audio.Enabled, "Silent on open");
+            Check(audio.HasVisibleCue && loops == 0 && !audio.Enabled, "Silent on open");
             audio.Toggle();
             audio.Refresh();
             audio.Attach(viewer, home, Start);
@@ -61,7 +61,7 @@ internal static class DirectionChecks
             Check(loops == 1, "Do not restart on redraw");
             viewer.Visit("archive");
             audio.Attach(viewer, doc.Pages[1], Start);
-            Check(disposed == 1 && viewer.Shown(key), "Stop on navigation and invalidate cached conditions");
+            Check(!audio.HasVisibleCue && audio.Enabled && disposed == 1 && viewer.Shown(key), "Stop on navigation and invalidate cached conditions");
             viewer.Visit("hall");
             Check(viewer.Shown(key), "Remember the return path");
             var fresh = new ReaderSession(doc);
@@ -74,13 +74,14 @@ internal static class DirectionChecks
             viewer.Visit("box");
             audio.Attach(viewer, box, Start);
             audio.Refresh();
-            Check(shots == 0, "Conditional effect starts hidden");
+            Check(!audio.HasVisibleCue && shots == 0, "Conditional effect starts hidden");
             viewer.SetValue("lift", "true");
             audio.Refresh();
             audio.Refresh();
-            Check(shots == 1, "Single rising edge");
+            Check(audio.HasVisibleCue && shots == 1, "Single rising edge");
             viewer.SetValue("lift", "false");
             audio.Refresh();
+            Check(!audio.HasVisibleCue && audio.Enabled, "Hide the speaker when the last cue disappears");
             viewer.SetValue("lift", "true");
             audio.Refresh();
             audio.Toggle();
@@ -126,6 +127,12 @@ internal static class DirectionChecks
         var annotated=new Document("interactive-document",3,"Sample",
             [new Page("page","Page",[new("text",Text:"Sun",Spans:[new("Sun",Note:"A star")])])]);
         Contract.Validate(annotated);
+        var inspector=AuthoringPresentation.InlineNote(annotated,"page",0,0,3);
+        Check(inspector.Fields[0].Value=="A star","Read the note under the selection");
+        var revisedNote=inspector.Apply(["A nearby star"]);
+        Check(revisedNote.Pages[0].Blocks[0].Spans![0].Note=="A nearby star","Replace note in place");
+        var plain=AuthoringPresentation.InlineNote(revisedNote,"page",0,0,3).Apply([""]);
+        Check(plain.Pages[0].Blocks[0].Text=="Sun" && plain.Pages[0].Blocks[0].Spans==null,"Clear a note without touching the prose");
         Reject(()=>Contract.Validate(annotated with {Version=2}));
         Reject(()=>Contract.Validate(annotated with {Pages=[new Page("page","Page",
             [new("text",Text:"Sun",Spans:[new("Sun",Page:"page",Note:"A star")])])]}));

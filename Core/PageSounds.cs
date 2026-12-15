@@ -50,6 +50,7 @@ public sealed class PageSounds : IDisposable
         if (incoming == null && retiring.Remove(track)) track.Dispose();
     }
 
+    public bool HasVisibleCue => owner != null && page?.Id == owner.PageId && cues.Any(owner.Shown);
     public bool Enabled => owner?.SoundEnabled == true;
     public string Label => UiText.Get(Enabled ? "MuteSounds" : "EnableSounds");
     public string Icon => Enabled ? "🔊" : "🔇";

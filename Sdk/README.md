@@ -23,6 +23,7 @@ dotnet add package Dinter.Sdk --version 0.3.0 --source ../sdk
 ```
 
 ```csharp
+using System;
 using Dinter.Sdk;
 
 var document = new DinterDocument("The lighthouse");
@@ -38,6 +39,8 @@ foreach (var item in saved.Pages)
 
 Use `AddAudio(path, title, transcript)`, `AddVideo(path, title)`, `AddLink(title, pageId)` or `AddBlock` with a `Documentos.Block`. For data and rules use the `Documentos.Document` model with its resources or pack an existing manifest.
 
+Append these lines to the same program to try a document’s rules.
+
 ```csharp
 DinterDocument.Pack("../sdk/ejemplos/v3/Decision-en.json", "decision.dint");
 var decision = DinterDocument.Open("decision.dint");
@@ -49,13 +52,18 @@ foreach (var warning in decision.Review()) Console.WriteLine(warning);
 
 Each session holds answers in memory. `Save` validates the package before delivery and requires a new path. `Review` checks the model and returns editorial warnings. The NuGet package shares code with the native engine and has no external dependencies.
 
+When editing a v1 document, the SDK keeps v1 for ordinary text and page links. Adding an embedded video, chart, blank paragraph or inline link upgrades the result to v2.
+
 ## Node.js · TypeScript
 
 ```sh
 npm install ../sdk/xenano-labs-dinter-sdk-0.3.0.tgz
 npx --no-install dinter-js pack ../sdk/ejemplos/ladera/manifest.json solar.dint
 npx --no-install dinter-js inspect solar.dint
+npx --no-install dinter-js pack ../sdk/ejemplos/v3/Decision-en.json delivery.dint
 ```
+
+If you have the official Dinter CLI for .NET, evaluate the file you just created with `dinter evaluate delivery.dint n=40 days=3`.
 
 ```js
 import { writeFileSync } from 'node:fs';
@@ -73,8 +81,8 @@ console.log(readPackage(bytes).manifest.title);
 
 ```sh
 python -m pip install ../sdk/dinter_sdk-0.3.0-py3-none-any.whl
-dinter-py pack ../sdk/ejemplos/v3/Decision-en.json delivery.dint
-dinter-py validate delivery.dint
+dinter-py pack ../sdk/ejemplos/v3/Decision-en.json delivery-python.dint
+dinter-py validate delivery-python.dint
 ```
 
 ```python
@@ -89,7 +97,7 @@ with open("python.dint", "xb") as file:
 print(read_package(data).manifest["title"])
 ```
 
-In JavaScript and Python, `pack(manifest, resources)` accepts an object or the original JSON bytes and a map of paths to bytes. Use bytes to preserve the representation of numbers and text. Both packages include the schema, `formula` and the `pack`, `inspect` and `validate` commands. To evaluate expressions against data, use the .NET SDK or the official CLI with `dinter evaluate delivery.dint n=40 days=3`.
+In JavaScript and Python, `pack(manifest, resources)` accepts an object or the original JSON bytes and a map of paths to bytes. Use bytes to preserve the representation of numbers and text. Both packages include the schema, `formula` and the `pack`, `inspect` and `validate` commands. To evaluate expressions against data, use the .NET SDK or the official CLI with `dinter evaluate delivery-python.dint n=40 days=3`.
 
 ## Build
 

@@ -49,7 +49,53 @@ session.SetValue("n", "40");
 Require(session.Calculate("volume").Value is 40m, "Live calculation");
 session.SetValue("n", "25");
 Require(session.Calculate("volume").Value is 25m, "Recalculation");
-foreach (var file in args.Skip(2))
+// Exercise the installed NuGet API with both v1 container types.
+var v1 = Path.Combine(examples, "ladera", "Ladera-Solar.dint");
+var legacy = Path.Combine(output, "old.dinter");
+var original = Package.Open(v1);
+using (var zip = System.IO.Compression.ZipFile.Open(legacy, System.IO.Compression.ZipArchiveMode.Create))
+{
+    void Write(string key, byte[] bytes)
+    {
+        using var entry = zip.CreateEntry(key).Open();
+        entry.Write(bytes);
+    }
+    Write(Package.Manifest, original.Manifest);
+    foreach (var resource in original.Resources) Write(resource.Key, resource.Value);
+}
+
+void CheckAddition(string name, Action<DinterPage> append, int expected, string? source = null)
+{
+    var edited = DinterDocument.Open(source ?? v1);
+    Require(edited.Definition.Version == 1, $"{name} input");
+    append(edited.Pages[0]);
+    Require(edited.Definition.Version == expected, $"{name} version");
+    _ = edited.CreateSession();
+    _ = edited.Review();
+    var destination = Path.Combine(output, $"{name}.dint");
+    edited.Save(destination);
+    var result = DinterDocument.Open(destination);
+    Require(result.Definition.Version == expected &&
+        result.Pages[0].Blocks.Count == edited.Pages[0].Blocks.Count &&
+        original.Resources.All(pair => pair.Value.SequenceEqual(result.Resources[pair.Key])), name);
+    if (name == "video")
+        Require(result.Resources[result.Pages[0].Blocks.Last().Resource!].SequenceEqual(File.ReadAllBytes(args[2])),
+            "Video data");
+}
+
+CheckAddition("untouched", _ => { }, 1);
+CheckAddition("ordinary", p => p.AddText("Extra").AddHeading("Title").AddLink("Home", p.Id), 1);
+CheckAddition("video", p => p.AddVideo(args[2], "Visit"), 2);
+CheckAddition("blank", p => p.AddText(" "), 2);
+CheckAddition("empty-heading", p => p.AddHeading(""), 2);
+CheckAddition("chart", p => p.AddBlock(new Block("group", Blocks: [
+    new Block("chart", Title: "Energy", Dataset: "registros", Chart: new ChartSpec("sector", "mwh"))
+])), 2);
+CheckAddition("inline", p => p.AddBlock(new Block("text", Text: "Home", Spans: [
+    new TextSpan("Home", Page: p.Id)
+])), 2, legacy);
+
+foreach (var file in args.Skip(3))
 {
     var read = DinterDocument.Open(file);
     var saved = Path.Combine(output, Path.GetFileName(file));

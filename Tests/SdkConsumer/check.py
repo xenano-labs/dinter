@@ -27,7 +27,7 @@ def run(packages, examples, files):
         subprocess.run(["dotnet", "restore", "--source", packages, "--packages", work / "cache",
                         "-p:NuGetAudit=false"], cwd=work, check=True)
         subprocess.run(["dotnet", "run", "--no-restore", "-c", "Release", "--",
-                        examples, out, *files], cwd=work, check=True)
+                        examples, out, root / "Examples/media/ladera-solar.mp4", *files], cwd=work, check=True)
         for file in out.glob("*.dint"):
             subprocess.run(["dotnet", root / "Tool/bin/Release/net10.0/dinter.dll", "validate", file], check=True)
 

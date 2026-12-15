@@ -27,7 +27,17 @@ public sealed class DinterDocument
     public string Title => template.Title;
     public IReadOnlyList<DinterPage> Pages => pages.AsReadOnly();
     public IReadOnlyDictionary<string, byte[]> Resources => media.AsReadOnly();
-    public Document Definition => template with { Pages = pages.Select(page => page.Definition).ToArray() };
+    public Document Definition
+    {
+        get
+        {
+            var document = template with { Pages = pages.Select(page => page.Definition).ToArray() };
+            // Use the reader's compatibility rules, including blocks nested inside groups and tabs.
+            return document.Version == Contract.Version && DocumentPresentation.Version1Losses(document).Count > 0
+                ? DocumentPresentation.Upgrade(document)
+                : document;
+        }
+    }
 
     public static DinterDocument Open(string path)
     {

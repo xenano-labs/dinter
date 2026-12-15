@@ -23,6 +23,7 @@ dotnet add package Dinter.Sdk --version 0.3.0 --source ../sdk
 ```
 
 ```csharp
+using System;
 using Dinter.Sdk;
 
 var document = new DinterDocument("El faro");
@@ -38,6 +39,8 @@ foreach (var item in saved.Pages)
 
 Puedes usar `AddAudio(ruta, título, transcripción)`, `AddVideo(ruta, título)`, `AddLink(título, idPágina)` o `AddBlock` con un `Documentos.Block`. Para trabajar con datos y reglas, usa el modelo `Documentos.Document` con sus recursos o empaqueta un manifiesto existente.
 
+Añade estas líneas al mismo programa para probar las reglas de un documento.
+
 ```csharp
 DinterDocument.Pack("../sdk/ejemplos/v3/Decision-es.json", "decision.dint");
 var decision = DinterDocument.Open("decision.dint");
@@ -49,13 +52,18 @@ foreach (var warning in decision.Review()) Console.WriteLine(warning);
 
 Cada sesión conserva las respuestas en memoria. `Save` valida el paquete antes de entregarlo y exige una ruta nueva. `Review` revisa el modelo y devuelve avisos editoriales. El paquete NuGet comparte código con el motor nativo y se instala sin dependencias externas.
 
+Al editar un documento v1, el SDK conserva su versión al añadir texto ordinario o enlaces entre páginas. Al incorporar un vídeo incrustado, un gráfico, un párrafo en blanco o un enlace dentro del texto, el resultado pasa a v2.
+
 ## Node.js · TypeScript
 
 ```sh
 npm install ../sdk/xenano-labs-dinter-sdk-0.3.0.tgz
 npx --no-install dinter-js pack ../sdk/ejemplos/ladera/manifest.json solar.dint
 npx --no-install dinter-js inspect solar.dint
+npx --no-install dinter-js pack ../sdk/ejemplos/v3/Decision-es.json delivery.dint
 ```
+
+Si tienes la CLI oficial de Dinter para .NET, evalúa el archivo que acabas de crear con `dinter evaluate delivery.dint n=40 days=3`.
 
 ```js
 import { writeFileSync } from 'node:fs';
@@ -73,8 +81,8 @@ console.log(readPackage(bytes).manifest.title);
 
 ```sh
 python -m pip install ../sdk/dinter_sdk-0.3.0-py3-none-any.whl
-dinter-py pack ../sdk/ejemplos/v3/Decision-es.json delivery.dint
-dinter-py validate delivery.dint
+dinter-py pack ../sdk/ejemplos/v3/Decision-es.json delivery-python.dint
+dinter-py validate delivery-python.dint
 ```
 
 ```python
@@ -89,7 +97,7 @@ with open("python.dint", "xb") as file:
 print(read_package(data).manifest["title"])
 ```
 
-En JavaScript y Python, `pack(manifest, resources)` admite un objeto o los bytes JSON originales y un mapa de rutas a bytes. Usa los bytes para preservar la representación de números y texto. Ambos paquetes incluyen el esquema, `formula` y los comandos `pack`, `inspect` y `validate`. Para evaluar expresiones con datos reales usa el SDK .NET o la CLI oficial con `dinter evaluate delivery.dint n=40 days=3`.
+En JavaScript y Python, `pack(manifest, resources)` admite un objeto o los bytes JSON originales y un mapa de rutas a bytes. Usa los bytes para preservar la representación de números y texto. Ambos paquetes incluyen el esquema, `formula` y los comandos `pack`, `inspect` y `validate`. Para evaluar expresiones con datos reales usa el SDK .NET o la CLI oficial con `dinter evaluate delivery-python.dint n=40 days=3`.
 
 ## Compilar
 

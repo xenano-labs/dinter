@@ -1,0 +1,6838 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Mirador de Lúmina",
+  "description": "Caso ficticio · Seguro de construcción",
+  "theme": {
+    "page": {
+      "maxWidth": 1220,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": "Resumen",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "TODO RIESGO CONSTRUCCIÓN",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      9,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mirador de Lúmina",
+                  "style": {
+                    "fontSize": 35,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      9,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Obras Nivarela   /   Puerto Alisio   /   Caso ficticio",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 550,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      16,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "group",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "title": "Simular siniestro",
+                      "page": "simular",
+                      "style": {
+                        "fontSize": 14,
+                        "fontWeight": 600,
+                        "background": "#733565",
+                        "foreground": "#FFFFFF",
+                        "margin": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "title": "Comparar ofertas",
+                      "page": "comparar",
+                      "style": {
+                        "fontSize": 14,
+                        "fontWeight": 600,
+                        "background": "#FFFFFF",
+                        "foreground": "#733565",
+                        "margin": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    }
+                  ],
+                  "style": {
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "layout": {
+                      "columns": 2,
+                      "minimumWidth": 155,
+                      "gap": 8
+                    }
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "padding": [
+                  20,
+                  21,
+                  20,
+                  21
+                ]
+              }
+            },
+            {
+              "type": "image",
+              "resource": "recursos/site.png",
+              "text": "Proyecto Lúmina    /    Fase 01",
+              "style": {
+                "background": "#F3EAF3",
+                "borderWidth": 0,
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 11,
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 340,
+              "gap": 6
+            },
+            "background": "#F3EAF3",
+            "radius": 16,
+            "padding": [
+              9,
+              12,
+              9,
+              12
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "La prima más baja deja 61 días sin cubrir.   Zenvora cuesta 250 € menos que Talvén, pero su plazo termina en marzo. La obra acaba el 31 de mayo.",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 400,
+                "foreground": "#754521",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "spans": [
+                {
+                  "text": "La prima más baja deja 61 días sin cubrir.   ",
+                  "bold": true
+                },
+                {
+                  "text": "Zenvora cuesta 250 € menos que Talvén, pero su plazo termina en marzo. La obra acaba el 31 de mayo."
+                }
+              ]
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "background": "#FFF4DA",
+            "radius": 9,
+            "padding": [
+              12,
+              14,
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Las cuatro ofertas",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Zenvora",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#2358ae",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "PRIMA TOTAL",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "1.640 €",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Valoración",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 87,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Fin de obra    31/03/2028",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Franquicia general    650 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Diseño    480.000 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "Ver ficha  →",
+                  "page": "quote0",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Talvén",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#bc3548",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "PRIMA TOTAL",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "1.890 €",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Valoración",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 80,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Fin de obra    31/05/2028",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Franquicia general    500 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Diseño    Excluido",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "Ver ficha  →",
+                  "page": "quote1",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Brisenda",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#007f78",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "PRIMA TOTAL",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "2.380 €",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Valoración",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 81,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Fin de obra    31/05/2028",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Franquicia general    250 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Diseño    320.000 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "Ver ficha  →",
+                  "page": "quote2",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Caldria",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#ae5231",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "PRIMA TOTAL",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "2.090 €",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Valoración",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 70,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Fin de obra    30/04/2028",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Franquicia general    750 €",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Diseño    Excluido",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "Ver ficha  →",
+                  "page": "quote3",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ],
+            "layout": {
+              "columns": 4,
+              "minimumWidth": 202,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Caso didáctico con datos inventados. Las puntuaciones suman cinco criterios. Consulta el desglose en cada ficha.",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 400,
+            "foreground": "#565260",
+            "margin": [
+              0,
+              0,
+              18,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "¿Qué pesa más en tu decisión?",
+          "style": {
+            "fontSize": 26,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Precio y calendario",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Si ampliar el plazo cuesta más de 250 €, Zenvora pierde su ventaja de precio frente a Talvén.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Probar fechas  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "Probar fechas  →",
+                      "page": "calendario"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Daños por agua",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Con 50.000 € de daños, Brisenda retiene 400 € y Caldria 7.500 €. Prueba con otro importe.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Explorar franquicias  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "Explorar franquicias  →",
+                      "page": "simular"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Error de diseño",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Zenvora y Brisenda incluyen la corrección del propio error. Compara los límites y los equipos.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Ver diferencias  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "Ver diferencias  →",
+                      "page": "duelo"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 235,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "link",
+          "title": "Mis requisitos",
+          "page": "requisitos",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "comparar",
+      "title": "Comparar ofertas",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Comparar ofertas",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Selecciona dos filas para comparar límites, precio, plazos y consultas pendientes.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "soloDif",
+          "title": "Mostrar solo diferencias",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "table",
+          "id": "tablaofertas",
+          "dataset": "ofertas",
+          "title": "Ofertas",
+          "columns": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base"
+          ],
+          "filters": [],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "sort": true,
+          "compare": true,
+          "details": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base",
+            "propio",
+            "equipos",
+            "meses",
+            "alerta"
+          ]
+        },
+        {
+          "type": "chart",
+          "id": "grafPrecio",
+          "dataset": "ofertas",
+          "title": "Primas · euros",
+          "chart": {
+            "category": "cia",
+            "value": "prima",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "duelo",
+      "title": "Diferencias",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Diferencias",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "par",
+              "title": "Comparar ofertas",
+              "options": [
+                {
+                  "label": "Zenvora / Talvén",
+                  "value": 0
+                },
+                {
+                  "label": "Zenvora / Brisenda",
+                  "value": 1
+                },
+                {
+                  "label": "Zenvora / Caldria",
+                  "value": 2
+                },
+                {
+                  "label": "Talvén / Brisenda",
+                  "value": 3
+                },
+                {
+                  "label": "Talvén / Caldria",
+                  "value": 4
+                },
+                {
+                  "label": "Brisenda / Caldria",
+                  "value": 5
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "tema",
+              "title": "Aspecto",
+              "options": [
+                {
+                  "label": "Resumen",
+                  "value": 0
+                },
+                {
+                  "label": "Franquicias",
+                  "value": 1
+                },
+                {
+                  "label": "Valoración",
+                  "value": 2
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "dist",
+              "title": "Mostrar",
+              "options": [
+                {
+                  "label": "Todo",
+                  "value": null
+                },
+                {
+                  "label": "Solo diferencias",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "table",
+          "id": "doble",
+          "dataset": "cruce",
+          "title": "Contraste por concepto",
+          "columns": [
+            "concept",
+            "a",
+            "b"
+          ],
+          "filters": [
+            {
+              "field": "pair",
+              "selector": "par"
+            },
+            {
+              "field": "tema",
+              "selector": "tema"
+            },
+            {
+              "field": "dist",
+              "selector": "dist"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "requisitos",
+      "title": "Mis requisitos",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Mis requisitos",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "filprop",
+              "title": "Corrección del diseño",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "fileq",
+              "title": "Equipos de obra",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filfull",
+              "title": "Hasta el 31 de mayo",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filman",
+              "title": "Mantenimiento ≥ 18 meses",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filrob",
+              "title": "Robo con franquicia fija",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filagua",
+              "title": "Agua con franquicia fija",
+              "options": [
+                {
+                  "label": "Indiferente",
+                  "value": null
+                },
+                {
+                  "label": "Imprescindible",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "metric",
+          "table": "seleccion",
+          "title": "ofertas compatibles",
+          "operation": "count"
+        },
+        {
+          "type": "text",
+          "id": "vacio",
+          "text": "Ninguna oferta cumple todos los requisitos. Retira un filtro para ver alternativas."
+        },
+        {
+          "type": "table",
+          "id": "seleccion",
+          "dataset": "criba",
+          "title": "Preselección",
+          "columns": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "equipos"
+          ],
+          "filters": [
+            {
+              "field": "prop",
+              "selector": "filprop"
+            },
+            {
+              "field": "eq",
+              "selector": "fileq"
+            },
+            {
+              "field": "full",
+              "selector": "filfull"
+            },
+            {
+              "field": "man",
+              "selector": "filman"
+            },
+            {
+              "field": "rob",
+              "selector": "filrob"
+            },
+            {
+              "field": "agua",
+              "selector": "filagua"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "details": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base",
+            "propio",
+            "equipos",
+            "meses",
+            "alerta"
+          ],
+          "sort": true,
+          "compare": true
+        },
+        {
+          "type": "link",
+          "title": "Diferencias",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "simular",
+      "title": "Siniestros",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "¿Cuánto pagaría yo?",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "causa",
+              "title": "Causa del daño",
+              "options": [
+                {
+                  "label": "Daños por agua",
+                  "value": "Daños por agua"
+                },
+                {
+                  "label": "Daños generales",
+                  "value": "Daños generales"
+                },
+                {
+                  "label": "Viento",
+                  "value": "Viento"
+                },
+                {
+                  "label": "Robo",
+                  "value": "Robo"
+                },
+                {
+                  "label": "Mantenimiento",
+                  "value": "Mantenimiento"
+                },
+                {
+                  "label": "Error de diseño",
+                  "value": "Error de diseño"
+                },
+                {
+                  "label": "Equipos",
+                  "value": "Equipos"
+                },
+                {
+                  "label": "Inundación",
+                  "value": "Inundación"
+                },
+                {
+                  "label": "Vandalismo",
+                  "value": "Vandalismo"
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "input",
+              "id": "cantidad",
+              "title": "Daño admitido · de 0 a 500.000 €",
+              "inputKind": "number",
+              "initial": "50000",
+              "minimum": 0,
+              "maximum": 500000,
+              "placeholder": "50000"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "id": "caso",
+          "text": "{{riesgo}}   /   {{importe}}"
+        },
+        {
+          "type": "table",
+          "id": "coste",
+          "dataset": "esc",
+          "title": "Retención por franquicia",
+          "columns": [
+            "cia",
+            "importe",
+            "regla",
+            "nota"
+          ],
+          "filters": [
+            {
+              "field": "riesgo",
+              "selector": "causa"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "sort": true,
+          "compare": true,
+          "details": [
+            "cia",
+            "riesgo",
+            "importe",
+            "regla",
+            "nota",
+            "alcance",
+            "fuente"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "banda",
+          "text": "Diferencia entre los extremos    /    {{difRet}}"
+        },
+        {
+          "type": "chart",
+          "id": "grafCoste",
+          "dataset": "esc",
+          "title": "Franquicia · euros",
+          "chart": {
+            "category": "cia",
+            "value": "importe",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "section",
+          "title": "Cómo se calcula",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Caso ficticio. Para un solo daño admitido dentro de los límites, se aplica el mayor entre el mínimo y el porcentaje del daño. La franquicia nunca supera el daño. Una exclusión no equivale a una franquicia de cero.",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 400,
+                "foreground": "#302036",
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Comparar ofertas",
+          "page": "comparar",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "calendario",
+      "title": "Calendario",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "¿Llega la cobertura hasta el final de obra?",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "input",
+          "id": "finPrevisto",
+          "title": "Finalización prevista",
+          "inputKind": "date",
+          "initial": "2028-05-31"
+        },
+        {
+          "type": "text",
+          "id": "fechaFin",
+          "text": "Fecha prevista   /   {{fecha}}"
+        },
+        {
+          "type": "table",
+          "id": "plan",
+          "title": "Plazo de construcción",
+          "dataset": "fechas",
+          "columns": [
+            "cia",
+            "fin",
+            "dias",
+            "estado"
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "details": [
+            "cia",
+            "fin",
+            "dias",
+            "estado"
+          ]
+        },
+        {
+          "type": "chart",
+          "id": "grafFechas",
+          "dataset": "fechas",
+          "title": "Días que faltan",
+          "chart": {
+            "category": "cia",
+            "value": "dias",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Este cálculo compara fechas. El precio y la aceptación de una prórroga siguen pendientes.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Preparar consultas",
+          "page": "pendientes",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pendientes",
+      "title": "Pendientes",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Antes de contratar",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Selecciona las consultas para generar un borrador de texto. El documento no envía mensajes.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "q0",
+          "title": "Todas · Confirmar el presupuesto y el calendario final de la obra.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q1",
+          "title": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q2",
+          "title": "Talvén · Aclarar la exclusión del propio error de diseño.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q3",
+          "title": "Brisenda · Pedir una oferta para los equipos de obra.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q4",
+          "title": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "text",
+          "id": "cuenta",
+          "text": "Consultas elegidas   /   {{total}}"
+        },
+        {
+          "type": "text",
+          "id": "salida",
+          "text": "{{carta}}"
+        },
+        {
+          "type": "input",
+          "id": "notes",
+          "title": "Mis notas",
+          "inputKind": "multiline"
+        }
+      ]
+    },
+    {
+      "id": "quote0",
+      "title": "Zenvora",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Zenvora   /   1.640 €",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "87 / 100    ·    31/03/2028    ·    Solicitar dos meses de prórroga y su coste.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coberturas",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 36,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Precio",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 21,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Franquicias",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 14,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Plazo",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Mantenimiento",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 7,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Valoración"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Capital de obra    /    3.200.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Retirada de escombros    /    180.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    480.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    120.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    12 meses",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Garantías"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Daños por agua    /    1.800 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Daños generales    /    650 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Viento    /    5 % · mín. 1.200 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Robo    /    800 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    650 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    10 % · mín. 2.500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Inundación    /    5 % · mín. 2.500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalismo    /    750 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Franquicias"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Desgaste y paralización voluntaria de la obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusiones"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Recinto cerrado para la cobertura de robo.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Solicitar dos meses de prórroga y su coste.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Condiciones"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Diferencias",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote1",
+      "title": "Talvén",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Talvén   /   1.890 €",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "80 / 100    ·    31/05/2028    ·    Aclarar la exclusión del propio error de diseño.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coberturas",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 31,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Precio",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 22,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Franquicias",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 12,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Plazo",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 8,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Mantenimiento",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 7,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Valoración"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Capital de obra    /    3.200.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Retirada de escombros    /    120.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    60.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    18 meses",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Garantías"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Daños por agua    /    10 % · mín. 500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Daños generales    /    500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Viento    /    10 % · mín. 1.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Robo    /    10 % · mín. 600 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    10 % · mín. 500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Inundación    /    15 % · mín. 1.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalismo    /    5 % · mín. 700 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Franquicias"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Desgaste y paralización voluntaria de la obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Corrección del propio error de diseño.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusiones"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Vigilancia nocturna obligatoria para robo.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Aclarar la exclusión del propio error de diseño.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Condiciones"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Diferencias",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote2",
+      "title": "Brisenda",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Brisenda   /   2.380 €",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "81 / 100    ·    31/05/2028    ·    Pedir una oferta para los equipos de obra.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coberturas",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 34,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Precio",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 14,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Franquicias",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 15,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Plazo",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Mantenimiento",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Valoración"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Capital de obra    /    3.200.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Retirada de escombros    /    220.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    320.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    24 meses",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Garantías"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Daños por agua    /    400 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Daños generales    /    250 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Viento    /    400 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Robo    /    600 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    250 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    5 % · mín. 1.800 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Inundación    /    5 % · mín. 500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalismo    /    500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Franquicias"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Desgaste y paralización voluntaria de la obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Equipos de obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusiones"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Recinto cerrado para la cobertura de robo.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Pedir una oferta para los equipos de obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Condiciones"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Diferencias",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote3",
+      "title": "Caldria",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Caldria   /   2.090 €",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "70 / 100    ·    30/04/2028    ·    Confirmar un mes adicional de obra y la franquicia de agua.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coberturas",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 29,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Precio",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 17,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Franquicias",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 10,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Plazo",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 8,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Mantenimiento",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 6,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Valoración"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Capital de obra    /    3.200.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Retirada de escombros    /    95.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    90.000 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    12 meses",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Garantías"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Daños por agua    /    15 % · mín. 1.500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Daños generales    /    750 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Viento    /    10 % · mín. 800 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Robo    /    1.200 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Mantenimiento    /    750 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Error de diseño    /    Fuera de cobertura",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipos    /    900 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Inundación    /    10 % · mín. 2.500 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalismo    /    750 €",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Franquicias"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Desgaste y paralización voluntaria de la obra.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Corrección del propio error de diseño.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusiones"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Vigilancia nocturna obligatoria para robo.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Confirmar un mes adicional de obra y la franquicia de agua.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Condiciones"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simular siniestro",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Diferencias",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fuentes",
+      "title": "Fuentes",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Datos y criterios del ejemplo",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "El proyecto, las empresas, las fechas, los importes y las condiciones son inventados. Las fichas describen los supuestos de esta simulación.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "El presupuesto de obra es de 3.200.000 €. El plazo previsto termina el 31 de mayo de 2028. Cada ficha suma cinco puntuaciones ilustrativas sobre un máximo de 100.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "title": "Zenvora",
+              "page": "quote0",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Talvén",
+              "page": "quote1",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Brisenda",
+              "page": "quote2",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Caldria",
+              "page": "quote3",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 4,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "link",
+          "title": "Resumen",
+          "page": "inicio",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "ofertas": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Aseguradora",
+          "type": "text"
+        },
+        {
+          "id": "prima",
+          "label": "Prima",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "nota",
+          "label": "Puntos",
+          "type": "number"
+        },
+        {
+          "id": "fin",
+          "label": "Fin de obra",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "General",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "propio",
+          "label": "Error de diseño",
+          "type": "text"
+        },
+        {
+          "id": "equipos",
+          "label": "Equipos",
+          "type": "text"
+        },
+        {
+          "id": "meses",
+          "label": "Mantenimiento",
+          "type": "text"
+        },
+        {
+          "id": "alerta",
+          "label": "Pendiente",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "prima": 1640,
+          "nota": 87,
+          "fin": "31/03/2028",
+          "base": 650,
+          "propio": "480.000 €",
+          "equipos": "120.000 €",
+          "meses": "12 meses",
+          "alerta": "Solicitar dos meses de prórroga y su coste."
+        },
+        {
+          "cia": "Talvén",
+          "prima": 1890,
+          "nota": 80,
+          "fin": "31/05/2028",
+          "base": 500,
+          "propio": "Fuera de cobertura",
+          "equipos": "60.000 €",
+          "meses": "18 meses",
+          "alerta": "Aclarar la exclusión del propio error de diseño."
+        },
+        {
+          "cia": "Brisenda",
+          "prima": 2380,
+          "nota": 81,
+          "fin": "31/05/2028",
+          "base": 250,
+          "propio": "320.000 €",
+          "equipos": "Fuera de cobertura",
+          "meses": "24 meses",
+          "alerta": "Pedir una oferta para los equipos de obra."
+        },
+        {
+          "cia": "Caldria",
+          "prima": 2090,
+          "nota": 70,
+          "fin": "30/04/2028",
+          "base": 750,
+          "propio": "Fuera de cobertura",
+          "equipos": "90.000 €",
+          "meses": "12 meses",
+          "alerta": "Confirmar un mes adicional de obra y la franquicia de agua."
+        }
+      ]
+    },
+    "cruce": {
+      "fields": [
+        {
+          "id": "pair",
+          "label": "Pareja",
+          "type": "number"
+        },
+        {
+          "id": "tema",
+          "label": "Tema",
+          "type": "number"
+        },
+        {
+          "id": "dist",
+          "label": "Diferente",
+          "type": "boolean"
+        },
+        {
+          "id": "concept",
+          "label": "Concepto",
+          "type": "text"
+        },
+        {
+          "id": "a",
+          "label": "Primera oferta",
+          "type": "text"
+        },
+        {
+          "id": "b",
+          "label": "Segunda oferta",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Zenvora · 1.640 €",
+          "b": "Talvén · 1.890 €"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Zenvora · 87",
+          "b": "Talvén · 80"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Fin de obra",
+          "a": "Zenvora · 31/03/2028",
+          "b": "Talvén · 31/05/2028"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · 650 €",
+          "b": "Talvén · 500 €"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 480.000 €",
+          "b": "Talvén · Fuera de cobertura"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 120.000 €",
+          "b": "Talvén · 60.000 €"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 12 meses",
+          "b": "Talvén · 18 meses"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "b": "Talvén · Aclarar la exclusión del propio error de diseño."
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Zenvora · 1.800 €",
+          "b": "Talvén · 10 % · mín. 500 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Zenvora · 650 €",
+          "b": "Talvén · 500 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Zenvora · 5 % · mín. 1.200 €",
+          "b": "Talvén · 10 % · mín. 1.000 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Zenvora · 800 €",
+          "b": "Talvén · 10 % · mín. 600 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 650 €",
+          "b": "Talvén · 500 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 10 % · mín. 2.500 €",
+          "b": "Talvén · Fuera de cobertura"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 500 €",
+          "b": "Talvén · 10 % · mín. 500 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Zenvora · 5 % · mín. 2.500 €",
+          "b": "Talvén · 15 % · mín. 1.000 €"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalismo",
+          "a": "Zenvora · 750 €",
+          "b": "Talvén · 5 % · mín. 700 €"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Zenvora · 36 / 40",
+          "b": "Talvén · 31 / 40"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Zenvora · 21 / 25",
+          "b": "Talvén · 22 / 25"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Zenvora · 14 / 15",
+          "b": "Talvén · 12 / 15"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Plazo",
+          "a": "Zenvora · 9 / 10",
+          "b": "Talvén · 8 / 10"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": false,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 7 / 10",
+          "b": "Talvén · 7 / 10"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Zenvora · 1.640 €",
+          "b": "Brisenda · 2.380 €"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Zenvora · 87",
+          "b": "Brisenda · 81"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Fin de obra",
+          "a": "Zenvora · 31/03/2028",
+          "b": "Brisenda · 31/05/2028"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · 650 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 480.000 €",
+          "b": "Brisenda · 320.000 €"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 120.000 €",
+          "b": "Brisenda · Fuera de cobertura"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 12 meses",
+          "b": "Brisenda · 24 meses"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "b": "Brisenda · Pedir una oferta para los equipos de obra."
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Zenvora · 1.800 €",
+          "b": "Brisenda · 400 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Zenvora · 650 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Zenvora · 5 % · mín. 1.200 €",
+          "b": "Brisenda · 400 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Zenvora · 800 €",
+          "b": "Brisenda · 600 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 650 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 10 % · mín. 2.500 €",
+          "b": "Brisenda · 5 % · mín. 1.800 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 500 €",
+          "b": "Brisenda · Fuera de cobertura"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Zenvora · 5 % · mín. 2.500 €",
+          "b": "Brisenda · 5 % · mín. 500 €"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalismo",
+          "a": "Zenvora · 750 €",
+          "b": "Brisenda · 500 €"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Zenvora · 36 / 40",
+          "b": "Brisenda · 34 / 40"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Zenvora · 21 / 25",
+          "b": "Brisenda · 14 / 25"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Zenvora · 14 / 15",
+          "b": "Brisenda · 15 / 15"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": false,
+          "concept": "Plazo",
+          "a": "Zenvora · 9 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 7 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Zenvora · 1.640 €",
+          "b": "Caldria · 2.090 €"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Zenvora · 87",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Fin de obra",
+          "a": "Zenvora · 31/03/2028",
+          "b": "Caldria · 30/04/2028"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · 650 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 480.000 €",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 120.000 €",
+          "b": "Caldria · 90.000 €"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": false,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 12 meses",
+          "b": "Caldria · 12 meses"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Zenvora · Solicitar dos meses de prórroga y su coste.",
+          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Zenvora · 1.800 €",
+          "b": "Caldria · 15 % · mín. 1.500 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Zenvora · 650 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Zenvora · 5 % · mín. 1.200 €",
+          "b": "Caldria · 10 % · mín. 800 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Zenvora · 800 €",
+          "b": "Caldria · 1.200 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 650 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Zenvora · 10 % · mín. 2.500 €",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Zenvora · 500 €",
+          "b": "Caldria · 900 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Zenvora · 5 % · mín. 2.500 €",
+          "b": "Caldria · 10 % · mín. 2.500 €"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": false,
+          "concept": "Vandalismo",
+          "a": "Zenvora · 750 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Zenvora · 36 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Zenvora · 21 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Zenvora · 14 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Plazo",
+          "a": "Zenvora · 9 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Zenvora · 7 / 10",
+          "b": "Caldria · 6 / 10"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Talvén · 1.890 €",
+          "b": "Brisenda · 2.380 €"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Talvén · 80",
+          "b": "Brisenda · 81"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": false,
+          "concept": "Fin de obra",
+          "a": "Talvén · 31/05/2028",
+          "b": "Brisenda · 31/05/2028"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Talvén · 500 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Talvén · Fuera de cobertura",
+          "b": "Brisenda · 320.000 €"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Talvén · 60.000 €",
+          "b": "Brisenda · Fuera de cobertura"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 18 meses",
+          "b": "Brisenda · 24 meses"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Talvén · Aclarar la exclusión del propio error de diseño.",
+          "b": "Brisenda · Pedir una oferta para los equipos de obra."
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Talvén · 10 % · mín. 500 €",
+          "b": "Brisenda · 400 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Talvén · 500 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Talvén · 10 % · mín. 1.000 €",
+          "b": "Brisenda · 400 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Talvén · 10 % · mín. 600 €",
+          "b": "Brisenda · 600 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 500 €",
+          "b": "Brisenda · 250 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Talvén · Fuera de cobertura",
+          "b": "Brisenda · 5 % · mín. 1.800 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Talvén · 10 % · mín. 500 €",
+          "b": "Brisenda · Fuera de cobertura"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Talvén · 15 % · mín. 1.000 €",
+          "b": "Brisenda · 5 % · mín. 500 €"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalismo",
+          "a": "Talvén · 5 % · mín. 700 €",
+          "b": "Brisenda · 500 €"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Talvén · 31 / 40",
+          "b": "Brisenda · 34 / 40"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Talvén · 22 / 25",
+          "b": "Brisenda · 14 / 25"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Talvén · 12 / 15",
+          "b": "Brisenda · 15 / 15"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Plazo",
+          "a": "Talvén · 8 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 7 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Talvén · 1.890 €",
+          "b": "Caldria · 2.090 €"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Talvén · 80",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Fin de obra",
+          "a": "Talvén · 31/05/2028",
+          "b": "Caldria · 30/04/2028"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Talvén · 500 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": false,
+          "concept": "Error de diseño",
+          "a": "Talvén · Fuera de cobertura",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Talvén · 60.000 €",
+          "b": "Caldria · 90.000 €"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 18 meses",
+          "b": "Caldria · 12 meses"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Talvén · Aclarar la exclusión del propio error de diseño.",
+          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Talvén · 10 % · mín. 500 €",
+          "b": "Caldria · 15 % · mín. 1.500 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Talvén · 500 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Talvén · 10 % · mín. 1.000 €",
+          "b": "Caldria · 10 % · mín. 800 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Talvén · 10 % · mín. 600 €",
+          "b": "Caldria · 1.200 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 500 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": false,
+          "concept": "Error de diseño",
+          "a": "Talvén · Fuera de cobertura",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Talvén · 10 % · mín. 500 €",
+          "b": "Caldria · 900 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Talvén · 15 % · mín. 1.000 €",
+          "b": "Caldria · 10 % · mín. 2.500 €"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalismo",
+          "a": "Talvén · 5 % · mín. 700 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Talvén · 31 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Talvén · 22 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Talvén · 12 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": false,
+          "concept": "Plazo",
+          "a": "Talvén · 8 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Talvén · 7 / 10",
+          "b": "Caldria · 6 / 10"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Prima",
+          "a": "Brisenda · 2.380 €",
+          "b": "Caldria · 2.090 €"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Puntos",
+          "a": "Brisenda · 81",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Fin de obra",
+          "a": "Brisenda · 31/05/2028",
+          "b": "Caldria · 30/04/2028"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Brisenda · 250 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Brisenda · 320.000 €",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Brisenda · Fuera de cobertura",
+          "b": "Caldria · 90.000 €"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Brisenda · 24 meses",
+          "b": "Caldria · 12 meses"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Pendiente",
+          "a": "Brisenda · Pedir una oferta para los equipos de obra.",
+          "b": "Caldria · Confirmar un mes adicional de obra y la franquicia de agua."
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños por agua",
+          "a": "Brisenda · 400 €",
+          "b": "Caldria · 15 % · mín. 1.500 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Daños generales",
+          "a": "Brisenda · 250 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Viento",
+          "a": "Brisenda · 400 €",
+          "b": "Caldria · 10 % · mín. 800 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Robo",
+          "a": "Brisenda · 600 €",
+          "b": "Caldria · 1.200 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Brisenda · 250 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Error de diseño",
+          "a": "Brisenda · 5 % · mín. 1.800 €",
+          "b": "Caldria · Fuera de cobertura"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipos",
+          "a": "Brisenda · Fuera de cobertura",
+          "b": "Caldria · 900 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Inundación",
+          "a": "Brisenda · 5 % · mín. 500 €",
+          "b": "Caldria · 10 % · mín. 2.500 €"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalismo",
+          "a": "Brisenda · 500 €",
+          "b": "Caldria · 750 €"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coberturas",
+          "a": "Brisenda · 34 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Precio",
+          "a": "Brisenda · 14 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Franquicias",
+          "a": "Brisenda · 15 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Plazo",
+          "a": "Brisenda · 9 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Mantenimiento",
+          "a": "Brisenda · 9 / 10",
+          "b": "Caldria · 6 / 10"
+        }
+      ]
+    },
+    "criba": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Aseguradora",
+          "type": "text"
+        },
+        {
+          "id": "prima",
+          "label": "Prima",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "nota",
+          "label": "Puntos",
+          "type": "number"
+        },
+        {
+          "id": "fin",
+          "label": "Fin de obra",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "General",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "propio",
+          "label": "Error de diseño",
+          "type": "text"
+        },
+        {
+          "id": "equipos",
+          "label": "Equipos",
+          "type": "text"
+        },
+        {
+          "id": "meses",
+          "label": "Mantenimiento",
+          "type": "text"
+        },
+        {
+          "id": "alerta",
+          "label": "Pendiente",
+          "type": "text"
+        },
+        {
+          "id": "prop",
+          "label": "Corrección del diseño",
+          "type": "boolean"
+        },
+        {
+          "id": "eq",
+          "label": "Equipos de obra",
+          "type": "boolean"
+        },
+        {
+          "id": "full",
+          "label": "Hasta el 31 de mayo",
+          "type": "boolean"
+        },
+        {
+          "id": "man",
+          "label": "Mantenimiento ≥ 18 meses",
+          "type": "boolean"
+        },
+        {
+          "id": "rob",
+          "label": "Robo con franquicia fija",
+          "type": "boolean"
+        },
+        {
+          "id": "agua",
+          "label": "Agua con franquicia fija",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "prima": 1640,
+          "nota": 87,
+          "fin": "31/03/2028",
+          "base": 650,
+          "propio": "480.000 €",
+          "equipos": "120.000 €",
+          "meses": "12 meses",
+          "alerta": "Solicitar dos meses de prórroga y su coste.",
+          "prop": true,
+          "eq": true,
+          "full": false,
+          "man": false,
+          "rob": true,
+          "agua": true
+        },
+        {
+          "cia": "Talvén",
+          "prima": 1890,
+          "nota": 80,
+          "fin": "31/05/2028",
+          "base": 500,
+          "propio": "Fuera de cobertura",
+          "equipos": "60.000 €",
+          "meses": "18 meses",
+          "alerta": "Aclarar la exclusión del propio error de diseño.",
+          "prop": false,
+          "eq": true,
+          "full": true,
+          "man": true,
+          "rob": false,
+          "agua": false
+        },
+        {
+          "cia": "Brisenda",
+          "prima": 2380,
+          "nota": 81,
+          "fin": "31/05/2028",
+          "base": 250,
+          "propio": "320.000 €",
+          "equipos": "Fuera de cobertura",
+          "meses": "24 meses",
+          "alerta": "Pedir una oferta para los equipos de obra.",
+          "prop": true,
+          "eq": false,
+          "full": true,
+          "man": true,
+          "rob": true,
+          "agua": true
+        },
+        {
+          "cia": "Caldria",
+          "prima": 2090,
+          "nota": 70,
+          "fin": "30/04/2028",
+          "base": 750,
+          "propio": "Fuera de cobertura",
+          "equipos": "90.000 €",
+          "meses": "12 meses",
+          "alerta": "Confirmar un mes adicional de obra y la franquicia de agua.",
+          "prop": false,
+          "eq": true,
+          "full": false,
+          "man": false,
+          "rob": true,
+          "agua": false
+        }
+      ]
+    },
+    "esc": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Aseguradora",
+          "type": "text"
+        },
+        {
+          "id": "riesgo",
+          "label": "Causa",
+          "type": "text"
+        },
+        {
+          "id": "importe",
+          "label": "A tu cargo",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "regla",
+          "label": "Franquicia",
+          "type": "text"
+        },
+        {
+          "id": "nota",
+          "label": "Qué se aplica",
+          "type": "text"
+        },
+        {
+          "id": "alcance",
+          "label": "Supuesto",
+          "type": "text"
+        },
+        {
+          "id": "fuente",
+          "label": "Referencia",
+          "type": "text"
+        },
+        {
+          "id": "id",
+          "label": "Clave",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "Mínimo",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "tasa",
+          "label": "Porcentaje",
+          "type": "number",
+          "unit": "%"
+        },
+        {
+          "id": "modo",
+          "label": "Tipo",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "riesgo": "Daños por agua",
+          "regla": "1.800 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Daños por agua",
+          "id": "0-0",
+          "base": 1800,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Daños por agua",
+          "regla": "10 % · mín. 500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Daños por agua",
+          "id": "0-1",
+          "base": 500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Daños por agua",
+          "regla": "400 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Daños por agua",
+          "id": "0-2",
+          "base": 400,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Daños por agua",
+          "regla": "15 % · mín. 1.500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Daños por agua",
+          "id": "0-3",
+          "base": 1500,
+          "tasa": 15,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Daños generales",
+          "regla": "650 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Daños generales",
+          "id": "1-0",
+          "base": 650,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Daños generales",
+          "regla": "500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Daños generales",
+          "id": "1-1",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Daños generales",
+          "regla": "250 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Daños generales",
+          "id": "1-2",
+          "base": 250,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Daños generales",
+          "regla": "750 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Daños generales",
+          "id": "1-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Viento",
+          "regla": "5 % · mín. 1.200 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Viento",
+          "id": "2-0",
+          "base": 1200,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Viento",
+          "regla": "10 % · mín. 1.000 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Viento",
+          "id": "2-1",
+          "base": 1000,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Viento",
+          "regla": "400 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Viento",
+          "id": "2-2",
+          "base": 400,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Viento",
+          "regla": "10 % · mín. 800 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Viento",
+          "id": "2-3",
+          "base": 800,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Robo",
+          "regla": "800 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Robo",
+          "id": "3-0",
+          "base": 800,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Robo",
+          "regla": "10 % · mín. 600 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Robo",
+          "id": "3-1",
+          "base": 600,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Robo",
+          "regla": "600 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Robo",
+          "id": "3-2",
+          "base": 600,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Robo",
+          "regla": "1.200 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Robo",
+          "id": "3-3",
+          "base": 1200,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Mantenimiento",
+          "regla": "650 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Mantenimiento",
+          "id": "4-0",
+          "base": 650,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Mantenimiento",
+          "regla": "500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Mantenimiento",
+          "id": "4-1",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Mantenimiento",
+          "regla": "250 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Mantenimiento",
+          "id": "4-2",
+          "base": 250,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Mantenimiento",
+          "regla": "750 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Mantenimiento",
+          "id": "4-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Error de diseño",
+          "regla": "10 % · mín. 2.500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Error de diseño",
+          "id": "5-0",
+          "base": 2500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Error de diseño",
+          "regla": "Fuera de cobertura",
+          "alcance": "Fuera de cobertura",
+          "fuente": "Talvén · Error de diseño",
+          "id": "5-1",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Fuera de cobertura"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Error de diseño",
+          "regla": "5 % · mín. 1.800 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Error de diseño",
+          "id": "5-2",
+          "base": 1800,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Error de diseño",
+          "regla": "Fuera de cobertura",
+          "alcance": "Fuera de cobertura",
+          "fuente": "Caldria · Error de diseño",
+          "id": "5-3",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Fuera de cobertura"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Equipos",
+          "regla": "500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Equipos",
+          "id": "6-0",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Equipos",
+          "regla": "10 % · mín. 500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Equipos",
+          "id": "6-1",
+          "base": 500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Equipos",
+          "regla": "Fuera de cobertura",
+          "alcance": "Fuera de cobertura",
+          "fuente": "Brisenda · Equipos",
+          "id": "6-2",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Fuera de cobertura"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Equipos",
+          "regla": "900 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Equipos",
+          "id": "6-3",
+          "base": 900,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Inundación",
+          "regla": "5 % · mín. 2.500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Inundación",
+          "id": "7-0",
+          "base": 2500,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Inundación",
+          "regla": "15 % · mín. 1.000 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Inundación",
+          "id": "7-1",
+          "base": 1000,
+          "tasa": 15,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Inundación",
+          "regla": "5 % · mín. 500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Inundación",
+          "id": "7-2",
+          "base": 500,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Inundación",
+          "regla": "10 % · mín. 2.500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Inundación",
+          "id": "7-3",
+          "base": 2500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Vandalismo",
+          "regla": "750 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Zenvora · Vandalismo",
+          "id": "8-0",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Vandalismo",
+          "regla": "5 % · mín. 700 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Talvén · Vandalismo",
+          "id": "8-1",
+          "base": 700,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Vandalismo",
+          "regla": "500 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Brisenda · Vandalismo",
+          "id": "8-2",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Vandalismo",
+          "regla": "750 €",
+          "alcance": "Daño admitido dentro del límite.",
+          "fuente": "Caldria · Vandalismo",
+          "id": "8-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        }
+      ]
+    },
+    "fechas": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Aseguradora",
+          "type": "text"
+        },
+        {
+          "id": "fin",
+          "label": "Fin de obra",
+          "type": "text"
+        },
+        {
+          "id": "dias",
+          "label": "Días adicionales",
+          "type": "number"
+        },
+        {
+          "id": "estado",
+          "label": "Situación",
+          "type": "text"
+        },
+        {
+          "id": "iso",
+          "label": "Fin contractual",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "fin": "31/03/2028",
+          "iso": "2028-03-31"
+        },
+        {
+          "cia": "Talvén",
+          "fin": "31/05/2028",
+          "iso": "2028-05-31"
+        },
+        {
+          "cia": "Brisenda",
+          "fin": "31/05/2028",
+          "iso": "2028-05-31"
+        },
+        {
+          "cia": "Caldria",
+          "fin": "30/04/2028",
+          "iso": "2028-04-30"
+        }
+      ]
+    }
+  },
+  "live": {
+    "rules": {
+      "distintas": {
+        "expr": [
+          "input",
+          "soloDif"
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "nadie": {
+        "expr": [
+          "eq",
+          [
+            "aggregate",
+            "count",
+            "seleccion",
+            "*"
+          ],
+          0
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "conImporte": {
+        "expr": [
+          "gt",
+          [
+            "aggregate",
+            "count",
+            "coste",
+            "importe"
+          ],
+          1
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "difRet": {
+        "expr": [
+          "sub",
+          [
+            "aggregate",
+            "max",
+            "coste",
+            "importe"
+          ],
+          [
+            "aggregate",
+            "min",
+            "coste",
+            "importe"
+          ]
+        ],
+        "unit": "€",
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "riesgo": {
+        "expr": [
+          "input",
+          "causa"
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "fecha": {
+        "expr": [
+          "input",
+          "finPrevisto"
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "importe": {
+        "expr": [
+          "input",
+          "cantidad"
+        ],
+        "unit": "€",
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "total": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              [
+                "add",
+                [
+                  "add",
+                  0,
+                  [
+                    "if",
+                    [
+                      "input",
+                      "q0"
+                    ],
+                    1,
+                    0
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "input",
+                    "q1"
+                  ],
+                  1,
+                  0
+                ]
+              ],
+              [
+                "if",
+                [
+                  "input",
+                  "q2"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "q3"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q4"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "hay": {
+        "expr": [
+          "gt",
+          [
+            "rule",
+            "total"
+          ],
+          0
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      },
+      "carta": {
+        "expr": [
+          "concat",
+          "Buenos días,\\n\\nPara Mirador de Lúmina, agradeceríamos aclarar lo siguiente.\\n",
+          [
+            "if",
+            [
+              "input",
+              "q0"
+            ],
+            "\\n• Todas · Confirmar el presupuesto y el calendario final de la obra.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q1"
+            ],
+            "\\n• Zenvora · Solicitar dos meses de prórroga y su coste.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q2"
+            ],
+            "\\n• Talvén · Aclarar la exclusión del propio error de diseño.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q3"
+            ],
+            "\\n• Brisenda · Pedir una oferta para los equipos de obra.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q4"
+            ],
+            "\\n• Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
+            ""
+          ]
+        ],
+        "source": "Simulación ficticia · selección del lector y fichas de oferta"
+      }
+    },
+    "bindings": {
+      "tablaofertas": {
+        "differences": "distintas"
+      },
+      "grafPrecio": {
+        "view": "tablaofertas"
+      },
+      "vacio": {
+        "variant": "warning",
+        "when": "nadie"
+      },
+      "caso": {
+        "variant": "accent"
+      },
+      "banda": {
+        "variant": "card",
+        "when": "conImporte"
+      },
+      "grafCoste": {
+        "view": "coste"
+      },
+      "fechaFin": {
+        "variant": "accent"
+      },
+      "grafFechas": {
+        "view": "plan"
+      },
+      "cuenta": {
+        "variant": "accent"
+      },
+      "salida": {
+        "variant": "card",
+        "when": "hay",
+        "export": "text"
+      }
+    },
+    "datasets": {
+      "ofertas": {
+        "key": "cia"
+      },
+      "esc": {
+        "key": "id",
+        "columns": {
+          "importe": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
+                ],
+                "calculable"
+              ],
+              [
+                "min",
+                [
+                  "input",
+                  "cantidad"
+                ],
+                [
+                  "max",
+                  [
+                    "row",
+                    "base"
+                  ],
+                  [
+                    "round",
+                    [
+                      "mul",
+                      [
+                        "input",
+                        "cantidad"
+                      ],
+                      [
+                        "percent",
+                        [
+                          "row",
+                          "tasa"
+                        ]
+                      ]
+                    ],
+                    2
+                  ]
+                ]
+              ],
+              [
+                "missing",
+                "na"
+              ]
+            ]
+          },
+          "nota": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
+                ],
+                "calculable"
+              ],
+              [
+                "if",
+                [
+                  "le",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "max",
+                    [
+                      "row",
+                      "base"
+                    ],
+                    [
+                      "round",
+                      [
+                        "mul",
+                        [
+                          "input",
+                          "cantidad"
+                        ],
+                        [
+                          "percent",
+                          [
+                            "row",
+                            "tasa"
+                          ]
+                        ]
+                      ],
+                      2
+                    ]
+                  ]
+                ],
+                "Todo el daño",
+                [
+                  "if",
+                  [
+                    "eq",
+                    [
+                      "row",
+                      "tasa"
+                    ],
+                    0
+                  ],
+                  "Fija",
+                  [
+                    "if",
+                    [
+                      "gt",
+                      [
+                        "round",
+                        [
+                          "mul",
+                          [
+                            "input",
+                            "cantidad"
+                          ],
+                          [
+                            "percent",
+                            [
+                              "row",
+                              "tasa"
+                            ]
+                          ]
+                        ],
+                        2
+                      ],
+                      [
+                        "row",
+                        "base"
+                      ]
+                    ],
+                    "Porcentaje",
+                    "Mínimo"
+                  ]
+                ]
+              ],
+              [
+                "row",
+                "modo"
+              ]
+            ]
+          }
+        }
+      },
+      "fechas": {
+        "key": "cia",
+        "columns": {
+          "dias": {
+            "expr": [
+              "max",
+              0,
+              [
+                "days",
+                [
+                  "input",
+                  "finPrevisto"
+                ],
+                [
+                  "date",
+                  [
+                    "row",
+                    "iso"
+                  ]
+                ]
+              ]
+            ]
+          },
+          "estado": {
+            "expr": [
+              "if",
+              [
+                "gt",
+                [
+                  "days",
+                  [
+                    "input",
+                    "finPrevisto"
+                  ],
+                  [
+                    "date",
+                    [
+                      "row",
+                      "iso"
+                    ]
+                  ]
+                ],
+                0
+              ],
+              "Solicitar prórroga",
+              [
+                "if",
+                [
+                  "eq",
+                  [
+                    "days",
+                    [
+                      "input",
+                      "finPrevisto"
+                    ],
+                    [
+                      "date",
+                      [
+                        "row",
+                        "iso"
+                      ]
+                    ]
+                  ],
+                  0
+                ],
+                "Coincide",
+                "Dentro del plazo"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

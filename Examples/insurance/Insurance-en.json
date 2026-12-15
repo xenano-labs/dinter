@@ -1,0 +1,6838 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Lumina Heights",
+  "description": "Fictional case · Construction insurance",
+  "theme": {
+    "page": {
+      "maxWidth": 1220,
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "text": {
+      "fontFamily": "Segoe UI"
+    }
+  },
+  "pages": [
+    {
+      "id": "inicio",
+      "title": "Overview",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CONTRACTORS’ ALL RISKS",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      9,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Lumina Heights",
+                  "style": {
+                    "fontSize": 35,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      9,
+                      0
+                    ],
+                    "fontFamily": "Georgia"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Nivarela Works   /   Alisio Quay   /   Fictional case",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 550,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      16,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "group",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "title": "Simulate a claim",
+                      "page": "simular",
+                      "style": {
+                        "fontSize": 14,
+                        "fontWeight": 600,
+                        "background": "#733565",
+                        "foreground": "#FFFFFF",
+                        "margin": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "title": "Compare quotes",
+                      "page": "comparar",
+                      "style": {
+                        "fontSize": 14,
+                        "fontWeight": 600,
+                        "background": "#FFFFFF",
+                        "foreground": "#733565",
+                        "margin": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    }
+                  ],
+                  "style": {
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "layout": {
+                      "columns": 2,
+                      "minimumWidth": 155,
+                      "gap": 8
+                    }
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "padding": [
+                  20,
+                  21,
+                  20,
+                  21
+                ]
+              }
+            },
+            {
+              "type": "image",
+              "resource": "recursos/site.png",
+              "text": "Lumina project    /    Phase 01",
+              "style": {
+                "background": "#F3EAF3",
+                "borderWidth": 0,
+                "padding": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "fontSize": 11,
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 340,
+              "gap": 6
+            },
+            "background": "#F3EAF3",
+            "radius": 16,
+            "padding": [
+              9,
+              12,
+              9,
+              12
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "The lowest premium leaves a 61-day gap.   Zenvora costs €250 less than Talvén, but cover ends in March. Work finishes on 31 May.",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 400,
+                "foreground": "#754521",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "spans": [
+                {
+                  "text": "The lowest premium leaves a 61-day gap.   ",
+                  "bold": true
+                },
+                {
+                  "text": "Zenvora costs €250 less than Talvén, but cover ends in March. Work finishes on 31 May."
+                }
+              ]
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "background": "#FFF4DA",
+            "radius": 9,
+            "padding": [
+              12,
+              14,
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Four quotes at a glance",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Zenvora",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#2358ae",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "TOTAL PREMIUM",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "€1,640",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Score",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 87,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "End date    2028-03-31",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General deductible    €650",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design    €480,000",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "View details  →",
+                  "page": "quote0",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Talvén",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#bc3548",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "TOTAL PREMIUM",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "€1,890",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Score",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 80,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "End date    2028-05-31",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General deductible    €500",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design    Excluded",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "View details  →",
+                  "page": "quote1",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Brisenda",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#007f78",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "TOTAL PREMIUM",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "€2,380",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Score",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 81,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "End date    2028-05-31",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General deductible    €250",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design    €320,000",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "View details  →",
+                  "page": "quote2",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Caldria",
+                  "style": {
+                    "fontSize": 20,
+                    "fontWeight": 700,
+                    "foreground": "#ae5231",
+                    "margin": [
+                      0,
+                      0,
+                      7,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "TOTAL PREMIUM",
+                  "style": {
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "€2,090",
+                  "style": {
+                    "fontSize": 25,
+                    "fontWeight": 600,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Score",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "value": 70,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "End date    2028-04-30",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General deductible    €750",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design    Excluded",
+                  "style": {
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      13,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "link",
+                  "title": "View details  →",
+                  "page": "quote3",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 600,
+                    "background": "#FFFFFF",
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ],
+                "borderColor": "#E4DFE4",
+                "borderWidth": 1
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ],
+            "layout": {
+              "columns": 4,
+              "minimumWidth": 202,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "text": "Fictional training case. Each score combines five criteria. Open a quote to see the breakdown.",
+          "style": {
+            "fontSize": 13,
+            "fontWeight": 400,
+            "foreground": "#565260",
+            "margin": [
+              0,
+              0,
+              18,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "What matters most to you?",
+          "style": {
+            "fontSize": 26,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              8,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Price and timing",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "If extending the term costs more than €250, Zenvora loses its price advantage over Talvén.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Try dates  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "Try dates  →",
+                      "page": "calendario"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Water damage",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "For €50,000 of damage, Brisenda retains €400 and Caldria €7,500. Try a different amount.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Try deductibles  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "Try deductibles  →",
+                      "page": "simular"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Design errors",
+                  "style": {
+                    "fontSize": 17,
+                    "fontWeight": 650,
+                    "foreground": "#733565",
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Zenvora and Brisenda cover the cost of correcting the error. Compare limits and equipment.",
+                  "style": {
+                    "fontSize": 14,
+                    "fontWeight": 400,
+                    "foreground": "#565260",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "See differences  →",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  },
+                  "spans": [
+                    {
+                      "text": "See differences  →",
+                      "page": "duelo"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              14,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 235,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "link",
+          "title": "My requirements",
+          "page": "requisitos",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "comparar",
+      "title": "Compare quotes",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Compare quotes",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Select two rows to compare limits, price, dates and open questions.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "soloDif",
+          "title": "Show differences only",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "table",
+          "id": "tablaofertas",
+          "dataset": "ofertas",
+          "title": "Quotes",
+          "columns": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base"
+          ],
+          "filters": [],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "sort": true,
+          "compare": true,
+          "details": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base",
+            "propio",
+            "equipos",
+            "meses",
+            "alerta"
+          ]
+        },
+        {
+          "type": "chart",
+          "id": "grafPrecio",
+          "dataset": "ofertas",
+          "title": "Premiums · euros",
+          "chart": {
+            "category": "cia",
+            "value": "prima",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "duelo",
+      "title": "Differences",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Differences",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "par",
+              "title": "Compare quotes",
+              "options": [
+                {
+                  "label": "Zenvora / Talvén",
+                  "value": 0
+                },
+                {
+                  "label": "Zenvora / Brisenda",
+                  "value": 1
+                },
+                {
+                  "label": "Zenvora / Caldria",
+                  "value": 2
+                },
+                {
+                  "label": "Talvén / Brisenda",
+                  "value": 3
+                },
+                {
+                  "label": "Talvén / Caldria",
+                  "value": 4
+                },
+                {
+                  "label": "Brisenda / Caldria",
+                  "value": 5
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "tema",
+              "title": "Topic",
+              "options": [
+                {
+                  "label": "Overview",
+                  "value": 0
+                },
+                {
+                  "label": "Deductibles",
+                  "value": 1
+                },
+                {
+                  "label": "Scores",
+                  "value": 2
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "dist",
+              "title": "Show",
+              "options": [
+                {
+                  "label": "All",
+                  "value": null
+                },
+                {
+                  "label": "Differences only",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "table",
+          "id": "doble",
+          "dataset": "cruce",
+          "title": "Side by side",
+          "columns": [
+            "concept",
+            "a",
+            "b"
+          ],
+          "filters": [
+            {
+              "field": "pair",
+              "selector": "par"
+            },
+            {
+              "field": "tema",
+              "selector": "tema"
+            },
+            {
+              "field": "dist",
+              "selector": "dist"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "requisitos",
+      "title": "My requirements",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "My requirements",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "filprop",
+              "title": "Design correction",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "fileq",
+              "title": "Site equipment",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filfull",
+              "title": "Through 31 May",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filman",
+              "title": "Maintenance ≥ 18 months",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filrob",
+              "title": "Fixed theft deductible",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "selector",
+              "id": "filagua",
+              "title": "Fixed water deductible",
+              "options": [
+                {
+                  "label": "Any",
+                  "value": null
+                },
+                {
+                  "label": "Required",
+                  "value": true
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 3,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "metric",
+          "table": "seleccion",
+          "title": "matching quotes",
+          "operation": "count"
+        },
+        {
+          "type": "text",
+          "id": "vacio",
+          "text": "No quote meets all requirements. Remove a filter to see alternatives."
+        },
+        {
+          "type": "table",
+          "id": "seleccion",
+          "dataset": "criba",
+          "title": "Shortlist",
+          "columns": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "equipos"
+          ],
+          "filters": [
+            {
+              "field": "prop",
+              "selector": "filprop"
+            },
+            {
+              "field": "eq",
+              "selector": "fileq"
+            },
+            {
+              "field": "full",
+              "selector": "filfull"
+            },
+            {
+              "field": "man",
+              "selector": "filman"
+            },
+            {
+              "field": "rob",
+              "selector": "filrob"
+            },
+            {
+              "field": "agua",
+              "selector": "filagua"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "details": [
+            "cia",
+            "prima",
+            "nota",
+            "fin",
+            "base",
+            "propio",
+            "equipos",
+            "meses",
+            "alerta"
+          ],
+          "sort": true,
+          "compare": true
+        },
+        {
+          "type": "link",
+          "title": "Differences",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "simular",
+      "title": "Claims",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "How much would I pay?",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "selector",
+              "id": "causa",
+              "title": "Cause of loss",
+              "options": [
+                {
+                  "label": "Water damage",
+                  "value": "Water damage"
+                },
+                {
+                  "label": "General damage",
+                  "value": "General damage"
+                },
+                {
+                  "label": "Wind",
+                  "value": "Wind"
+                },
+                {
+                  "label": "Theft",
+                  "value": "Theft"
+                },
+                {
+                  "label": "Maintenance",
+                  "value": "Maintenance"
+                },
+                {
+                  "label": "Design error",
+                  "value": "Design error"
+                },
+                {
+                  "label": "Equipment",
+                  "value": "Equipment"
+                },
+                {
+                  "label": "Flood",
+                  "value": "Flood"
+                },
+                {
+                  "label": "Vandalism",
+                  "value": "Vandalism"
+                }
+              ],
+              "default": 0,
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "radius": 9,
+                "padding": [
+                  8,
+                  11,
+                  8,
+                  11
+                ],
+                "background": "#FFFFFF"
+              }
+            },
+            {
+              "type": "input",
+              "id": "cantidad",
+              "title": "Accepted loss · €0 to €500,000",
+              "inputKind": "number",
+              "initial": "50000",
+              "minimum": 0,
+              "maximum": 500000,
+              "placeholder": "50000"
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "id": "caso",
+          "text": "{{riesgo}}   /   {{importe}}"
+        },
+        {
+          "type": "table",
+          "id": "coste",
+          "dataset": "esc",
+          "title": "Deductible per claim",
+          "columns": [
+            "cia",
+            "importe",
+            "regla",
+            "nota"
+          ],
+          "filters": [
+            {
+              "field": "riesgo",
+              "selector": "causa"
+            }
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "sort": true,
+          "compare": true,
+          "details": [
+            "cia",
+            "riesgo",
+            "importe",
+            "regla",
+            "nota",
+            "alcance",
+            "fuente"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "banda",
+          "text": "Highest minus lowest    /    {{difRet}}"
+        },
+        {
+          "type": "chart",
+          "id": "grafCoste",
+          "dataset": "esc",
+          "title": "Deductible · euros",
+          "chart": {
+            "category": "cia",
+            "value": "importe",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "section",
+          "title": "How it works",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Fictional example. For a single accepted loss within the limits, use the larger of the minimum and the percentage of the loss. The deductible cannot exceed the loss. An exclusion is not a zero deductible.",
+              "style": {
+                "fontSize": 15,
+                "fontWeight": 400,
+                "foreground": "#302036",
+                "margin": [
+                  0,
+                  0,
+                  10,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Compare quotes",
+          "page": "comparar",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "calendario",
+      "title": "Schedule",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Does cover last until completion?",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "input",
+          "id": "finPrevisto",
+          "title": "Expected completion",
+          "inputKind": "date",
+          "initial": "2028-05-31"
+        },
+        {
+          "type": "text",
+          "id": "fechaFin",
+          "text": "Target date   /   {{fecha}}"
+        },
+        {
+          "type": "table",
+          "id": "plan",
+          "title": "Construction period",
+          "dataset": "fechas",
+          "columns": [
+            "cia",
+            "fin",
+            "dias",
+            "estado"
+          ],
+          "style": {
+            "tableHeaderBackground": "#EDE6EF",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ]
+          },
+          "details": [
+            "cia",
+            "fin",
+            "dias",
+            "estado"
+          ]
+        },
+        {
+          "type": "chart",
+          "id": "grafFechas",
+          "dataset": "fechas",
+          "title": "Extra days needed",
+          "chart": {
+            "category": "cia",
+            "value": "dias",
+            "positiveColor": "#873E76"
+          }
+        },
+        {
+          "type": "text",
+          "text": "This calculation compares dates. Extension terms and costs are still pending.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Prepare questions",
+          "page": "pendientes",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pendientes",
+      "title": "Follow-up",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Before signing",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Choose questions to draft a note. The document does not send messages.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "input",
+          "id": "q0",
+          "title": "All · Confirm the budget and final construction dates.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q1",
+          "title": "Zenvora · Ask for a two-month extension and its cost.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q2",
+          "title": "Talvén · Clarify the exclusion for correcting design errors.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q3",
+          "title": "Brisenda · Request separate cover for site equipment.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "input",
+          "id": "q4",
+          "title": "Caldria · Confirm one extra month and the water deductible.",
+          "inputKind": "checkbox",
+          "initial": "false"
+        },
+        {
+          "type": "text",
+          "id": "cuenta",
+          "text": "Selected questions   /   {{total}}"
+        },
+        {
+          "type": "text",
+          "id": "salida",
+          "text": "{{carta}}"
+        },
+        {
+          "type": "input",
+          "id": "notes",
+          "title": "My notes",
+          "inputKind": "multiline"
+        }
+      ]
+    },
+    {
+      "id": "quote0",
+      "title": "Zenvora",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Zenvora   /   €1,640",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "87 / 100    ·    2028-03-31    ·    Ask for a two-month extension and its cost.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coverage",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 36,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Price",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 21,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Deductibles",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 14,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Term",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Maintenance",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 7,
+                  "style": {
+                    "foreground": "#2358ae",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Scores"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Project value    /    €3,200,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Debris removal    /    €180,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    €480,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    €120,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    12 months",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Cover"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Water damage    /    €1,800",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General damage    /    €650",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Wind    /    5% · min. €1,200",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Theft    /    €800",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    €650",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    10% · min. €2,500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Flood    /    5% · min. €2,500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalism    /    €750",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Deductibles"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Wear and voluntary work stoppages.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusions"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Fenced site required for theft.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Ask for a two-month extension and its cost.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Conditions"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Differences",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote1",
+      "title": "Talvén",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Talvén   /   €1,890",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "80 / 100    ·    2028-05-31    ·    Clarify the exclusion for correcting design errors.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coverage",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 31,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Price",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 22,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Deductibles",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 12,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Term",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 8,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Maintenance",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 7,
+                  "style": {
+                    "foreground": "#bc3548",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Scores"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Project value    /    €3,200,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Debris removal    /    €120,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    €60,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    18 months",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Cover"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Water damage    /    10% · min. €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General damage    /    €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Wind    /    10% · min. €1,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Theft    /    10% · min. €600",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    10% · min. €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Flood    /    15% · min. €1,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalism    /    5% · min. €700",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Deductibles"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Wear and voluntary work stoppages.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Correcting the design error itself.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusions"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Night watch required for theft.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Clarify the exclusion for correcting design errors.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Conditions"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Differences",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote2",
+      "title": "Brisenda",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Brisenda   /   €2,380",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "81 / 100    ·    2028-05-31    ·    Request separate cover for site equipment.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coverage",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 34,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Price",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 14,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Deductibles",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 15,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Term",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Maintenance",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 9,
+                  "style": {
+                    "foreground": "#007f78",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Scores"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Project value    /    €3,200,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Debris removal    /    €220,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    €320,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    24 months",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Cover"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Water damage    /    €400",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General damage    /    €250",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Wind    /    €400",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Theft    /    €600",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    €250",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    5% · min. €1,800",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Flood    /    5% · min. €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalism    /    €500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Deductibles"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Wear and voluntary work stoppages.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Site equipment.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusions"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Fenced site required for theft.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Request separate cover for site equipment.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Conditions"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Differences",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote3",
+      "title": "Caldria",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Caldria   /   €2,090",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "70 / 100    ·    2028-04-30    ·    Confirm one extra month and the water deductible.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "tabs",
+          "blocks": [
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "progress",
+                  "title": "Coverage",
+                  "minimum": 0,
+                  "maximum": 40,
+                  "value": 29,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Price",
+                  "minimum": 0,
+                  "maximum": 25,
+                  "value": 17,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Deductibles",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "value": 10,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Term",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 8,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "progress",
+                  "title": "Maintenance",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "value": 6,
+                  "style": {
+                    "foreground": "#ae5231",
+                    "fontWeight": 600,
+                    "fontSize": 14,
+                    "margin": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Scores"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Project value    /    €3,200,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Debris removal    /    €95,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    €90,000",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    12 months",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Cover"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Water damage    /    15% · min. €1,500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "General damage    /    €750",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Wind    /    10% · min. €800",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Theft    /    €1,200",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Maintenance    /    €750",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Design error    /    Not covered",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Equipment    /    €900",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Flood    /    10% · min. €2,500",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Vandalism    /    €750",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Deductibles"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "• Wear and voluntary work stoppages.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "• Correcting the design error itself.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Exclusions"
+            },
+            {
+              "type": "group",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Night watch required for theft.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Confirm one extra month and the water deductible.",
+                  "style": {
+                    "fontSize": 15,
+                    "fontWeight": 400,
+                    "foreground": "#302036",
+                    "margin": [
+                      0,
+                      0,
+                      10,
+                      0
+                    ]
+                  }
+                }
+              ],
+              "style": {
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "background": "#FFFFFF",
+                "radius": 12,
+                "padding": [
+                  15,
+                  17,
+                  15,
+                  17
+                ]
+              },
+              "title": "Conditions"
+            }
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Simulate a claim",
+          "page": "simular",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "type": "link",
+          "title": "Differences",
+          "page": "duelo",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fuentes",
+      "title": "Sources",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Example data and scoring",
+          "style": {
+            "fontSize": 27,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "fontFamily": "Georgia"
+          }
+        },
+        {
+          "type": "text",
+          "text": "The project, companies, dates, amounts and terms are fictional. Each quote describes the assumptions used for this simulation.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Construction budget of €3,200,000. Target completion on 31 May 2028. Each score is the sum of five illustrative ratings with a combined maximum of 100.",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": 400,
+            "foreground": "#302036",
+            "margin": [
+              0,
+              0,
+              10,
+              0
+            ]
+          }
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "link",
+              "title": "Zenvora",
+              "page": "quote0",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Talvén",
+              "page": "quote1",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Brisenda",
+              "page": "quote2",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "type": "link",
+              "title": "Caldria",
+              "page": "quote3",
+              "style": {
+                "fontSize": 14,
+                "fontWeight": 600,
+                "background": "#FFFFFF",
+                "foreground": "#733565",
+                "margin": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "style": {
+            "margin": [
+              0,
+              0,
+              12,
+              0
+            ],
+            "layout": {
+              "columns": 4,
+              "minimumWidth": 200,
+              "gap": 12
+            }
+          }
+        },
+        {
+          "type": "link",
+          "title": "Overview",
+          "page": "inicio",
+          "style": {
+            "fontSize": 14,
+            "fontWeight": 600,
+            "background": "#FFFFFF",
+            "foreground": "#733565",
+            "margin": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "data": {
+    "ofertas": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Insurer",
+          "type": "text"
+        },
+        {
+          "id": "prima",
+          "label": "Premium",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "nota",
+          "label": "Score",
+          "type": "number"
+        },
+        {
+          "id": "fin",
+          "label": "End date",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "General",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "propio",
+          "label": "Design error",
+          "type": "text"
+        },
+        {
+          "id": "equipos",
+          "label": "Equipment",
+          "type": "text"
+        },
+        {
+          "id": "meses",
+          "label": "Maintenance",
+          "type": "text"
+        },
+        {
+          "id": "alerta",
+          "label": "Follow-up",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "prima": 1640,
+          "nota": 87,
+          "fin": "2028-03-31",
+          "base": 650,
+          "propio": "€480,000",
+          "equipos": "€120,000",
+          "meses": "12 months",
+          "alerta": "Ask for a two-month extension and its cost."
+        },
+        {
+          "cia": "Talvén",
+          "prima": 1890,
+          "nota": 80,
+          "fin": "2028-05-31",
+          "base": 500,
+          "propio": "Not covered",
+          "equipos": "€60,000",
+          "meses": "18 months",
+          "alerta": "Clarify the exclusion for correcting design errors."
+        },
+        {
+          "cia": "Brisenda",
+          "prima": 2380,
+          "nota": 81,
+          "fin": "2028-05-31",
+          "base": 250,
+          "propio": "€320,000",
+          "equipos": "Not covered",
+          "meses": "24 months",
+          "alerta": "Request separate cover for site equipment."
+        },
+        {
+          "cia": "Caldria",
+          "prima": 2090,
+          "nota": 70,
+          "fin": "2028-04-30",
+          "base": 750,
+          "propio": "Not covered",
+          "equipos": "€90,000",
+          "meses": "12 months",
+          "alerta": "Confirm one extra month and the water deductible."
+        }
+      ]
+    },
+    "cruce": {
+      "fields": [
+        {
+          "id": "pair",
+          "label": "Pair",
+          "type": "number"
+        },
+        {
+          "id": "tema",
+          "label": "Topic",
+          "type": "number"
+        },
+        {
+          "id": "dist",
+          "label": "Different",
+          "type": "boolean"
+        },
+        {
+          "id": "concept",
+          "label": "Item",
+          "type": "text"
+        },
+        {
+          "id": "a",
+          "label": "First quote",
+          "type": "text"
+        },
+        {
+          "id": "b",
+          "label": "Second quote",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Zenvora · €1,640",
+          "b": "Talvén · €1,890"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Zenvora · 87",
+          "b": "Talvén · 80"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "End date",
+          "a": "Zenvora · 2028-03-31",
+          "b": "Talvén · 2028-05-31"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · €650",
+          "b": "Talvén · €500"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · €480,000",
+          "b": "Talvén · Not covered"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €120,000",
+          "b": "Talvén · €60,000"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · 12 months",
+          "b": "Talvén · 18 months"
+        },
+        {
+          "pair": 0,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Zenvora · Ask for a two-month extension and its cost.",
+          "b": "Talvén · Clarify the exclusion for correcting design errors."
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Zenvora · €1,800",
+          "b": "Talvén · 10% · min. €500"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Zenvora · €650",
+          "b": "Talvén · €500"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Zenvora · 5% · min. €1,200",
+          "b": "Talvén · 10% · min. €1,000"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Zenvora · €800",
+          "b": "Talvén · 10% · min. €600"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · €650",
+          "b": "Talvén · €500"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · 10% · min. €2,500",
+          "b": "Talvén · Not covered"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €500",
+          "b": "Talvén · 10% · min. €500"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Zenvora · 5% · min. €2,500",
+          "b": "Talvén · 15% · min. €1,000"
+        },
+        {
+          "pair": 0,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalism",
+          "a": "Zenvora · €750",
+          "b": "Talvén · 5% · min. €700"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Zenvora · 36 / 40",
+          "b": "Talvén · 31 / 40"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Zenvora · 21 / 25",
+          "b": "Talvén · 22 / 25"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Zenvora · 14 / 15",
+          "b": "Talvén · 12 / 15"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": true,
+          "concept": "Term",
+          "a": "Zenvora · 9 / 10",
+          "b": "Talvén · 8 / 10"
+        },
+        {
+          "pair": 0,
+          "tema": 2,
+          "dist": false,
+          "concept": "Maintenance",
+          "a": "Zenvora · 7 / 10",
+          "b": "Talvén · 7 / 10"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Zenvora · €1,640",
+          "b": "Brisenda · €2,380"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Zenvora · 87",
+          "b": "Brisenda · 81"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "End date",
+          "a": "Zenvora · 2028-03-31",
+          "b": "Brisenda · 2028-05-31"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · €650",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · €480,000",
+          "b": "Brisenda · €320,000"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €120,000",
+          "b": "Brisenda · Not covered"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · 12 months",
+          "b": "Brisenda · 24 months"
+        },
+        {
+          "pair": 1,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Zenvora · Ask for a two-month extension and its cost.",
+          "b": "Brisenda · Request separate cover for site equipment."
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Zenvora · €1,800",
+          "b": "Brisenda · €400"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Zenvora · €650",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Zenvora · 5% · min. €1,200",
+          "b": "Brisenda · €400"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Zenvora · €800",
+          "b": "Brisenda · €600"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · €650",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · 10% · min. €2,500",
+          "b": "Brisenda · 5% · min. €1,800"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €500",
+          "b": "Brisenda · Not covered"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Zenvora · 5% · min. €2,500",
+          "b": "Brisenda · 5% · min. €500"
+        },
+        {
+          "pair": 1,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalism",
+          "a": "Zenvora · €750",
+          "b": "Brisenda · €500"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Zenvora · 36 / 40",
+          "b": "Brisenda · 34 / 40"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Zenvora · 21 / 25",
+          "b": "Brisenda · 14 / 25"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Zenvora · 14 / 15",
+          "b": "Brisenda · 15 / 15"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": false,
+          "concept": "Term",
+          "a": "Zenvora · 9 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 1,
+          "tema": 2,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · 7 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Zenvora · €1,640",
+          "b": "Caldria · €2,090"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Zenvora · 87",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "End date",
+          "a": "Zenvora · 2028-03-31",
+          "b": "Caldria · 2028-04-30"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Zenvora · €650",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · €480,000",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €120,000",
+          "b": "Caldria · €90,000"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": false,
+          "concept": "Maintenance",
+          "a": "Zenvora · 12 months",
+          "b": "Caldria · 12 months"
+        },
+        {
+          "pair": 2,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Zenvora · Ask for a two-month extension and its cost.",
+          "b": "Caldria · Confirm one extra month and the water deductible."
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Zenvora · €1,800",
+          "b": "Caldria · 15% · min. €1,500"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Zenvora · €650",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Zenvora · 5% · min. €1,200",
+          "b": "Caldria · 10% · min. €800"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Zenvora · €800",
+          "b": "Caldria · €1,200"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · €650",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Zenvora · 10% · min. €2,500",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Zenvora · €500",
+          "b": "Caldria · €900"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Zenvora · 5% · min. €2,500",
+          "b": "Caldria · 10% · min. €2,500"
+        },
+        {
+          "pair": 2,
+          "tema": 1,
+          "dist": false,
+          "concept": "Vandalism",
+          "a": "Zenvora · €750",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Zenvora · 36 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Zenvora · 21 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Zenvora · 14 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Term",
+          "a": "Zenvora · 9 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 2,
+          "tema": 2,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Zenvora · 7 / 10",
+          "b": "Caldria · 6 / 10"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Talvén · €1,890",
+          "b": "Brisenda · €2,380"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Talvén · 80",
+          "b": "Brisenda · 81"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": false,
+          "concept": "End date",
+          "a": "Talvén · 2028-05-31",
+          "b": "Brisenda · 2028-05-31"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Talvén · €500",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Talvén · Not covered",
+          "b": "Brisenda · €320,000"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Talvén · €60,000",
+          "b": "Brisenda · Not covered"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · 18 months",
+          "b": "Brisenda · 24 months"
+        },
+        {
+          "pair": 3,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Talvén · Clarify the exclusion for correcting design errors.",
+          "b": "Brisenda · Request separate cover for site equipment."
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Talvén · 10% · min. €500",
+          "b": "Brisenda · €400"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Talvén · €500",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Talvén · 10% · min. €1,000",
+          "b": "Brisenda · €400"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Talvén · 10% · min. €600",
+          "b": "Brisenda · €600"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · €500",
+          "b": "Brisenda · €250"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Talvén · Not covered",
+          "b": "Brisenda · 5% · min. €1,800"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Talvén · 10% · min. €500",
+          "b": "Brisenda · Not covered"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Talvén · 15% · min. €1,000",
+          "b": "Brisenda · 5% · min. €500"
+        },
+        {
+          "pair": 3,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalism",
+          "a": "Talvén · 5% · min. €700",
+          "b": "Brisenda · €500"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Talvén · 31 / 40",
+          "b": "Brisenda · 34 / 40"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Talvén · 22 / 25",
+          "b": "Brisenda · 14 / 25"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Talvén · 12 / 15",
+          "b": "Brisenda · 15 / 15"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Term",
+          "a": "Talvén · 8 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 3,
+          "tema": 2,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · 7 / 10",
+          "b": "Brisenda · 9 / 10"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Talvén · €1,890",
+          "b": "Caldria · €2,090"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Talvén · 80",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "End date",
+          "a": "Talvén · 2028-05-31",
+          "b": "Caldria · 2028-04-30"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Talvén · €500",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": false,
+          "concept": "Design error",
+          "a": "Talvén · Not covered",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Talvén · €60,000",
+          "b": "Caldria · €90,000"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · 18 months",
+          "b": "Caldria · 12 months"
+        },
+        {
+          "pair": 4,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Talvén · Clarify the exclusion for correcting design errors.",
+          "b": "Caldria · Confirm one extra month and the water deductible."
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Talvén · 10% · min. €500",
+          "b": "Caldria · 15% · min. €1,500"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Talvén · €500",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Talvén · 10% · min. €1,000",
+          "b": "Caldria · 10% · min. €800"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Talvén · 10% · min. €600",
+          "b": "Caldria · €1,200"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · €500",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": false,
+          "concept": "Design error",
+          "a": "Talvén · Not covered",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Talvén · 10% · min. €500",
+          "b": "Caldria · €900"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Talvén · 15% · min. €1,000",
+          "b": "Caldria · 10% · min. €2,500"
+        },
+        {
+          "pair": 4,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalism",
+          "a": "Talvén · 5% · min. €700",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Talvén · 31 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Talvén · 22 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Talvén · 12 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": false,
+          "concept": "Term",
+          "a": "Talvén · 8 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 4,
+          "tema": 2,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Talvén · 7 / 10",
+          "b": "Caldria · 6 / 10"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Premium",
+          "a": "Brisenda · €2,380",
+          "b": "Caldria · €2,090"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Score",
+          "a": "Brisenda · 81",
+          "b": "Caldria · 70"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "End date",
+          "a": "Brisenda · 2028-05-31",
+          "b": "Caldria · 2028-04-30"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "General",
+          "a": "Brisenda · €250",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Brisenda · €320,000",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Brisenda · Not covered",
+          "b": "Caldria · €90,000"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Brisenda · 24 months",
+          "b": "Caldria · 12 months"
+        },
+        {
+          "pair": 5,
+          "tema": 0,
+          "dist": true,
+          "concept": "Follow-up",
+          "a": "Brisenda · Request separate cover for site equipment.",
+          "b": "Caldria · Confirm one extra month and the water deductible."
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Water damage",
+          "a": "Brisenda · €400",
+          "b": "Caldria · 15% · min. €1,500"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "General damage",
+          "a": "Brisenda · €250",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Wind",
+          "a": "Brisenda · €400",
+          "b": "Caldria · 10% · min. €800"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Theft",
+          "a": "Brisenda · €600",
+          "b": "Caldria · €1,200"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Brisenda · €250",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Design error",
+          "a": "Brisenda · 5% · min. €1,800",
+          "b": "Caldria · Not covered"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Equipment",
+          "a": "Brisenda · Not covered",
+          "b": "Caldria · €900"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Flood",
+          "a": "Brisenda · 5% · min. €500",
+          "b": "Caldria · 10% · min. €2,500"
+        },
+        {
+          "pair": 5,
+          "tema": 1,
+          "dist": true,
+          "concept": "Vandalism",
+          "a": "Brisenda · €500",
+          "b": "Caldria · €750"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Coverage",
+          "a": "Brisenda · 34 / 40",
+          "b": "Caldria · 29 / 40"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Price",
+          "a": "Brisenda · 14 / 25",
+          "b": "Caldria · 17 / 25"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Deductibles",
+          "a": "Brisenda · 15 / 15",
+          "b": "Caldria · 10 / 15"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Term",
+          "a": "Brisenda · 9 / 10",
+          "b": "Caldria · 8 / 10"
+        },
+        {
+          "pair": 5,
+          "tema": 2,
+          "dist": true,
+          "concept": "Maintenance",
+          "a": "Brisenda · 9 / 10",
+          "b": "Caldria · 6 / 10"
+        }
+      ]
+    },
+    "criba": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Insurer",
+          "type": "text"
+        },
+        {
+          "id": "prima",
+          "label": "Premium",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "nota",
+          "label": "Score",
+          "type": "number"
+        },
+        {
+          "id": "fin",
+          "label": "End date",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "General",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "propio",
+          "label": "Design error",
+          "type": "text"
+        },
+        {
+          "id": "equipos",
+          "label": "Equipment",
+          "type": "text"
+        },
+        {
+          "id": "meses",
+          "label": "Maintenance",
+          "type": "text"
+        },
+        {
+          "id": "alerta",
+          "label": "Follow-up",
+          "type": "text"
+        },
+        {
+          "id": "prop",
+          "label": "Design correction",
+          "type": "boolean"
+        },
+        {
+          "id": "eq",
+          "label": "Site equipment",
+          "type": "boolean"
+        },
+        {
+          "id": "full",
+          "label": "Through 31 May",
+          "type": "boolean"
+        },
+        {
+          "id": "man",
+          "label": "Maintenance ≥ 18 months",
+          "type": "boolean"
+        },
+        {
+          "id": "rob",
+          "label": "Fixed theft deductible",
+          "type": "boolean"
+        },
+        {
+          "id": "agua",
+          "label": "Fixed water deductible",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "prima": 1640,
+          "nota": 87,
+          "fin": "2028-03-31",
+          "base": 650,
+          "propio": "€480,000",
+          "equipos": "€120,000",
+          "meses": "12 months",
+          "alerta": "Ask for a two-month extension and its cost.",
+          "prop": true,
+          "eq": true,
+          "full": false,
+          "man": false,
+          "rob": true,
+          "agua": true
+        },
+        {
+          "cia": "Talvén",
+          "prima": 1890,
+          "nota": 80,
+          "fin": "2028-05-31",
+          "base": 500,
+          "propio": "Not covered",
+          "equipos": "€60,000",
+          "meses": "18 months",
+          "alerta": "Clarify the exclusion for correcting design errors.",
+          "prop": false,
+          "eq": true,
+          "full": true,
+          "man": true,
+          "rob": false,
+          "agua": false
+        },
+        {
+          "cia": "Brisenda",
+          "prima": 2380,
+          "nota": 81,
+          "fin": "2028-05-31",
+          "base": 250,
+          "propio": "€320,000",
+          "equipos": "Not covered",
+          "meses": "24 months",
+          "alerta": "Request separate cover for site equipment.",
+          "prop": true,
+          "eq": false,
+          "full": true,
+          "man": true,
+          "rob": true,
+          "agua": true
+        },
+        {
+          "cia": "Caldria",
+          "prima": 2090,
+          "nota": 70,
+          "fin": "2028-04-30",
+          "base": 750,
+          "propio": "Not covered",
+          "equipos": "€90,000",
+          "meses": "12 months",
+          "alerta": "Confirm one extra month and the water deductible.",
+          "prop": false,
+          "eq": true,
+          "full": false,
+          "man": false,
+          "rob": true,
+          "agua": false
+        }
+      ]
+    },
+    "esc": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Insurer",
+          "type": "text"
+        },
+        {
+          "id": "riesgo",
+          "label": "Cause",
+          "type": "text"
+        },
+        {
+          "id": "importe",
+          "label": "You pay",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "regla",
+          "label": "Deductible",
+          "type": "text"
+        },
+        {
+          "id": "nota",
+          "label": "Applied rule",
+          "type": "text"
+        },
+        {
+          "id": "alcance",
+          "label": "Assumption",
+          "type": "text"
+        },
+        {
+          "id": "fuente",
+          "label": "Reference",
+          "type": "text"
+        },
+        {
+          "id": "id",
+          "label": "Key",
+          "type": "text"
+        },
+        {
+          "id": "base",
+          "label": "Minimum",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "tasa",
+          "label": "Percentage",
+          "type": "number",
+          "unit": "%"
+        },
+        {
+          "id": "modo",
+          "label": "Type",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "riesgo": "Water damage",
+          "regla": "€1,800",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Water damage",
+          "id": "0-0",
+          "base": 1800,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Water damage",
+          "regla": "10% · min. €500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Water damage",
+          "id": "0-1",
+          "base": 500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Water damage",
+          "regla": "€400",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Water damage",
+          "id": "0-2",
+          "base": 400,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Water damage",
+          "regla": "15% · min. €1,500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Water damage",
+          "id": "0-3",
+          "base": 1500,
+          "tasa": 15,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "General damage",
+          "regla": "€650",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · General damage",
+          "id": "1-0",
+          "base": 650,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "General damage",
+          "regla": "€500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · General damage",
+          "id": "1-1",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "General damage",
+          "regla": "€250",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · General damage",
+          "id": "1-2",
+          "base": 250,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "General damage",
+          "regla": "€750",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · General damage",
+          "id": "1-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Wind",
+          "regla": "5% · min. €1,200",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Wind",
+          "id": "2-0",
+          "base": 1200,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Wind",
+          "regla": "10% · min. €1,000",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Wind",
+          "id": "2-1",
+          "base": 1000,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Wind",
+          "regla": "€400",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Wind",
+          "id": "2-2",
+          "base": 400,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Wind",
+          "regla": "10% · min. €800",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Wind",
+          "id": "2-3",
+          "base": 800,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Theft",
+          "regla": "€800",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Theft",
+          "id": "3-0",
+          "base": 800,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Theft",
+          "regla": "10% · min. €600",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Theft",
+          "id": "3-1",
+          "base": 600,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Theft",
+          "regla": "€600",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Theft",
+          "id": "3-2",
+          "base": 600,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Theft",
+          "regla": "€1,200",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Theft",
+          "id": "3-3",
+          "base": 1200,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Maintenance",
+          "regla": "€650",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Maintenance",
+          "id": "4-0",
+          "base": 650,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Maintenance",
+          "regla": "€500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Maintenance",
+          "id": "4-1",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Maintenance",
+          "regla": "€250",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Maintenance",
+          "id": "4-2",
+          "base": 250,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Maintenance",
+          "regla": "€750",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Maintenance",
+          "id": "4-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Design error",
+          "regla": "10% · min. €2,500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Design error",
+          "id": "5-0",
+          "base": 2500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Design error",
+          "regla": "Not covered",
+          "alcance": "Not covered",
+          "fuente": "Talvén · Design error",
+          "id": "5-1",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Not covered"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Design error",
+          "regla": "5% · min. €1,800",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Design error",
+          "id": "5-2",
+          "base": 1800,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Design error",
+          "regla": "Not covered",
+          "alcance": "Not covered",
+          "fuente": "Caldria · Design error",
+          "id": "5-3",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Not covered"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Equipment",
+          "regla": "€500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Equipment",
+          "id": "6-0",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Equipment",
+          "regla": "10% · min. €500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Equipment",
+          "id": "6-1",
+          "base": 500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Equipment",
+          "regla": "Not covered",
+          "alcance": "Not covered",
+          "fuente": "Brisenda · Equipment",
+          "id": "6-2",
+          "base": 0,
+          "tasa": 0,
+          "modo": "Not covered"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Equipment",
+          "regla": "€900",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Equipment",
+          "id": "6-3",
+          "base": 900,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Flood",
+          "regla": "5% · min. €2,500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Flood",
+          "id": "7-0",
+          "base": 2500,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Flood",
+          "regla": "15% · min. €1,000",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Flood",
+          "id": "7-1",
+          "base": 1000,
+          "tasa": 15,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Flood",
+          "regla": "5% · min. €500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Flood",
+          "id": "7-2",
+          "base": 500,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Flood",
+          "regla": "10% · min. €2,500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Flood",
+          "id": "7-3",
+          "base": 2500,
+          "tasa": 10,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Zenvora",
+          "riesgo": "Vandalism",
+          "regla": "€750",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Zenvora · Vandalism",
+          "id": "8-0",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Talvén",
+          "riesgo": "Vandalism",
+          "regla": "5% · min. €700",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Talvén · Vandalism",
+          "id": "8-1",
+          "base": 700,
+          "tasa": 5,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Brisenda",
+          "riesgo": "Vandalism",
+          "regla": "€500",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Brisenda · Vandalism",
+          "id": "8-2",
+          "base": 500,
+          "tasa": 0,
+          "modo": "calculable"
+        },
+        {
+          "cia": "Caldria",
+          "riesgo": "Vandalism",
+          "regla": "€750",
+          "alcance": "Accepted loss within the limit.",
+          "fuente": "Caldria · Vandalism",
+          "id": "8-3",
+          "base": 750,
+          "tasa": 0,
+          "modo": "calculable"
+        }
+      ]
+    },
+    "fechas": {
+      "fields": [
+        {
+          "id": "cia",
+          "label": "Insurer",
+          "type": "text"
+        },
+        {
+          "id": "fin",
+          "label": "End date",
+          "type": "text"
+        },
+        {
+          "id": "dias",
+          "label": "Extra days",
+          "type": "number"
+        },
+        {
+          "id": "estado",
+          "label": "Status",
+          "type": "text"
+        },
+        {
+          "id": "iso",
+          "label": "Term end",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        {
+          "cia": "Zenvora",
+          "fin": "2028-03-31",
+          "iso": "2028-03-31"
+        },
+        {
+          "cia": "Talvén",
+          "fin": "2028-05-31",
+          "iso": "2028-05-31"
+        },
+        {
+          "cia": "Brisenda",
+          "fin": "2028-05-31",
+          "iso": "2028-05-31"
+        },
+        {
+          "cia": "Caldria",
+          "fin": "2028-04-30",
+          "iso": "2028-04-30"
+        }
+      ]
+    }
+  },
+  "live": {
+    "rules": {
+      "distintas": {
+        "expr": [
+          "input",
+          "soloDif"
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "nadie": {
+        "expr": [
+          "eq",
+          [
+            "aggregate",
+            "count",
+            "seleccion",
+            "*"
+          ],
+          0
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "conImporte": {
+        "expr": [
+          "gt",
+          [
+            "aggregate",
+            "count",
+            "coste",
+            "importe"
+          ],
+          1
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "difRet": {
+        "expr": [
+          "sub",
+          [
+            "aggregate",
+            "max",
+            "coste",
+            "importe"
+          ],
+          [
+            "aggregate",
+            "min",
+            "coste",
+            "importe"
+          ]
+        ],
+        "unit": "€",
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "riesgo": {
+        "expr": [
+          "input",
+          "causa"
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "fecha": {
+        "expr": [
+          "input",
+          "finPrevisto"
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "importe": {
+        "expr": [
+          "input",
+          "cantidad"
+        ],
+        "unit": "€",
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "total": {
+        "expr": [
+          "add",
+          [
+            "add",
+            [
+              "add",
+              [
+                "add",
+                [
+                  "add",
+                  0,
+                  [
+                    "if",
+                    [
+                      "input",
+                      "q0"
+                    ],
+                    1,
+                    0
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "input",
+                    "q1"
+                  ],
+                  1,
+                  0
+                ]
+              ],
+              [
+                "if",
+                [
+                  "input",
+                  "q2"
+                ],
+                1,
+                0
+              ]
+            ],
+            [
+              "if",
+              [
+                "input",
+                "q3"
+              ],
+              1,
+              0
+            ]
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q4"
+            ],
+            1,
+            0
+          ]
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "hay": {
+        "expr": [
+          "gt",
+          [
+            "rule",
+            "total"
+          ],
+          0
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      },
+      "carta": {
+        "expr": [
+          "concat",
+          "Hello,\\n\\nPlease clarify the following points for Lumina Heights.\\n",
+          [
+            "if",
+            [
+              "input",
+              "q0"
+            ],
+            "\\n• All · Confirm the budget and final construction dates.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q1"
+            ],
+            "\\n• Zenvora · Ask for a two-month extension and its cost.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q2"
+            ],
+            "\\n• Talvén · Clarify the exclusion for correcting design errors.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q3"
+            ],
+            "\\n• Brisenda · Request separate cover for site equipment.",
+            ""
+          ],
+          [
+            "if",
+            [
+              "input",
+              "q4"
+            ],
+            "\\n• Caldria · Confirm one extra month and the water deductible.",
+            ""
+          ]
+        ],
+        "source": "Fictional simulation · reader inputs and quote details"
+      }
+    },
+    "bindings": {
+      "tablaofertas": {
+        "differences": "distintas"
+      },
+      "grafPrecio": {
+        "view": "tablaofertas"
+      },
+      "vacio": {
+        "variant": "warning",
+        "when": "nadie"
+      },
+      "caso": {
+        "variant": "accent"
+      },
+      "banda": {
+        "variant": "card",
+        "when": "conImporte"
+      },
+      "grafCoste": {
+        "view": "coste"
+      },
+      "fechaFin": {
+        "variant": "accent"
+      },
+      "grafFechas": {
+        "view": "plan"
+      },
+      "cuenta": {
+        "variant": "accent"
+      },
+      "salida": {
+        "variant": "card",
+        "when": "hay",
+        "export": "text"
+      }
+    },
+    "datasets": {
+      "ofertas": {
+        "key": "cia"
+      },
+      "esc": {
+        "key": "id",
+        "columns": {
+          "importe": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
+                ],
+                "calculable"
+              ],
+              [
+                "min",
+                [
+                  "input",
+                  "cantidad"
+                ],
+                [
+                  "max",
+                  [
+                    "row",
+                    "base"
+                  ],
+                  [
+                    "round",
+                    [
+                      "mul",
+                      [
+                        "input",
+                        "cantidad"
+                      ],
+                      [
+                        "percent",
+                        [
+                          "row",
+                          "tasa"
+                        ]
+                      ]
+                    ],
+                    2
+                  ]
+                ]
+              ],
+              [
+                "missing",
+                "na"
+              ]
+            ]
+          },
+          "nota": {
+            "expr": [
+              "if",
+              [
+                "eq",
+                [
+                  "row",
+                  "modo"
+                ],
+                "calculable"
+              ],
+              [
+                "if",
+                [
+                  "le",
+                  [
+                    "input",
+                    "cantidad"
+                  ],
+                  [
+                    "max",
+                    [
+                      "row",
+                      "base"
+                    ],
+                    [
+                      "round",
+                      [
+                        "mul",
+                        [
+                          "input",
+                          "cantidad"
+                        ],
+                        [
+                          "percent",
+                          [
+                            "row",
+                            "tasa"
+                          ]
+                        ]
+                      ],
+                      2
+                    ]
+                  ]
+                ],
+                "Full loss",
+                [
+                  "if",
+                  [
+                    "eq",
+                    [
+                      "row",
+                      "tasa"
+                    ],
+                    0
+                  ],
+                  "Fixed",
+                  [
+                    "if",
+                    [
+                      "gt",
+                      [
+                        "round",
+                        [
+                          "mul",
+                          [
+                            "input",
+                            "cantidad"
+                          ],
+                          [
+                            "percent",
+                            [
+                              "row",
+                              "tasa"
+                            ]
+                          ]
+                        ],
+                        2
+                      ],
+                      [
+                        "row",
+                        "base"
+                      ]
+                    ],
+                    "Percentage",
+                    "Minimum"
+                  ]
+                ]
+              ],
+              [
+                "row",
+                "modo"
+              ]
+            ]
+          }
+        }
+      },
+      "fechas": {
+        "key": "cia",
+        "columns": {
+          "dias": {
+            "expr": [
+              "max",
+              0,
+              [
+                "days",
+                [
+                  "input",
+                  "finPrevisto"
+                ],
+                [
+                  "date",
+                  [
+                    "row",
+                    "iso"
+                  ]
+                ]
+              ]
+            ]
+          },
+          "estado": {
+            "expr": [
+              "if",
+              [
+                "gt",
+                [
+                  "days",
+                  [
+                    "input",
+                    "finPrevisto"
+                  ],
+                  [
+                    "date",
+                    [
+                      "row",
+                      "iso"
+                    ]
+                  ]
+                ],
+                0
+              ],
+              "Extension needed",
+              [
+                "if",
+                [
+                  "eq",
+                  [
+                    "days",
+                    [
+                      "input",
+                      "finPrevisto"
+                    ],
+                    [
+                      "date",
+                      [
+                        "row",
+                        "iso"
+                      ]
+                    ]
+                  ],
+                  0
+                ],
+                "Exact match",
+                "Within term"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -136,5 +136,19 @@
     "tracked": "v3/Cinema-en.dint",
     "format": 3,
     "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "insurance/Insurance-es.json",
+    "asset": "Insurance-es.dint",
+    "tracked": "insurance/Insurance-es.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
+  },
+  {
+    "manifest": "insurance/Insurance-en.json",
+    "asset": "Insurance-en.dint",
+    "tracked": "insurance/Insurance-en.dint",
+    "format": 3,
+    "minimumReader": "3.0.0"
   }
 ]

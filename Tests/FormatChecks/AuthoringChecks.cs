@@ -740,6 +740,8 @@ internal static class AuthoringChecks
 
         foreach (string request in new[]
         {
+            "Generate five questions about the .dint format.", "Genera cinco preguntas sobre el formato .dint.",
+            "Describe el informe. Crea una lista de problemas del archivo .dint.",
             "Generate five questions about this PDF", "Create a list of concerns about this report",
             "¿Cómo puedo crear un .dint?", "How do I create a .dint?",
             "Generate an outline for a report from this PDF", "Genera cinco preguntas sobre este PDF",
@@ -766,14 +768,16 @@ internal static class AuthoringChecks
             Require(calls == 2 && result.Document?.Title == "Manual convertido", "Completed text-only responses reach the draft retry");
         }
 
-        using (var editor = new AuthoringEditorSession())
+        foreach (bool partial in new[] { false, true })
         {
+            using var editor = new AuthoringEditorSession();
+            if (partial) editor.Attach(new AuthoringAttachment("notes.txt", "Notes", null, null, null));
             int calls = 0;
             var provider = new TurnProvider(t =>
             {
                 calls++;
                 if (calls <= 2) return new("Adjunta los archivos del guion.", null);
-                Require(t.RequireDocument && t.History.Count == 2 && t.Context.GetProperty("files").GetArrayLength() == 1,
+                Require(t.RequireDocument && t.History.Count == 2 && t.Context.GetProperty("files").GetArrayLength() == (partial ? 2 : 1),
                     "The attachment handoff resumes the previous creation request");
                 return calls == 3 ? new("Ya tengo el archivo.", null) :
                     new("Preparado", new Document(Contract.Format, 3, "Relato", [new("inicio", "Inicio", [new("text", Text: "Relato")])]));
@@ -784,6 +788,29 @@ internal static class AuthoringChecks
             editor.Attach(new AuthoringAttachment("guion.txt", "Relato", null, null, null));
             await editor.SendAsync(provider, "aquí las tienes", false, CancellationToken.None, reviewChanges: true);
             Require(calls == 4 && editor.Proposal != null, "The handoff produces a proposal for review");
+        }
+
+        int localCalls = 0;
+        using (var client = new HttpClient(new Stub(async request =>
+        {
+            localCalls++;
+            using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var choices = payload.RootElement.GetProperty("format").GetProperty("properties")
+                .GetProperty("manifest").GetProperty("anyOf").EnumerateArray().ToArray();
+            Require(choices.Any(item => item.GetProperty("type").GetString() == "null") &&
+                choices.Any(item => item.TryGetProperty("properties", out var fields) &&
+                    fields.GetProperty("version").GetProperty("const").GetInt32() == 3),
+                "A local model can request a missing source or return a v3 document");
+            return Json(new { message = new { content = """{"message":"Adjunta datos.csv","manifest":null}""" } });
+        })))
+        {
+            var provider = new OllamaAuthoringProvider("http://127.0.0.1:11434", "test-model", client);
+            var context = JsonSerializer.SerializeToElement(new { draft = (object?)null, source = (object?)null,
+                files = Array.Empty<object>(), resources = Array.Empty<object>() });
+            var reply = await AuthoringGeneration.GenerateAsync(provider, turn with
+                { Message = "Convierte datos.csv en un .dint", Context = context, RequireDocument = true }, CancellationToken.None);
+            Require(localCalls == 2 && reply.Document == null && reply.Message.Contains("datos.csv"),
+                "A local missing-source clarification survives recovery");
         }
 
         int questions = 0;

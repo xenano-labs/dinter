@@ -168,6 +168,9 @@ public partial class DocumentView : UserControl, IDisposable
         _session = new ReaderSession(document);
     }
 
+    internal void IndexDesignPage(Page page) => _session!.IndexDesignPage(page);
+    internal BlockStyle? DesignStyle(Block block) => _session!.ReadingStyle(block);
+
     internal FrameworkElement RenderDesignBlock(Block block, Func<Block, FrameworkElement, FrameworkElement> frame,
         Func<Block, int?> activeTab)
     {
@@ -564,7 +567,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private static Thickness Insets(double[] values) => new(values[3], values[0], values[1], values[2]);
 
-    private static Brush? CssBrush(string? value) => value is null ? null : new SolidColorBrush(
+    internal static Brush? CssBrush(string? value) => value is null ? null : new SolidColorBrush(
         (Color)ColorConverter.ConvertFromString(value));
 
     private static FrameworkElement ApplyStyle(FrameworkElement element, BlockStyle? style, bool styleText = true)

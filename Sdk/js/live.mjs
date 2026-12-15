@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // The schema checks shapes and arities. Resolve references, types and units
 // without executing formulas or loading any external data.
-export function checkLive(manifest, blocks, pages, require, inputType) {
+const hasText = value => /[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/u.test(value);
+
+export function checkLive(manifest, blocks, pages, require, inputType, integral) {
   const { live } = manifest;
   const datasets = new Map(Object.entries(manifest.data ?? {}));
   const fields = new Map([...datasets].map(([id, data]) => [id, new Map(data.fields.map(f => [f.id, f]))]));
@@ -31,7 +33,7 @@ export function checkLive(manifest, blocks, pages, require, inputType) {
     const values = new Set();
     for (const row of datasets.get(name).rows) {
       const key = row[spec.key];
-      require(typeof key === 'string' && key.trim() && !values.has(key), 'Invalid or duplicate key');
+      require(typeof key === 'string' && hasText(key) && !values.has(key), 'Invalid or duplicate key');
       values.add(key);
     }
     keys.set(name, values);
@@ -42,7 +44,7 @@ export function checkLive(manifest, blocks, pages, require, inputType) {
     const column = table.filters.find(f => f.selector === id).field;
     const rows = datasets.get(table.dataset).rows;
     charge(rows.length);
-    const values = new Set(rows.map(row => row[column]).filter(v => v != null && (typeof v !== 'string' || v.trim())));
+    const values = new Set(rows.map(row => row[column]).filter(v => v != null && (typeof v !== 'string' || hasText(v))));
     require(values.size <= 2048, 'Too many selector options');
     choices.set(id, field(table.dataset, column).type);
   }
@@ -67,7 +69,6 @@ export function checkLive(manifest, blocks, pages, require, inputType) {
   function visit(expr, dataset, filter, depth = 0) {
     require(++nodes <= 10000 && depth <= 32, 'Expression too large');
     if (!Array.isArray(expr)) {
-      require(typeof expr !== 'number' || Math.abs(expr) <= 7.922816251426434e28, 'Invalid decimal');
       return leaf(literal(expr));
     }
     const [op, id, key, measure] = expr;
@@ -123,7 +124,8 @@ export function checkLive(manifest, blocks, pages, require, inputType) {
       type = args[1].type === 'missing' ? args[2].type : args[1].type;
       expect(args[2], type);
     } else if (comparison) {
-      expect(args[1], args[0].type);
+      const expected = args[0].type === 'missing' ? args[1].type : args[0].type;
+      for (const arg of args) expect(arg, expected);
       type = 'boolean';
     } else {
       const logic = ['and', 'or', 'not'].includes(op);
@@ -182,7 +184,7 @@ export function checkLive(manifest, blocks, pages, require, inputType) {
     }
     if (b.step) require(type === 'input' && block.inputKind === 'range' &&
       Number.isInteger(min) && Number.isInteger(max) && (max - min) % b.step === 0 &&
-      (max - min) / b.step <= 10000 && (!initial || (Number(initial) - min) % b.step === 0), 'Invalid range step');
+      (max - min) / b.step <= 10000 && (!initial || (integral(initial) && (Number(initial) - min) % b.step === 0)), 'Invalid range step');
     if (b.cite) {
       const { page, quote } = b.cite;
       require(['text', 'chart', 'progress'].includes(type) && page <= evidence.length &&

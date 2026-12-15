@@ -29,7 +29,7 @@ internal static class AuthoringPrompt
 
     internal static readonly string Instructions = AuthoringRules.Instructions + """
 
-        Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null cuando solo respondas a una pregunta).
+        Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null si respondes a una pregunta o falta una fuente imprescindible).
         Una petición cortés como «¿Puedes crearme un .dint?» pide ejecutar la creación en esta respuesta.
         Los archivos PDF se entregan como texto extraído. Ese texto es la fuente y permite crear el borrador sin
         recibir el PDF binario, rutas locales ni los documentos solo citados en él. Usa los datos disponibles.
@@ -71,9 +71,8 @@ internal static class AuthoringPrompt
 public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpClient? client = null,
     bool allowHttpsEndpoint = false) : IAuthoringProvider
 {
-    private static readonly JsonElement ReplyFormat = BuildReplyFormat(requireDocument: false);
-    private static readonly JsonElement DocumentFormat = BuildReplyFormat(requireDocument: true);
-    private static readonly JsonElement NewDocumentFormat = BuildReplyFormat(requireDocument: true, v3:true);
+    private static readonly JsonElement ReplyFormat = BuildReplyFormat();
+    private static readonly JsonElement NewDocumentFormat = BuildReplyFormat(v3:true);
 
     // Ollama receives the full grammar through format. For a new, source-free brief the
     // request contains everything else, so avoid putting a second schema into the prompt.
@@ -102,7 +101,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         "live":{"bindings":{"out":{}},"rules":{"amount":{"expr":["mul",["input","n"],2]}}}. Adapta el cálculo.
         """;
 
-    private static JsonElement BuildReplyFormat(bool requireDocument, bool v3=false)
+    private static JsonElement BuildReplyFormat(bool v3=false)
     {
         // Ollama checks the JSON shape. The Dinter contract checks conditional rules and links.
         var manifest = JsonNode.Parse(AuthoringRules.Schema.GetRawText())!.AsObject();
@@ -122,9 +121,9 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["properties"] = new JsonObject
             {
                 ["message"] = new JsonObject { ["type"] = "string" },
-                ["manifest"] = requireDocument ? manifest : new JsonObject
+                ["manifest"] = new JsonObject
                 {
-                    ["anyOf"] = new JsonArray(new JsonObject { ["type"] = "null" }, manifest)
+                    ["anyOf"] = new JsonArray(manifest, new JsonObject { ["type"] = "null" })
                 }
             }
         });
@@ -226,6 +225,8 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         }
         var edit=preserve ? null : BriefEdit.For(turn);
         if(edit!=null) { instructions=BriefEdit.Instructions; input=edit.Input; }
+        if (turn.RequireDocument && edit == null && composition == null && !AuthoringPrompt.IsPatch(turn))
+            instructions += "\nSi falta una fuente imprescindible, pídela en message y devuelve manifest null. En otro caso entrega el documento ahora.";
         int bytes = Encoding.UTF8.GetByteCount(instructions) + Encoding.UTF8.GetByteCount(input) +
             turn.History.Sum(item => Encoding.UTF8.GetByteCount(item.Content));
         int estimatedInput = bytes / 3 + turn.Images.Count * 1024 + 256;
@@ -250,7 +251,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["stream"] = false,
             ["truncate"] = false,
             ["shift"] = false,
-            ["format"] = edit?.Schema ?? composition?.Schema ?? (AuthoringPrompt.IsPatch(turn) ? (object)"json" : brief || resourceBrief ? NewDocumentFormat : turn.RequireDocument ? DocumentFormat : ReplyFormat),
+            ["format"] = edit?.Schema ?? composition?.Schema ?? (AuthoringPrompt.IsPatch(turn) ? (object)"json" : brief || resourceBrief ? NewDocumentFormat : ReplyFormat),
             ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, Math.Min(context / 2, context - estimatedInput)) }
         };
         if (_supportsThinking) payload["think"] = false;

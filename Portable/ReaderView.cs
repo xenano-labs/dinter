@@ -76,6 +76,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _interactive = publication;
         _session = new ReaderSession(publication.Definition);
         _refresh.Clear();
+        _session.IndexDesignPage(page);
         _designerFrame = frame;
         try
         {

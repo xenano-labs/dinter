@@ -63,6 +63,52 @@ def cases():
     yield case("comma", slider, {"initial": "3,4"}, structural=True)
     yield case("bounds", slider, {"initial": "12"})
     yield case("step", slider, {"initial": "3"})
+    yield case("fractional-step", slider, {"initial": "2.00000000000000001e0"})
+    yield case("exponent-step", slider, {"initial": "2e0"}, valid=True)
+    yield case("blank-numeric", slider, {"initial": "\n"}, structural=True)
+    yield case("empty-numeric", slider, {"initial": ""}, valid=True)
+    yield case("quoted-progress", text, {"type": "progress", "title": "Count", "minimum": "0", "maximum": "10"},
+               structural=True)
+    yield case("font-symbol", lambda d: d["theme"]["text"], {"fontFamily": "A©"})
+    for sign in (-1, 1):
+        for delta in (0, 1):
+            value = sign * (2**96 - 1 + delta)
+            for target in ("data", "option", "literal", "initial"):
+                test = case(f"decimal-{target}-{sign}-{delta}", valid=delta == 0)
+                doc = test["manifest"]
+                if target == "data":
+                    doc["data"]["visits"]["rows"][0]["x"] = value
+                elif target == "literal":
+                    doc["live"]["rules"]["sample"]["expr"] = ["add", value, 0]
+                elif target == "option":
+                    doc["pages"][0]["blocks"].append({"type": "selector", "id": "choice", "title": "Options",
+                                                      "options": [{"value": value, "label": "Value"}]})
+                else:
+                    doc["pages"][0]["blocks"].append({"type": "input", "id": "count", "title": "Count",
+                                                      "inputKind": "number", "initial": str(value)})
+                yield test
+    for op in ("eq", "lt", "le", "gt", "ge"):
+        for i, operands in enumerate(([["missing", "unknown"], 1], [1, ["missing", "unknown"]], [1, "x"])):
+            yield case(f"comparison-{op}-{i}", lambda d: d["live"]["rules"]["sample"],
+                       {"expr": [op, *operands]}, valid=i < 2)
+    for i, key in enumerate(("\ufeff", "\u0085", "\u001c")):
+        test = case(f"key-{i}", valid=i != 1)
+        test["manifest"]["data"]["visits"]["rows"].append({"key": key, "x": 1})
+        yield test
+    for i, extra in enumerate(("\u0085", "\ufeff")):
+        test = case(f"dynamic-options-{i}", valid=i == 0)
+        doc = test["manifest"]
+        doc["pages"][0]["blocks"].append({"type": "selector", "id": "opt", "title": "Filter",
+                                          "options": [{"value": None, "label": "All"}]})
+        doc["pages"][0]["blocks"][2]["filters"] = [{"selector": "opt", "field": "label"}]
+        doc["live"]["bindings"]["opt"] = {"optionsFrom": "grid"}
+        data = doc["data"]["visits"]
+        data["fields"].append({"id": "label", "label": "Label", "type": "text"})
+        data["rows"].extend({"key": str(n), "label": str(n)} for n in range(2048))
+        data["rows"][0]["label"] = extra
+        yield test
+    yield case("offline-dns-dot", text, {"type": "video", "url": "https://m.youtube.com./x.mp4",
+                                        "title": "Clip", "offlineBytes": 100})
     yield case("invalid-range", slider, {"minimum": 11})
     yield case("wrong-unit", lambda d: d["live"]["rules"]["total"], {"unit": "m"})
     yield case("computed-field", lambda d: d["live"]["datasets"]["visits"]["columns"]["y"],

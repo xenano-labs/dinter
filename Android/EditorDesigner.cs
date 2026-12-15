@@ -26,13 +26,19 @@ public sealed partial class MainActivity
         AddEditorPair(panel, pageButton, toolbox, top: 0);
 
         var canvas = Column();
-        canvas.Background = Background(Surface, Line, 8);
+        var style = DocumentPresentation.PageStyle(document, page);
+        canvas.Background = Background(style?.Background ?? Surface, Line, 8);
         canvas.SetPadding(Dp(10), Dp(10), Dp(10), Dp(10));
-        canvas.AddView(StructureNode(page.Title, () => SelectEditorNode(page.Id, -1), bold: true));
+        var title = StructureNode(page.Title, () => SelectEditorNode(page.Id, -1), bold: true);
+        title.Background = Background(null, null, 0);
+        title.SetTextColor(Color(style?.Foreground ?? Ink));
+        canvas.AddView(title);
         var (designPage, indices) = AuthoringDesigner.IndexPage(page);
         var reader = _active;
         var publication = _editor!.Preview();
-        _active = new ReaderTab { Document = publication, Session = new ReaderSession(publication.Definition), Page = page.Id };
+        var session = new ReaderSession(publication.Definition);
+        session.IndexDesignPage(designPage);
+        _active = new ReaderTab { Document = publication, Session = session, Page = page.Id };
         _designerFrame = (block, view) => DesignFrame(page.Id, indices[block], block, view);
         try { AddBlocks(canvas, designPage.Blocks); }
         finally { _active = reader; _designerFrame = null; }
@@ -48,7 +54,7 @@ public sealed partial class MainActivity
         bool selected = _editorPage == page && _editorBlock == index;
         var frame = Column();
         frame.LayoutParameters = visual.LayoutParameters;
-        if (selected || container) frame.Background = Background(Surface, selected ? Accent : Line, 5);
+        if (selected || container) frame.Background = Background(null, selected ? Accent : Line, 5);
         frame.SetPadding(Dp(5), 0, Dp(5), 0);
         if (block.Type == "group")
             frame.AddView(StructureNode(block.Title ?? UiText.Get("AuthoringToolGroup"),

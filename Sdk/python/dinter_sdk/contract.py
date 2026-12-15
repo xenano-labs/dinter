@@ -5,6 +5,7 @@ import json
 import math
 import re
 import struct
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -52,6 +53,11 @@ def _unique_pairs(pairs):
 def _finite_float(value):
     number = float(value)
     require(math.isfinite(number), f"Invalid JSON number: {value}")
+    # Preserve integer boundaries even when the JSON token uses an exponent.
+    if abs(number) == 2**96:
+        exact = Decimal(value)
+        if exact == exact.to_integral_value():
+            return int(exact)
     return number
 
 
@@ -88,8 +94,12 @@ def _check_block(block, manifest):
     initial = block.get("initial", "")
     require(_length(initial) <= 4096 and _length(block.get("placeholder", "")) <= 256, "Input too long")
     if block["inputKind"] in ("number", "range"):
-        value = float(initial) if initial else None
-        require(value is None or _matches(value, "number"), "Invalid numeric input")
+        try:
+            value = Decimal(initial) if initial else None
+        except (InvalidOperation, ValueError) as error:
+            raise DinterError("Invalid numeric input") from error
+        require(value is None or value.is_finite() and value.copy_abs() <= 79228162514264337593543950335,
+                "Invalid numeric input")
         if block["inputKind"] == "range" or "live" in manifest:
             require((low is None or low >= -1e12) and (high is None or high <= 1e12) and
                     (low is None or high is None or low < high) and
@@ -258,7 +268,7 @@ def _validate_url(item):
                 and (url.port is None or 0 <= url.port <= 65535) and not re.search(r"\s", url.hostname), message)
         if "offlineBytes" in item:
             require(not re.search(r"(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$",
-                                  url.hostname), "Offline size requires an independent MP4")
+                                  url.hostname.rstrip(".")), "Offline size requires an independent MP4")
     except ValueError as error:
         raise DinterError(message) from error
 

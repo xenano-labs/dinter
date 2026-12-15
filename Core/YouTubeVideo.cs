@@ -49,7 +49,10 @@ public sealed record YouTubeVideo
         </html>
         """;
 
-    internal static bool IsYouTubeMedia(Uri uri) =>
-        new[] { "youtube.com", "youtube-nocookie.com", "youtu.be", "googlevideo.com" }
-            .Any(domain => uri.IdnHost == domain || uri.IdnHost.EndsWith("." + domain, StringComparison.Ordinal));
+    internal static bool IsYouTubeMedia(Uri uri)
+    {
+        var host = uri.IdnHost.TrimEnd('.');
+        return new[] { "youtube.com", "youtube-nocookie.com", "youtu.be", "googlevideo.com" }
+            .Any(domain => host == domain || host.EndsWith("." + domain, StringComparison.Ordinal));
+    }
 }

@@ -2,7 +2,12 @@
 """Resolve v3 references, types, units and operation bounds without executing formulas."""
 
 import re
+from decimal import Decimal
 from dataclasses import dataclass, replace
+
+
+def _has_text(value):
+    return bool(re.search(r"[^\u0009-\u000D\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]", value))
 
 
 @dataclass(frozen=True)
@@ -43,7 +48,7 @@ def check_live(manifest, blocks, pages, require, input_type, length):
         keys[name] = set()
         for row in data[name]["rows"]:
             key = row.get(spec["key"])
-            require(isinstance(key, str) and key.strip() and key not in keys[name], "Invalid or duplicate key")
+            require(isinstance(key, str) and _has_text(key) and key not in keys[name], "Invalid or duplicate key")
             keys[name].add(key)
     for name, spec in bindings.items():
         if "optionsFrom" not in spec:
@@ -53,7 +58,7 @@ def check_live(manifest, blocks, pages, require, input_type, length):
         rows = data[table["dataset"]]["rows"]
         charge(len(rows))
         values = {row.get(column) for row in rows}
-        require(sum(v is not None and not (isinstance(v, str) and not v.strip()) for v in values) <= 2048,
+        require(sum(v is not None and not (isinstance(v, str) and not _has_text(v)) for v in values) <= 2048,
                 "Too many selector options")
         choices[name] = field(table["dataset"], column)["type"]
 
@@ -136,7 +141,9 @@ def check_live(manifest, blocks, pages, require, input_type, length):
             kind = args[2].kind if args[1].kind == "missing" else args[1].kind
             expect(args[2], kind)
         elif comparison:
-            expect(args[1], args[0].kind)
+            expected = args[1].kind if args[0].kind == "missing" else args[0].kind
+            for arg in args:
+                expect(arg, expected)
             kind = "boolean"
         else:
             logic = op in ("and", "or", "not")
@@ -190,9 +197,10 @@ def check_live(manifest, blocks, pages, require, input_type, length):
         if "step" in spec:
             require(kind == "input" and block["inputKind"] == "range", "Expected a range")
             low, high, step = block["minimum"], block["maximum"], spec["step"]
+            start = Decimal(block.get("initial") or "0")
             require(low == int(low) and high == int(high) and (high-low) % step == 0 and
                     (high-low) / step <= 10000 and (not block.get("initial") or
-                    (float(block["initial"]) - low) % step == 0), "Invalid range step")
+                    start == start.to_integral_value() and (int(start) - low) % step == 0), "Invalid range step")
         if "cite" in spec:
             page, quote = spec["cite"]["page"], spec["cite"]["quote"]
             require(kind in ("text", "chart", "progress") and page <= len(evidence) and

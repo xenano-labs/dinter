@@ -88,6 +88,7 @@ public partial class AuthoringView
         {
             CanvasPages.ItemsSource = null;
             CanvasPage.Content = "";
+            CanvasSheet.Background = (Brush)FindResource("Paper");
             SyncCanvasNavigation();
             return;
         }
@@ -112,11 +113,15 @@ public partial class AuthoringView
         int[] parentPath = path.Length > 0 ? path[..^1] : [];
         var parent = parentPath.Length == 0 ? null : GetBlock(document, new(pageIndex, parentPath));
         if (parent is not null) _canvasParent = new(pageIndex, parentPath);
-        CanvasContents.MaxWidth = ConstrainContents(double.PositiveInfinity, DocumentPresentation.PageStyle(document, currentPage));
+        var pageStyle = DocumentPresentation.PageStyle(document, currentPage);
+        CanvasSheet.Background = DocumentView.CssBrush(pageStyle?.Background) ?? (Brush)FindResource("Paper");
+        CanvasPage.Foreground = DocumentView.CssBrush(pageStyle?.Foreground) ?? (Brush)FindResource("Ink");
+        CanvasContents.MaxWidth = ConstrainContents(double.PositiveInfinity, pageStyle);
         CanvasPage.Content = new TextBlock { Text = currentPage.Title, TextWrapping = TextWrapping.Wrap };
         SyncCanvasNavigation();
 
         var designBlocks = IndexBlocks(currentPage.Blocks, []);
+        _canvasRenderer.IndexDesignPage(currentPage with { Blocks = designBlocks });
         int activeRoot = path.Length > 0 ? path[0] : -1;
         for (int i = 0; i < designBlocks.Length; i++)
         {
@@ -162,7 +167,8 @@ public partial class AuthoringView
             group.Children.Add(new TextBlock
             {
                 Text = block.Title ?? UiText.Get("AuthoringToolGroup"),
-                Foreground = (Brush)FindResource("Muted"),
+                Foreground = (Brush)FindResource("Muted"), Background = (Brush)FindResource("Paper"),
+                HorizontalAlignment = HorizontalAlignment.Left,
                 Margin = new(3, 3, 0, 0)
             });
             group.Children.Add(visual);
@@ -175,7 +181,14 @@ public partial class AuthoringView
             _selectionHost = host;
             if (double.IsFinite(visual.MaxWidth)) host.MaxWidth = visual.MaxWidth + 18;
             else if (block.Type is "selector" or "link" or "metric") host.HorizontalAlignment = HorizontalAlignment.Left;
-            if (block.Type is not ("text" or "table")) RenderSelectedVisual(block, visual);
+            if (block.Type == "text")
+            {
+                var style = _canvasRenderer!.DesignStyle(block);
+                CanvasText.Foreground = DocumentView.CssBrush(style?.Foreground) ?? (Brush)FindResource("Ink");
+                CanvasText.CaretBrush = CanvasText.Foreground;
+                CanvasText.Background = DocumentView.CssBrush(style?.Background) ?? Brushes.Transparent;
+            }
+            else if (block.Type != "table") RenderSelectedVisual(block, visual);
             frame = host;
             bool canMoveOutside = node.Path.Length > 1 &&
                 GetBlock(_draft.Definition!, new(node.Page, node.Path[..^1])).Type != "tabs";
@@ -183,10 +196,9 @@ public partial class AuthoringView
         }
         else if (container)
         {
-            var background = (Brush)FindResource("Paper");
             var border = new Border
             {
-                Background = background, Child = visual, Padding = new(5, 3, 5, 2),
+                Background = Brushes.Transparent, Child = visual, Padding = new(5, 3, 5, 2),
                 MinHeight = 50, MaxWidth = visual.MaxWidth + 12,
                 BorderBrush = (Brush)FindResource("Line"), BorderThickness = new(1),
                 CornerRadius = new(3), Margin = new(0, 0, 0, 5), Focusable = true

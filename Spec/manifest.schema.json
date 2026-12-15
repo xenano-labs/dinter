@@ -331,7 +331,7 @@
         "fontSize": { "type": "number", "minimum": 8, "maximum": 100 },
         "fontFamily": {
           "type": "string", "minLength": 1, "maxLength": 100,
-          "description": "Comma-separated local family names. Each name uses Unicode letters and decimal digits (BMP), spaces, hyphens or underscores.",
+          "description": "The schema checks list structure. SDKs and readers verify at most 100 UTF-16 units and permit BMP letters, decimal digits, ASCII spaces, hyphens and underscores in each local family name.",
           "pattern": "^(?! *[,])(?!.*, *[,])(?!.*, *$)(?! *$)[A-Za-z0-9_, \\u0080-\\uD7FF\\uE000-\\uFFFF-]+(?![\\s\\S])"
         },
         "fontWeight": { "type": "integer", "minimum": 100, "maximum": 900 },
@@ -639,7 +639,7 @@
               { "if": { "properties": { "inputKind": { "enum": ["checkbox", "switch"] } } },
                 "then": { "properties": { "initial": { "enum": ["", "true", "false"] } } } },
               { "if": { "properties": { "inputKind": { "enum": ["number", "range"] } } },
-                "then": { "properties": { "initial": { "pattern": "^(?:[ \\t-\\r]*[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?[ \\t-\\r]*)?$" } } } }
+                "then": { "properties": { "initial": { "pattern": "^(?:[ \\t-\\r]*[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?[ \\t-\\r]*)?(?![\\s\\S])" } } } }
             ],
             "if": { "properties": { "inputKind": { "const": "range" } } },
             "then": { "required": ["minimum", "maximum"],

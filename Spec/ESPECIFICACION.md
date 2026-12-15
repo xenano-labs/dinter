@@ -4,7 +4,7 @@ Un documento `.dint` combina contenido, datos y controles declarativos. Los viso
 
 ## Fuentes locales, color del texto y validación
 
-El estilo `fontFamily` admite una familia local o varias por orden de preferencia, separadas por comas, como `Georgia, serif`. La lista completa admite hasta 100 unidades UTF-16. Cada nombre debe contener algún carácter distinto del espacio. Se admiten letras y dígitos decimales del plano multilingüe básico de Unicode, espacios ASCII, guiones y guiones bajos. Escribe nombres simples sin comillas, rutas ni URL. El lector utiliza las fuentes locales y las sustituciones de cada plataforma. Nunca descarga fuentes.
+El estilo `fontFamily` admite una familia local o varias por orden de preferencia, separadas por comas, como `Georgia, serif`. La lista completa admite hasta 100 unidades UTF-16. Cada nombre debe contener algún carácter distinto del espacio. Se admiten letras y dígitos decimales del plano multilingüe básico de Unicode, espacios ASCII, guiones y guiones bajos. Escribe nombres simples sin comillas, rutas ni URL. El lector utiliza las fuentes locales y las sustituciones de cada plataforma. Nunca descarga fuentes. El esquema comprueba la estructura de la lista. Los SDK y lectores también validan las categorías de caracteres Unicode y cuentan las unidades UTF-16.
 
 El color de texto de la página se aplica a su título y a los párrafos sin color propio. Si un contenedor más próximo define otro color, se hereda ese color. El estilo explícito, la variante y el tema de texto tienen prioridad sobre la herencia. Las preferencias de contraste del lector prevalecen sin modificar el archivo.
 

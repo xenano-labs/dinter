@@ -51,6 +51,15 @@ internal static class DirectionChecks
             && reading.ReadingStyle(children[0])?.Foreground == "#EEEEDD"
             && reading.ReadingStyle(children[1])?.Foreground == "#AACCFF"
             && !PublicationReview.Issues(dark).Any() && intro.Style == null, "Inherited ink without changing the document");
+        var (design, _) = AuthoringDesigner.IndexPage(dark.Pages[0]);
+        reading.IndexDesignPage(design);
+        var clones = design.Blocks[1].Blocks!;
+        Check(!ReferenceEquals(clones[0], children[0]) &&
+            reading.ReadingStyle(clones[0])?.Foreground == "#EEEEDD" &&
+            reading.ReadingStyle(clones[1])?.Foreground == "#AACCFF" &&
+            reading.ReadingStyle(reading.Resolve(intro))?.Foreground == "#FFFFFF" &&
+            reading.ReadingPageStyle(design)?.Background == "#121212" && clones[0].Style == null,
+            "The design canvas preserves page, group and anonymous paragraph colors without editing the source");
         foreach (var family in new[] { " ", "Arial, ", "a,,b", "Arial,https://example.org", "A#B", "a; b", new string('x', 101) })
             Reject(() => Contract.Validate(dark with { Theme = new(Text:new(FontFamily:family)) }));
         var home = doc.Pages[0];

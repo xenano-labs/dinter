@@ -34,6 +34,30 @@ export function resourceName(name) {
     && name.slice(9).split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..');
 }
 
+// The schema already checked the syntax. Compare decimal digits without
+// rounding through binary64 or expanding arbitrarily large exponents.
+const decimalMax = '79228162514264337593543950335';
+function decimalParts(source) {
+  const [mantissa, exponent = '0'] = source.trim().replace(/^[+-]/, '').split(/[eE]/);
+  const fraction = mantissa.includes('.') ? mantissa.length - mantissa.indexOf('.') - 1 : 0;
+  const digits = mantissa.replace('.', '').replace(/^0+/, '');
+  const places = digits.length + Number(exponent) - fraction;
+  return { digits, places };
+}
+
+function inDecimalRange(source) {
+  const { digits, places } = decimalParts(source);
+  if (!digits || places < decimalMax.length) return true;
+  if (places > decimalMax.length) return false;
+  const head = digits.slice(0, places).padEnd(places, '0');
+  return head < decimalMax || (head === decimalMax && !/[1-9]/.test(digits.slice(places)));
+}
+
+function integral(source) {
+  const { digits, places } = decimalParts(source);
+  return !digits || (places > 0 && !/[1-9]/.test(digits.slice(places)));
+}
+
 function checkJsonTokens(source) {
   const containers = [];
   const colon = /\s*:/y;
@@ -80,7 +104,7 @@ function checkBlock(block, manifest) {
   if (type !== 'input') return;
   requireDint(initial.length <= 4096 && (block.placeholder?.length ?? 0) <= 256, 'Input too long');
   if (kind === 'number' || kind === 'range') {
-    if (initial) requireDint(matches(Number(initial), 'number'), 'Invalid numeric input');
+    if (initial) requireDint(inDecimalRange(initial), 'Invalid numeric input');
     if (kind === 'range' || manifest.live) {
       requireDint((min === undefined || min >= -1e12) && (max === undefined || max <= 1e12) &&
         (min === undefined || max === undefined || min < max) &&
@@ -94,12 +118,20 @@ export function parseManifest(bytes) {
   requireDint(bytes.length <= MAX_MANIFEST, 'Manifest exceeds 4 MiB');
   let manifest;
   let source;
+  const overflow = new WeakSet();
   try {
     source = utf8.decode(bytes);
-    manifest = JSON.parse(source);
+    // Track overflows only in decimal-bearing subtrees. Layout and progress
+    // use doubles. The reviver's source keeps the original JSON number token.
+    manifest = JSON.parse(source, function (key, value, context) {
+      if (overflow.has(value) || (typeof value === 'number' && Math.abs(value) >= Number(decimalMax) &&
+          !inDecimalRange(context.source))) overflow.add(this);
+      return value;
+    });
   } catch (error) {
     throw new DinterError('Manifest must be UTF-8 JSON without a BOM', { cause: error });
   }
+  requireDint(!overflow.has(manifest?.data) && !overflow.has(manifest?.live), 'Invalid decimal');
   checkJsonTokens(source);
   requireDint(validate(manifest), `Invalid manifest: ${validate.errors?.[0]?.instancePath || '/'} ${validate.errors?.[0]?.message || ''}`);
 
@@ -114,6 +146,7 @@ export function parseManifest(bytes) {
   const all = [];
   function collect(items) {
     for (const block of items) {
+      requireDint(!overflow.has(block.options), 'Invalid numeric option');
       checkBlock(block, manifest);
       all.push(block);
       if (block.id) {
@@ -203,14 +236,14 @@ export function parseManifest(bytes) {
     if (spec.view) requireDint(blocks.get(spec.view)?.type === 'table' &&
       blocks.get(spec.view).dataset === blocks.get(name).dataset, 'Invalid chart view');
   }
-  if (manifest.live) checkLive(manifest, blocks, pages, requireDint, inputType);
+  if (manifest.live) checkLive(manifest, blocks, pages, requireDint, inputType, integral);
   return { manifest, resources };
 }
 
 function matches(value, type) {
   if (value === null) return true;
   return type === 'text' ? typeof value === 'string'
-    : type === 'number' ? typeof value === 'number' && Math.abs(value) <= 7.922816251426434e28
+    : type === 'number' ? Number.isFinite(value)
     : type === 'boolean' && typeof value === 'boolean';
 }
 
@@ -224,7 +257,7 @@ function validateUrl(item) {
   requireDint(url && (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password,
     'External links require HTTP or HTTPS without credentials');
   if (item.offlineBytes !== undefined)
-    requireDint(!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/.test(url.hostname),
+    requireDint(!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/.test(url.hostname.replace(/\.+$/, '')),
       'Offline size requires an independent MP4');
 }
 

@@ -28,11 +28,17 @@ public sealed partial class ReaderSession
         SaveProgress();
     }
     private Dictionary<Block, string>? _inheritedInk;
+    private Dictionary<Block, string>? _designInk;
+
+    // Designers clone blocks for hit testing. Keep only the current canvas indexed.
+    public void IndexDesignPage(Page page) =>
+        _designInk = DocumentPresentation.InheritedInk(document with { Pages = [page] });
+
     public BlockStyle? ReadingStyle(Block block)
     {
         _inheritedInk ??= DocumentPresentation.InheritedInk(document);
         var source = block.Id == null ? block : _blocks.GetValueOrDefault(block.Id) ?? block;
-        var style = DocumentPresentation.BlockStyle(document, block, _inheritedInk.GetValueOrDefault(source));
+        var style = DocumentPresentation.BlockStyle(document, block, _designInk?.GetValueOrDefault(block) ?? _inheritedInk.GetValueOrDefault(source));
         if(ReadingColors==0) return style;
         if(block.Type!="text")
             return style==null ? null : style with {Background="#FFFFFF",Foreground="#101010",TableHeaderBackground="#EFEFEF"};

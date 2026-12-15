@@ -1,3 +1,8 @@
+# Pendiente de publicación · Unreleased
+
+- **Español.** El lector exige números JSON en los campos numéricos de los manifiestos de todas las versiones. Algunos archivos antiguos con valores entre comillas dejarán de abrirse. En un bloque de progreso, escribe `"minimum": 0` en lugar de `"minimum": "0"`. El valor `initial` de un campo de entrada sigue siendo texto.
+- **English.** The reader now requires JSON numbers in numeric manifest fields in every version. Older files with quoted numbers in those fields may stop opening. In a progress block, use `"minimum": 0` instead of `"minimum": "0"`. An input's `initial` value remains a string.
+
 # Dinter 3.1.0 · Preview
 
 - **Español.** El lector agrupa los controles de lectura, permite despejar la pantalla y muestra el altavoz solo si hay sonido de escena disponible. Puedes abrir notas en el texto y escuchar efectos al llegar a un pasaje. El formato v3 permite recordar páginas visitadas. El asistente admite `/conservar` para proteger pasajes de la petición. El lector pide confirmación para los enlaces web y rechaza extensiones de programas y scripts conocidas. Incluye los 35 ejemplos y el SDK 0.4.0 para .NET, Node.js y Python.

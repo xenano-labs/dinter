@@ -265,6 +265,23 @@ internal static class Verification
                 brush.Color == Color.FromRgb(230,233,239)) &&
                 paragraphs.Any(t => t.FontFamily.Source.Contains("Georgia")) &&
                 paragraphs.Any(t => t.FontFamily.Source.Contains("Courier New")), "Local fonts and inherited page color in preview");
+
+            string darkFile = Path.Combine(folder, "typography.dint");
+            using (var draft = AuthoringDraft.CreateBlank())
+            {
+                draft.Apply(sample);
+                draft.Save(darkFile, replace: File.Exists(darkFile));
+            }
+            using var designer = new AuthoringView(darkFile, new AuthoringConnection());
+            Capture(designer, folder, "tipografia-lienzo", 1216, 800);
+            var paragraphsOnCanvas = Nodes(designer.CanvasSheet).OfType<TextBlock>()
+                .Where(t => t.Text is "A paragraph under the moon." or "Midnight" or "Scene").ToArray();
+            Require(designer.CanvasSheet.Background is SolidColorBrush paper && paper.Color == Color.FromRgb(14,16,19)
+                && paragraphsOnCanvas.Length == 3 && paragraphsOnCanvas.All(t => t.Foreground is SolidColorBrush ink &&
+                    ink.Color == Color.FromRgb(230,233,239)), "Page and anonymous paragraph colors in the designer");
+            Require(designer.SelectDesignerBlock(0, 0) && designer.CanvasText.Foreground is SolidColorBrush selectedInk &&
+                selectedInk.Color == Color.FromRgb(230,233,239) && designer.CanvasText.Background == Brushes.Transparent,
+                "Selecting a paragraph keeps its inherited foreground and the page background");
         }
         if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
         {

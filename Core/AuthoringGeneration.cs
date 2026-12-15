@@ -42,7 +42,7 @@ public static partial class AuthoringGeneration
         token.ThrowIfCancellationRequested();
         if (reply.Document is not null || reply.Patch is not null) return reply;
         // Keep a request for missing source material in the conversation so the author can attach it next.
-        if (fileCount == 0 && !string.IsNullOrWhiteSpace(reply.Message))
+        if (!string.IsNullOrWhiteSpace(reply.Message))
             return reply with { Message = UiText.Get("AuthoringDocumentMissing") + "\n" + reply.Message };
         throw new InvalidDataException(UiText.Get("AuthoringDocumentMissing"));
     }
@@ -54,7 +54,7 @@ public static partial class AuthoringGeneration
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExplicitFormatRequest();
 
-    [GeneratedRegex(@"(?:^|[\r\n.!?])\s*(?:por favor[,:]? |please )?(?:crea(?:r)?|créame|haz(?:me)?|genera(?:r)?|genérame|prepara(?:r)?|prepárame|convierte|convertir|transforma|diseña|entrega|entrégame|create|make|build|generate|draft|convert|turn|design|deliver)\s+[^\r\n!?]*\s\.[ \t]*dint(?:er)?\b",
+    [GeneratedRegex(@"(?:^|[\r\n.!?])\s*(?:por favor[,:]? |please )?(?:crea(?:r)?|créame|haz(?:me)?|genera(?:r)?|genérame|prepara(?:r)?|prepárame|convierte|convertir|transforma|diseña|entrega|entrégame|create|make|build|generate|draft|convert|turn|design|deliver)\s+(?:[^\r\n!?]+\s+(?:en|a|como|into|to|as)\s+)?" + ObjectModifiers + @"(?:(?:archivo|fichero|formato|file|format)\s+)?\.[ \t]*dint(?:er)?\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex DocumentInstruction();
 

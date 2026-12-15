@@ -181,8 +181,8 @@ internal sealed class LiveEngine
                     min>=-1e12 && max<=1e12 && min==Math.Truncate(min) && max==Math.Truncate(max) &&
                     max>min && (max-min)%step==0 && (max-min)/step<=10000 &&
                     (string.IsNullOrEmpty(block.Initial) ||
-                        double.TryParse(block.Initial,NumberStyles.Float,Inv,out var start) &&
-                        start>=min && start<=max && (start-min)%step==0),
+                        decimal.TryParse(block.Initial,NumberStyles.Float,Inv,out var start) &&
+                        start>=(decimal)min && start<=(decimal)max && (start-(decimal)min)%step==0),
                     $"Paso de control no válido en {name}.");
             }
             if (b.When != null) Require(Rule(b.When,0),Kind.Flag);
@@ -434,7 +434,10 @@ internal sealed class LiveEngine
             case "and": case "or": Count(2); All(Kind.Flag); output = Kind.Flag; break;
             case "not": Count(1); All(Kind.Flag); output = Kind.Flag; break;
             case "eq": case "lt": case "gt": case "le": case "ge":
-                Count(2); Require(args[1],args[0].Type); output = Kind.Flag; break;
+                Count(2);
+                All(args[0].Type == Kind.Missing ? args[1].Type : args[0].Type);
+                output = Kind.Flag;
+                break;
             case "percent": case "abs": Count(1); All(Kind.Number); output=Kind.Number; break;
             case "add": case "sub": case "mul": case "div": case "min": case "max": case "round":
                 Count(2); All(Kind.Number); output=Kind.Number; break;

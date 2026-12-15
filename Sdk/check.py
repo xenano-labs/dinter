@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -64,7 +65,29 @@ def check(dotnet, node):
         sys.path.insert(0, str(SDK / "python"))
         from dinter_sdk import DinterError, pack, read_package
 
+        import brotli
+
         suite = list(cases())
+        # Construct independent one-entry archives so even rejected manifests
+        # reach each reader, and preserve decimal tokens across the Node bridge.
+        for item in suite:
+            if not item["name"].startswith("decimal-"):
+                continue
+            raw = json.dumps(item["manifest"]).encode()
+            item["raw"] = raw.decode()
+            stream = brotli.compress(raw)
+            index = struct.pack("<IH13sII", 1, 13, b"manifest.json", len(raw), len(stream))
+            archive = struct.pack("<8sBQI", b"DINT\r\n\x1a\n", 1, 21 + len(stream), len(index)) + stream + brotli.compress(index)
+            path = work / (item["name"] + "-input.dint")
+            path.write_bytes(archive)
+            item["archive"] = str(path)
+            invoke("dotnet", "validate", path, valid=item["valid"])
+            try:
+                read_package(archive)
+            except DinterError:
+                assert not item["valid"], item["name"]
+            else:
+                assert item["valid"], item["name"]
         schema = Draft202012Validator(json.loads((REPO / "Spec/manifest.schema.json").read_text(encoding="utf-8")))
         samples = sorted((REPO / "Examples").rglob("*.dint"))
         for path in samples:

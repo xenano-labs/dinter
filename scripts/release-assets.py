@@ -6,11 +6,12 @@ import json
 import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
-ROOT = Path(__file__).resolve().parents[1]
+from release_links import NAME, RELEASES, ROOT, advertised, render, verify_public
 
 
 def checksum(path):
@@ -25,25 +26,7 @@ def download_guides():
     yield ROOT / "llms.txt"
 
 
-def current_guide(path, version, sdk_version):
-    """Update release references only. Historical notes and minimum versions stay intact."""
-    text = path.read_text(encoding="utf-8")
-    semver = r"\d+\.\d+\.\d+"
-    text = re.sub(r"(?<=/dinter/releases/download/)v" + semver + "/", f"v{version}/", text)
-    text = re.sub(r"(?<=/dinter/releases/tag/)v" + semver, f"v{version}", text)
-    text = re.sub(r"Dinter-Windows-x64-Setup-" + semver, f"Dinter-Windows-x64-Setup-{version}", text)
-    text = re.sub(r"Dinter " + semver + " Preview", f"Dinter {version} Preview", text)
-    text = re.sub(r"(?<=dinter-)\d+(?=-preview\))", version.replace(".", ""), text)
-    text = re.sub(r"SHA-256 de la versión " + semver, f"SHA-256 de la versión {version}", text)
-    text = re.sub(semver + " release SHA-256", f"{version} release SHA-256", text)
-    # SDK guides contain install commands as well as package links.
-    for prefix in ("SDK ", "SDK de Dinter ", "Dinter-SDK-", "Dinter.Sdk.", "Dinter.Sdk --version ",
-                   "xenano-labs-dinter-sdk-", "dinter_sdk-"):
-        text = re.sub(re.escape(prefix) + semver, prefix + sdk_version, text)
-    return text
-
-
-def check_downloads(version, catalog, sources, sdk_version, sync=False):
+def check_downloads(version, catalog, sources, sdk_version, guides):
     base = f"https://github.com/xenano-labs/dinter/releases/download/v{version}/"
     examples = {entry["asset"] for entry in catalog}
     packages = {name for name, artifact in sources.items() if artifact == "dinter-sdk"}
@@ -58,12 +41,7 @@ def check_downloads(version, catalog, sources, sdk_version, sync=False):
             raise ValueError(f"Invalid example checksum: {relative}")
 
     linked = set()
-    for path in download_guides():
-        text = current_guide(path, version, sdk_version)
-        if text != path.read_text(encoding="utf-8"):
-            if not sync:
-                raise ValueError(f"{path}: run scripts/release-assets.py --sync-links")
-            path.write_text(text, encoding="utf-8", newline="\n")
+    for path, text in guides.items():
         urls = set(re.findall(r"https://github\.com/xenano-labs/dinter/releases/download/[^\s)<>]+", text))
         stale = {url for url in urls if not url.startswith(base)}
         if stale or re.search(r"raw\.githubusercontent\.com/xenano-labs/dinter/\S+\.dint", text):
@@ -100,10 +78,18 @@ def main():
     parser.add_argument("release", type=Path, nargs="?")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sync-links", action="store_true", help="Update and validate both languages")
+    parser.add_argument("--inventory-sha256", help="Pin the verified draft inventory during sync")
+    mode.add_argument("--check-upgrade", action="store_true", help="Require a new version and Android versionCode")
+    mode.add_argument("--check-live", action="store_true", help="Download and verify the advertised Preview")
     mode.add_argument("--verify-upload", type=Path)
     mode.add_argument("--check-links", action="store_true", help="Only verify documentation against expected assets")
     args = parser.parse_args()
-    if not (args.check_links or args.sync_links) and (args.artifacts is None or args.release is None):
+    if args.inventory_sha256 and not args.sync_links:
+        parser.error("--inventory-sha256 requires --sync-links")
+    if args.check_live:
+        verify_public(*advertised({p: p.read_text(encoding="utf-8") for p in download_guides()}))
+        return
+    if not (args.check_links or args.sync_links or args.check_upgrade) and (args.artifacts is None or args.release is None):
         parser.error("artifacts and release paths are required to assemble or verify a release")
     if args.verify_upload:
         verify_upload(args.release, args.verify_upload)
@@ -131,7 +117,31 @@ def main():
     for skill in ("dinter-documents.zip", "dinter-relatos.zip", "dinter-direccion-creativa.zip"):
         sources[skill] = ROOT / "Skills"
     sources.update({entry["asset"]: "release-examples" for entry in catalog})
-    check_downloads(version, catalog, sources, sdk_version, args.sync_links)
+    live = {p: p.read_text(encoding="utf-8") for p in download_guides()}
+    previous, _ = advertised(live)
+    if tuple(map(int, previous.split("."))) > tuple(map(int, version.split("."))):
+        raise ValueError("Refusing to roll back public downloads")
+    candidate = {}
+    for path, text in live.items():
+        # A new example can be staged before its first download exists.
+        candidate[path] = re.sub(rf"<!-- download:({NAME}) -->",
+                                 rf"[\1]({RELEASES}download/v{version}/\1)",
+                                 render(text, version, sdk_version))
+    advertised(candidate)
+    check_downloads(version, catalog, sources, sdk_version, candidate)
+    if args.check_upgrade:
+        old = subprocess.check_output(["git", "show", f"v{previous}:Directory.Build.props"])
+        field = "./PropertyGroup/DinterBuildNumber"
+        before = int(ElementTree.fromstring(old).findtext(field))
+        after = int(ElementTree.parse(ROOT / "Directory.Build.props").findtext(field))
+        if version == previous or after <= before:
+            raise ValueError(f"Increment both DinterVersion and Android versionCode (previously {previous}, {before})")
+        return
+    if args.sync_links:
+        verify_public(version, set(sources), args.inventory_sha256)
+        for path, text in candidate.items():
+            if live[path] != text:
+                path.write_text(text, encoding="utf-8", newline="\n")
     if args.check_links or args.sync_links:
         return
     beta = args.artifacts / "android-beta-signed"
@@ -164,7 +174,9 @@ def verify_upload(release, response):
     listing = json.loads(response.read_text(encoding="utf-8"))
     paths = {file.name: file for file in release.iterdir() if file.is_file()}
     uploaded = {entry["name"]: entry for entry in listing["assets"]}
-    if not listing["isDraft"] or uploaded.keys() != paths.keys():
+    tag = json.loads(paths["assets.json"].read_bytes())["tag"]
+    if (not listing["isDraft"] or not listing["isPrerelease"] or listing["tagName"] != tag
+            or len(uploaded) != len(listing["assets"]) or uploaded.keys() != paths.keys()):
         raise SystemExit("GitHub draft assets differ from the assembled release.")
     for name, file in paths.items():
         asset = uploaded[name]

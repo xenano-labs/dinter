@@ -10,9 +10,12 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 SDK = Path(__file__).resolve().parent
 REPO = SDK.parent
+sys.path.insert(0, str(REPO / "scripts"))
+from release_links import render
 
 
 def build(output, *, no_isolation=False):
@@ -26,17 +29,22 @@ def build(output, *, no_isolation=False):
         raise SystemExit("npm was not found on PATH")
     with tempfile.TemporaryDirectory(prefix="dinter-sdk-build-") as directory:
         staging = Path(directory)
+        product = ElementTree.parse(REPO / "Directory.Build.props").findtext("./PropertyGroup/DinterVersion")
+        for name in ("README.md", "README.es.md"):
+            guide = render((SDK / name).read_text(encoding="utf-8"), product, version)
+            (staging / name).write_text(guide, encoding="utf-8", newline="\n")
         packages = staging / "packages"
         packages.mkdir()
         shutil.copytree(SDK / "js", staging / "js", ignore=shutil.ignore_patterns("node_modules"))
         shutil.copytree(SDK / "python", staging / "python", ignore=shutil.ignore_patterns(
             "__pycache__", "build", "dist", "*.egg-info", ".venv"
         ))
-        subprocess.run(["dotnet", "pack", str(SDK / "dotnet"), "-c", "Release", "--output", str(packages)],
+        subprocess.run(["dotnet", "pack", str(SDK / "dotnet"), "-c", "Release", "--output", str(packages),
+                        f"-p:DinterSdkReadme={staging / 'README.md'}"],
                        cwd=REPO, check=True)
         for package in ("js", "python"):
             shutil.copyfile(REPO / "LICENSE", staging / package / "LICENSE")
-            shutil.copyfile(SDK / "README.md", staging / package / "README.md")
+            shutil.copyfile(staging / "README.md", staging / package / "README.md")
         for location in ("js", "python/dinter_sdk"):
             shutil.copyfile(REPO / "Spec" / "manifest.schema.json", staging / location / "manifest.schema.json")
         subprocess.run([npm, "pack", "--ignore-scripts", "--pack-destination", str(packages)],
@@ -53,7 +61,7 @@ def build(output, *, no_isolation=False):
                 if package != bundle:
                     archive.write(package, package.name)
             for name in ("README.md", "README.es.md"):
-                archive.write(SDK / name, name)
+                archive.write(staging / name, name)
             archive.write(REPO / "LICENSE", "LICENSE")
             for name in ("dinter-documents.zip", "dinter-relatos.zip", "dinter-direccion-creativa.zip", "SHA256SUMS.txt"):
                 archive.write(REPO / "Skills" / name, "Skills/" + name)

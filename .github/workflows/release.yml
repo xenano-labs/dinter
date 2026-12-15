@@ -1,4 +1,4 @@
-name: Prepare Dinter release
+name: Publish Dinter Preview
 
 on:
   push:
@@ -7,8 +7,11 @@ on:
 permissions:
   contents: read
 
+concurrency: dinter-release
+
 jobs:
   reviewed-source:
+    if: github.event.created && github.repository == 'xenano-labs/dinter'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -20,7 +23,11 @@ jobs:
       - name: Match the product version
         run: |
           version="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
-          [[ "$GITHUB_REF_NAME" == "v$version" || "$GITHUB_REF_NAME" == "v$version-beta."* ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" == "v$version" || ( "$GITHUB_REF_NAME" == "v$version-beta."* && "$GITHUB_REF_NAME" =~ -beta\.[0-9]+$ ) ]]
+          if [[ "$GITHUB_REF_NAME" == "v$version" ]]; then
+            python scripts/release-assets.py --check-upgrade
+          fi
 
   build:
     needs: reviewed-source
@@ -35,6 +42,8 @@ jobs:
 
   release:
     needs: build
+    outputs:
+      inventory: ${{ steps.verified.outputs.digest }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -48,11 +57,65 @@ jobs:
           path: artifacts
       - name: Assemble required assets and record their hashes
         run: python scripts/release-assets.py artifacts release
-      - name: Create a draft release
+      - name: Verify the draft before publishing a Preview
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag --title "Dinter $GITHUB_REF_NAME" --generate-notes release/*
-          gh release view "$GITHUB_REF_NAME" --json isDraft,assets > release-result.json
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]]
+          if ! gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json; then
+            gh release create "$tag" --draft --prerelease --verify-tag --title "Dinter ${tag#v} · Preview" --generate-notes release/*
+            gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json
+          fi
           python scripts/release-assets.py artifacts release --verify-upload release-result.json
+          if [[ "$tag" != *-beta.* ]]; then
+            gh release edit "$tag" --draft=false --prerelease --latest=false
+          fi
+      - name: Pin the uploaded inventory
+        id: verified
+        run: echo "digest=$(sha256sum release/assets.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  downloads:
+    if: ${{ !contains(github.ref_name, '-beta.') }}
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify anonymous downloads against the signed build and update all guides
+        env:
+          EXPECTED_INVENTORY: ${{ needs.release.outputs.inventory }}
+        run: |
+          [[ "$EXPECTED_INVENTORY" =~ ^[0-9a-f]{64}$ ]]
+          python scripts/release-assets.py --sync-links --inventory-sha256 "$EXPECTED_INVENTORY"
+      - name: Propose verified links on the protected branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then exit 0; fi
+          branch="codex/downloads-$GITHUB_REF_NAME"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt
+          git commit -m "Update verified downloads for Dinter $GITHUB_REF_NAME"
+          gh auth setup-git
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            git fetch origin "refs/heads/$branch"
+            git diff --exit-code FETCH_HEAD HEAD
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          if gh pr view "$branch" --json state --jq .state | grep -qx OPEN; then exit 0; fi
+          if ! gh pr create --base main --head "$branch" --title "Dinter $GITHUB_REF_NAME · Verified downloads" --body-file .github/downloads-pr.md; then
+            echo "Open the verified PR at $GITHUB_SERVER_URL/$GH_REPO/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

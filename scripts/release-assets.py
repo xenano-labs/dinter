@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -17,11 +18,39 @@ def checksum(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def check_downloads(version, catalog, sources, sdk_name):
+    """Keep the public links in both languages in sync with the release inventory."""
+    base = f"https://github.com/xenano-labs/dinter/releases/download/v{version}/"
+    examples = {entry["asset"] for entry in catalog}
+    packages = set(sources) - examples - {"Dinter-Android-beta.apk"}
+    linked = set()
+    for lang, filename in (("en", "README.md"), ("es", "README.es.md")):
+        for folder, required in (("", packages | {"SHA256SUMS.txt"}),
+                                 ("Examples", examples | {"SHA256SUMS.txt"}),
+                                 ("Sdk", {sdk_name})):
+            path = ROOT / folder / filename
+            text = path.read_text(encoding="utf-8")
+            links = set(re.findall(re.escape(base) + r"([\w.-]+)", text))
+            missing = required - links
+            unknown = links - set(sources) - {"SHA256SUMS.txt", "assets.json"}
+            if missing or unknown:
+                raise ValueError(f"{path}: missing {sorted(missing)}, unknown {sorted(unknown)}")
+            if not folder:
+                linked.update(links & examples)
+                if f"/releases/tag/v{version}" not in text or f"Cinema-{lang}.dint" not in links:
+                    raise ValueError(f"{path}: missing release or localized demo")
+    if linked != examples:
+        raise ValueError(f"Examples missing from project READMEs: {sorted(examples - linked)}")
+    if base + sdk_name not in (ROOT / "llms.txt").read_text(encoding="utf-8"):
+        raise ValueError("llms.txt needs the current SDK download")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifacts", type=Path)
     parser.add_argument("release", type=Path)
     parser.add_argument("--verify-upload", type=Path)
+    parser.add_argument("--check-links", action="store_true", help="Only verify documentation against expected assets")
     args = parser.parse_args()
     if args.verify_upload:
         verify_upload(args.release, args.verify_upload)
@@ -30,8 +59,9 @@ def main():
     version = ElementTree.parse(ROOT / "Directory.Build.props").findtext("./PropertyGroup/DinterVersion")
     catalog = json.loads((ROOT / "Examples" / "catalog.json").read_text(encoding="utf-8"))
     sdk = json.loads((ROOT / "Sdk" / "js" / "package.json").read_text(encoding="utf-8"))
+    sdk_name = f"Dinter-SDK-{sdk['version']}.zip"
     sources = {
-        f"Dinter-SDK-{sdk['version']}.zip": "dinter-sdk",
+        sdk_name: "dinter-sdk",
         f"Dinter-Windows-x64-Setup-{version}.exe": "windows-x64",
         "Dinter-Windows-x64-portable.zip": "windows-x64",
         "Dinter-Linux-amd64.deb": "desktop-linux-x64",
@@ -42,6 +72,9 @@ def main():
     if beta.exists():
         sources["Dinter-Android-beta.apk"] = beta.name
     sources.update({entry["asset"]: "release-examples" for entry in catalog})
+    check_downloads(version, catalog, sources, sdk_name)
+    if args.check_links:
+        return
     for name, artifact in sources.items():
         file = args.artifacts / artifact / name
         if not file.is_file() or file.stat().st_size == 0:

@@ -18,6 +18,36 @@ try
                 path => Package.Open(path));
             Console.Error.WriteLine($"Documento creado: {destination}");
             break;
+        case ["review",var reviewFile]:
+            var issues=PublicationReview.Issues(Package.Open(reviewFile).Definition).ToArray();
+            Contract.WriteJson(Console.OpenStandardOutput(),new {warnings=issues});
+            break;
+        case ["index-pdf",var documentFile,var indexedFile]:
+            var content=Package.Open(documentFile);
+            if(content.Definition.Live is not {SourcePdf: { } path} live)
+                throw new InvalidDataException(UiText.Get("SourceInvalid"));
+            using(var limit=new CancellationTokenSource(TimeSpan.FromSeconds(20)))
+            {
+                var index=SourceIndex.Create(content.Resources[path],limit.Token);
+                Package.Pack(content.Definition with {Live=live with {Evidence=index}},content.Resources,indexedFile);
+            }
+            break;
+        case ["evaluate", var file, .. var inputs]:
+            var doc = Package.Open(file).Definition;
+            var session = new ReaderSession(doc);
+            foreach (var item in inputs)
+            {
+                var pair = item.Split('=',2);
+                if (pair.Length != 2) throw new InvalidDataException("Use campo=valor.");
+                session.SetValue(pair[0],pair[1]);
+            }
+            Contract.WriteJson(Console.OpenStandardOutput(),new {
+                rules = doc.Live?.Rules?.Keys.ToDictionary(k=>k,session.Calculate),
+                tables = doc.AllBlocks().Where(b=>b.Type=="table").ToDictionary(b=>b.Id!,b=>session.Visible(b).Select(r=>r.Values)),
+                texts = doc.AllBlocks().Where(b=>b.Type=="text" && session.Binding(b)!=null && session.Shown(b))
+                    .ToDictionary(b=>b.Id!,b=>session.Resolve(b).Text)
+            });
+            break;
         case ["validar" or "validate", var file]:
             if (!Contract.IsDocumentPath(file)) throw new InvalidDataException("Se esperaba un documento Dinter.");
             Console.WriteLine($"Válido: {Package.Open(file).Definition.Title}");
@@ -54,6 +84,9 @@ try
                 dinter empaquetar <manifest.json> <archivo.dint>
                 dinter reempacar <origen.dint> <destino.dint>
                 dinter validar <archivo.dint>
+                dinter review <archivo.dint>
+                dinter index-pdf <origen.dint> <destino.dint>
+                dinter evaluate <archivo.dint> [campo=valor ...]
                 dinter exportar-v1 <origen.dint> <destino.dint>
                 dinter inspeccionar <archivo.dint> [--json|--canonical]
                 """);
@@ -61,7 +94,7 @@ try
     }
     return 0;
 }
-catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or JsonException)
+catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or JsonException or OperationCanceledException)
 {
     Console.Error.WriteLine(error.Message);
     return 1;

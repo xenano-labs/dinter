@@ -30,7 +30,7 @@ public static class Package
         long total = 0;
         foreach ((string name, long length) in index)
         {
-            Contract.Need(name == Manifest || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true, video: true),
+            Contract.Need(name == Manifest || IsSourcePdf(name) || Contract.ResourcePath(name) || Contract.ResourcePath(name, audio: true, video: true),
                 $"Entrada de paquete no admitida: {name}.");
             Contract.Need(length <= MaxTotal - total, "El contenido supera el límite de 64 MiB.");
             total += length;
@@ -47,6 +47,9 @@ public static class Package
             ValidateResource(name, content);
             resources.Add(name, content);
         }
+        if(definition.Live?.Evidence is { } indexText)
+            Contract.Need(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(resources[definition.Live.SourcePdf!]))
+                .Equals(indexText.Sha256,StringComparison.OrdinalIgnoreCase),UiText.Get("SourceInvalid"));
         return new PublishedDocument(definition, resources, manifestContent);
     }
 
@@ -135,9 +138,15 @@ public static class Package
         return current;
     }
 
+    private static bool IsSourcePdf(string name) => name.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase) &&
+        Contract.ResourcePath(name[..^4]+".png");
+
     public static void ValidateResource(string name, byte[] content)
     {
-        if (Contract.ResourcePath(name, audio: true)) WaveAudio.Validate(content);
+        if (IsSourcePdf(name))
+            Contract.Need(content.Length <= MaxResource && content.AsSpan().StartsWith("%PDF-"u8) &&
+                content.AsSpan(Math.Max(0,content.Length-1024)).IndexOf("%%EOF"u8)>=0,"PDF de referencia inválido.");
+        else if (Contract.ResourcePath(name, audio: true)) WaveAudio.Validate(content);
         else if (Contract.ResourcePath(name, video: true))
             Contract.Need(content.Length is >= 12 and <= MaxResource && content.AsSpan(4, 4).SequenceEqual("ftyp"u8),
                 UiText.Get("AuthoringEmbeddedVideoInvalid"));

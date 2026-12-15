@@ -3,12 +3,15 @@ using System.Globalization;
 namespace Documentos;
 
 public sealed record InspectorField(string Label, string Value, string[]? Choices = null, string[]? ChoiceLabels = null,
-    bool UseLabelAsWritten = false);
+    bool UseLabelAsWritten = false, bool Multiline = false);
 
-public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply);
+public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply,
+    Func<string[],PresentationInspector>? Next = null, string? Hint = null, bool CanApply = true);
 
 public static class AuthoringPresentation
 {
+    public static IReadOnlyList<int> PreviewWidths { get; } = Array.AsReadOnly(new[]{0,320,390,768,1024,1440});
+    public static string[] PreviewLabels => PreviewWidths.Select(n=>n==0 ? UiText.Get("PreviewFit") : n.ToString()).ToArray();
     public static Document Format(Document document, string pageId, int index, int start, int end,
         string command, string? target = null)
     {
@@ -60,7 +63,7 @@ public static class AuthoringPresentation
             return [..items[..position], group, ..items[(position + 2)..]];
         });
 
-    private static Document ChangeSiblings(Document document, string pageId, int index,
+    internal static Document ChangeSiblings(Document document, string pageId, int index,
         Func<Block[], int, Block?, Block[]> change)
     {
         int visited = 0;
@@ -124,7 +127,13 @@ public static class AuthoringPresentation
     {
         var data = document.Datasets[dataset];
         var rows = data.Rows.ToList();
-        if (add) rows.Add(new(StringComparer.Ordinal));
+        if (add)
+        {
+            var row=new Dictionary<string,System.Text.Json.JsonElement>(StringComparer.Ordinal);
+            if (document.Live?.Datasets?.GetValueOrDefault(dataset) is { } spec)
+                row[spec.Key]=System.Text.Json.JsonSerializer.SerializeToElement("row-"+Guid.NewGuid().ToString("N")[..8]);
+            rows.Add(row);
+        }
         else rows.RemoveAt(index);
         return ChangeData(document, dataset, data with { Rows = rows.ToArray() });
     }

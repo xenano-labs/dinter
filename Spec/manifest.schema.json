@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Manifiesto .dint, versiones 1 y 2",
+  "title": "Manifiesto .dint, versiones 1, 2 y 3",
   "type": "object",
   "properties": {
     "format": {
       "const": "interactive-document"
     },
     "version": {
-      "enum": [1, 2]
+      "enum": [1, 2, 3]
     },
     "title": {
       "type": "string",
@@ -16,6 +16,7 @@
     "description": {
       "type": "string"
     },
+    "live": { "$ref": "#/$defs/live" },
     "theme": { "$ref": "#/$defs/theme" },
     "pages": {
       "type": "array",
@@ -42,6 +43,7 @@
   ],
   "additionalProperties": false,
   "allOf": [
+    { "if": { "required": ["live"] }, "then": { "properties": { "version": { "const": 3 } } } },
     {
       "if": { "properties": { "version": { "const": 1 } } },
       "then": {
@@ -62,6 +64,193 @@
     }
   ],
   "$defs": {
+    "expression": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 65,
+          "prefixItems": [
+            {
+              "enum": [
+                "rule",
+                "input",
+                "row",
+                "cell",
+                "aggregate",
+                "missing",
+                "concat",
+                "date",
+                "days",
+                "and",
+                "or",
+                "not",
+                "eq",
+                "lt",
+                "gt",
+                "le",
+                "ge",
+                "abs",
+                "add",
+                "sub",
+                "mul",
+                "div",
+                "min",
+                "max",
+                "percent",
+                "round",
+                "if"
+              ]
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/expression"
+          }
+        }
+      ]
+    },
+    "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "expr": {
+                "$ref": "#/$defs/expression"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "expr"
+            ]
+          }
+        },
+        "datasets": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/id"
+              },
+              "columns": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "expr": {
+                      "$ref": "#/$defs/expression"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "expr"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "key"
+            ]
+          }
+        },
+        "bindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cite": { "type":"object", "additionalProperties":false, "required":["page","quote"],
+                "properties":{"page":{"type":"integer","minimum":1,"maximum":512},"quote":{"type":"string","minLength":1,"maxLength":2000}} },
+              "step": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+              "optionsFrom": { "$ref": "#/$defs/id" },
+              "startField": { "$ref": "#/$defs/id" },
+              "artwork": {
+                "type": "array", "minItems": 1, "maxItems": 64,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["fill","points"],
+                  "properties": {
+                    "fill": { "$ref": "#/$defs/color" },
+                    "points": { "type": "array", "minItems": 6, "maxItems": 256,
+                      "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+                  }
+                }
+              },
+              "when": {
+                "$ref": "#/$defs/id"
+              },
+              "view": {
+                "$ref": "#/$defs/id"
+              },
+              "where": {
+                "$ref": "#/$defs/expression"
+              },
+              "progress": {
+                "$ref": "#/$defs/id"
+              },
+              "differences": {
+                "$ref": "#/$defs/id"
+              },
+              "export": {
+                "const": "text"
+              },
+              "variant": {
+                "enum": [
+                  "hero",
+                  "warning",
+                  "caption",
+                  "card",
+                  "accent"
+                ]
+              }
+            }
+          }
+        },
+        "evidence": { "type":"object", "additionalProperties":false, "required":["sha256","pages"],
+          "properties":{"sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"},"pages":{"type":"array","minItems":1,"maxItems":512,
+            "items":{"type":"string","maxLength":65536}}} },
+        "sourcePdf": {
+          "type": "string",
+          "pattern": "^recursos/[a-zA-Z0-9._/-]+\\.[pP][dD][fF]$"
+        }
+      }
+    },
     "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
     "theme": {
       "type": "object",

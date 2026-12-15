@@ -1,7 +1,7 @@
-# Dinter 2.3.0 · En preparación / Unreleased
+# Dinter 3.0.0 · Preview
 
-- **Español.** Crea documentos desde una petición breve, texto y datos. Incluye imágenes, audio o vídeo locales. Los editores comparten tres temas y seis estilos de texto. El ejemplo de plazos muestra cómo comparar cifras desde una petición breve. El SDK 0.1.0 para Node.js y Python se distribuye también por separado.
-- **English.** Create documents from a short request, text and data. Include local images, audio or video. Editors share three themes and six text styles. The delivery example shows how to compare figures from a short request. SDK 0.1.0 for Node.js and Python is also available separately.
+- **Español.** Crea documentos a partir de una petición breve, datos y medios. Con un proveedor conectado puedes pedir infografías, mapas desplegables y simulaciones, revisar la propuesta y aplicarla al borrador. El formato v3 permite vincular cálculos locales con texto, gráficos y condiciones. El lector conserva preferencias y permite exportar marcadores. Incluye el SDK 0.2.0 y un catálogo de 20 archivos con cuatro nuevos ejemplos bilingües de v3. [Probar Luz de patio](Examples/v3/Cinema-es.dint)
+- **English.** Create documents from a short request, data and media. Connect a provider to request infographics, expandable maps and simulations, review the proposal and apply it to a draft. The v3 format links local calculations to text, charts and conditions. The reader remembers preferences and lets you export bookmarks. Includes SDK 0.2.0 and a catalogue of 20 files with four new bilingual v3 examples. [Try Courtyard lights](Examples/v3/Cinema-en.dint)
 
 # Dinter 2.2.0 – 2.2.2 · Preview
 

@@ -31,7 +31,7 @@ You can start with the content in your message. Add images, video, audio or docu
 
 > Make a .dint to present this quarter's production. North: 120 MWh, operating. South: 90 MWh, under review. East: 70 MWh, operating. Use the attached photo of the site.
 
-Share the specification, v1 and v2 schema or an example when the assistant needs format instructions. The dinter-documents skill covers styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions. [Specification](../Spec/FORMAT.en.md) · [Schema](../Spec/manifest.schema.json) · [Examples](../Examples/README.md) · [Dinter documents skill](../.agents/skills/dinter-documents/SKILL.md)
+Share the specification, v1, v2 and v3 schema or an example when the assistant needs format instructions. The dinter-documents skill covers styling, packaging and validation. Enable it in an assistant that supports skills or attach the `SKILL.md` file as instructions. [Specification](../Spec/FORMAT.en.md) · [Schema](../Spec/manifest.schema.json) · [Examples](../Examples/README.md) · [Dinter documents skill](../.agents/skills/dinter-documents/SKILL.md)
 
 ### What `manifest.json` does
 

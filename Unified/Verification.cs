@@ -425,9 +425,9 @@ internal static class Verification
         offline.AssistantButton.IsChecked = true;
         offline.AssistantButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, offline.AssistantButton));
         Capture(offline, folder, "editor-diseno-chat", 1216, 862);
-        Require(offline.InsertImage.ActualWidth > 0 && offline.TableTool.ActualWidth > 0 && offline.AssistantPanel.Visibility == Visibility.Visible &&
+        Require(offline.InsertImage.ActualWidth > 0 && offline.TableTool.ActualWidth > 0 && offline.AssistantPanel.Visibility == Visibility.Collapsed && offline.AssistantButton.Visibility == Visibility.Collapsed &&
             offline.CanvasSheet.ActualWidth >= 430 && offline.Outline.IsExpanded == false,
-            "La barra, la página y el chat se pueden usar juntos en la ventana de referencia");
+            "El editor no ofrece acciones de agente sin proveedor");
 
         Click(offline.AddPageTool);
         Click(offline.TableTool);
@@ -653,10 +653,13 @@ internal static class Verification
         Require(editor.AssistantPanel.Visibility == Visibility.Collapsed, "El asistente se puede mantener cerrado mientras se edita");
         editor.AssistantButton.IsChecked = true;
         editor.AssistantButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, editor.AssistantButton));
-        Require(editor.AssistantPanel.Visibility == Visibility.Visible, "El asistente se abre dentro de la misma pestaña de editor");
+        Require(editor.AssistantPanel.Visibility == Visibility.Collapsed && editor.AgentCommands.Visibility==Visibility.Collapsed, "Sin proveedor no se ofrecen comandos");
         Require(settingsOpened == 1 && editor.SaveDraft.IsEnabled && !editor.Send.IsEnabled,
             "El acceso directo conserva la edición y limita solo el envío al proveedor");
         await connection.ConnectAsync(choice, provider, CancellationToken.None);
+        editor.AssistantButton.IsChecked=true;
+        editor.AssistantButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,editor.AssistantButton));
+        Require(editor.AssistantPanel.Visibility==Visibility.Visible && editor.AgentCommands.Children.Count==3,"Comandos del proveedor");
         string image = Path.Combine(folder, "muestra-solar.png");
         File.WriteAllBytes(image, Package.Open(sample).Resources.First(
             item => item.Key.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).Value);

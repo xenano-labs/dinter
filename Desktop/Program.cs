@@ -21,7 +21,7 @@ public sealed class DesktopReaderApp : ReaderApp
     protected override ReaderView CreateReaderView()
     {
         ReaderView? reader = null;
-        reader = new ReaderView(playYouTube: (video, title) =>
+        reader = new ReaderView(protectNotes:DesktopAuthoringKeys.Notes(),playYouTube: (video, title) =>
             TopLevel.GetTopLevel(reader) is Window window
                 ? YouTubeWindow.OpenAsync(window, video, title)
                 : Task.FromResult(false));

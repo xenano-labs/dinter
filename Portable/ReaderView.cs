@@ -15,6 +15,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private const string Ink = "#17352E";
     private const string Green = "#215747";
     private const string Paper = "#F5F6F1";
+    private readonly Avalonia.Threading.DispatcherTimer _settled=new() {Interval=TimeSpan.FromMilliseconds(400)};
+    private Control? _readingPage;
     private readonly StackPanel _body = new() { Spacing = 11, Margin = new Thickness(18), MaxWidth = 1150 };
     private readonly WrapPanel _navigation = new() { Margin = new Thickness(16, 8) };
     private readonly TextBlock _notice = Text("", 14, "#A32F35");
@@ -23,6 +25,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
     private readonly List<string> _temporaryMediaFiles = [];
+    private readonly Func<byte[],byte[],bool,byte[]>? _protectNotes;
     private readonly Func<byte[], IDisposable?>? _playAudio;
     private readonly Func<YouTubeVideo, string, Task<bool>>? _playYouTube;
     private readonly Func<string, bool>? _playLocalVideo;
@@ -40,11 +43,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
     internal Func<IStorageFile, Task>? OpenInWorkspace { get; set; }
     internal PublishedDocument? Publication => _interactive;
 
-    internal void ShowPublication(PublishedDocument publication, string? page = null)
+    internal void ShowPublication(PublishedDocument publication, string? page = null, bool remember = false)
     {
         _interactive = publication;
         _history.Clear();
         _session = new ReaderSession(publication.Definition);
+        if (remember) _session.AttachMemory(publication.Resources,protect:_protectNotes);
+        page ??= _session.PageId;
         ShowPage(publication.Definition.Pages.FirstOrDefault(item => item.Id == page) ?? publication.Definition.Pages[0]);
     }
 
@@ -66,8 +71,10 @@ public sealed partial class ReaderView : UserControl, IDisposable
     }
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
-        Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null)
+        Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null,
+        Func<byte[],byte[],bool,byte[]>? protectNotes = null)
     {
+        _protectNotes=protectNotes;
         _playAudio = playAudio;
         _playYouTube = playYouTube;
         _playLocalVideo = playLocalVideo;
@@ -97,6 +104,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _notice.Margin = new Thickness(18, 0, 18, 9);
         _notice.IsVisible = false;
         _scroll.Content = _body;
+        _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
+        _scroll.ScrollChanged+=(_,e)=> {
+            if (_session?.HasMemory!=true || _readingPage==null || e.OffsetDelta.Y==0) return;
+            _session.ScrollPosition(_scroll.Offset.Y);
+            _settled.Stop(); _settled.Start();
+        };
         var root = new DockPanel { Background = Brush(Paper) };
         foreach (Control strip in new Control[] { banner, _navigation, _notice })
         {
@@ -206,7 +219,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
             }
             var publication = await Task.Run(() => Package.Open(local));
             if (_disposed) return false;
-            ShowPublication(publication);
+            ShowPublication(publication, remember: true);
             return true;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException or ArgumentException)
@@ -227,6 +240,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private void ResetBody()
     {
         StopAudio();
+        _readingPage=null;
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
         _bitmaps.Clear();
@@ -242,9 +256,18 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _renderScreen = () => ShowPage(page);
         BuildPageNavigation(page);
         var blocks = new StackPanel { Spacing = 10 };
+        _session!.Visit(page.Id);
+        if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
-        _body.Children.Add(Styled(blocks, DocumentPresentation.PageStyle(_interactive!.Definition, page)));
+        var content=Styled(blocks,_session!.ReadingPageStyle(page));
+        var host=new LayoutTransformControl { Child=content,LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom) };
+        _body.Children.Add(host);
+        _readingPage=host;
+        double offset=_session.Offset;
+        if (offset>0) Avalonia.Threading.Dispatcher.UIThread.Post(()=> {
+            if (ReferenceEquals(_readingPage,host)) _scroll.Offset=new Vector(0,offset);
+        },Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     private void BuildPageNavigation(Page page)
@@ -304,6 +327,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        _settled.Stop();
+        _session?.SaveProgress();
         OpenInWorkspace = null;
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         _brandIcon?.Dispose();

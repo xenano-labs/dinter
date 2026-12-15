@@ -54,6 +54,12 @@ jobs:
           cd "$RUNNER_TEMP/unpacked"
           "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" pack ejemplos/ladera/manifest.json node.dint
           dinter-py validate node.dint
+          "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" pack ejemplos/v3/Decision-es.json live.dint
+          dinter-py validate live.dint
+          dinter-py pack ejemplos/v3/Cinema-es.json cinema.dint
+          "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" validate cinema.dint
+          dinter-py pack ejemplos/v3/Catalog-en.json catalogue.dint
+          "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" validate catalogue.dint
           dinter-py pack ejemplos/ladera/manifest.json python.dint
           "$RUNNER_TEMP/consumer/node_modules/.bin/dinter-js" validate python.dint
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -87,6 +93,8 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
+      - name: Check both README download lists against the release inventory
+        run: python scripts/release-assets.py output output/release --check-links
       - run: python scripts/build-examples.py --output output/examples
       - run: dotnet run --project Tests/AgentChecks -c Release -- output/examples/Plazos-de-entrega.dint
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

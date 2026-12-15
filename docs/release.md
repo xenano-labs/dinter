@@ -1,8 +1,8 @@
 # Build and verify Dinter · Compilar y verificar Dinter
 
-The product and mobile build numbers come from [Directory.Build.props](../Directory.Build.props). Dinter 2.2 opens v1 and v2 documents. The format version is independent of the product version.
+The product and mobile build numbers come from [Directory.Build.props](../Directory.Build.props). Dinter 3 opens v1, v2 and v3 documents. The format version is independent of the product version.
 
-La versión del producto y el número de compilación móvil están en [Directory.Build.props](../Directory.Build.props). Dinter 2.2 abre formatos v1 y v2. La versión del formato es independiente de la del producto.
+La versión del producto y el número de compilación móvil están en [Directory.Build.props](../Directory.Build.props). Dinter 3 abre formatos v1, v2 y v3. La versión del formato es independiente de la del producto.
 
 ## Windows x64
 
@@ -24,7 +24,7 @@ Para un candidato local de Windows, indica una versión preliminar con `-Candida
 
 The script runs the versioned installer executable in name-verification mode. Generate every catalogue package with `python scripts/build-examples.py` and add `-ExampleDirectory ./artifacts/examples` to open all of them during the Windows test.
 
-El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir los once paquetes durante la prueba de Windows.
+El script comprueba el nombre ejecutando el instalador versionado en modo de verificación. Genera todo el catálogo con `python scripts/build-examples.py` y añade `-ExampleDirectory ./artifacts/examples` para abrir los 20 paquetes durante la prueba de Windows.
 
 For Microsoft Store, run the [MSIX workflow](../.github/workflows/store-msix.yml) on `main` with the Partner Center identity variables and a Store package version ending in `.0`. It builds an unsigned submission package.
 
@@ -76,11 +76,11 @@ The release workflow verifies the tag and its ancestry on `main`. It assembles a
 
 El workflow de publicación comprueba la etiqueta y su ascendencia en `main`. Prepara un borrador con los paquetes de Windows y Linux, la Preview de Android firmada obligatoria, la beta de Android firmada opcional y el catálogo de ejemplos. Genera nombres, enlaces, tamaños y SHA-256 a partir de los archivos del borrador y los coteja con GitHub. Un mantenedor puede publicar el borrador tras la aprobación. [Workflow de publicación](../.github/workflows/release.yml) · [Catálogo de ejemplos](../Examples/README.es.md)
 
-## Candidato 2.3.0 y tiendas
+## Candidato 3.0.0 y tiendas
 
 La candidata se prepara desde una revisión concreta. El flujo de etiquetas crea un borrador preliminar y comprueba los archivos y sus huellas. El SDK se incluye junto con los paquetes de la aplicación. La publicación estable requiere revisar esos mismos archivos antes de cambiar el canal.
 
-- **Windows.** Ejecuta `pwsh -File scripts/Build-Windows.ps1 -CandidateVersion 2.3.0-rc.1 -Verify`. Una vez integrada la revisión en main, ejecuta `store-msix.yml` con `2.3.0.0` y la identidad de Partner Center. Comprueba la apertura de .dint desde el explorador y el guardado tras actualizar.
+- **Windows.** Ejecuta `pwsh -File scripts/Build-Windows.ps1 -CandidateVersion 3.0.0-rc.1 -Verify`. Una vez integrada la revisión en main, ejecuta `store-msix.yml` con `3.0.0.0` y la identidad de Partner Center. Comprueba la apertura de .dint desde el explorador y el guardado tras actualizar.
 - **Google Play.** Ejecuta `python scripts/prepare-android-store.py` para generar y verificar el AAB de `app.dinter.reader`. El modo `--check-only` revisa la compilación existente. Para preparar una entrega usa `--sign` con el almacén, el alias, las dos contraseñas y la huella SHA-256 del certificado de subida en `DINTER_PLAY_KEYSTORE`, `DINTER_PLAY_ALIAS`, `DINTER_PLAY_STORE_PASS`, `DINTER_PLAY_KEY_PASS` y `DINTER_PLAY_CERT_SHA256`. Sube únicamente el resultado verificado de `artifacts/play` a una pista interna. La Preview y la beta tienen otras identidades.
 - **Apple.** Ejecuta `ios-development.yml` para Mac Intel y Apple Silicon, iPhone y iPad. Verifica los ZIP extraídos en Mac y los simuladores. Firma y notariza la aplicación de Mac antes de distribuirla. Prepara el [archivo de iOS](../iOS/README.md) con la cuenta y el perfil correspondientes y verifica la instalación en dispositivos mediante TestFlight.
 - **Aceptación.** En cada plataforma ofrecida comprueba apertura offline, edición y reapertura de los ejemplos, tipografía y controles en ventana estrecha, reproducción local, instalación limpia y actualización conservando los documentos. Repite la [prueba de autoría](../Tests/AgentChecks/README.md) con los proveedores disponibles. Registra las versiones, resultados y límites. Publica únicamente los paquetes de producto revisados.

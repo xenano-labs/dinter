@@ -76,6 +76,19 @@ public sealed partial class MainActivity
                 EditorButton("PresentationAddTable", () => ChangePresentation(doc => AuthoringPresentation.AddDataBlock(doc, page.Id, index, chart: false))));
         }
         if (block is null) return;
+        Add("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index));
+        Add("LiveCalculator", LiveDesigner.Calculator);
+        Add("LiveBranch", AdvancedDesigner.Condition);
+        Add("RulePublish", PublicationReview.Inspect);
+        Add("RuleBuilder", FormulaDesigner.Start);
+        Add("LiveAdvanced", AdvancedDesigner.Formulas);
+        panel.AddView(EditorButton("LiveDuplicate", () => ChangePresentation(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index))),-2,-2);
+        if (block.Type=="table")
+        {
+            Add("LiveFilter", doc=>AdvancedDesigner.Filter(doc,page.Id,index));
+            Add("ColumnUses", doc=>ColumnDesigner.Start(doc,block.Dataset!));
+            Add("LiveImport", doc=>AdvancedDesigner.Import(doc,block.Dataset!));
+        }
         if (AuthoringDesigner.SettingsLabel(block.Type) is { } settings)
             Add(settings, doc => AuthoringDesigner.Settings(doc, page.Id, index));
         if (block.Type == "table") Add("AuthoringTableFilters", doc => AuthoringDesigner.TableFilters(doc, page.Id, index));
@@ -132,6 +145,16 @@ public sealed partial class MainActivity
         var inspector = create(_editor!.Document);
         var form = Column();
         form.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
+        var scroll = new ScrollView(this);
+        scroll.AddView(form);
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get(key))!.SetView(scroll)!
+            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!.Create()!;
+        void Build(PresentationInspector inspector)
+        {
+        form.RemoveAllViews();
+        scroll.ScrollTo(0,0);
+        if(inspector.Hint!=null) form.AddView(Label(inspector.Hint,14));
         var readers = inspector.Fields.Select(field =>
         {
             if (field.Choices is { } choices)
@@ -140,18 +163,18 @@ public sealed partial class MainActivity
                 dropDown.SetSelection(Math.Max(0, Array.IndexOf(choices, field.Value)));
                 return (Func<string>)(() => choices[dropDown.SelectedItemPosition]);
             }
-            var input = EditField(form, field.Label, field.Value);
+            var input = EditField(form, field.Label, field.Value, multiline:field.Multiline);
             return () => input.Text ?? "";
         }).ToArray();
         var error = Label("", 14, color: "#A43F33");
         error.AccessibilityLiveRegion = global::Android.Views.AccessibilityLiveRegion.Polite;
         form.AddView(error);
-        var scroll = new ScrollView(this);
-        scroll.AddView(form);
-        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var dialog = new AlertDialog.Builder(this).SetTitle(UiText.Get(key))!.SetView(scroll)!
-            .SetNegativeButton(UiText.Get("Cancel"), (_, _) => { })!.Create()!;
-        form.AddView(Action(UiText.Get("AuthoringApply"), () =>
+        if(inspector.Next is { } next)
+            form.AddView(Action(UiText.Get("RuleNext"),()=>{
+                try { Build(next(readers.Select(read=>read()).ToArray())); }
+                catch(Exception e) when (IsEditorError(e)) { error.Text=e.Message; }
+            }));
+        if(inspector.CanApply) form.AddView(Action(UiText.Get("AuthoringApply"), () =>
         {
             try
             {
@@ -162,6 +185,8 @@ public sealed partial class MainActivity
             catch (Exception exception) when (exception is InvalidDataException or ArgumentException)
             { error.Text = exception.Message; }
         }));
+        }
+        Build(inspector);
         dialog.DismissEvent += (_, _) => completion.TrySetResult(false);
         dialog.Show();
         if (await completion.Task)

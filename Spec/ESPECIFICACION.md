@@ -1,6 +1,45 @@
 # Especificación del formato Dinter
 
-Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y mantienen las selecciones de la sesión en memoria.
+Un documento `.dint` combina contenido, datos y controles declarativos. Los visores abren el documento en modo de solo lectura y separan el estado del lector del archivo original.
+
+## Modelo interactivo v3
+
+La versión 3 del manifiesto conserva el contenedor binario. El lector comprueba `version` antes de abrir. Las versiones 1 y 2 rechazan `live`. Los lectores antiguos pueden rechazar un archivo v3. No existe conversión automática a v1 de un documento con reglas.
+
+El objeto opcional `live` contiene mapas de reglas, conjuntos y enlaces. El motor local de Core resuelve el contrato semántico. El esquema JSON del SDK cubre la estructura.
+
+- `rules` asigna a un identificador una fórmula con `expr` y, de forma opcional, `unit` y `source`.
+- `datasets` usa el ID de un conjunto existente. `key` identifica una columna de texto única y no vacía. `columns` asigna fórmulas a campos declarados que deben faltar en todas las filas originales.
+- `bindings` usa el ID del bloque. En un texto sencillo enlazado, cada `{{regla}}` del título o cuerpo inserta su resultado. `when` exige una regla booleana, `progress` una numérica. `export` con valor `text` permite guardar el texto resultante por decisión del lector.
+- Una tabla acepta `where` como expresión booleana por fila y `differences` como regla booleana que oculta coincidencias entre filas visibles seleccionadas. En un gráfico, `view` hereda las filas visibles de una tabla del mismo conjunto. `startField` admite una columna numérica de la misma unidad para representar intervalos.
+- Para contar unidades indivisibles, un control `range` admite `step` en su enlace. El paso es entero positivo de 32 bits. Los extremos son enteros entre −10¹² y 10¹², con un máximo de 10.000 intervalos. Tanto el máximo como el valor inicial deben ser alcanzables desde el mínimo con pasos completos.
+- Un selector con una única opción de valor nulo puede enlazar `optionsFrom` al identificador de una tabla que lo usa en un único filtro. Las opciones se obtienen de la columna de origen en orden de aparición, sin nulos, textos en blanco ni repetidos. El límite es de 2.048 valores. Las columnas calculadas quedan excluidas.
+- `variant` admite `hero`, `accent`, `card`, `warning` y `caption`. El estilo local tiene prioridad. `artwork` decora textos con hasta 64 polígonos, cada uno con un color hexadecimal `fill` y una lista `points` de 3 a 128 pares de coordenadas normalizadas entre 0 y 1.
+- `dinter review archivo.dint` devuelve avisos JSON de referencias sin uso, fuentes y contraste. El autor juzga los avisos. Un paquete inválido produce un error.
+- `dinter index-pdf origen.dint indexado.dint` añade `live.evidence` a partir de un PDF de confianza. Contiene su SHA-256 hexadecimal y `pages`, de 1 a 512 textos inertes de página (65 536 caracteres por página y un millón en conjunto). Un enlace de texto, gráfico o progreso admite `"cite":{"page":1,"quote":"Ejemplo"}`. La cita de hasta 2 000 caracteres debe coincidir con el texto indexado de esa página tras normalizar espacios, respetando mayúsculas. Se rechazan la página cero, citas inexistentes y discrepancias de huella. Conviene cotejar la extracción con el original antes de publicar. La huella identifica los bytes del PDF, pero no garantiza una transcripción fiel. El lector muestra el texto sin conexión. Las páginas escaneadas requieren transcripción aparte.
+- `sourcePdf` identifica un PDF opcional en `recursos/` sujeto a los límites del paquete. Se conserva como bytes para extracción voluntaria. La comprobación de cabecera y final de archivo no garantiza que el PDF de origen sea seguro. El lector no lo ejecuta ni lo abre automáticamente.
+
+### Expresiones
+
+Un literal es una cadena, un booleano o un número decimal. Una operación es una matriz cuyo primer elemento es el nombre de la operación. Por ejemplo, `["round",["mul",["input","coste"],["percent",20]],2]` calcula un 20 % redondeado a dos decimales. Los empates se redondean alejándose de cero.
+
+| Forma | Semántica |
+| --- | --- |
+| `input id`, `rule id` | Valor del control o de una regla. En la CLI, los selectores reciben un índice desde cero. |
+| `cell conjunto clave campo`, `row campo` | Dato original por clave o campo de la fila. En los filtros se admiten columnas calculadas. |
+| `aggregate operación tabla campo` | sum, count, min, max o average de la vista. count con asterisco cuenta filas. Los demás omiten ausencias. Una columna o filtro no puede depender de un agregado. |
+| `add sub mul div min max round` | Dos operandos numéricos. round admite de 0 a 28 decimales. abs y percent son unarios. |
+| `eq lt le gt ge and or not if` | Comparación de operandos del mismo tipo, lógica y elección condicional. if solo evalúa la rama elegida. |
+| `date days concat` | Fecha civil AAAA-MM-DD o DD/MM/AAAA, primera fecha menos segunda en días y concatenación de textos. |
+| `missing estado` | unknown, excluded, unquoted o na. Las operaciones propagan la ausencia. En las columnas calculadas falta la celda. Mantener el motivo en otra columna cuando importe. |
+
+Se rechazan referencias inexistentes, ciclos, unidades declaradas incompatibles en sumas y comparaciones, y expresiones que superen 32 niveles, 10.000 nodos o el presupuesto estático de un millón de operaciones. La aritmética utiliza decimal de .NET. Las cantidades no convierten divisas. En las entradas numéricas se acepta punto o coma decimal sin agrupación de miles.
+
+El lector asocia la última página, el desplazamiento, la escala y las pestañas a una huella del documento y sus recursos. Con autorización, el estado local también incluye opciones, fechas, cantidades, casillas y filas elegidas. Se guarda como JSON local sin cifrado adicional. El texto libre permanece en la sesión salvo autorización específica para cifrar las notas con la protección local de Windows o Android. La exportación de campos excluye las notas. Los marcadores JSON solo contienen versión, huella y página. El original permanece intacto.
+
+La exportación voluntaria `dinter-answers` versión 1 incluye una matriz `fields`. Cada elemento contiene `id`, `label`, `kind`, `value` y la unidad declarada, si existe. El lector elige las respuestas válidas o columnas de filas seleccionadas visibles en la página activa. Los índices `row` parten de cero y corresponden al orden original. La vista previa muestra el contenido antes de guardar. La salida de texto incluye los valores resueltos, por lo que también debe revisarse antes de compartir.
+
+Prueba reproducible con `dinter evaluate Decision-es.dint n=40 days=3`. Las dos rutas visibles cuestan 90 y 110 euros.
 
 ## Comportamiento
 

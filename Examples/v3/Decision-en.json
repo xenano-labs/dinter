@@ -1,0 +1,228 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Deliveries · the cost of arriving on time",
+  "pages": [
+    {
+      "id": "home",
+      "title": "Deliveries · the cost of arriving on time",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "hero",
+          "text": "Deliveries · the cost of arriving on time"
+        },
+        {
+          "type": "text",
+          "id": "about",
+          "text": "Four sample plans. Change the delivery count and see when a fixed fee pays off."
+        },
+        {
+          "type": "group",
+          "blocks": [
+            {
+              "type": "input",
+              "id": "n",
+              "title": "Monthly deliveries",
+              "initial": "40",
+              "inputKind": "number"
+            },
+            {
+              "type": "input",
+              "id": "days",
+              "title": "Maximum days",
+              "initial": "5",
+              "inputKind": "number"
+            }
+          ],
+          "style": {
+            "layout": {
+              "columns": 2,
+              "minimumWidth": 240,
+              "gap": 16
+            }
+          }
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "text": "Budget for {{volume}} deliveries"
+        },
+        {
+          "type": "input",
+          "id": "diff",
+          "title": "Compare differences only",
+          "initial": "false",
+          "inputKind": "checkbox"
+        },
+        {
+          "type": "table",
+          "id": "rates",
+          "title": "Estimates",
+          "dataset": "plans",
+          "sort": true,
+          "compare": true,
+          "search": true
+        },
+        {
+          "type": "chart",
+          "id": "price",
+          "title": "Monthly cost",
+          "dataset": "plans",
+          "chart": {
+            "category": "carrier",
+            "value": "cost"
+          }
+        },
+        {
+          "type": "text",
+          "id": "follow",
+          "text": "Please send terms for {{volume}} monthly deliveries with a maximum transit time of {{limit}} days."
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "hero": {
+        "variant": "hero"
+      },
+      "subtitle": {
+        "variant": "accent"
+      },
+      "follow": {
+        "variant": "card",
+        "export": "text"
+      },
+      "rates": {
+        "where": [
+          "le",
+          [
+            "row",
+            "days"
+          ],
+          [
+            "rule",
+            "limit"
+          ]
+        ],
+        "differences": "hide"
+      },
+      "price": {
+        "view": "rates"
+      }
+    },
+    "rules": {
+      "volume": {
+        "expr": [
+          "input",
+          "n"
+        ]
+      },
+      "limit": {
+        "expr": [
+          "input",
+          "days"
+        ]
+      },
+      "hide": {
+        "expr": [
+          "input",
+          "diff"
+        ]
+      }
+    },
+    "datasets": {
+      "plans": {
+        "key": "carrier",
+        "columns": {
+          "cost": {
+            "expr": [
+              "round",
+              [
+                "add",
+                [
+                  "row",
+                  "fixed"
+                ],
+                [
+                  "mul",
+                  [
+                    "row",
+                    "rate"
+                  ],
+                  [
+                    "rule",
+                    "volume"
+                  ]
+                ]
+              ],
+              2
+            ]
+          }
+        }
+      }
+    }
+  },
+  "data": {
+    "plans": {
+      "fields": [
+        {
+          "id": "carrier",
+          "label": "Route",
+          "type": "text"
+        },
+        {
+          "id": "days",
+          "label": "Days",
+          "type": "number"
+        },
+        {
+          "id": "fixed",
+          "label": "Fee",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "rate",
+          "label": "Per item",
+          "type": "number",
+          "unit": "€"
+        },
+        {
+          "id": "cost",
+          "label": "Total",
+          "type": "number",
+          "unit": "€"
+        }
+      ],
+      "rows": [
+        {
+          "carrier": "Alba",
+          "days": 3,
+          "fixed": 40,
+          "rate": 1.25
+        },
+        {
+          "carrier": "Brisa",
+          "days": 5,
+          "fixed": 0,
+          "rate": 2.1
+        },
+        {
+          "carrier": "Cima",
+          "days": 2,
+          "fixed": 60,
+          "rate": 1.25
+        },
+        {
+          "carrier": "Delta",
+          "days": 4,
+          "fixed": 10,
+          "rate": 1.8
+        }
+      ]
+    }
+  }
+}

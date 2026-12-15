@@ -9,27 +9,40 @@ namespace Dinter.Desktop;
 
 internal sealed class DesktopAuthoringKeys : IAuthoringKeyStore
 {
+    internal static Func<byte[],byte[],bool,byte[]>? Notes()
+    {
+        if (!OperatingSystem.IsMacOS() && !File.Exists("/usr/bin/secret-tool")) return null;
+        string? Access(string operation,string? value)
+        {
+            const string account="reading-notes-v1";
+            if(OperatingSystem.IsMacOS()) return Keychain(account,operation,value);
+            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            return Task.Run(()=>LinuxAsync(operation,account,value,timeout.Token)).GetAwaiter().GetResult();
+        }
+        return ReadingProtection.Create(()=>Access("lookup",null),s=>Access("store",s));
+    }
+
     private const int Missing = -25300;
     private const string Security = "/System/Library/Frameworks/Security.framework/Security";
     private static readonly byte[] Service = Encoding.UTF8.GetBytes("app.dinter.authoring");
 
     public Task<string?> ReadAsync(CloudAuthoringService service, CancellationToken token) =>
-        OperatingSystem.IsMacOS() ? Task.Run(() => Keychain(service, "lookup", null), token)
-            : LinuxAsync("lookup", service, null, token);
+        OperatingSystem.IsMacOS() ? Task.Run(() => Keychain(service.ToString(), "lookup", null), token)
+            : LinuxAsync("lookup", service.ToString(), null, token);
 
     public async Task SaveAsync(CloudAuthoringService service, string secret, CancellationToken token)
     {
-        if (OperatingSystem.IsMacOS()) await Task.Run(() => Keychain(service, "store", secret), token);
-        else await LinuxAsync("store", service, secret, token);
+        if (OperatingSystem.IsMacOS()) await Task.Run(() => Keychain(service.ToString(), "store", secret), token);
+        else await LinuxAsync("store", service.ToString(), secret, token);
     }
 
     public async Task DeleteAsync(CloudAuthoringService service, CancellationToken token)
     {
-        if (OperatingSystem.IsMacOS()) await Task.Run(() => Keychain(service, "clear", null), token);
-        else await LinuxAsync("clear", service, null, token);
+        if (OperatingSystem.IsMacOS()) await Task.Run(() => Keychain(service.ToString(), "clear", null), token);
+        else await LinuxAsync("clear", service.ToString(), null, token);
     }
 
-    private static async Task<string?> LinuxAsync(string operation, CloudAuthoringService service, string? secret,
+    private static async Task<string?> LinuxAsync(string operation, string service, string? secret,
         CancellationToken token)
     {
         var start = new ProcessStartInfo("/usr/bin/secret-tool")
@@ -60,7 +73,7 @@ internal sealed class DesktopAuthoringKeys : IAuthoringKeyStore
         catch (Win32Exception error) { throw new IOException(UiText.Get("AuthoringCredentialError"), error); }
     }
 
-    private static string? Keychain(CloudAuthoringService service, string operation, string? secret)
+    private static string? Keychain(string service, string operation, string? secret)
     {
         byte[] account = Encoding.UTF8.GetBytes(service.ToString());
         int status = FindPassword(0, (uint)Service.Length, Service, (uint)account.Length, account,
@@ -75,6 +88,7 @@ internal sealed class DesktopAuthoringKeys : IAuthoringKeyStore
                 if (status != Missing && DeleteItem(item) != 0) throw Failure();
                 return null;
             }
+            if(service=="reading-notes-v1" && status!=Missing) throw Failure();
             byte[] value = Encoding.UTF8.GetBytes(secret!);
             try
             {

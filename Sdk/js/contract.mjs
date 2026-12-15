@@ -7,7 +7,8 @@ const Ajv2020 = require('ajv/dist/2020').default;
 const installedSchema = new URL('./manifest.schema.json', import.meta.url);
 const sourceSchema = new URL('../../Spec/manifest.schema.json', import.meta.url);
 const schema = JSON.parse(readFileSync(existsSync(installedSchema) ? installedSchema : sourceSchema, 'utf8'));
-const validate = new Ajv2020({ strictTypes: false }).compile(schema);
+// Expressions are variadic arrays with a single operator prefix and typed tail.
+const validate = new Ajv2020({ strictTypes: false, strictTuples: false }).compile(schema);
 
 export const MAX_MANIFEST = 4 * 1024 ** 2;
 export const MAX_RESOURCE = 24 * 1024 ** 2;
@@ -28,7 +29,7 @@ export function requireDint(condition, message) {
 
 export function resourceName(name) {
   if (typeof name !== 'string' || !name.startsWith('recursos/')) return false;
-  return /\.(?:png|jpe?g|wav|mp4)$/i.test(name)
+  return /\.(?:png|jpe?g|wav|mp4|pdf)$/i.test(name)
     && name.slice(9).split('/').every(part => /^[A-Za-z0-9._-]+$/.test(part) && part !== '.' && part !== '..');
 }
 
@@ -71,6 +72,10 @@ export function parseManifest(bytes) {
   const pages = new Set();
   const blocks = new Map();
   const resources = new Set();
+  if (manifest.live?.sourcePdf) {
+    requireDint(resourceName(manifest.live.sourcePdf), 'Invalid PDF path');
+    resources.add(manifest.live.sourcePdf);
+  }
   const all = [];
   function collect(items) {
     for (const block of items) {
@@ -131,6 +136,59 @@ export function parseManifest(bytes) {
         : control.type === 'input' && inputType(control.inputKind) === type), `Invalid filter: ${filter.selector}`);
     }
   }
+  const live = manifest.live ?? {};
+  const rules = new Map(Object.entries(live.rules ?? {}));
+  const seen = new Set();
+  const active = new Set();
+  function visit(expr, depth = 1) {
+    requireDint(depth <= 32, 'Live expression nesting exceeds 32');
+    if (!Array.isArray(expr)) return;
+    const [op, id] = expr;
+    if (op === 'rule') {
+      requireDint(rules.has(id) && !active.has(id), 'Missing or cyclic rule');
+      if (!seen.has(id)) {
+        active.add(id);
+        visit(rules.get(id).expr, depth + 1);
+        active.delete(id);
+        seen.add(id);
+      }
+    } else if (op === 'input') {
+      requireDint(['input', 'selector'].includes(blocks.get(id)?.type), 'Missing control');
+    } else {
+      for (const arg of expr.slice(1)) if (Array.isArray(arg)) visit(arg, depth + 1);
+    }
+  }
+  for (const rule of rules.values()) visit(rule.expr);
+  for (const [name, spec] of Object.entries(live.datasets ?? {})) {
+    const data = datasets.get(name);
+    requireDint(fieldTypes.get(name)?.get(spec.key) === 'text', 'Missing text key');
+    const keys = new Set();
+    for (const row of data.rows) {
+      const key = row[spec.key];
+      requireDint(typeof key === 'string' && key.trim() && !keys.has(key), 'Invalid or duplicate key');
+      keys.add(key);
+    }
+    for (const [field, rule] of Object.entries(spec.columns ?? {})) {
+      requireDint(fieldTypes.get(name).has(field) && data.rows.every(r => !Object.hasOwn(r, field)), 'Invalid computed column');
+      visit(rule.expr);
+    }
+  }
+  for (const [name, spec] of Object.entries(live.bindings ?? {})) {
+    requireDint(blocks.has(name), 'Unknown binding target');
+    for (const id of [spec.when, spec.progress, spec.differences]) {
+      requireDint(id === undefined || rules.has(id), 'Unknown binding rule');
+    }
+    if (spec.optionsFrom) {
+      const selector = blocks.get(name), table = blocks.get(spec.optionsFrom);
+      const filters = table?.filters?.filter(f => f.selector === name) ?? [];
+      requireDint(selector.type === 'selector' && selector.options.length === 1 && selector.options[0].value === null &&
+        table?.type === 'table' && filters.length === 1 &&
+        !Object.hasOwn(live.datasets?.[table.dataset]?.columns ?? {}, filters[0].field), 'Invalid selector source');
+    }
+    if (spec.view) requireDint(blocks.get(spec.view)?.type === 'table' &&
+      blocks.get(spec.view).dataset === blocks.get(name).dataset, 'Invalid chart view');
+    if (spec.where !== undefined) visit(spec.where);
+  }
   return { manifest, resources };
 }
 
@@ -156,6 +214,10 @@ export function validateResource(name, content) {
   const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
   const prefix = (start, end, value) => content.subarray(start, end).equals(Buffer.from(value));
   requireDint(content.length <= MAX_RESOURCE, `Resource exceeds 24 MiB: ${name}`);
+  if (extension === 'pdf') {
+    requireDint(prefix(0, 5, '%PDF-') && content.subarray(-1024).includes('%%EOF'), 'Invalid PDF');
+    return;
+  }
   if (extension === 'mp4') {
     requireDint(content.length >= 12 && prefix(4, 8, 'ftyp'), `Invalid MP4: ${name}`);
     return;

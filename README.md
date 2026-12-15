@@ -1,82 +1,96 @@
-# Dinter
+# Dinter 3
 
 <img src="Viewer/Assets/Dinter.svg" width="72" height="72" alt="Dinter logo">
 
 [Leer en español](README.es.md)
 
-Dinter is a native editor for interactive reports, manuals and catalogues. Build on the canvas, test the interactions and share a single `.dint` file. Readers can navigate, filter tables, compare records and use embedded content offline.
+**Create a document your readers can explore offline.** Tell an agent what you want to explain, add your data and review the proposal in Dinter. Share a single `.dint` file containing the text, images, audio, video and calculation rules.
 
-## Download Dinter 2.2.2 Preview
+Readers need Dinter. Once installed, they can compare options, change numbers and see the conclusions update without an account, a server or an AI provider. Links to external content still require a connection.
+
+## Download Dinter 3.0.0 Preview
 
 | Platform | Download |
 |---|---|
 | Windows x64 | [EXE installer][windows] · [Portable ZIP][portable] |
 | Debian-based Linux | [amd64 DEB][amd64] · [arm64 DEB][arm64] |
-| 64-bit Android 8 and later | [Dinter Preview APK][android]. Updates Preview installations from 2.1.7 onwards and installs separately from the beta. |
+| 64-bit Android 8 or later | [Dinter Preview APK][android] |
 
-[Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md). macOS, iOS and iPadOS are in development.
+The APK updates Dinter Preview from version 2.1.7 onwards and installs separately from the beta. The macOS, iOS and iPadOS apps are in development.
 
-## Create a document
+[Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md)
 
-1. Select **Editor** from an empty tab to start or open an existing `.dint`. The editor works without setting up AI.
-2. On Windows and Linux, place controls from the side toolbox and select them on the canvas to edit their properties. On Android, open **Toolbox**, choose a control and tap a block to edit it. Sections and groups keep their contents visible in the designer.
-3. Combine text with searchable and sortable tables, row comparison, input filters, metrics and charts. Import CSV or Excel locally. Add images, link YouTube videos or embed WAV and MP4 for offline playback. Dinter shows the estimated size before embedding media.
-4. To ask an agent to design or review the document, open **Authoring assistant**, or **AI** on Android. Attach files to the chat, keep editing and review proposals before applying them. Dinter remembers the provider and model and keeps the key in the system’s secure credential store.
-5. Open **Preview**, test the interactions and save the `.dint`. Undo and redo changes or recover your last local draft.
+## Will 120 tickets cover the cost of an outdoor cinema night?
 
-[Editing guide](docs/editing.en.md) · [AI authoring guide](docs/llm.en.md)
+**[Download Courtyard lights · .dint][cinema]** and open it in Dinter 3. Selling 120 tickets at €8 leaves €20 after expenses. Select **Change attendance and price**, set **Guests** to 100 and return to the first page. Now you're **€100 short**. Expand **Calculation details** to see why.
+
+![Courtyard lights in Dinter showing €960 in ticket sales, €940 in expenses and a €20 balance](docs/screenshots/cinema-en.png)
+
+Explore the **Map of the night** and expand each team's tasks. In **Plan the screening**, filter expenses by category. The subtotal changes while the balance still includes the entire budget.
+
+## Create your first document
+
+> Create a .dint from these shipping rates. Let me change the number of deliveries and the deadline to see which options arrive on time and how much they cost.
+
+1. Open **Editor** and select **Assistant** on desktop or **AI** on Android. Connect a model from Ollama, OpenAI, Anthropic or Google Gemini. Paste text or data and attach any files you need. You can start with just a message.
+2. With a provider connected, use `/infographic` for a visual summary, `/mindmap` for an expandable topic map or `/interactive` for a simulation. Check what you'll share with the provider and select **Send**.
+3. Select **Preview proposal** and decide whether to apply it. Adjust the layout on the canvas, request changes to a section or test the formulas. You can also edit manually without configuring AI.
+4. Test the controls in **Preview** and review the publication warnings. Select **Save .dint** and share the file. Embed WAV or MP4 files for offline playback.
+
+Dinter remembers reading preferences on your device. You can export bookmarks and choose whether to save answers. On Windows and Android you can also save encrypted notes.
+
+[Editing guide](docs/editing.en.md) · [Providers, attachments and privacy](docs/llm.en.md) · [Instructions for external agents](.agents/skills/dinter-documents/SKILL.md)
+
+## Examples to explore
+
+| Document | What to try |
+|---|---|
+| [Courtyard lights][cinema] | Change attendance and ticket price to cover the cost of the screening. |
+| [Deliveries][decision] | Set 40 deliveries and a 3-day deadline. Compare the €90 and €110 routes. |
+| [Field equipment][catalog] | Request 15 hours of battery life to see why no kit qualifies. |
+| [Solar energy][lesson] | Solve the exercise and check your answer by entering 36. |
+| [Delivery times][plazos] | Compare two of three options and see the difference in days. |
+| [Ladera Solar · .dint][ladera] | Filter plant sectors, compare rows and listen to the included audio. |
+| [North Marea · .dint][marea] · [Matching PDF][marea-pdf] | Explore and compare 27 construction coverage records. |
+| [Interactive fields · .dint][inputs] | Try typed inputs, filters, icons and help. |
+| [Batch tracking · .dint][lotes] | Explore inventory and batch tracking data. |
+| [Process performance · .dint][procesos] | Review and compare duration measurements. |
+| [Commissioning manual · .dint][manual] | Follow a checklist and use the troubleshooting tabs. |
+| [Ribera projects dossier · .dint][ribera] | Filter a project portfolio and explore its metrics and cost chart. |
+| [Visual energy report · .dint][energia] | Explore a chart with positive, negative and missing values. |
+
+[Full catalogue · 20 files and their sources](Examples/README.md)
 
 ## SDK and developer tools
 
-[Download SDK 0.1.0 for Node.js and Python](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip) · [SHA-256](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/SHA256SUMS.txt)
+[Download SDK 0.2.0 for Node.js and Python][sdk] · [SHA-256 checksums][checksums] · [SDK documentation](Sdk/README.md)
 
-The [Dinter SDK](Sdk/README.md) reads and writes `.dint` files from Node.js, TypeScript and Python. It includes libraries, packaging and inspection commands, and the v1 and v2 manifest schema. The [.NET CLI](Tool/Program.cs) can also validate documents using the same rules as the reader.
-
-## Download examples
-
-| Document | What to try | Minimum Dinter version |
-|---|---|---|
-| [Ladera Solar · .dint][ladera] | Filter plant sectors, compare rows and listen to the included audio. | 2.1.7 |
-| [North Marea · .dint][marea] · [Matching PDF][marea-pdf] | Explore and compare 27 construction coverage records. | 2.1.7 |
-| [Interactive fields · .dint][inputs] | Try typed inputs, filters, icons and help. | 2.1.7 |
-| [Batch tracking · .dint][lotes] | Explore inventory and batch tracking data. | 2.1.7 |
-| [Process performance · .dint][procesos] | Review and compare duration measurements. | 2.1.7 |
-| [Commissioning manual · .dint][manual] | Follow a checklist and use the troubleshooting tabs. | 2.2.0 |
-| [Ribera projects dossier · .dint][ribera] | Filter a project portfolio and explore its metrics and cost chart. | 2.2.0 |
-| [Visual energy report · .dint][energia] | Explore a chart with positive, negative and missing values. | 2.2.0 |
-
-[Full catalogue and source files](Examples/README.md)
-
-### Try Ladera Solar in two minutes
-
-Download [Ladera Solar][ladera] and open it in Dinter. In **Production**, select **Under review** under **Status**. The report goes from **776 MWh across 6 sectors** to **223 MWh across 2 sectors**. Sort by production, select both rows and choose **Compare**. Open **Methodology** to see how the total is calculated.
-
-![Filtered Ladera Solar report showing 223 MWh and two matching sectors](docs/screenshots/desktop-filter-en.png)
-
-### Compare the same dossier in PDF and Dinter
-
-**North Marea** presents the same 27 records in the [30-page PDF][marea-pdf] and in [three interactive Dinter views][marea]. In **Coverage**, filter by family or status, sort by limit and compare two records.
-
-[See the comparison in Dinter](docs/screenshots/marea-filter-en.png) · [See the report on Linux](docs/screenshots/linux-filter.png)
+Create, read and inspect `.dint` files in JavaScript, TypeScript or Python. The SDK includes the v1, v2 and v3 schema, worked examples and a formula builder. Use the [.NET CLI](Tool/Program.cs) to test scenarios with `dinter evaluate` and check a document before delivery with `dinter review`. [Agent authoring benchmark](Tests/AgentChecks/README.md)
 
 ## Project and licences
 
 - [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md#report-a-security-issue) · [Format specification](Spec/FORMAT.en.md)
 - [MPL 2.0](LICENSE) for the code and schema. [CC BY 4.0](Spec/LICENSE.md) for the format documentation. [Brand policy](TRADEMARKS.md).
 
-[release]: https://github.com/xenano-labs/dinter/releases/tag/v2.2.2
-[windows]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Windows-x64-Setup-2.2.2.exe
-[portable]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Windows-x64-portable.zip
-[amd64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Linux-amd64.deb
-[arm64]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Linux-arm64.deb
-[android]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dinter-Android-preview.apk
-[checksums]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/SHA256SUMS.txt
-[lotes]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Seguimiento-Lotes.dint
-[procesos]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Rendimiento-Procesos.dint
-[manual]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Manual-Puesta-en-Marcha.dint
-[ribera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Dossier-Ribera.dint
-[energia]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Informe-Energia.dint
-[ladera]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Ladera-Solar.en.dint
-[marea]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Marea-Norte.en.dint
+[release]: https://github.com/xenano-labs/dinter/releases/tag/v3.0.0
+[windows]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Windows-x64-Setup-3.0.0.exe
+[portable]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Windows-x64-portable.zip
+[amd64]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Linux-amd64.deb
+[arm64]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Linux-arm64.deb
+[android]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-Android-preview.apk
+[checksums]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/SHA256SUMS.txt
+[lotes]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Seguimiento-Lotes.dint
+[procesos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Rendimiento-Procesos.dint
+[manual]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Manual-Puesta-en-Marcha.dint
+[ribera]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dossier-Ribera.dint
+[energia]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Informe-Energia.dint
+[ladera]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Ladera-Solar.en.dint
+[marea]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Marea-Norte.en.dint
 [marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/dinter-2.1.5-preview/Marea-Norte.en.pdf
-[inputs]: https://github.com/xenano-labs/dinter/releases/download/v2.2.2/Inputs.en.dint
+[inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Inputs.en.dint
+[cinema]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Cinema-en.dint
+[decision]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Decision-en.dint
+[catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Catalog-en.dint
+[lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Lesson-en.dint
+[plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Plazos-de-entrega.dint
+[sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.0.0/Dinter-SDK-0.2.0.zip

@@ -46,10 +46,22 @@ public partial class AuthoringView : UserControl, IDisposable
         InitialSelection.Content = null;
         Attachments.SelectionChanged += (_, _) => RefreshAttachedImageTool();
         _draft.EnableRecovery(AuthoringDraft.DefaultRecoveryDirectory);
+        foreach (var command in AgentComposition.Commands)
+        {
+            var shortcut = new Button { Content=command, Padding=new Thickness(5,3,5,3), Margin=new Thickness(0,0,4,4) };
+            shortcut.Click += (_,_) => {
+                if (_authoring.Provider==null) return;
+                Prompt.Text=AgentComposition.Prefix(command,Prompt.Text);
+                Prompt.Focus();
+                Prompt.CaretIndex=Prompt.Text.Length;
+            };
+            AgentCommands.Children.Add(shortcut);
+        }
         _authoring.Changed += ConnectionChanged;
         ConnectionChanged(this, EventArgs.Empty);
         Refresh(new(0, []));
         if (path is not null) Run(() => Open(path));
+        if (_authoring.Choice!=null && _authoring.Provider==null) _=RestoreProviderAsync();
     }
 
     internal async Task RestoreProviderAsync()
@@ -76,7 +88,7 @@ public partial class AuthoringView : UserControl, IDisposable
     private void LayoutAssistant()
     {
         if (Modes is null || AssistantPanel is null) return;
-        bool show = AssistantButton.IsChecked == true;
+        bool show = _authoring.Provider!=null && AssistantButton.IsChecked == true;
         bool split = show && EditingArea.ActualWidth >= 860;
         AssistantColumn.Width = new GridLength(split ? Math.Clamp(EditingArea.ActualWidth * .25, 260, 340) : 0);
         SplitterColumn.Width = new GridLength(split ? 6 : 0);
@@ -170,6 +182,9 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void ConnectionChanged(object? sender, EventArgs e)
     {
+        AssistantButton.Visibility=AgentCommands.Visibility=_authoring.Provider==null ? Visibility.Collapsed : Visibility.Visible;
+        if (_authoring.Provider==null) AssistantButton.IsChecked=false;
+        LayoutAssistant();
         ProviderLabel.Text = _authoring.Choice is { } choice && _authoring.Provider is not null
             ? UiText.Format("AuthoringConnected", choice.Name, choice.Model) : UiText.Get("AuthoringDisconnected");
         SetBusy(_busy);
@@ -227,7 +242,7 @@ public partial class AuthoringView : UserControl, IDisposable
             ShowChatActivity("AuthoringPreparingRequest");
             var (context, images) = await Task.Run(() =>
             {
-                var payload = snapshot.BuildContext(shareImages, out var attachments);
+                var payload = snapshot.BuildContext(shareImages, out var attachments, request: message);
                 if (baseline is not null && selection is { Page: >= 0 })
                 {
                     var fields = payload.EnumerateObject().ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal);
@@ -417,8 +432,22 @@ public partial class AuthoringView : UserControl, IDisposable
         finally { _updating = false; }
     }
 
+    private void ResizePreview(object sender, SelectionChangedEventArgs args)
+    {
+        if(PreviewSize.SelectedIndex<0) return;
+        int width=AuthoringPresentation.PreviewWidths[PreviewSize.SelectedIndex];
+        PreviewHost.Width=width==0 ? double.NaN : width;
+        PreviewScroll.HorizontalScrollBarVisibility=width==0 ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        args.Handled=true;
+    }
+
     private void UpdatePreview()
     {
+        if(PreviewSize.ItemsSource==null)
+        {
+            PreviewSize.ItemsSource=AuthoringPresentation.PreviewLabels;
+            PreviewSize.SelectedIndex=0;
+        }
         if (_previewingProposal && _proposal is { } proposal)
         {
             var preview = proposal.Preview();
@@ -824,7 +853,7 @@ public partial class AuthoringView : UserControl, IDisposable
         foreach (var control in new UIElement[] { AttachFiles, AttachImages, RemoveFile, Attachments, Prompt, OpenDraft, ProposalActions })
             control.IsEnabled = !busy;
         Modes.IsEnabled = !busy || _runningProvider is not null;
-        Send.IsEnabled = !busy && _authoring.Provider is not null;
+        AgentCommands.IsEnabled = Send.IsEnabled = !busy && _authoring.Provider is not null;
         ShowImageSharing(busy);
         CancelRequest.IsEnabled = busy;
         SaveDraft.IsEnabled = !busy && _draft.Definition is not null;

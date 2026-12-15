@@ -87,6 +87,8 @@ def check(dotnet, node):
         malformed("trailing-data.dint", good + b"\0")
         malformed("bad-version.dint", good[:8] + b"\xff" + good[9:])
         malformed("bad-offset.dint", good[:9] + b"\xff" * 8 + good[17:])
+        round_trip(work, REPO / "Examples" / "v3" / "Decision-es.json", 3, {})
+
         malformed("corrupt-resource.dint", good[:21] + b"\xff" * 10 + good[31:])
 
         missing = work / "missing.json"
@@ -96,11 +98,15 @@ def check(dotnet, node):
         modern["pages"][0]["blocks"][0]["resource"] = "recursos/../visit.mp4"
         unsafe = work / "unsafe.json"
         unsafe.write_text(json.dumps(modern), encoding="utf-8")
-        for bad in (missing, duplicate, unsafe):
+        cycle = work / "cycle.json"
+        live = json.loads((REPO / "Examples" / "v3" / "Decision-es.json").read_text(encoding="utf-8"))
+        live["live"]["rules"]["volume"]["expr"] = ["rule", "volume"]
+        cycle.write_text(json.dumps(live), encoding="utf-8")
+        for bad in (missing, duplicate, unsafe, cycle):
             for writer in commands:
                 invoke(writer, "pack", bad, work / "never-created.dint", valid=False)
             assert not (work / "never-created.dint").exists()
-    print("OK: interoperable v1/v2 packages, resource hashes, exclusive output and invalid packages.")
+    print("OK: interoperable v1/v2/v3 packages, resource hashes, exclusive output and invalid packages.")
 
 
 if __name__ == "__main__":

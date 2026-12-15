@@ -10,6 +10,7 @@ public static partial class AuthoringGeneration
 
     public static bool WantsDocument(string message)
     {
+        if (AgentComposition.Command(message)!=null) return true;
         if (ExplicitFormatRequest().IsMatch(message)) return true;
         var creation = CreationRequest().Match(message);
         if (!creation.Success) return false;
@@ -25,12 +26,12 @@ public static partial class AuthoringGeneration
         activity?.Invoke(UiText.Get("AuthoringWaiting"));
         var reply = await provider.GenerateAsync(turn, token);
         token.ThrowIfCancellationRequested();
-        if (!turn.RequireDocument || reply.Document is not null) return reply;
+        if (!turn.RequireDocument || reply.Document is not null || reply.Patch is not null) return reply;
 
         activity?.Invoke(UiText.Get("AuthoringRetryingDocument"));
         reply = await provider.GenerateAsync(turn with { RetryDocument = true }, token);
         token.ThrowIfCancellationRequested();
-        return reply.Document is not null ? reply : throw new InvalidDataException(UiText.Get("AuthoringDocumentMissing"));
+        return reply.Document is not null || reply.Patch is not null ? reply : throw new InvalidDataException(UiText.Get("AuthoringDocumentMissing"));
     }
 
     [GeneratedRegex(@"^\s*[¿¡]?\s*(?:por favor[,:]?\s+|please\s+)?(?:(?:me\s+)?(?:puedes|podrías)\s+|(?:can|could|would)\s+you\s+)?(?:(?<conversion>conviert[ea](?:me|lo|la)?|convertir(?:me|lo|la)?|convert)|cr[eé]a(?:r)?(?:me|nos|lo|la)?|haz(?:me|nos|lo|la)?|gen[eé]ra(?:r)?(?:me|nos|lo|la)?|prep[aá]ra(?:r)?(?:me|nos|lo|la)?|create|make|generate|draft|build)\s+(?<output>[^\r\n]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

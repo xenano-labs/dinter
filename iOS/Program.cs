@@ -18,6 +18,8 @@ internal static class Program
     internal static string Documents => NSFileManager.DefaultManager
         .GetUrls(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomain.User).First().Path!;
 
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(AppDelegate))]
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(DinterSceneDelegate))]
     private static void Main(string[] args)
     {
         VerifyEditor = args.Contains("--verify-editor", StringComparer.Ordinal) ||
@@ -35,6 +37,7 @@ internal static class Program
 }
 
 [Register("DinterAppDelegate")]
+[Preserve(AllMembers = true)]
 public sealed class AppDelegate : UIApplicationDelegate, IAvaloniaAppDelegate
 {
     private IosReaderApp? _reader;
@@ -151,7 +154,7 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);
+    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes());
     protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new IosAuthoringKeys();
     protected override Func<string, Task<bool>> CreateDocumentExporter() => ExportDocumentAsync;
 

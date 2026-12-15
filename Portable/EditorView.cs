@@ -36,6 +36,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private readonly WrapPanel _modes = new();
     private Action? _commit;
     private ReaderView? _preview;
+    private int _previewSize;
     private string? _pageId;
     private int _blockIndex;
     private int _rowIndex;
@@ -43,6 +44,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private bool _shareImages;
     private bool _restoringProvider;
     private bool _sending;
+    private readonly Button _agentToggle;
     private bool _assistantOpen;
     private Action? _openProviderAfterRequest;
     private string _mode = "content";
@@ -67,7 +69,9 @@ internal sealed partial class EditorView : UserControl, IDisposable
         _modes.Children.Add(Button("AuthoringDesign", () => Show("content")));
         _modes.Children.Add(Button("AuthoringPreview", () => Show("preview")));
         _modes.Children.Add(Button("AuthoringManifest", () => Show("manifest")));
-        _modes.Children.Add(Button("AuthoringAssistant", ToggleAssistant));
+        _agentToggle=Button("AuthoringAssistant", ToggleAssistant);
+        _agentToggle.IsVisible=_connection.Provider!=null;
+        _modes.Children.Add(_agentToggle);
         var cancel = Button("Cancel", () => _pending?.Cancel());
         var chrome = new StackPanel
         {
@@ -83,6 +87,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         Content = new DockPanel { Background = Brush.Parse("#F5F6F1"), Children = { chrome, _editingArea } };
         LayoutAssistant();
         Show("content");
+        _ = RestoreProviderAsync();
     }
 
     private Button CancelButton { get; }
@@ -98,12 +103,15 @@ internal sealed partial class EditorView : UserControl, IDisposable
 
     internal void RefreshProvider()
     {
+        _agentToggle.IsVisible=_connection.Provider!=null;
+        if (!_agentToggle.IsVisible) { _assistantOpen=false; _assistant.Content=null; LayoutAssistant(); }
         if (_connection.Provider?.SupportsImageInput != true) _shareImages = false;
         if (_assistantOpen) _assistant.Content = Assistant();
     }
 
     private void ToggleAssistant()
     {
+        if (_connection.Provider==null) return;
         Commit();
         if (_mode == "proposal") Render("content");
         _assistantOpen = !_assistantOpen;
@@ -157,7 +165,26 @@ internal sealed partial class EditorView : UserControl, IDisposable
         {
             _preview = _reader();
             _preview.ShowPublication(mode == "proposal" ? _draft.Proposal!.Preview() : _draft.Preview(), _pageId);
-            _body.Content = _preview;
+            var preview=_preview;
+            var shell=new DockPanel();
+            var bar=new WrapPanel();
+            DockPanel.SetDock(bar,Dock.Top);
+            var choice=Select(bar,"PreviewSize",AuthoringPresentation.PreviewLabels,_previewSize);
+            shell.Children.Add(bar);
+            var scroll=new ScrollViewer { Content=preview, VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,
+                HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch };
+            void Resize()
+            {
+                if(choice.SelectedIndex<0) return;
+                _previewSize=choice.SelectedIndex;
+                int width=AuthoringPresentation.PreviewWidths[_previewSize];
+                preview.Width=width==0 ? double.NaN : width;
+                scroll.HorizontalScrollBarVisibility=width==0 ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+            }
+            choice.SelectionChanged+=(_,_)=>Resize();
+            Resize();
+            shell.Children.Add(scroll);
+            _body.Content=shell;
             return;
         }
         _body.Content = mode == "manifest" ? DesignerScroll(Manifest()) : DesignWorkspace();
@@ -294,7 +321,19 @@ internal sealed partial class EditorView : UserControl, IDisposable
             }));
             panel.Children.Add(proposal);
         }
+        var shortcuts=new WrapPanel();
+        panel.Children.Add(shortcuts);
         var prompt = Field(panel, "AuthoringMessageLabel", _prompt, multiline: true);
+        if (_connection.Provider!=null) foreach (var command in AgentComposition.Commands)
+        {
+            var button=new Button { Content=command,Margin=new Thickness(2) };
+            button.Click+=(_,_)=> {
+                prompt.Text=AgentComposition.Prefix(command,prompt.Text ?? "");
+                prompt.CaretIndex=prompt.Text.Length;
+                prompt.Focus();
+            };
+            shortcuts.Children.Add(button);
+        }
         prompt.TextChanged += (_, _) => _prompt = prompt.Text ?? "";
         bool attachedImages = _draft.Attachments.Any(attachment => attachment.IsImage);
         bool supportsImages = _connection.Provider?.SupportsImageInput == true;
@@ -583,7 +622,15 @@ internal sealed partial class EditorView : UserControl, IDisposable
     {
         _draft.SetRecoveryDirectory(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "test-recovery"));
         Render("content");
-        ToggleAssistant();
+        if (_connection.Provider==null)
+        {
+            ToggleAssistant();
+            if (_agentToggle.IsVisible || _assistant.IsVisible)
+                throw new InvalidOperationException("The offline editor offered an unavailable assistant.");
+        }
+        // Exercise adaptive panel geometry with an inert placeholder, without starting an agent.
+        _assistantOpen=true;
+        LayoutAssistant();
         _editingArea.Measure(new Size(1000, 600));
         _editingArea.Arrange(new Rect(0, 0, 1000, 600));
         LayoutAssistant();
@@ -594,7 +641,8 @@ internal sealed partial class EditorView : UserControl, IDisposable
         LayoutAssistant();
         if (_body.IsVisible || !_assistant.IsVisible || Grid.GetColumn(_assistant) != 0)
             throw new InvalidOperationException("The assistant did not switch to a single pane at narrow width.");
-        ToggleAssistant();
+        _assistantOpen=false;
+        LayoutAssistant();
         var fields = EditorPanel().Children.OfType<TextBox>().ToArray();
         if (fields.Length != 3) throw new InvalidOperationException("The content editor did not render its fields.");
         fields[0].Text = "Dinter editor verification";
@@ -625,12 +673,12 @@ internal sealed partial class EditorView : UserControl, IDisposable
         if (link.Child is not Button { Content: TextBlock { Foreground: ISolidColorBrush foreground } } ||
             foreground.Color != Colors.White)
             throw new InvalidDataException("The inline link did not keep the document's light foreground.");
-        string v2Path = Path.ChangeExtension(path, ".v2.dint");
-        _draft.Save(v2Path, replace: true);
+        string v3Path = Path.ChangeExtension(path, ".v3.dint");
+        _draft.Save(v3Path, replace: true);
         _draft.MarkSaved();
-        if (Package.Open(v2Path).Definition is not { Version: Contract.PresentationVersion } verified ||
+        if (Package.Open(v3Path).Definition is not { Version: Contract.LiveVersion } verified ||
             verified.Pages[0].Blocks[0].Spans?[0].Bold != true)
-            throw new InvalidDataException("The shared editor did not reopen the v2 draft with the applied formatting.");
+            throw new InvalidDataException("The shared editor did not reopen the v3 draft with the applied formatting.");
         Render("content");
         UseDesignerToolAsync("section", page, -1, false).GetAwaiter().GetResult();
         UseDesignerToolAsync("group", page, _blockIndex, false).GetAwaiter().GetResult();

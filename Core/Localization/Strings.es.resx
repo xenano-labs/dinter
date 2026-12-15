@@ -1007,4 +1007,119 @@
   <data name="PresentationBody" xml:space="preserve"><value>Cuerpo</value></data>
   <data name="PresentationAside" xml:space="preserve"><value>Destacado</value></data>
   <data name="PresentationCaption" xml:space="preserve"><value>Pie de figura</value></data>
+  <data name="LiveCalculator" xml:space="preserve"><value>Crear cálculo o condición</value></data>
+  <data name="LiveBinding" xml:space="preserve"><value>Diseño y datos enlazados</value></data>
+  <data name="LiveVariant" xml:space="preserve"><value>Estilo visual</value></data>
+  <data name="LiveWhen" xml:space="preserve"><value>Mostrar si la regla es verdadera</value></data>
+  <data name="LiveView" xml:space="preserve"><value>Usar filas visibles de esta tabla</value></data>
+  <data name="LiveProgress" xml:space="preserve"><value>Valor calculado</value></data>
+  <data name="LiveDifferences" xml:space="preserve"><value>Omitir coincidencias si se cumple</value></data>
+  <data name="LiveInsert" xml:space="preserve"><value>Añadir un valor al final del texto</value></data>
+  <data name="LiveExport" xml:space="preserve"><value>Permitir exportación</value></data>
+  <data name="LiveName" xml:space="preserve"><value>Identificador único de la regla</value></data>
+  <data name="LiveInput" xml:space="preserve"><value>Añade y selecciona un campo numérico</value></data>
+  <data name="LiveOperation" xml:space="preserve"><value>Operación</value></data>
+  <data name="LiveOperand" xml:space="preserve"><value>Número de referencia</value></data>
+  <data name="LiveUnit" xml:space="preserve"><value>Unidad opcional de la cantidad</value></data>
+  <data name="LiveSource" xml:space="preserve"><value>Fuente del cálculo</value></data>
+  <data name="LiveMemory" xml:space="preserve"><value>Recordar opciones, importes, fechas y filas elegidas</value></data>
+  <data name="LiveSave" xml:space="preserve"><value>Guardar marcador</value></data>
+  <data name="LiveOpen" xml:space="preserve"><value>Abrir marcador</value></data>
+  <data name="LiveRead" xml:space="preserve"><value>Lectura y exportación</value></data>
+  <data name="LiveClear" xml:space="preserve"><value>Olvidar lectura</value></data>
+  <data name="LivePdf" xml:space="preserve"><value>Extraer PDF original</value></data>
+  <data name="LiveReview" xml:space="preserve"><value>Revisar y exportar</value></data>
+  <data name="LiveSummary" xml:space="preserve"><value>Resumen de página</value></data>
+  <data name="LiveTxt" xml:space="preserve"><value>Exportar TXT</value></data>
+  <data name="LiveUnknown" xml:space="preserve"><value>Sin datos</value></data>
+  <data name="LiveNa" xml:space="preserve"><value>No aplicable</value></data>
+  <data name="LiveExcluded" xml:space="preserve"><value>Excluido</value></data>
+  <data name="LiveUnquoted" xml:space="preserve"><value>Sin cotizar</value></data>
+  <data name="LiveInvalid" xml:space="preserve"><value>Revisa los datos</value></data>
+  <data name="LiveYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="LiveNo" xml:space="preserve"><value>No</value></data>
+  <data name="LiveConflict" xml:space="preserve"><value>Hay cambios en otra ventana. Vuelve a abrir el documento.</value></data>
+  <data name="LiveTrace" xml:space="preserve"><value>Ver cálculo</value></data>
+  <data name="LiveFields" xml:space="preserve"><value>Elegir respuestas y columnas para compartir</value></data>
+  <data name="LiveJson" xml:space="preserve"><value>Guardar JSON</value></data>
+  <data name="LiveTooMany" xml:space="preserve"><value>Hay demasiados datos. Reduce la selección antes de exportar.</value></data>
+  <data name="LiveEmpty" xml:space="preserve"><value>No hay respuestas válidas ni filas seleccionadas en esta página.</value></data>
+  <data name="LiveReport" xml:space="preserve"><value>Informe completo en texto</value></data>
+<data name="AgentIncomplete" xml:space="preserve"><value>La composición carece de los elementos interactivos o visuales solicitados. Revisa la propuesta.</value></data>
+<data name="LiveBranch" xml:space="preserve"><value>Regla condicional</value></data>
+<data name="LiveCondition" xml:space="preserve"><value>Si se cumple</value></data>
+<data name="LiveYesValue" xml:space="preserve"><value>Aplicar</value></data>
+<data name="LiveNoValue" xml:space="preserve"><value>En otro caso</value></data>
+<data name="LiveAdvanced" xml:space="preserve"><value>Editar fórmulas y fuentes</value></data>
+<data name="LiveDuplicate" xml:space="preserve"><value>Duplicar con sus enlaces</value></data>
+<data name="LiveImport" xml:space="preserve"><value>Añadir filas CSV o JSON</value></data>
+<data name="LivePaste" xml:space="preserve"><value>Pega filas con cabeceras de campo o una matriz JSON</value></data>
+<data name="LiveFilter" xml:space="preserve"><value>Filtro por columna</value></data>
+<data name="LiveAll" xml:space="preserve"><value>Todas las opciones</value></data>
+<data name="LiveAuto" xml:space="preserve"><value>Selecciona una columna de datos</value></data>
+<data name="LiveUse" xml:space="preserve"><value>Usos</value></data>
+<data name="LiveInvalidFormula" xml:space="preserve"><value>La expresión no es válida</value></data>
+<data name="LiveHidden" xml:space="preserve"><value>Filtradas y pendientes de mostrar al quitar el filtro · {0}</value></data>
+<data name="LivePrint" xml:space="preserve"><value>Guardar PDF</value></data>
+<data name="LiveSelected" xml:space="preserve"><value>Informe de filas elegidas</value></data>
+<data name="LiveLimit" xml:space="preserve"><value>El texto supera los límites del PDF o contiene caracteres incompatibles. Puedes guardarlo en TXT.</value></data>
+<data name="LiveNoRows" xml:space="preserve"><value>Selecciona filas visibles para el informe.</value></data>
+<data name="LiveSession" xml:space="preserve"><value>Las notas libres duran solo esta sesión.</value></data>
+<data name="LiveNotes" xml:space="preserve"><value>Conservar notas cifradas en este dispositivo</value></data>
+<data name="LiveZoom" xml:space="preserve"><value>Tamaño de lectura</value></data>
+<data name="LiveErase" xml:space="preserve"><value>Borrar el historial de lectura local de todos los documentos</value></data>
+<data name="LiveConfirm" xml:space="preserve"><value>Confirmar borrado de todo el historial</value></data>
+<data name="LiveStop" xml:space="preserve"><value>No recordar la lectura</value></data>
+<data name="LiveTraceField" xml:space="preserve"><value>Cálculo de {0}</value></data>
+<data name="LiveSecretFail" xml:space="preserve"><value>No se han podido proteger o recuperar las notas. Se mantienen solo en la sesión.</value></data>
+<data name="LiveCreated" xml:space="preserve"><value>Preparado el</value></data>
+<data name="RuleBuilder" xml:space="preserve"><value>Editor visual de reglas</value></data>
+<data name="RuleWhich" xml:space="preserve"><value>Regla, columna calculada o filtro</value></data>
+<data name="RuleCreate" xml:space="preserve"><value>Nueva regla</value></data>
+<data name="RulePart" xml:space="preserve"><value>Elige la parte que quieres editar</value></data>
+<data name="RuleNext" xml:space="preserve"><value>Continuar</value></data>
+<data name="RuleTest" xml:space="preserve"><value>Probar el resultado</value></data>
+<data name="RuleKeep" xml:space="preserve"><value>Conservar la expresión</value></data>
+<data name="RuleReturn" xml:space="preserve"><value>Volver a la expresión</value></data>
+<data name="RuleLiteral" xml:space="preserve"><value>Valor o texto</value></data>
+<data name="RulePreview" xml:space="preserve"><value>Resultado con los valores actuales</value></data>
+<data name="RuleTarget" xml:space="preserve"><value>Referencia</value></data>
+<data name="RuleAction" xml:space="preserve"><value>Operación</value></data>
+<data name="RulePath" xml:space="preserve"><value>Fórmula</value></data>
+<data name="RuleStep" xml:space="preserve"><value>Paso entero (opcional)</value></data>
+<data name="RulePublish" xml:space="preserve"><value>Revisar antes de publicar</value></data>
+<data name="RuleNone" xml:space="preserve"><value>Sin avisos detectados. Revisa los datos y las fuentes antes de compartir.</value></data>
+<data name="SourceInvalid" xml:space="preserve"><value>Comprueba el PDF, la página y el texto literal de la cita.</value></data>
+<data name="SourceScan" xml:space="preserve"><value>Página sin texto. Guarda el PDF original para consultar la imagen.</value></data>
+<data name="SourceQuote" xml:space="preserve"><value>Cita literal</value></data>
+<data name="SourcePage" xml:space="preserve"><value>Página de la fuente</value></data>
+<data name="SourceBrowse" xml:space="preserve"><value>Consultar texto del PDF por página</value></data>
+<data name="SourceShow" xml:space="preserve"><value>Ver evidencia</value></data>
+<data name="BriefDetail" xml:space="preserve"><value>Detalles</value></data>
+<data name="BriefSource" xml:space="preserve"><value>Datos facilitados</value></data>
+<data name="ReviewChange" xml:space="preserve"><value>Ha cambiado la selección. Revisa las diferencias antes de guardar.</value></data>
+<data name="ReviewMerge" xml:space="preserve"><value>Combinar con mis cambios</value></data>
+<data name="ReviewNew" xml:space="preserve"><value>Usar el texto nuevo</value></data>
+<data name="ReviewKeep" xml:space="preserve"><value>Mantener mi texto</value></data>
+<data name="ReviewCopy" xml:space="preserve"><value>Copiar</value></data>
+<data name="ReviewPrint" xml:space="preserve"><value>Imprimir</value></data>
+<data name="ReviewIdle" xml:space="preserve"><value>Guardado en pausa para este documento</value></data>
+<data name="ReviewResume" xml:space="preserve"><value>Volver a recordar la lectura</value></data>
+<data name="HistoryLimit" xml:space="preserve"><value>El historial está lleno. Borra lecturas guardadas para liberar espacio.</value></data>
+<data name="ReviewContrast" xml:space="preserve"><value>{0} · {1} · Revisa el contraste del texto ({2} a 1).</value></data>
+<data name="ReviewUnused" xml:space="preserve"><value>No se ha encontrado un uso visible de {0}.</value></data>
+<data name="ReviewSource" xml:space="preserve"><value>{0} carece de fuente o supuesto declarado.</value></data>
+<data name="ReviewIndex" xml:space="preserve"><value>El PDF de origen carece de índice de texto. Usa dinter index-pdf para incorporarlo.</value></data>
+<data name="ReaderColors" xml:space="preserve"><value>Colores de lectura</value></data>
+<data name="ReaderOriginal" xml:space="preserve"><value>Documento</value></data>
+<data name="ReaderDark" xml:space="preserve"><value>Paneles de lectura oscuros</value></data>
+<data name="ReaderContrast" xml:space="preserve"><value>Alto contraste</value></data>
+<data name="BriefTranscript" xml:space="preserve"><value>Transcripción no facilitada. Revisa antes de compartir.</value></data>
+<data name="ColumnUses" xml:space="preserve"><value>Usos de la columna</value></data>
+<data name="ColumnKeep" xml:space="preserve"><value>Elegir otra columna</value></data>
+<data name="ColumnKey" xml:space="preserve"><value>Clave única de fila</value></data>
+<data name="ColumnRemove" xml:space="preserve"><value>Quitar columna</value></data>
+<data name="ColumnConfirm" xml:space="preserve"><value>Al aplicar, se quitará «{0}» de {1} filas. Podrás deshacerlo.</value></data>
+<data name="PreviewSize" xml:space="preserve"><value>Ancho de vista previa</value></data>
+<data name="PreviewFit" xml:space="preserve"><value>Ajustar a la ventana</value></data>
 </root>

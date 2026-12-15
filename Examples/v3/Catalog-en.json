@@ -1,0 +1,143 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Catalogue · field kits",
+  "pages": [
+    {
+      "id": "home",
+      "title": "Catalogue · field kits",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "hero",
+          "text": "Catalogue · field kits"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "text": "Choose the runtime needed for a day away from power. Illustrative figures."
+        },
+        {
+          "type": "input",
+          "id": "hours",
+          "title": "Target hours",
+          "initial": "8",
+          "inputKind": "range",
+          "minimum": 1,
+          "maximum": 16
+        },
+        {
+          "type": "text",
+          "id": "head",
+          "text": "At least {{duration}} of battery life"
+        },
+        {
+          "type": "table",
+          "dataset": "kits",
+          "id": "kit",
+          "title": "Available kits",
+          "sort": true,
+          "compare": true
+        },
+        {
+          "type": "metric",
+          "title": "Matching kits",
+          "table": "kit",
+          "operation": "count"
+        },
+        {
+          "type": "text",
+          "id": "alert",
+          "text": "The longest runtime is 14 hours. Reduce the target or plan a recharge."
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "hero": {
+        "variant": "hero"
+      },
+      "head": {
+        "variant": "accent"
+      },
+      "kit": {
+        "where": [
+          "ge",
+          [
+            "row",
+            "duration"
+          ],
+          [
+            "input",
+            "hours"
+          ]
+        ]
+      },
+      "alert": {
+        "variant": "warning",
+        "when": "high"
+      }
+    },
+    "rules": {
+      "duration": {
+        "expr": [
+          "input",
+          "hours"
+        ],
+        "unit": "h"
+      },
+      "high": {
+        "expr": [
+          "gt",
+          [
+            "rule",
+            "duration"
+          ],
+          14
+        ]
+      }
+    }
+  },
+  "data": {
+    "kits": {
+      "fields": [
+        {
+          "id": "model",
+          "label": "Model",
+          "type": "text"
+        },
+        {
+          "id": "duration",
+          "label": "Runtime",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "id": "weight",
+          "label": "Weight",
+          "type": "number",
+          "unit": "g"
+        }
+      ],
+      "rows": [
+        {
+          "model": "T1",
+          "duration": 6,
+          "weight": 500
+        },
+        {
+          "model": "T2",
+          "duration": 9,
+          "weight": 700
+        },
+        {
+          "model": "T3",
+          "duration": 14,
+          "weight": 980
+        }
+      ]
+    }
+  }
+}

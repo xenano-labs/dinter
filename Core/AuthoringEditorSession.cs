@@ -50,7 +50,7 @@ public sealed class AuthoringEditorSession : IDisposable
     internal static Document CreateBlankDocument()
     {
         string title = UiText.Get("AuthoringNewDocument");
-        return new(Contract.Format, Contract.PresentationVersion, title, [NewPage("page-1", title)]);
+        return new(Contract.Format, Contract.LiveVersion, title, [NewPage("page-1", title)]);
     }
 
     public void Open(string path)
@@ -354,7 +354,7 @@ public sealed class AuthoringEditorSession : IDisposable
         activity?.Invoke(UiText.Get("AuthoringPreparingRequest"));
         var (context, images) = await Task.Run(() =>
         {
-            var payload = source.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft);
+            var payload = source.BuildContext(shareImages && provider.SupportsImageInput, out var attachments, includeDraft, message);
             return (payload, attachments);
         }, token);
         var turn = new AuthoringTurn(message, context, images, conversation, history,

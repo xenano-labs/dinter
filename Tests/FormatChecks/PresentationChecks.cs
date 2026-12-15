@@ -73,7 +73,7 @@ internal static class PresentationChecks
         Reject(() => Contract.Validate(AuthoringPresentation.Replace(report, "balance", 2,
             block => block with { Chart = block.Chart! with { Value = "sector" } })), "medida numérica");
         Reject(() => Contract.Validate(report with { Version = 1 }), "chart");
-        Reject(() => Contract.Deserialize(Encoding.UTF8.GetBytes("""{"format":"interactive-document","version":3}""")), "incompatible");
+        Reject(() => Contract.Deserialize(Encoding.UTF8.GetBytes("""{"format":"interactive-document","version":4}""")), "incompatible");
     }
 
     private static void VerifyEditing(string directory)

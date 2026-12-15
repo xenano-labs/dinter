@@ -33,7 +33,7 @@ public sealed partial class MainActivity
         var switchMode = Action(UiText.Get(mode == "assistant" ? "AuthoringEditor" : "AuthoringMobileAI"),
             () => _ = RunEditorAsync(() => SelectEditorMode(alternateMode)));
         StyleEditorAction(switchMode);
-        bar.AddView(switchMode, -2, -2);
+        if (_editorConnection?.Provider!=null || mode=="assistant") bar.AddView(switchMode, -2, -2);
         bool hasDocument = _editor!.HasDocument;
         if (hasDocument && mode != "proposal")
         {
@@ -47,6 +47,7 @@ public sealed partial class MainActivity
             ? ["AuthoringOpen", "AuthoringContent", "AuthoringPreview", "AuthoringAssistant", "AuthoringManifest",
                 "AuthoringProviderAccess", "PresentationUndo", "PresentationRedo", "PresentationRecover"]
             : ["AuthoringOpen", "AuthoringProviderAccess", "PresentationRecover", "PresentationRedo"];
+        if (_editorConnection?.Provider==null) options=options.Where(k=>k!="AuthoringAssistant").ToArray();
         var more = EditorMenu("⋮", "AuthoringMobileMore", options, index => options[index] switch
         {
             "AuthoringContent" => SelectEditorMode("content"),

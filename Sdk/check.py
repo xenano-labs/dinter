@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from contract_cases import cases
+
 SDK = Path(__file__).resolve().parent
 REPO = SDK.parent
 
@@ -58,14 +60,46 @@ def check(dotnet, node):
 
     with tempfile.TemporaryDirectory(prefix="dinter-sdk-check-") as directory:
         work = Path(directory)
+        from jsonschema import Draft202012Validator
+        sys.path.insert(0, str(SDK / "python"))
+        from dinter_sdk import DinterError, pack, read_package
+
+        suite = list(cases())
+        schema = Draft202012Validator(json.loads((REPO / "Spec/manifest.schema.json").read_text(encoding="utf-8")))
+        samples = sorted((REPO / "Examples").rglob("*.dint"))
+        for path in samples:
+            read_package(path.read_bytes())
+        matrix = work / "matrix.json"
+        matrix.write_text(json.dumps(suite), encoding="utf-8")
+        run([node, str(SDK / "check-contract.mjs")], matrix, *samples, env=env)
+        assets = work / "recursos"
+        assets.mkdir()
+        for case in suite:
+            name, manifest, valid = case["name"], case["manifest"], case["valid"]
+            if case["structural"] or valid:
+                assert schema.is_valid(manifest) == valid, name
+            files = {}
+            if "pdf" in case:
+                files["recursos/source.pdf"] = case["pdf"].encode()
+                (assets / "source.pdf").write_bytes(case["pdf"].encode())
+            try:
+                payload = pack(manifest, files)
+            except DinterError:
+                assert not valid, name
+            else:
+                assert valid and read_package(payload).manifest == manifest, name
+            source, output = work / f"{name}.json", work / f"{name}.dint"
+            source.write_text(json.dumps(manifest), encoding="utf-8")
+            invoke("dotnet", "pack", source, output, valid=valid)
+            assert output.exists() == valid, name
+        print(f"OK: {len(suite)} contract cases and {len(samples)} example packages.", flush=True)
+
         ladera = REPO / "Examples" / "ladera"
         source = ladera / "manifest.json"
         original_resources = {f"recursos/{file.name}": file_hash(file) for file in (ladera / "recursos").iterdir()
                               if file.suffix in {".png", ".wav"}}
         native = round_trip(work, source, 1, original_resources)
 
-        assets = work / "recursos"
-        assets.mkdir()
         video = assets / "visit.mp4"
         shutil.copyfile(REPO / "Examples" / "media" / "ladera-solar.mp4", video)
         modern = {"format": "interactive-document", "version": 2, "title": "Visita",

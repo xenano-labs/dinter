@@ -89,7 +89,9 @@ internal sealed class LiveEngine
         visible = rows;
         foreach (var b in ids.Values.Where(b=>b.InputKind=="number"))
             Contract.Need(b.Minimum is null or >= -1e12 && b.Maximum is null or <= 1e12 &&
-                (b.Minimum == null || b.Maximum == null || b.Maximum > b.Minimum),"Intervalo de entrada no válido.");
+                (b.Minimum == null || b.Maximum == null || b.Maximum > b.Minimum) &&
+                (string.IsNullOrEmpty(b.Initial) || double.TryParse(b.Initial, NumberStyles.Float, Inv, out var initial) &&
+                    (b.Minimum == null || initial >= b.Minimum) && (b.Maximum == null || initial <= b.Maximum)),"Intervalo de entrada no válido.");
         foreach (var (name,spec) in live.Datasets ?? [])
         {
             var data = Lookup(doc.Datasets, name);
@@ -174,7 +176,7 @@ internal sealed class LiveEngine
             }
             if (b.Step is { } step)
             {
-                Contract.Need(block.InputKind=="range" && step>0 &&
+                Contract.Need(block.Type=="input" && block.InputKind=="range" && step>0 &&
                     block.Minimum is { } min && block.Maximum is { } max &&
                     min>=-1e12 && max<=1e12 && min==Math.Truncate(min) && max==Math.Truncate(max) &&
                     max>min && (max-min)%step==0 && (max-min)/step<=10000 &&
@@ -294,7 +296,7 @@ internal sealed class LiveEngine
         if (Contract.InputFieldType(b.InputKind) == "boolean")
             return bool.TryParse(s,out var flag) ? flag : new Missing("invalid");
         if (Contract.InputFieldType(b.InputKind) != "number") return s;
-        const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
+        const NumberStyles style = NumberStyles.Float;
         if (!decimal.TryParse(s.Trim().Replace(',','.'),style,Inv,out var d) ||
             b.Minimum is { } min && (double)d < min || b.Maximum is { } max && (double)d > max)
             return new Missing("invalid");

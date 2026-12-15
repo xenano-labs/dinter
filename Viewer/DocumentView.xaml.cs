@@ -373,7 +373,8 @@ public partial class DocumentView : UserControl, IDisposable
 
     private void PresentPage(Page page, bool showBack)
     {
-        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
+        var pageStyle = _session!.ReadingPageStyle(page);
+        var body = page.HideTitle ? new StackPanel() : PageBody(page.Title, pageStyle?.Foreground);
         _currentPage = page;
         HistoryButton.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
         _anchors.Clear();
@@ -389,7 +390,7 @@ public partial class DocumentView : UserControl, IDisposable
         AddBlocks(body, page.Blocks);
         RefreshData();
         AddPageTurn(body, page);
-        var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
+        var pageElement=ApplyStyle(body, pageStyle, styleText: false);
         _readingPage=pageElement;
         var saved=_session.Offset;
         pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
@@ -425,6 +426,15 @@ public partial class DocumentView : UserControl, IDisposable
             }
         }
     }
+
+    private static FontFamily LocalFont(string families) =>
+        new(string.Join(", ", families.Split(',', StringSplitOptions.TrimEntries).Select(name => name.ToLowerInvariant() switch
+        {
+            "serif" => "Times New Roman",
+            "sans-serif" => "Arial",
+            "monospace" => "Consolas",
+            _ => name
+        })));
 
     private FrameworkElement Render(Block block)
     {
@@ -591,7 +601,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             if (foreground is not null) text.Foreground = foreground;
             if (style.FontSize is { } size) text.FontSize = size;
-            if (style.FontFamily is { } family) text.FontFamily = new FontFamily(family);
+            if (style.FontFamily is { } family) text.FontFamily = LocalFont(family);
             if (style.FontWeight is { } weight) text.FontWeight = FontWeight.FromOpenTypeWeight(weight);
             if (style.Italic is { } italic) text.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
             if (Enum.TryParse(style.Alignment, true, out TextAlignment alignment)) text.TextAlignment = alignment;
@@ -600,7 +610,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             if (foreground is not null) control.Foreground = foreground;
             if (style.FontSize is { } size) control.FontSize = size;
-            if (style.FontFamily is { } family) control.FontFamily = new FontFamily(family);
+            if (style.FontFamily is { } family) control.FontFamily = LocalFont(family);
             if (style.FontWeight is { } weight) control.FontWeight = FontWeight.FromOpenTypeWeight(weight);
             if (style.Italic is { } italic) control.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
         }
@@ -1325,10 +1335,12 @@ public partial class DocumentView : UserControl, IDisposable
         }.ShowDialog();
     }
 
-    private StackPanel PageBody(string heading)
+    private StackPanel PageBody(string heading, string? foreground = null)
     {
         var content = new StackPanel();
-        content.Children.Add(new TextBlock { Text = heading, Style = (Style)FindResource("Heading") });
+        var title = new TextBlock { Text = heading, Style = (Style)FindResource("Heading") };
+        if (foreground != null) title.Foreground = CssBrush(foreground);
+        content.Children.Add(title);
         return content;
     }
 

@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator
 
+from .live import check_live
+
 MANIFEST = "manifest.json"
 MAX_MANIFEST = 4 * 1024**2
 MAX_RESOURCE = 24 * 1024**2
@@ -53,6 +55,48 @@ def _finite_float(value):
     return number
 
 
+def _length(text):
+    return len(text.encode("utf-16-le", errors="surrogatepass")) // 2
+
+
+def _check_style(style):
+    if "fontFamily" in style:
+        fonts = style["fontFamily"]
+        require(_length(fonts) <= 100 and all(name.strip() and all(
+            c.isalpha() or c.isdecimal() or c in " _-" for c in name) for name in fonts.split(",")),
+            "Invalid local font list")
+
+
+def _check_block(block, manifest):
+    _check_style(block.get("style", {}))
+    kind = block["type"]
+    low, high = block.get("minimum"), block.get("maximum")
+    if manifest["version"] >= 2 and "spans" in block:
+        require("".join(s["text"] for s in block["spans"]) == block["text"], "Text does not match spans")
+    if kind in ("tabs", "selector"):
+        choices = block["blocks" if kind == "tabs" else "options"]
+        require(block.get("default", 0) < len(choices), "Invalid initial selection")
+        if kind == "selector":
+            for item in choices:
+                if type(item["value"]) in (int, float):
+                    require(_matches(item["value"], "number"), "Invalid numeric option")
+    if kind == "progress":
+        require(low < high and high - low <= 1.7976931348623157e308 and
+                ("value" not in block or low <= block["value"] <= high), "Invalid progress interval")
+    if kind != "input":
+        return
+    initial = block.get("initial", "")
+    require(_length(initial) <= 4096 and _length(block.get("placeholder", "")) <= 256, "Input too long")
+    if block["inputKind"] in ("number", "range"):
+        value = float(initial) if initial else None
+        require(value is None or _matches(value, "number"), "Invalid numeric input")
+        if block["inputKind"] == "range" or "live" in manifest:
+            require((low is None or low >= -1e12) and (high is None or high <= 1e12) and
+                    (low is None or high is None or low < high) and
+                    (value is None or (low is None or value >= low) and (high is None or value <= high)),
+                    "Invalid input interval")
+
+
 def parse_manifest(data):
     require(len(data) <= MAX_MANIFEST, "Manifest exceeds 4 MiB")
     try:
@@ -81,10 +125,13 @@ def parse_manifest(data):
     if name := manifest.get("live", {}).get("sourcePdf"):
         require(resource_name(name), "Invalid PDF path")
         resources.add(name)
+    for style in manifest.get("theme", {}).values():
+        _check_style(style)
     ordered = []
 
     def collect(items):
         for block in items:
+            _check_block(block, manifest)
             ordered.append(block)
             if "id" in block:
                 identifier = block["id"]
@@ -99,6 +146,7 @@ def parse_manifest(data):
     for page in manifest["pages"]:
         identifier = page["id"]
         require(identifier not in pages, f"Duplicate page ID: {identifier}")
+        _check_style(page.get("style", {}))
         pages.add(identifier)
         collect(page["blocks"])
 
@@ -116,7 +164,7 @@ def parse_manifest(data):
             if "page" in item:
                 require(item["page"] in pages, f"Unknown page: {item['page']}")
             if "url" in item:
-                _validate_url(item["url"])
+                _validate_url(item)
             if "note" in item:
                 try:
                     size = len(item["note"].encode("utf-16-le"))
@@ -152,45 +200,6 @@ def parse_manifest(data):
             require(field_type and valid, f"Invalid filter: {entry['selector']}")
     live = manifest.get("live", {})
     rules = live.get("rules", {})
-    seen, active = set(), set()
-
-    def visit(expr, depth=1):
-        require(depth <= 32, "Live expression nesting exceeds 32")
-        if not isinstance(expr, list):
-            return
-        op = expr[0]
-        if op == "visited":
-            require(len(expr) == 2 and isinstance(expr[1], str) and expr[1] in pages, "Missing visited page")
-        elif op in ("rule", "input"):
-            require(len(expr) == 2 and isinstance(expr[1], str), "Invalid reference")
-            identifier = expr[1]
-            if op == "input":
-                require(blocks.get(identifier, {}).get("type") in ("input", "selector"), "Missing control")
-                return
-            require(identifier in rules and identifier not in active, "Missing or cyclic rule")
-            if identifier not in seen:
-                active.add(identifier)
-                visit(rules[identifier]["expr"], depth + 1)
-                active.remove(identifier)
-                seen.add(identifier)
-        else:
-            for child in expr[1:]:
-                if isinstance(child, list):
-                    visit(child, depth + 1)
-
-    for rule in rules.values():
-        visit(rule["expr"])
-    for name, spec in live.get("datasets", {}).items():
-        require(field_types.get(name, {}).get(spec["key"]) == "text", "Missing text key")
-        rows = datasets[name]["rows"]
-        keys = set()
-        for row in rows:
-            key = row.get(spec["key"])
-            require(isinstance(key, str) and key.strip() and key not in keys, "Invalid or duplicate key")
-            keys.add(key)
-        for field, rule in spec.get("columns", {}).items():
-            require(field in field_types[name] and all(field not in r for r in rows), "Invalid computed column")
-            visit(rule["expr"])
     sounds = set()
     for page in manifest["pages"]:
         cues = [b["id"] for b in page["blocks"] if b["type"] == "audio" and b.get("id")
@@ -221,8 +230,8 @@ def parse_manifest(data):
             table = blocks.get(spec["view"], {})
             require(table.get("type") == "table" and table.get("dataset") == blocks[name].get("dataset"),
                     "Invalid chart view")
-        if "where" in spec:
-            visit(spec["where"])
+    if "live" in manifest:
+        check_live(manifest, blocks, pages, require, _input_type, _length)
     return manifest, resources
 
 
@@ -230,7 +239,7 @@ def _matches(value, field_type):
     if value is None:
         return True
     if field_type == "number":
-        return type(value) is int or (type(value) is float and math.isfinite(value))
+        return type(value) in (int, float) and abs(value) <= 79228162514264337593543950335
     return ((field_type == "text" and isinstance(value, str))
             or (field_type == "boolean" and isinstance(value, bool)))
 
@@ -241,11 +250,15 @@ def _input_type(kind):
     return "boolean" if kind in {"checkbox", "switch"} else "text"
 
 
-def _validate_url(value):
+def _validate_url(item):
     message = "External links require HTTP or HTTPS without credentials"
     try:
-        url = urlsplit(value)
-        require(url.scheme in {"http", "https"} and url.hostname and not url.username and not url.password, message)
+        url = urlsplit(item["url"])
+        require(url.scheme in {"http", "https"} and url.hostname and not url.username and not url.password
+                and (url.port is None or 0 <= url.port <= 65535) and not re.search(r"\s", url.hostname), message)
+        if "offlineBytes" in item:
+            require(not re.search(r"(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$",
+                                  url.hostname), "Offline size requires an independent MP4")
     except ValueError as error:
         raise DinterError(message) from error
 

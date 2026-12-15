@@ -34,12 +34,13 @@ public static partial class PublicationReview
             if(link.Where is { } expr) Visit(expr);
             foreach(var name in new[]{link.Progress,link.When,link.Differences}.OfType<string>()) used.Add(name);
         }
+        var colors = DocumentPresentation.InheritedInk(doc);
         IEnumerable<string> Walk(Block[] blocks,string page,string bg)
         {
             foreach(var block in blocks)
             {
                 if(block.Dataset!=null) datasets.Add(block.Dataset);
-                var style=DocumentPresentation.BlockStyle(doc,block);
+                var style=DocumentPresentation.BlockStyle(doc, block, colors.GetValueOrDefault(block));
                 string background=style?.Background ?? bg;
                 if(block.Type=="text")
                 {

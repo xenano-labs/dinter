@@ -80,10 +80,11 @@ public sealed partial class ReaderView : UserControl, IDisposable
         try
         {
             var body = new StackPanel { Spacing = 9 };
-            if (!page.HideTitle) body.Children.Add(Text(page.Title, 23, bold: true));
+            var pageStyle = _session.ReadingPageStyle(page);
+            if (!page.HideTitle) body.Children.Add(Text(page.Title, 23, pageStyle?.Foreground ?? Ink, bold: true));
             foreach (var block in page.Blocks) body.Children.Add(Render(block));
             Refresh();
-            return Styled(body, DocumentPresentation.PageStyle(publication.Definition, page));
+            return Styled(body, pageStyle);
         }
         finally { _designerFrame = null; }
     }
@@ -344,7 +345,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _session!.Visit(page.Id);
         AttachSounds(page);
         FitReadingMargin();
-        if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
+        var pageStyle = _session.ReadingPageStyle(page);
+        if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, pageStyle?.Foreground ?? Ink, bold: true));
         foreach (Block block in page.Blocks)
         {
             var visual = Render(block);
@@ -353,7 +355,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
         if (DocumentPresentation.NextPage(_interactive!.Definition,page) is { } next)
             blocks.Children.Add(Button(UiText.Get("ReadingNext")+"   →",()=>Navigate(next.Id)));
-        var content=Styled(blocks,_session!.ReadingPageStyle(page));
+        var content=Styled(blocks, pageStyle);
         var host=new LayoutTransformControl { Child=content,LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom) };
         _body.Children.Add(host);
         _readingPage=host;

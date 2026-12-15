@@ -70,6 +70,7 @@ public static class Contract
     public const int LiveVersion = 3;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
+        NumberHandling = JsonNumberHandling.Strict,
         PropertyNameCaseInsensitive = false,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -193,6 +194,13 @@ public static class Contract
         {
             Need(block is not null, "Los bloques requieren una definición.");
             ValidateStyle(block.Style);
+            Need(block.Title == null || !string.IsNullOrWhiteSpace(block.Title), "Título de bloque vacío.");
+            Need(block.Default >= 0, "Selección inicial inválida.");
+            Need(block.Resource == null || block.Type is "input" or "image" or "audio" or "video",
+                "El bloque no admite recursos.");
+            Need(block.Url == null || block.Type is "link" or "video", "El bloque no admite URL.");
+            Need(block.Page == null || block.Type == "link", "El bloque no admite un destino de página.");
+            Need(block.Dataset == null || block.Type is "table" or "chart", "El bloque no admite datos.");
             if (block.Id is not null)
                 Need(ValidId(block.Id) && ids.TryAdd(block.Id, block), $"Identificador inválido o repetido: {block.Id}.");
             switch (block.Type)
@@ -333,7 +341,8 @@ public static class Contract
             "Las medidas de estilo están fuera del intervalo admitido.");
         Need(style.Alignment is null or "left" or "center" or "right" or "justify" &&
             (style.FontFamily is null || style.FontFamily.Length is > 0 and <= 100 &&
-             style.FontFamily.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_')),
+             style.FontFamily.Split(',').All(name => !string.IsNullOrWhiteSpace(name) &&
+                 name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_'))),
             "Alineación o fuente de estilo inválida.");
         Need(style.Layout is null or { Columns: >= 0 and <= 12, MinimumWidth: >= 0 and <= 600, Gap: >= 0 and <= 64 },
             "La distribución del grupo está fuera del intervalo admitido.");

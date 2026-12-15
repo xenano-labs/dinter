@@ -730,7 +730,7 @@ internal static class AuthoringChecks
         foreach (string request in new[]
         {
             "Generate a document from this PDF", "Please create a .dinter", "Convert this PDF to a .dint",
-            "Convierte La_casa.docx en un .dint de siete páginas.",
+            "Convierte Relato.docx en un .dint de siete páginas.",
             "Respeta el guion. Entrégame el archivo .dint terminado y validado.",
             "Turn my screenplay into a .dint with the attached audio.",
             "¿Puedes crearme un .dint a partir de este PDF?", "Convierte este PDF en un borrador",
@@ -776,12 +776,12 @@ internal static class AuthoringChecks
                 Require(t.RequireDocument && t.History.Count == 2 && t.Context.GetProperty("files").GetArrayLength() == 1,
                     "The attachment handoff resumes the previous creation request");
                 return calls == 3 ? new("Ya tengo el archivo.", null) :
-                    new("Preparado", new Document(Contract.Format, 3, "La casa", [new("inicio", "Inicio", [new("text", Text: "La casa")])]));
+                    new("Preparado", new Document(Contract.Format, 3, "Relato", [new("inicio", "Inicio", [new("text", Text: "Relato")])]));
             });
-            await editor.SendAsync(provider, "Convierte La_casa.docx en un .dint de siete páginas.",
+            await editor.SendAsync(provider, "Convierte Relato.docx en un .dint de siete páginas.",
                 false, CancellationToken.None);
             Require(editor.Proposal is null && editor.History.Count == 2, "Missing sources keep the original request in the conversation");
-            editor.Attach(new AuthoringAttachment("guion.txt", "La casa", null, null, null));
+            editor.Attach(new AuthoringAttachment("guion.txt", "Relato", null, null, null));
             await editor.SendAsync(provider, "aquí las tienes", false, CancellationToken.None, reviewChanges: true);
             Require(calls == 4 && editor.Proposal != null, "The handoff produces a proposal for review");
         }

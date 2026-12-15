@@ -132,7 +132,25 @@ public static class DocumentPresentation
 
     public static BlockStyle? PageStyle(Document document, Page page) => Merge(document.Theme?.Page, page.Style);
 
-    public static BlockStyle? BlockStyle(Document document, Block block)
+    // A block can be resolved into a new record by the live engine. Index the source
+    // instances, including anonymous paragraphs and nested tab panels.
+    internal static Dictionary<Block, string> InheritedInk(Document document)
+    {
+        var colors = new Dictionary<Block, string>(ReferenceEqualityComparer.Instance);
+        void Walk(Block[] blocks, string? foreground)
+        {
+            foreach (var block in blocks)
+            {
+                if (block.Type == "text" && foreground != null) colors[block] = foreground;
+                if (block.Blocks is { } children)
+                    Walk(children, BlockStyle(document, block)?.Foreground ?? foreground);
+            }
+        }
+        foreach (var page in document.Pages) Walk(page.Blocks, PageStyle(document, page)?.Foreground);
+        return colors;
+    }
+
+    public static BlockStyle? BlockStyle(Document document, Block block, string? inheritedInk = null)
     {
         string? variant = block.Id == null ? null : document.Live?.Bindings?.GetValueOrDefault(block.Id)?.Variant;
         BlockStyle? style = variant switch
@@ -144,12 +162,14 @@ public static class DocumentPresentation
             "accent" => new("#00634A",FontSize:24,FontWeight:700),
             _ => null
         };
-        return Merge(block.Type switch
+        var resolved = Merge(block.Type switch
         {
             "text" => document.Theme?.Text,
             "group" => document.Theme?.Group,
             _ => null
         }, Merge(style,block.Style));
+        return block.Type == "text" && resolved?.Foreground == null && inheritedInk != null
+            ? (resolved ?? new()) with { Foreground = inheritedInk } : resolved;
     }
 
     private static BlockStyle? Merge(BlockStyle? defaults, BlockStyle? local)

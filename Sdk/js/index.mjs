@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { createHash } from 'node:crypto';
 import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import {
   DinterError, MANIFEST, MAX_MANIFEST, MAX_PACKAGE, MAX_RESOURCE,
@@ -6,6 +7,13 @@ import {
 } from './contract.mjs';
 
 export { DinterError };
+
+function checkEvidence(manifest, name, bytes) {
+  const live = manifest.live;
+  if (live?.evidence && name === live.sourcePdf)
+    requireDint(createHash('sha256').update(bytes).digest('hex') === live.evidence.sha256.toLowerCase(),
+      'PDF does not match evidence');
+}
 
 const MAGIC = Buffer.from('DINT\r\n\x1a\n', 'ascii');
 const HEADER = 21;
@@ -80,6 +88,7 @@ export function readPackage(bytes) {
   for (const name of expected) {
     const content = read(entries.get(name));
     validateResource(name, content);
+    checkEvidence(manifest, name, content);
     resources.set(name, content);
   }
   return { manifest, manifestBytes, resources };
@@ -91,7 +100,7 @@ export function formula(expr, unit, source) {
 
 export function pack(manifest, resources = new Map()) {
   const manifestBytes = manifest instanceof Uint8Array ? Buffer.from(manifest) : Buffer.from(JSON.stringify(manifest), 'utf8');
-  const { resources: expected } = parseManifest(manifestBytes);
+  const { manifest: parsed, resources: expected } = parseManifest(manifestBytes);
   requireDint(resources instanceof Map && resources.size === expected.size && [...expected].every(name => resources.has(name)),
     'Supplied resources do not match the manifest');
   requireDint(resources.size + 1 <= MAX_ENTRIES, 'Too many Dinter entries');
@@ -104,6 +113,7 @@ export function pack(manifest, resources = new Map()) {
     requireDint(total <= MAX_PACKAGE, 'Uncompressed package exceeds 64 MiB');
     const bytes = Buffer.from(input);
     validateResource(name, bytes);
+    checkEvidence(parsed, name, bytes);
     files.push([name, bytes]);
   }
 

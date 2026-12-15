@@ -242,6 +242,23 @@ internal static class Verification
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
         using var reader = new DocumentView { ReadingDirectory = Path.Combine(folder, "reading-" + Guid.NewGuid().ToString("N")) };
         foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        using (var typography = new DocumentView())
+        {
+            var sample = new Document(Contract.Format, 3, "Typography", [
+                new Documentos.Page("p", "Scene", [
+                    new Block("text", Text:"A paragraph under the moon."),
+                    new Block("group", Blocks:[new Block("text", Text:"Midnight", Style:new(FontFamily:"Courier New, monospace"))])
+                ], Style:new(Foreground:"#E6E9EF", Background:"#0E1013", Padding:[16,16,16,16]))
+            ], Theme:new(Text:new(FontFamily:"Georgia, serif", FontSize:18)));
+            typography.ShowAuthoringPreview(sample, new Dictionary<string, byte[]>());
+            Capture(typography.Surface, folder, "tipografia", 820, 540);
+            var paragraphs = Nodes(typography.ContentHost).OfType<TextBlock>()
+                .Where(t => t.Text is "A paragraph under the moon." or "Midnight" or "Scene").ToArray();
+            Require(paragraphs.Length == 3 && paragraphs.All(t => t.Foreground is SolidColorBrush brush &&
+                brush.Color == Color.FromRgb(230,233,239)) &&
+                paragraphs.Any(t => t.FontFamily.Source.Contains("Georgia")) &&
+                paragraphs.Any(t => t.FontFamily.Source.Contains("Courier New")), "Local fonts and inherited page color in preview");
+        }
         if (paths.FirstOrDefault(p => Path.GetFileName(p) == "Encendidas-es.dint") is { } novel)
         {
             Require(reader.TryOpen(novel), "Native novel");

@@ -34,6 +34,25 @@ internal static class DirectionChecks
     public static async Task Run()
     {
         var doc = AuthoringDraft.ParseManifest(File.ReadAllText("Skills/dinter-direccion-creativa/references/direction.json"));
+        var dark = new Document(Contract.Format, 3, "Local fonts", [
+            new Page("chapter", "Chapter", [
+                new Block("text", Id:"intro", Text:"A paragraph"),
+                new Block("group", Blocks:[
+                    new Block("text", Text:"Inside"),
+                    new Block("text", Text:"Override", Style:new(Foreground:"#AACCFF"))
+                ], Style:new(Foreground:"#EEEEDD"))
+            ], Style:new(Foreground:"#FFFFFF", Background:"#121212"))
+        ], Theme:new(Text:new(FontFamily:"Georgia, serif")), Live:new(Bindings:new() { ["intro"] = new() }));
+        Contract.Validate(dark);
+        var reading = new ReaderSession(dark);
+        var intro = dark.Pages[0].Blocks[0];
+        var children = dark.Pages[0].Blocks[1].Blocks!;
+        Check(reading.ReadingStyle(reading.Resolve(intro)) is { Foreground:"#FFFFFF", FontFamily:"Georgia, serif" }
+            && reading.ReadingStyle(children[0])?.Foreground == "#EEEEDD"
+            && reading.ReadingStyle(children[1])?.Foreground == "#AACCFF"
+            && !PublicationReview.Issues(dark).Any() && intro.Style == null, "Inherited ink without changing the document");
+        foreach (var family in new[] { " ", "Arial, ", "a,,b", "Arial,https://example.org", "A#B", "a; b", new string('x', 101) })
+            Reject(() => Contract.Validate(dark with { Theme = new(Text:new(FontFamily:family)) }));
         var home = doc.Pages[0];
         var box = doc.Pages[2];
         var key = home.Blocks.Single(b => b.Id == "key");

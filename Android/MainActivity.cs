@@ -538,11 +538,12 @@ public sealed partial class MainActivity : Activity
         UpdateSpeaker();
         _sounds.Refresh();
         if (_session.StorageError is { } error) body.AddView(Label(error,14));
-        if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
+        var pageStyle = _session.ReadingPageStyle(page);
+        if (!page.HideTitle) body.AddView(Label(page.Title, 27, true, pageStyle?.Foreground ?? Ink));
         AddBlocks(body, page.Blocks);
         if (DocumentPresentation.NextPage(_publication.Definition,page) is { } next)
             body.AddView(Action(UiText.Get("ReadingNext")+"   →",()=>Navigate(next.Id)));
-        _content.AddView(Styled(body, _session!.ReadingPageStyle(page)));
+        _content.AddView(Styled(body, pageStyle));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>

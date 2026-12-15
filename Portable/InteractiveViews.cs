@@ -299,7 +299,7 @@ public sealed partial class ReaderView
     {
         var content = new StackPanel { Spacing = 5 };
         bool heading = RichTextEditing.IsTitleText(block);
-        if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
+        if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, block.Style?.Foreground ?? Ink, bold: true));
         if (block.Text is null && block.Spans is null) return content;
         var label = Text(block.Text ?? "", heading ? 19 : _flow ? 19 : 16, bold: heading, styled: block.Style);
         if (_flow && !heading)

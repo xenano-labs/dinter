@@ -133,8 +133,13 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     private static void UseGrammarKeywords(JsonNode schema)
     {
         if (schema is not JsonObject node) return;
-        foreach (string key in new[] { "allOf", "propertyNames", "uniqueItems", "maxLength", "minimum", "maximum" })
+        foreach (string key in new[] { "allOf", "dependentRequired", "propertyNames", "uniqueItems", "maxLength", "minimum", "maximum" })
             node.Remove(key);
+        // Lookahead assertions are not portable to a model's constrained decoding grammar.
+        if (node["pattern"] is JsonValue pattern && pattern.GetValue<string>().Contains("(?!", StringComparison.Ordinal))
+            node.Remove("pattern");
+        if (node["anyOf"] is JsonArray alternatives)
+            foreach (var alternative in alternatives) UseGrammarKeywords(alternative!);
         if (node["properties"] is JsonObject properties)
             foreach (var property in properties) UseGrammarKeywords(property.Value!);
         if (node["items"] is { } items) UseGrammarKeywords(items);

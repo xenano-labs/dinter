@@ -125,6 +125,7 @@ internal static class Verification
             await VerifyToolboxAsync(interactive, folder);
             VerifyCanvasAuthoringWorkflow(folder);
             VerifyAdaptiveContainers(folder);
+            VerifyReadingControls(interactive, folder);
             VerifyDesignerPlacement(folder);
             int examplesOpened = exampleDirectory is null ? 0 : VerifyPresentation(exampleDirectory, folder);
 
@@ -185,6 +186,45 @@ internal static class Verification
             File.WriteAllText(log, error.ToString());
             return 1;
         }
+    }
+
+    private static void VerifyReadingControls(string sample, string folder)
+    {
+        var publication = Package.Open(sample);
+        var audio = publication.Definition.AllBlocks().First(b => b.Type == "audio") with { Id = "ambience" };
+        var document = new Document(Contract.Format, 3, "Visita a la planta",
+            [new("entry", "El camino de la ladera", [
+                new("text", Text: "Recorre la planta. Al volver, podrás escuchar la descripción del paisaje."),
+                new("link", Title: "Visitar la planta", Page: "plant"),
+                new("link", Title: "Consultar la guía", Url: "https://example.org/guide"),
+                audio]),
+             new("plant", "La planta solar", [new("link", Title: "Volver al camino", Page: "entry")])],
+            Live: new(Rules: new() { ["seen"] = new(System.Text.Json.JsonSerializer.SerializeToElement(new[]{"visited","plant"})) },
+                Bindings: new() { ["ambience"] = new(When: "seen", Sound: "once") }));
+        Contract.Validate(document);
+        var opened = new List<string>();
+        using var view = new DocumentView(opened.Add);
+        view.ShowAuthoringPreview(document, publication.Resources);
+        Capture(view, folder, "lector-sonido-estrecho", 390, 650);
+        var speaker = view.SoundToggle;
+        Require(speaker.Visibility == Visibility.Visible && speaker.ActualWidth is >= 40 and <= 48 &&
+            Equals(speaker.ToolTip, UiText.Get("EnableSounds")), "One muted control on a narrow screen");
+        static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));
+        Click(speaker);
+        Require(Equals(speaker.ToolTip, UiText.Get("MuteSounds")), "Enable page sounds");
+        Click(speaker);
+        var guide = Nodes(view.ContentHost).OfType<Button>().Single(b => Equals(b.Content, "Consultar la guía"));
+        view.ConfirmLink = _ => false;
+        Click(guide);
+        Require(opened.Count == 0, "Cancellation keeps the reader offline");
+        view.ConfirmLink = destination => destination.Address.IdnHost == "example.org";
+        Click(guide);
+        Require(opened.SequenceEqual(["https://example.org/guide"]), "Only the confirmed URL is handed off");
+        foreach (var target in new[] { "plant", "entry" })
+            Click(Nodes(view.Navigation).OfType<Button>().Single(b => Equals(b.Tag, target)));
+        Capture(view, folder, "lector-sonido-regreso", 390, 650);
+        Require(Nodes(view.ContentHost).OfType<TextBlock>().Any(label => label.Text == audio.Text) &&
+            !Nodes(view.ContentHost).OfType<DocumentAudio>().Any(), "Accessible cue without extra audio buttons");
     }
 
     private static int VerifyPresentation(string examples, string folder)

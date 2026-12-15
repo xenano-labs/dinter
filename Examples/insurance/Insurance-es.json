@@ -6522,14 +6522,14 @@
       "carta": {
         "expr": [
           "concat",
-          "Buenos días,\\n\\nPara Mirador de Lúmina, agradeceríamos aclarar lo siguiente.\\n",
+          "Buenos días,\n\nPara Mirador de Lúmina, agradeceríamos aclarar lo siguiente.\n",
           [
             "if",
             [
               "input",
               "q0"
             ],
-            "\\n• Todas · Confirmar el presupuesto y el calendario final de la obra.",
+            "\n• Todas · Confirmar el presupuesto y el calendario final de la obra.",
             ""
           ],
           [
@@ -6538,7 +6538,7 @@
               "input",
               "q1"
             ],
-            "\\n• Zenvora · Solicitar dos meses de prórroga y su coste.",
+            "\n• Zenvora · Solicitar dos meses de prórroga y su coste.",
             ""
           ],
           [
@@ -6547,7 +6547,7 @@
               "input",
               "q2"
             ],
-            "\\n• Talvén · Aclarar la exclusión del propio error de diseño.",
+            "\n• Talvén · Aclarar la exclusión del propio error de diseño.",
             ""
           ],
           [
@@ -6556,7 +6556,7 @@
               "input",
               "q3"
             ],
-            "\\n• Brisenda · Pedir una oferta para los equipos de obra.",
+            "\n• Brisenda · Pedir una oferta para los equipos de obra.",
             ""
           ],
           [
@@ -6565,7 +6565,7 @@
               "input",
               "q4"
             ],
-            "\\n• Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
+            "\n• Caldria · Confirmar un mes adicional de obra y la franquicia de agua.",
             ""
           ]
         ],

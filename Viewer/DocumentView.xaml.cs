@@ -361,7 +361,7 @@ public partial class DocumentView : UserControl, IDisposable
         if (_session.HasMemory) body.Children.Add(ReadingTools(page));
         AddBlocks(body, page.Blocks);
         RefreshData();
-        var pageElement=ApplyStyle(body, DocumentPresentation.PageStyle(_document!, page), styleText: false);
+        var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
         _readingPage=pageElement;
         var saved=_session.Offset;
         pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
@@ -427,7 +427,9 @@ public partial class DocumentView : UserControl, IDisposable
             holder.Children.Add(BuildBlock(resolved));
             if (_session.Explanation(block) is {Length:>0} trace)
                 holder.Children.Add(new Expander { Header=UiText.Get("LiveTrace"),Content=Text(trace,13,"Muted") });
-            if (link.Export == "text") holder.Children.Add(Action(UiText.Get("LiveReview"), () => ExportLetter(resolved.Text!)));
+            if (link.Cite is { } citation)
+                holder.Children.Add(Action(UiText.Get("SourceShow"),()=>ShowEvidence(_document!.Live!.Evidence!,citation)));
+            if (link.Export == "text") holder.Children.Add(Action(UiText.Get("LiveReview"), () => ExportLetter(resolved.Text!,block.Id)));
         }
         Update();
         _liveRefresh.Add(Update);
@@ -437,7 +439,7 @@ public partial class DocumentView : UserControl, IDisposable
     private FrameworkElement BuildBlock(Block block)
     {
         var source = block;
-        block = block with { Style = DocumentPresentation.BlockStyle(_document!, block) };
+        block = block with { Style = _session!.ReadingStyle(block) };
         FrameworkElement element = block.Type switch
         {
             "text" => RenderText(block),

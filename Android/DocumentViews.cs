@@ -57,7 +57,9 @@ public sealed partial class MainActivity
             holder.AddView(BuildBlock(resolved));
             if (_session.Explanation(block) is {Length:>0} trace)
                 holder.AddView(Action(UiText.Get("LiveTrace"),()=>DialogContent(UiText.Get("LiveTrace"),Label(trace,14))));
-            if (link.Export == "text") holder.AddView(Action(UiText.Get("LiveReview"),()=>ReviewText(resolved.Text!)));
+            if(link.Cite is { } citation)
+                holder.AddView(Action(UiText.Get("SourceShow"),()=>ShowEvidence(_publication!.Definition.Live!.Evidence!,citation)));
+            if (link.Export == "text") holder.AddView(Action(UiText.Get("LiveReview"),()=>ReviewText(resolved.Text!,block.Id)));
         }
         Update();
         _refresh.Add(Update);
@@ -67,7 +69,7 @@ public sealed partial class MainActivity
     private View BuildBlock(Block block)
     {
         Block original = block;
-        block = block with { Style = DocumentPresentation.BlockStyle(_publication!.Definition, block) };
+        block = block with { Style = _session!.ReadingStyle(block) };
         View view = block.Type switch
         {
             "text" => TextContent(block),

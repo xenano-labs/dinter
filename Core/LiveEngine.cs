@@ -6,12 +6,12 @@ namespace Documentos;
 
 public sealed record LiveModel(Dictionary<string, Formula>? Rules = null,
     Dictionary<string, LiveDataset>? Datasets = null, Dictionary<string, BindingSpec>? Bindings = null,
-    string? SourcePdf = null);
+    string? SourcePdf = null, SourceIndex? Evidence = null);
 public sealed record Formula(JsonElement Expr, string? Unit = null, string? Source = null);
 public sealed record LiveDataset(string Key, Dictionary<string, Formula>? Columns = null);
 public sealed record BindingSpec(string? When = null, string? View = null, JsonElement? Where = null,
     string? Progress = null, string? Differences = null, string? Export = null, string? Variant = null,
-    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null);
+    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null, Citation? Cite = null);
 public sealed record VectorBand(string Fill, double[] Points);
 public sealed record Calculation(string Status, object? Value, string Display, string? Source);
 
@@ -45,7 +45,12 @@ internal sealed class LiveEngine
 
     public static void Validate(Document doc, Dictionary<string,Block> ids, HashSet<string> resources)
     {
-        if (doc.Live!.SourcePdf is { } path)
+        if (doc.Live!.Evidence is { } index)
+        {
+            Contract.Need(doc.Live.SourcePdf!=null,UiText.Get("SourceInvalid"));
+            index.Validate();
+        }
+        if (doc.Live.SourcePdf is { } path)
         {
             Contract.Need(path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) &&
                 Contract.ResourcePath(path[..^4] + ".png"), "live.sourcePdf inválido.");
@@ -127,12 +132,24 @@ internal sealed class LiveEngine
                 computed.Add(id,node);
             }
         }
+        var pageTexts=new Dictionary<int,string>();
         foreach (var (name,b) in live.Bindings ?? [])
         {
             var block = Lookup(ids,name);
             target = "block:" + name;
             dependencies[target] = [];
             Contract.Need(b != null, $"Falta el enlace de {name}.");
+            if (b.Cite is { } cite)
+            {
+                Contract.Need(block.Type is "text" or "chart" or "progress" && live.Evidence!=null &&
+                    cite.Page>=1 && cite.Page<=live.Evidence.Pages.Length &&
+                    !string.IsNullOrWhiteSpace(cite.Quote) && cite.Quote.Length<=2000,UiText.Get("SourceInvalid"));
+                if(!pageTexts.TryGetValue(cite.Page,out var text))
+                    pageTexts[cite.Page]=text=SourceIndex.Normalize(live.Evidence.Pages[cite.Page-1]);
+                cost+=text.Length;
+                Contract.Need(cost<=1000000 && text.Contains(SourceIndex.Normalize(cite.Quote),StringComparison.Ordinal),
+                    UiText.Get("SourceInvalid"));
+            }
             if (b.Step is { } step)
             {
                 Contract.Need(block.InputKind=="range" && step>0 &&

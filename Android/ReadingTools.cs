@@ -12,8 +12,13 @@ public sealed partial class MainActivity
         var body = Column();
         var remember = new CheckBox(this) { Text = UiText.Get("LiveMemory"), Checked = reader.RememberAnswers };
         remember.CheckedChange += (_,args) => reader.Remember(args.IsChecked);
-        body.AddView(remember);
-        if (reader.CanProtect)
+        body.AddView(Action(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"),()=>{
+            reader.Pause(!reader.Paused);
+            if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+            else { body.RemoveAllViews(); body.AddView(Label(UiText.Get(reader.Paused?"ReviewIdle":"LiveRead"),14)); }
+        }));
+        if(!reader.Paused) body.AddView(remember);
+        if (reader.CanProtect && !reader.Paused)
         {
             var notes=new CheckBox(this) { Text=UiText.Get("LiveNotes"),Checked=reader.RememberNotes };
             notes.CheckedChange+=(_,args)=> {
@@ -22,6 +27,11 @@ public sealed partial class MainActivity
             };
             body.AddView(notes);
         }
+        body.AddView(Choose(ReaderSession.ColorOptions,reader.ReadingColors,i=>{
+            if(i<0 || i==reader.ReadingColors) return;
+            reader.SetReadingColors(i);
+            ShowPage(page,_scroll.ScrollY);
+        },UiText.Get("ReaderColors")));
         body.AddView(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
             double value=(index+3)/4d;
             if (value==reader.Zoom) return;
@@ -44,7 +54,9 @@ public sealed partial class MainActivity
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or Java.Lang.SecurityException)
             { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
         }));
-        if (_publication!.Definition.Live?.SourcePdf is { } pdf)
+        if (_publication!.Definition.Live?.Evidence is { } index)
+            body.AddView(Action(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
+        if (_publication.Definition.Live?.SourcePdf is { } pdf)
             body.AddView(Action(UiText.Get("LivePdf"),()=>_ = SaveReading("Original.pdf","application/pdf",_publication.Resources[pdf])));
         body.AddView(Action(UiText.Get("LiveSummary"),()=> {
             try { ReviewText(reader.PageText(page)); }
@@ -74,17 +86,55 @@ public sealed partial class MainActivity
         }));
         DialogContent(UiText.Get("LiveRead"),body);
     }
-    private void ReviewText(string text)
+    private void ShowEvidence(SourceIndex index,Citation? cite=null)
+    {
+        var body=Column();
+        var text=Label("",15);
+        void Show(int i) => text.Text=(cite!=null && cite.Page==i+1 ? cite.Quote+"\n\n" : "")+index.Content(i+1);
+        body.AddView(Choose(Enumerable.Range(1,index.Pages.Length).Select(index.Label).ToArray(),
+            (cite?.Page ?? 1)-1,Show,UiText.Get("SourcePage")));
+        Show((cite?.Page ?? 1)-1);
+        body.AddView(text);
+        DialogContent(UiText.Get("SourceBrowse"),body);
+    }
+
+    private void ReviewText(string text,string? id=null)
     {
         var body = Column();
         var box = new EditText(this) { Text=text };
         box.SetSingleLine(false);
+        if(id!=null)
+        {
+            var session=_session!;
+            var draft=session.Review(id,text);
+            box.Text=draft.Text;
+            box.TextChanged+=(_,_)=>session.EditReview(id,text,box.Text ?? "");
+            if(draft.Changes.Length>0)
+            {
+                var differences=Column();
+                differences.AddView(Label(draft.Changes,14));
+                box.Enabled=false;
+                void Select(string replacement)
+                {
+                    box.Enabled=true;
+                    box.Text=replacement;
+                    session.EditReview(id,text,replacement);
+                    differences.Visibility=global::Android.Views.ViewStates.Gone;
+                    for(int i=1;i<body.ChildCount;i++) body.GetChildAt(i)!.Enabled=true;
+                }
+                differences.AddView(Action(UiText.Get("ReviewKeep"),()=>Select(draft.Text)));
+                differences.AddView(Action(UiText.Get("ReviewMerge"),()=>Select(draft.Merged)));
+                differences.AddView(Action(UiText.Get("ReviewNew"),()=>Select(text)));
+                body.AddView(differences);
+            }
+        }
         body.AddView(box);
         body.AddView(Action(UiText.Get("LiveTxt"),()=>_ = SaveReading("Dinter.txt","text/plain",Encoding.UTF8.GetBytes(box.Text ?? ""))));
         body.AddView(Action(UiText.Get("LivePrint"),()=> {
             try { _=SaveReading("Dinter.pdf","application/pdf",ReaderSession.PrintPdf(box.Text ?? "")); }
             catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
         }));
+        if(!box.Enabled) for(int i=1;i<body.ChildCount;i++) body.GetChildAt(i)!.Enabled=false;
         DialogContent(UiText.Get("LiveReview"),body);
     }
     private void PickAnswers(IReadOnlyList<ReadingField> fields)

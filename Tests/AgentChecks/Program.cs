@@ -1,5 +1,6 @@
 using Documentos;
 
+if (args.FirstOrDefault()=="--local") return await ProviderBench.Run(args);
 if (args.Length != 1)
 {
     Console.Error.WriteLine("AgentChecks <file.dint>");

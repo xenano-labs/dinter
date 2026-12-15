@@ -10,4 +10,16 @@ Run the same check on any agent's saved file. It opens the native package, then 
 dotnet run --project Tests/AgentChecks -c Release -- Examples/plazos/Plazos-de-entrega.dint
 ```
 
-In the reader, check whether you can find the fastest option immediately. Compare Norte with Este, then with Sur. The differences are two and four days. Reopen offline. Record the model and version, request, first result, corrections and any loss of facts. CI checks the reference example, not the output of a live provider.
+In the reader, check whether you can find the fastest option immediately. Compare Norte with Este, then with Sur. The differences are two and four days. Reopen offline. Record the model and version, request, first result, corrections and any loss of facts. CI checks the reference example. Live provider evaluation is opt-in.
+
+## Local provider benchmark
+
+From the repository root, use a running loopback Ollama endpoint, an installed model and a fresh output directory. Substitute the endpoint and model as needed.
+
+```sh
+dotnet run --project Tests/AgentChecks -c Release -- --local http://127.0.0.1:11434 lfm3-omni:latest artifacts/session 30 3
+```
+
+[ProviderBench.cs](ProviderBench.cs) lists the prompts. The last numbers select the first N tasks and the number of repetitions. Append a comma-separated subset such as `1,22,26` for diagnosis. Each case gets a fresh editor, a 90-second limit, synthetic data and repository samples only. The command saves proposals as native files, reopens them, checks undo and writes JSON lines with latency and status. Errors produce a nonzero exit code. Keep the saved files for manual review.
+
+Automatic checks include delivery quantities, linked media, inert links and the exact expected document for each single edit. Passing shows technical validity. To measure usefulness, have two independent reviewers score fidelity, utility, clarity and correction effort without seeing the model name. Compare each package to its original brief and media. Record invented facts, missing units, first-pass success and success after one correction separately. Never replace a failed attempt with a successful rerun.

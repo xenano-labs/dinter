@@ -61,6 +61,8 @@ internal sealed partial class EditorView
         Add("LiveBinding", () => ShowInspector(doc => LiveDesigner.Inspect(doc, page.Id, index)));
         Add("LiveCalculator", () => ShowInspector(LiveDesigner.Calculator));
         Add("LiveBranch", () => ShowInspector(AdvancedDesigner.Condition));
+        Add("RulePublish", () => ShowInspector(PublicationReview.Inspect));
+        Add("RuleBuilder", () => ShowInspector(FormulaDesigner.Start));
         Add("LiveAdvanced", () => ShowInspector(AdvancedDesigner.Formulas));
         Add("LiveDuplicate", () => Change(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index)));
         if (block.Type=="table")
@@ -123,8 +125,13 @@ internal sealed partial class EditorView
     {
         Commit();
         _commit = null;
-        var inspector = create(_draft.Document);
+        ShowStep(create(_draft.Document));
+    }
+
+    private void ShowStep(PresentationInspector inspector)
+    {
         var form = Form();
+        if(inspector.Hint!=null) form.Children.Add(Label(inspector.Hint));
         var readers = inspector.Fields.Select(field =>
         {
             if (field.Choices is { } choices)
@@ -136,7 +143,9 @@ internal sealed partial class EditorView
             return () => text.Text ?? "";
         }).ToArray();
         var actions = new WrapPanel { Margin = new Thickness(0, 9, 0, 0) };
-        actions.Children.Add(Button("AuthoringApply", () =>
+        if(inspector.Next is { } next)
+            actions.Children.Add(Button("RuleNext",()=>ShowStep(next(readers.Select(read=>read()).ToArray()))));
+        if(inspector.CanApply) actions.Children.Add(Button("AuthoringApply", () =>
         {
             _draft.Edit(_ => inspector.Apply(readers.Select(read => read()).ToArray()));
             Render("content");

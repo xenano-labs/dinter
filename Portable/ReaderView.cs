@@ -25,6 +25,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private readonly Stack<Page> _history = new();
     private readonly List<Bitmap> _bitmaps = [];
     private readonly List<string> _temporaryMediaFiles = [];
+    private readonly Func<byte[],byte[],bool,byte[]>? _protectNotes;
     private readonly Func<byte[], IDisposable?>? _playAudio;
     private readonly Func<YouTubeVideo, string, Task<bool>>? _playYouTube;
     private readonly Func<string, bool>? _playLocalVideo;
@@ -47,7 +48,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _interactive = publication;
         _history.Clear();
         _session = new ReaderSession(publication.Definition);
-        if (remember) _session.AttachMemory(publication.Resources);
+        if (remember) _session.AttachMemory(publication.Resources,protect:_protectNotes);
         page ??= _session.PageId;
         ShowPage(publication.Definition.Pages.FirstOrDefault(item => item.Id == page) ?? publication.Definition.Pages[0]);
     }
@@ -70,8 +71,10 @@ public sealed partial class ReaderView : UserControl, IDisposable
     }
 
     public ReaderView(Func<byte[], IDisposable?>? playAudio = null,
-        Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null)
+        Func<YouTubeVideo, string, Task<bool>>? playYouTube = null, Func<string, bool>? playLocalVideo = null,
+        Func<byte[],byte[],bool,byte[]>? protectNotes = null)
     {
+        _protectNotes=protectNotes;
         _playAudio = playAudio;
         _playYouTube = playYouTube;
         _playLocalVideo = playLocalVideo;
@@ -257,7 +260,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
         foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
-        var content=Styled(blocks,DocumentPresentation.PageStyle(_interactive!.Definition,page));
+        var content=Styled(blocks,_session!.ReadingPageStyle(page));
         var host=new LayoutTransformControl { Child=content,LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom) };
         _body.Children.Add(host);
         _readingPage=host;

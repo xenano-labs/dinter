@@ -54,9 +54,11 @@ public sealed partial class ReaderView
             holder.Children.Add(BuildBlock(resolved));
             if (_session.Explanation(block) is {Length:>0} trace)
                 holder.Children.Add(new Expander { Header=UiText.Get("LiveTrace"),Content=Text(trace,13) });
+            if(link.Cite is { } cite)
+                holder.Children.Add(EvidenceView(_interactive!.Definition.Live!.Evidence!,cite));
             if (link.Export == "text")
             {
-                var draft = (Expander)ReviewText(resolved.Text!);
+                var draft = (Expander)ReviewText(resolved.Text!,block.Id);
                 draft.IsExpanded=false;
                 holder.Children.Add(draft);
             }
@@ -69,7 +71,7 @@ public sealed partial class ReaderView
     private Control BuildBlock(Block block)
     {
         Block original = block;
-        block = block with { Style = DocumentPresentation.BlockStyle(_interactive!.Definition, block) };
+        block = block with { Style = _session!.ReadingStyle(block) };
         Control view = block.Type switch
         {
             "text" => TextContent(block),
@@ -503,7 +505,7 @@ public sealed partial class ReaderView
     private void Refresh()
     {
         foreach (Action redraw in _refresh) redraw();
-        if (_session?.RememberAnswers == true) _session.SaveProgress();
+        if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 
     private static Control Styled(Control child, BlockStyle? style)

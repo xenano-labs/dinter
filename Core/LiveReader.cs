@@ -141,6 +141,28 @@ public sealed partial class ReaderSession
     private bool _remember;
     public double Offset { get; private set; }
     public double Zoom { get; private set; }=1;
+    public int ReadingColors {get; private set;}
+    public static string[] ColorOptions=>[UiText.Get("ReaderOriginal"),UiText.Get("ReaderDark"),UiText.Get("ReaderContrast")];
+    public void SetReadingColors(int mode)
+    {
+        ReadingColors=Math.Clamp(mode,0,2);
+        SaveProgress();
+    }
+    public BlockStyle? ReadingStyle(Block block)
+    {
+        var style=DocumentPresentation.BlockStyle(document,block);
+        if(ReadingColors==0) return style;
+        if(block.Type!="text")
+            return style==null ? null : style with {Background="#FFFFFF",Foreground="#101010",TableHeaderBackground="#EFEFEF"};
+        return (style ?? new()) with {Foreground=ReadingColors==1?"#FFFFFF":"#000000",
+            Background=ReadingColors==1?"#112020":"#FFFFFF",
+            Padding=style?.Padding ?? [10,8,10,8],FontSize=Math.Max(16,style?.FontSize ?? 16)};
+    }
+    public BlockStyle? ReadingPageStyle(Page page)
+    {
+        var style=DocumentPresentation.PageStyle(document,page);
+        return ReadingColors==0 ? style : (style ?? new()) with {Foreground="#000000",Background="#FFFFFF"};
+    }
     public bool CanProtect => _protect!=null && _blocks.Values.Any(IsNote);
     public bool RememberNotes { get; private set; }
     private Func<byte[],byte[],bool,byte[]>? _protect;
@@ -155,10 +177,11 @@ public sealed partial class ReaderSession
     }
     public void KeepNotes(bool enabled)
     {
-        RememberNotes=enabled && CanProtect;
+        RememberNotes=enabled && CanProtect && !Paused;
         _notesChanged=RememberNotes;
         if(!RememberNotes) _protectedNotes=null;
         SaveProgress();
+        if(StorageError!=null && enabled && _notesChanged) RememberNotes=false;
     }
     public void SetZoom(double zoom)
     {
@@ -179,8 +202,9 @@ public sealed partial class ReaderSession
             lock(ReadingLock)
             {
                 string directory=Path.GetDirectoryName(_statePath)!;
-                if (Directory.Exists(directory)) foreach (var path in Directory.EnumerateFiles(directory,"*.json"))
+                if (Directory.Exists(directory)) foreach (var path in Directory.EnumerateFiles(directory))
                 {
+                    if(Path.GetExtension(path) is not (".json" or ".paused")) continue;
                     var name=Path.GetFileNameWithoutExtension(path);
                     if (name.Length==64 && name.All(char.IsAsciiHexDigit)) File.Delete(path);
                 }
@@ -194,7 +218,37 @@ public sealed partial class ReaderSession
     public string? PageId { get; private set; }
     public bool RememberAnswers => _remember;
     public string? StorageError { get; private set; }
-    public bool HasMemory => _statePath != null;
+    public bool HasMemory => _fingerprint != null;
+    public bool Paused {get; private set;}
+    public void Pause(bool pause)
+    {
+        if(_statePath==null || Paused==pause) return;
+        try
+        {
+            lock(ReadingLock)
+            {
+                string flag=Path.ChangeExtension(_statePath,".paused");
+                if(pause)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(flag)!);
+                    File.WriteAllBytes(flag,[]);
+                    Paused=true;
+                    _remember=RememberNotes=false;
+                    _protectedNotes=null;
+                    File.Delete(_statePath);
+                }
+                else
+                {
+                    File.Delete(flag);
+                    Paused=false;
+                }
+                _priorState=null;
+                StorageError=null;
+                if(!Paused) SaveProgress();
+            }
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { StorageError=ex.Message; }
+    }
     private sealed record Bookmark(int Version,string Fingerprint,string Page);
     private readonly Dictionary<int,int> _tabs = [];
     private readonly Block[] _tabBlocks = document.AllBlocks().Where(b=>b.Type=="tabs").ToArray();
@@ -207,7 +261,7 @@ public sealed partial class ReaderSession
         SaveProgress();
     }
     private sealed record State(Bookmark Mark,Dictionary<string,string>? Inputs,Dictionary<string,int>? Choices,
-        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null, double Offset=0, double Zoom=1,byte[]? Notes=null);
+        Dictionary<int,int>? Tabs = null,Dictionary<string,int[]>? SelectedRows = null, double Offset=0, double Zoom=1,byte[]? Notes=null,int Colors=0);
     public string BookmarkJson() => JsonSerializer.Serialize(new Bookmark(1,_fingerprint ??
         throw new InvalidOperationException(),PageId ?? document.Pages[0].Id));
     public string ReadBookmark(string text)
@@ -237,6 +291,7 @@ public sealed partial class ReaderSession
         _statePath = Path.Combine(directory,_fingerprint+".json");
         try
         {
+            if (File.Exists(Path.ChangeExtension(_statePath,".paused"))) { Paused=true; return; }
             if (!File.Exists(_statePath)) return;
             Contract.Need(new FileInfo(_statePath).Length<=262144,UiText.Get("LiveTooMany"));
             _priorState = File.ReadAllBytes(_statePath);
@@ -245,6 +300,7 @@ public sealed partial class ReaderSession
             PageId = ValidateMark(state.Mark);
             ScrollPosition(state.Offset);
             Zoom=Math.Clamp(state.Zoom,0.75,2);
+            ReadingColors=Math.Clamp(state.Colors,0,2);
             _protectedNotes=state.Notes;
             if (CanProtect && _protectedNotes!=null)
             {
@@ -294,18 +350,31 @@ public sealed partial class ReaderSession
     }
     public void Remember(bool enabled)
     {
-        _remember = enabled;
+        _remember = enabled && !Paused;
         SaveProgress();
     }
     public void Forget()
     {
         if (_statePath == null) return;
-        try { lock (ReadingLock) File.Delete(_statePath); RememberNotes=false; _protectedNotes=null; _remember = false; _statePath = null; StorageError = null; }
+        try
+        {
+            lock (ReadingLock)
+            {
+                File.Delete(_statePath);
+                File.Delete(Path.ChangeExtension(_statePath,".paused"));
+                _priorState=null;
+                RememberNotes=false;
+                _protectedNotes=null;
+                _remember=false;
+                Paused=true;
+                StorageError=null;
+            }
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { StorageError = ex.Message; }
     }
     public void SaveProgress()
     {
-        if (_statePath == null || PageId == null) return;
+        if (_statePath == null || PageId == null || Paused) return;
         string temp = _statePath+"."+Guid.NewGuid().ToString("N");
         try
         {
@@ -318,13 +387,23 @@ public sealed partial class ReaderSession
             var state = new State(new(1,_fingerprint!,PageId),
                 _remember ? _inputs.Where(p=>ValidMemory(_blocks[p.Key],p.Value)).ToDictionary() : null,
                 _remember ? _choices : null,_tabs,
-                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null,Offset,Zoom,_protectedNotes);
+                _remember ? _selection.ToDictionary(pair=>pair.Key,pair=>pair.Value.Order().ToArray()) : null,Offset,Zoom,_protectedNotes,ReadingColors);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
             Contract.Need(bytes.Length <= 262144,"Demasiadas respuestas para guardar.");
             Directory.CreateDirectory(Path.GetDirectoryName(_statePath)!);
             lock (ReadingLock)
             {
                 if (_priorState != null && bytes.AsSpan().SequenceEqual(_priorState)) return;
+                using var lease=new FileStream(_statePath+".lock",FileMode.OpenOrCreate,FileAccess.ReadWrite,
+                    FileShare.None,1,FileOptions.DeleteOnClose);
+                Contract.Need(!File.Exists(Path.ChangeExtension(_statePath,".paused")),UiText.Get("LiveConflict"));
+                if (_priorState==null)
+                {
+                    // Bound automated history without evicting other documents' answers.
+                    var records=new DirectoryInfo(Path.GetDirectoryName(_statePath)!).EnumerateFiles("*.json")
+                        .Where(f=>f.Name.Length==69 && f.Name[..64].All(char.IsAsciiHexDigit));
+                    Contract.Need(!records.Skip(511).Any(),UiText.Get("HistoryLimit"));
+                }
                 Contract.Need(File.Exists(_statePath) ?
                     _priorState != null && new FileInfo(_statePath).Length <= 262144 &&
                     File.ReadAllBytes(_statePath).AsSpan().SequenceEqual(_priorState) :

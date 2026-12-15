@@ -56,6 +56,7 @@ public partial class AuthoringView
             }
             UpdateFormatAvailability();
         }
+        Add("RulePublish", () => ShowForm("RulePublish",PublicationReview.Inspect));
         if (page is null)
         {
             Add("PresentationCollection", () => ShowForm("PresentationCollection", AuthoringLooks.Theme));
@@ -73,6 +74,7 @@ public partial class AuthoringView
         Add("LiveBinding", () => ShowForm("LiveBinding", doc => LiveDesigner.Inspect(doc, page.Id, index)));
         Add("LiveCalculator", () => ShowForm("LiveCalculator", LiveDesigner.Calculator));
         Add("LiveBranch", () => ShowForm("LiveBranch", AdvancedDesigner.Condition));
+        Add("RuleBuilder", () => ShowForm("RuleBuilder", FormulaDesigner.Start));
         Add("LiveAdvanced", () => ShowForm("LiveAdvanced", AdvancedDesigner.Formulas));
         Add("LiveDuplicate", () => Change(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index)));
         if (block.Type=="table")
@@ -177,9 +179,14 @@ public partial class AuthoringView
         string title = UiText.Get(label);
         var form = new StackPanel { Margin = new Thickness(16) };
         var status = new TextBlock { Foreground = Brushes.DarkRed, TextWrapping = TextWrapping.Wrap };
-        var apply = new Button { Content = UiText.Get("AuthoringApply"), IsDefault = true, Margin = new Thickness(0, 9, 0, 0) };
+
         var window = new Window { Owner = Window.GetWindow(this), Title = title, Width = 480, Height = 490,
             WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        void Build(PresentationInspector inspector)
+        {
+        form.Children.Clear();
+        status.Text="";
+        if (inspector.Hint!=null) form.Children.Add(new TextBlock { Text=inspector.Hint, TextWrapping=TextWrapping.Wrap });
         var values = inspector.Fields.Select(field =>
         {
             string caption = field.UseLabelAsWritten ? field.Label : UiText.Get(field.Label);
@@ -210,12 +217,25 @@ public partial class AuthoringView
             return read;
         }).ToArray();
         form.Children.Add(status);
-        form.Children.Add(apply);
-        apply.Click += (_, _) =>
+        if (inspector.Next is { } next)
+        {
+            var advance=new Button { Content=UiText.Get("RuleNext"),Margin=new Thickness(0,9,0,0) };
+            advance.Click+=(_,_)=>{
+                try { Build(next(values.Select(read=>read()).ToArray())); }
+                catch(Exception e) when (IsEditorError(e)) { status.Text=e.Message; }
+            };
+            form.Children.Add(advance);
+        }
+        if(!inspector.CanApply) return;
+        var commit = new Button { Content=UiText.Get("AuthoringApply"), IsDefault=true, Margin=new Thickness(0,9,0,0) };
+        form.Children.Add(commit);
+        commit.Click += (_, _) =>
         {
             try { Apply(inspector.Apply(values.Select(read => read()).ToArray()), node); window.DialogResult = true; }
             catch (Exception error) when (IsEditorError(error)) { status.Text = error.Message; }
         };
+        }
+        Build(inspector);
         window.Content = new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         if (window.ShowDialog() == true) applied?.Invoke();
     }

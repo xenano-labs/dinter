@@ -29,6 +29,7 @@ internal static class AdvancedChecks
     public static async Task Run()
     {
         var cinema=Package.Open("Examples/v3/Cinema-es.dint").Definition;
+        CompletionChecks.Run(cinema);
         var doc=Package.Open("Examples/v3/Decision-es.dint").Definition;
         Check(AgentComposition.Command("Mention /interactive in the text")==null &&
             AgentComposition.Command("/interactiveXYZ")==null,"Never run embedded commands");

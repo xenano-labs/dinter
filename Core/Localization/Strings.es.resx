@@ -1073,4 +1073,46 @@
 <data name="LiveTraceField" xml:space="preserve"><value>Cálculo de {0}</value></data>
 <data name="LiveSecretFail" xml:space="preserve"><value>No se han podido proteger o recuperar las notas. Se mantienen solo en la sesión.</value></data>
 <data name="LiveCreated" xml:space="preserve"><value>Preparado el</value></data>
+<data name="RuleBuilder" xml:space="preserve"><value>Editor visual de reglas</value></data>
+<data name="RuleWhich" xml:space="preserve"><value>Regla, columna calculada o filtro</value></data>
+<data name="RuleCreate" xml:space="preserve"><value>Nueva regla</value></data>
+<data name="RulePart" xml:space="preserve"><value>Elige la parte que quieres editar</value></data>
+<data name="RuleNext" xml:space="preserve"><value>Continuar</value></data>
+<data name="RuleTest" xml:space="preserve"><value>Probar el resultado</value></data>
+<data name="RuleKeep" xml:space="preserve"><value>Conservar la expresión</value></data>
+<data name="RuleReturn" xml:space="preserve"><value>Volver a la expresión</value></data>
+<data name="RuleLiteral" xml:space="preserve"><value>Valor o texto</value></data>
+<data name="RulePreview" xml:space="preserve"><value>Resultado con los valores actuales</value></data>
+<data name="RuleTarget" xml:space="preserve"><value>Referencia</value></data>
+<data name="RuleAction" xml:space="preserve"><value>Operación</value></data>
+<data name="RulePath" xml:space="preserve"><value>Fórmula</value></data>
+<data name="RuleStep" xml:space="preserve"><value>Paso entero (opcional)</value></data>
+<data name="RulePublish" xml:space="preserve"><value>Revisar antes de publicar</value></data>
+<data name="RuleNone" xml:space="preserve"><value>Sin avisos detectados. Revisa los datos y las fuentes antes de compartir.</value></data>
+<data name="SourceInvalid" xml:space="preserve"><value>Comprueba el PDF, la página y el texto literal de la cita.</value></data>
+<data name="SourceScan" xml:space="preserve"><value>Página sin texto. Guarda el PDF original para consultar la imagen.</value></data>
+<data name="SourceQuote" xml:space="preserve"><value>Cita literal</value></data>
+<data name="SourcePage" xml:space="preserve"><value>Página de la fuente</value></data>
+<data name="SourceBrowse" xml:space="preserve"><value>Consultar texto del PDF por página</value></data>
+<data name="SourceShow" xml:space="preserve"><value>Ver evidencia</value></data>
+<data name="BriefDetail" xml:space="preserve"><value>Detalles</value></data>
+<data name="BriefSource" xml:space="preserve"><value>Datos facilitados</value></data>
+<data name="ReviewChange" xml:space="preserve"><value>Ha cambiado la selección. Revisa las diferencias antes de guardar.</value></data>
+<data name="ReviewMerge" xml:space="preserve"><value>Combinar con mis cambios</value></data>
+<data name="ReviewNew" xml:space="preserve"><value>Usar el texto nuevo</value></data>
+<data name="ReviewKeep" xml:space="preserve"><value>Mantener mi texto</value></data>
+<data name="ReviewCopy" xml:space="preserve"><value>Copiar</value></data>
+<data name="ReviewPrint" xml:space="preserve"><value>Imprimir</value></data>
+<data name="ReviewIdle" xml:space="preserve"><value>Guardado en pausa para este documento</value></data>
+<data name="ReviewResume" xml:space="preserve"><value>Volver a recordar la lectura</value></data>
+<data name="HistoryLimit" xml:space="preserve"><value>El historial está lleno. Borra lecturas guardadas para liberar espacio.</value></data>
+<data name="ReviewContrast" xml:space="preserve"><value>{0} · {1} · Revisa el contraste del texto ({2} a 1).</value></data>
+<data name="ReviewUnused" xml:space="preserve"><value>No se ha encontrado un uso visible de {0}.</value></data>
+<data name="ReviewSource" xml:space="preserve"><value>{0} carece de fuente o supuesto declarado.</value></data>
+<data name="ReviewIndex" xml:space="preserve"><value>El PDF de origen carece de índice de texto. Usa dinter index-pdf para incorporarlo.</value></data>
+<data name="ReaderColors" xml:space="preserve"><value>Colores de lectura</value></data>
+<data name="ReaderOriginal" xml:space="preserve"><value>Documento</value></data>
+<data name="ReaderDark" xml:space="preserve"><value>Paneles de lectura oscuros</value></data>
+<data name="ReaderContrast" xml:space="preserve"><value>Alto contraste</value></data>
+<data name="BriefTranscript" xml:space="preserve"><value>Transcripción no facilitada. Revisa antes de compartir.</value></data>
 </root>

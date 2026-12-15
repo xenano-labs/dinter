@@ -151,7 +151,7 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
-    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo);
+    protected override ReaderView CreateReaderView() => new(PlayAudio, ShowYouTube, ShowLocalVideo, IosAuthoringKeys.Notes());
     protected override IAuthoringKeyStore CreateAuthoringKeyStore() => new IosAuthoringKeys();
     protected override Func<string, Task<bool>> CreateDocumentExporter() => ExportDocumentAsync;
 

@@ -47,6 +47,9 @@ public static class Package
             ValidateResource(name, content);
             resources.Add(name, content);
         }
+        if(definition.Live?.Evidence is { } indexText)
+            Contract.Need(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(resources[definition.Live.SourcePdf!]))
+                .Equals(indexText.Sha256,StringComparison.OrdinalIgnoreCase),UiText.Get("SourceInvalid"));
         return new PublishedDocument(definition, resources, manifestContent);
     }
 

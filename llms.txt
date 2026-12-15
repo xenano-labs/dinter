@@ -5,6 +5,7 @@
 ## Dinter 3 development
 
 - [Agent compositions](Examples/v3/Cinema-en.json) combine an infographic, expandable topic map and offline simulator with data-derived filters. Dinter shows the authoring shortcuts only with a connected provider.
+- Run `dinter review file.dint` before delivery. For a trusted embedded PDF use `dinter index-pdf source.dint indexed.dint` and verify page quotes against the original.
 - [Live model](Spec/FORMAT.en.md) and [example](Examples/v3/Decision-en.json) for declarative calculations, filtered chart views, dynamic text and local reading state. Requires a v3 reader.
 
 ## Create and read interactive documents

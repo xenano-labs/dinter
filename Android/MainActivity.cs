@@ -458,7 +458,7 @@ public sealed partial class MainActivity : Activity
         if (_session.HasMemory) body.AddView(Action(_session.StorageError ?? UiText.Get("LiveRead"), () => ReadingOptions(page)));
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
-        _content.AddView(Styled(body, DocumentPresentation.PageStyle(_publication!.Definition, page)));
+        _content.AddView(Styled(body, _session!.ReadingPageStyle(page)));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>

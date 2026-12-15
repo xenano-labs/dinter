@@ -5,7 +5,8 @@ namespace Documentos;
 public sealed record InspectorField(string Label, string Value, string[]? Choices = null, string[]? ChoiceLabels = null,
     bool UseLabelAsWritten = false, bool Multiline = false);
 
-public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply);
+public sealed record PresentationInspector(InspectorField[] Fields, Func<string[], Document> Apply,
+    Func<string[],PresentationInspector>? Next = null, string? Hint = null, bool CanApply = true);
 
 public static class AuthoringPresentation
 {

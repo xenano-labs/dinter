@@ -12,6 +12,8 @@ Esta rama incorpora cálculos locales, texto y gráficos enlazados, estilos, mar
 
 **Empieza por el agente.** Configura un proveedor y describe lo que quieres crear. Con el proveedor conectado, el editor ofrece `/infographic`, `/mindmap` y `/interactive`. Revisa la propuesta antes de aplicarla. El destinatario solo necesita el lector v3. Los agentes externos pueden usar la [guía de creación](.agents/skills/dinter-documents/SKILL.md).
 
+Prueba una condición o un cálculo en el constructor de fórmulas. La revisión de publicación localiza reglas sin usar, fuentes pendientes y problemas de contraste. El [banco de pruebas de creación](Tests/AgentChecks/README.md) incluye 30 encargos de ejemplo. Las preferencias de lectura se quedan en tu dispositivo. Tú eliges si guardar respuestas y notas protegidas.
+
 Abre [Luz de patio](Examples/v3/Cinema-es.dint) para explorar una infografía, un mapa por ramas y un simulador. Cambia la asistencia de 120 a 100 y vuelve al resumen. El saldo pasa de 20 € a −100 €.
 
 Prueba la [comparativa de envíos](Examples/v3/Decision-es.dint), el [catálogo de equipos](Examples/v3/Catalog-es.dint) o la [lección de energía](Examples/ladera/Lesson-es.dint). Consulta la [especificación](Spec/ESPECIFICACION.md) y el [SDK](Sdk/README.es.md).

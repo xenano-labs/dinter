@@ -58,6 +58,26 @@ public partial class DocumentView : UserControl, IDisposable
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
         InitializeComponent();
+        SizeChanged+=(_,args)=> {
+            bool compact=args.NewSize.Width<700;
+            if(compact) PageLinks.MaxHeight=Math.Max(90,args.NewSize.Height*0.45);
+            if(compact==(CompactNavigation.Visibility==Visibility.Visible)) return;
+            if(compact)
+            {
+                Sidebar.Child=null;
+                CompactNavigation.Content=PageLinks;
+            }
+            else
+            {
+                CompactNavigation.Content=null;
+                PageLinks.MaxHeight=double.PositiveInfinity;
+                Sidebar.Child=PageLinks;
+            }
+            CompactNavigation.IsExpanded=false;
+            CompactNavigation.Visibility=compact ? Visibility.Visible : Visibility.Collapsed;
+            SidebarColumn.Width=new GridLength(compact ? 0 : 194);
+            ReadingArea.Margin=compact ? new Thickness(10,8,10,14) : new Thickness(24,22,25,20);
+        };
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
         Scroll.ScrollChanged+=(_,e)=> {
             if (_session?.HasMemory!=true || !ReferenceEquals(e.OriginalSource,Scroll) ||
@@ -326,7 +346,7 @@ public partial class DocumentView : UserControl, IDisposable
         Navigation.Children.Clear();
         foreach (Page page in _document!.Pages)
         {
-            var link = Action(page.Title, () => ShowPage(page));
+            var link = Action(page.Title, () => { CompactNavigation.IsExpanded=false; ShowPage(page); });
             link.Style = (Style)FindResource("Nav");
             link.ToolTip = page.Title;
             link.Name = "nav_" + page.Id.Replace('-', '_');
@@ -334,7 +354,7 @@ public partial class DocumentView : UserControl, IDisposable
             link.HorizontalAlignment = HorizontalAlignment.Stretch;
             Navigation.Children.Add(link);
         }
-        var search = Action(UiText.Get("SearchDocument"), () => ShowSearch(true));
+        var search = Action(UiText.Get("SearchDocument"), () => { CompactNavigation.IsExpanded=false; ShowSearch(true); });
         search.Style = (Style)FindResource("Nav");
         search.Name = "nav_search";
         search.HorizontalAlignment = HorizontalAlignment.Stretch;

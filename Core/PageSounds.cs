@@ -7,6 +7,11 @@ public sealed partial class ReaderSession
     public bool HasSounds { get; } = document.Live?.Bindings?.Values.Any(b => b?.Sound != null) == true;
 }
 
+public interface IVolumeTrack : IDisposable
+{
+    void SetLevel(double level);
+}
+
 /// <summary>One playback scope per native view. Only a reader gesture enables sound.</summary>
 public sealed class PageSounds : IDisposable
 {
@@ -14,6 +19,37 @@ public sealed class PageSounds : IDisposable
     private Page? page;
     private Func<Block, bool, IDisposable?>? start;
     private readonly Dictionary<string, IDisposable?> active = new(StringComparer.Ordinal);
+    private readonly HashSet<string> reached = new();
+    private readonly HashSet<string> visible = new();
+    private Block[] cues = [];
+    private string[] anchors = [];
+    private readonly HashSet<IVolumeTrack> retiring = new();
+
+    // Coordinates are relative to the reading viewport. Ignore hidden and unmeasured blocks.
+    public void Observe(double height, Func<string,double?> top)
+    {
+        if (height <= 0 || anchors.Length == 0) return;
+        visible.Clear();
+        foreach (var id in anchors)
+            if (top(id) is double y && y < height * .85)
+            {
+                reached.Add(id);
+                if (y >= -height * .15) visible.Add(id);
+            }
+        Refresh();
+    }
+
+    private async Task Fade(IVolumeTrack track, string? incoming)
+    {
+        for (int step=0; step<=16; step++)
+        {
+            if (incoming == null ? !retiring.Contains(track) : active.GetValueOrDefault(incoming) != track) return;
+            track.SetLevel(incoming == null ? 1 - step / 16d : step / 16d);
+            if (step < 16) await Task.Delay(45);
+        }
+        if (incoming == null && retiring.Remove(track)) track.Dispose();
+    }
+
     public bool Enabled => owner?.SoundEnabled == true;
     public string Label => UiText.Get(Enabled ? "MuteSounds" : "EnableSounds");
     public string Icon => Enabled ? "🔊" : "🔇";
@@ -24,6 +60,8 @@ public sealed class PageSounds : IDisposable
         owner = session;
         page = current;
         start = play;
+        cues = current.Blocks.Where(b => session.Binding(b)?.Sound != null).ToArray();
+        anchors = cues.Select(b => session.Binding(b)!.SoundAt).OfType<string>().Distinct().ToArray();
     }
 
     public void Toggle()
@@ -36,26 +74,53 @@ public sealed class PageSounds : IDisposable
     public void Refresh()
     {
         if (owner == null || page == null || !owner.HasSounds) return;
-        foreach (var block in page.Blocks)
+        if (!Enabled) { Stop(); return; }
+        // Only the last reached ambient layer plays. Unanchored tracks retain independent playback.
+        var ambient = cues.LastOrDefault(b => owner.Binding(b) is { Sound: "loop", SoundAt: { } id }
+            && reached.Contains(id) && owner.Shown(b));
+        foreach (var block in cues)
         {
-            if (owner.Binding(block)?.Sound is not { } mode) continue;
+            var binding = owner.Binding(block)!;
+            var anchor = binding.SoundAt;
             string id = block.Id!;
-            if (!Enabled || !owner.Shown(block))
+            bool loop = binding.Sound == "loop";
+            bool shown = owner.Shown(block);
+            if (!shown || (anchor != null && (!reached.Contains(anchor) || (loop && block != ambient))))
             {
-                if (active.Remove(id, out var playing)) playing?.Dispose();
+                if (active.Remove(id, out var playing))
+                {
+                    if (shown && ambient != null && playing is IVolumeTrack track)
+                    {
+                        retiring.Add(track);
+                        _ = Fade(track, null);
+                    }
+                    else playing?.Dispose();
+                }
             }
-            else if (!active.ContainsKey(id))
+            else if (!active.ContainsKey(id) && (loop || anchor == null || visible.Contains(anchor)))
             {
-                // Keep the edge even after completion or playback failure. Repaints must be silent.
-                active[id] = start!(block, mode == "loop");
+                // A finished shot stays registered across layout and scroll events.
+                active[id] = start!(block, loop);
+                if (loop && active[id] is IVolumeTrack track) _ = Fade(track, id);
             }
         }
     }
 
-    public void Dispose()
+    private void Stop()
     {
         foreach (var playing in active.Values) playing?.Dispose();
+        foreach (var playing in retiring) playing.Dispose();
+        retiring.Clear();
         active.Clear();
+    }
+
+    public void Dispose()
+    {
+        Stop();
+        anchors = [];
+        cues = [];
+        reached.Clear();
+        visible.Clear();
         owner = null;
         page = null;
         start = null;

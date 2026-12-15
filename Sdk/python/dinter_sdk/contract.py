@@ -117,6 +117,9 @@ def parse_manifest(data):
                 require(item["page"] in pages, f"Unknown page: {item['page']}")
             if "url" in item:
                 _validate_url(item["url"])
+            if "note" in item:
+                require(manifest["version"] == 3 and item["note"].strip() and
+                        len(item["note"].encode("utf-16-le")) <= 4000, "Invalid note")
         fields = field_types.get(block.get("dataset"), {})
         if "dataset" in block:
             require(block["dataset"] in datasets, f"Unknown dataset: {block['dataset']}")
@@ -190,7 +193,13 @@ def parse_manifest(data):
                 and live.get("bindings", {}).get(b["id"], {}).get("sound")]
         require(len(cues) <= 4, "Too many sounds on this page")
         sounds.update(cues)
+        for cue in cues:
+            anchor = live["bindings"][cue].get("soundAt")
+            if anchor:
+                require(any(t["type"] == "text" and t.get("id") == anchor for t in page["blocks"]),
+                        "Expected a local text anchor")
     for name, spec in live.get("bindings", {}).items():
+        require("soundAt" not in spec or "sound" in spec, "Missing sound mode")
         if "sound" in spec:
             require(name in sounds, "Expected a page audio block")
         require(name in blocks, "Unknown binding target")

@@ -65,26 +65,14 @@ public partial class DocumentView : UserControl, IDisposable
         SoundToggle.LostKeyboardFocus += (_, _) => SoundToggle.Opacity = .5;
         Unloaded += (_, _) => _sounds.Dispose();
         Loaded += (_, _) => { if (ReferenceEquals(ContentHost.Content, _readingPage) && _readingPage != null) AttachSounds(); };
-        SizeChanged+=(_,args)=> {
-            bool compact=args.NewSize.Width<700;
-            if(compact) PageLinks.MaxHeight=Math.Max(90,args.NewSize.Height*0.45);
-            if(compact==(CompactNavigation.Visibility==Visibility.Visible)) return;
-            if(compact)
-            {
-                Sidebar.Child=null;
-                CompactNavigation.Content=PageLinks;
-            }
-            else
-            {
-                CompactNavigation.Content=null;
-                PageLinks.MaxHeight=double.PositiveInfinity;
-                Sidebar.Child=PageLinks;
-            }
-            CompactNavigation.IsExpanded=false;
-            CompactNavigation.Visibility=compact ? Visibility.Visible : Visibility.Collapsed;
-            SidebarColumn.Width=new GridLength(compact ? 0 : 194);
-            ReadingArea.Margin=compact ? new Thickness(10,8,10,14) : new Thickness(24,22,25,20);
+        SidebarColumn.Width = new GridLength(0);
+        Sidebar.Visibility = Visibility.Collapsed;
+        SizeChanged += (_, args) =>
+        {
+            ReadingArea.Margin = args.NewSize.Width < 700 ? new Thickness(16,14,16,20) : new Thickness(28,32,28,30);
+            PageLinks.MaxHeight = Math.Max(90,args.NewSize.Height * .5);
         };
+        Scroll.ScrollChanged += (_, _) => ObserveReading();
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
         Scroll.ScrollChanged+=(_,e)=> {
             if (_session?.HasMemory!=true || !ReferenceEquals(e.OriginalSource,Scroll) ||
@@ -164,7 +152,7 @@ public partial class DocumentView : UserControl, IDisposable
     internal void ShowAuthoringPreview(Document document, IReadOnlyDictionary<string, byte[]> resources, string? page = null)
     {
         DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
-        Surface.RowDefinitions[0].Height = Surface.RowDefinitions[2].Height = new GridLength(0);
+        _preview = true;
         ShowDocument(document, resources, document.Title + Contract.Extension, initialPage: page);
     }
 
@@ -283,6 +271,9 @@ public partial class DocumentView : UserControl, IDisposable
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
         SidebarTitle.Text = document.Title;
+        DocumentToolbar.Visibility = DocumentFooter.Visibility = Visibility.Collapsed;
+        ReaderBar.Visibility = _focused ? Visibility.Collapsed : Visibility.Visible;
+        ReadingTitle.Text = document.Title;
         _fileName = Path.GetFileName(path);
         _savedName = null;
         RefreshStatus();
@@ -380,7 +371,9 @@ public partial class DocumentView : UserControl, IDisposable
     private void PresentPage(Page page, bool showBack)
     {
         var body = page.HideTitle ? new StackPanel() : PageBody(page.Title);
-        if (showBack) body.Children.Insert(0, BackButton());
+        _currentPage = page;
+        HistoryButton.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
+        _anchors.Clear();
         _tables.Clear();
         _metrics.Clear();
         _liveRefresh.Clear();
@@ -388,14 +381,17 @@ public partial class DocumentView : UserControl, IDisposable
         _session!.Visit(page.Id);
         AttachSounds();
         if (_session.HasSounds) body.Margin = new Thickness(0,0,0,60);
-        if (_session.HasMemory) body.Children.Add(ReadingTools(page));
+        SetReadingWidth(page);
+        if (_session.StorageError != null) ShowError(_session.StorageError);
         AddBlocks(body, page.Blocks);
         RefreshData();
+        AddPageTurn(body, page);
         var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
         _readingPage=pageElement;
         var saved=_session.Offset;
         pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
         Show(pageElement, () => PresentPage(page, showBack));
+        Dispatcher.BeginInvoke(ObserveReading, System.Windows.Threading.DispatcherPriority.ContextIdle);
         if (saved>0) Dispatcher.BeginInvoke(()=> {
             if (ReferenceEquals(ContentHost.Content,pageElement)) Scroll.ScrollToVerticalOffset(saved);
         },System.Windows.Threading.DispatcherPriority.Loaded);
@@ -407,6 +403,8 @@ public partial class DocumentView : UserControl, IDisposable
         foreach (Block block in blocks)
         {
             FrameworkElement content = Render(block);
+            if (!_designSurface && block.Type == "text" && block.Id != null && _session!.HasSounds)
+                _anchors[block.Id] = content;
             if (block.Type == "metric")
             {
                 if (indicators is null)
@@ -614,7 +612,13 @@ public partial class DocumentView : UserControl, IDisposable
         if (!heading && !string.IsNullOrWhiteSpace(block.Title)) content.Children.Add(Text(block.Title, 19, "Ink", true, 5));
         if (block.Text is not null)
         {
-            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, 14);
+            TextBlock paragraph = heading ? Text(block.Text, 19, "Ink", true, 5) : Text(block.Text, _flow ? 19 : 14);
+            if (_flow && !heading)
+            {
+                paragraph.LineHeight = (block.Style?.FontSize ?? 19) * 1.58;
+                if (block.Style?.FontFamily == null) paragraph.FontFamily = new FontFamily("Georgia");
+                paragraph.Margin = new Thickness(0,0,0,9);
+            }
             if (block.Text?.Length == 0) paragraph.MinHeight = (block.Style?.FontSize ?? 14) * 1.2;
             if (block.Spans is { Length: > 0 })
             {
@@ -622,7 +626,13 @@ public partial class DocumentView : UserControl, IDisposable
                 foreach (TextSpan span in RichTextEditing.RenderSpans(block))
                 {
                     var run = CanvasTextEditor.StyledRun(span);
-                    if (span.Page is not null || span.Url is not null)
+                    if (span.Note is { } note)
+                    {
+                        var local = new Hyperlink(run) { ToolTip = UiText.Get("ReadingNote") };
+                        local.Click += (_, _) => ShowNote(paragraph, note);
+                        paragraph.Inlines.Add(local);
+                    }
+                    else if (span.Page is not null || span.Url is not null)
                     {
                         var link = new Hyperlink(run);
                         link.Click += (_, _) => Follow(new("link", Page: span.Page, Url: span.Url));
@@ -1226,6 +1236,8 @@ public partial class DocumentView : UserControl, IDisposable
     {
         if (!ReferenceEquals(element, _readingPage))
         {
+            ReadingArea.MaxWidth = 1460;
+            HistoryButton.Visibility = Visibility.Collapsed;
             _sounds.Dispose();
             SoundToggle.Visibility = Visibility.Collapsed;
         }
@@ -1253,7 +1265,7 @@ public partial class DocumentView : UserControl, IDisposable
         _sections.Clear();
         foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
         _rebuild = previous.Rebuild;
-        if ((_document?.Live != null || previous.Language != UiText.Culture.Name) && _rebuild is { } rebuild) rebuild();
+        if (_rebuild is { } rebuild) rebuild();
         else
         {
             ContentHost.Content = previous.Content;
@@ -1266,6 +1278,12 @@ public partial class DocumentView : UserControl, IDisposable
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
+        if (_document != null && (e.Key == Key.F11 || (e.Key == Key.Escape && _focused)))
+        {
+            SetFocusMode(!_focused);
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Escape && _history.Count > 0) { Back(); e.Handled = true; }
     }
 

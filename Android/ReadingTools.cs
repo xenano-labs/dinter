@@ -6,85 +6,97 @@ namespace Dinter.Mobile;
 
 public sealed partial class MainActivity
 {
-    private void ReadingOptions(Page page)
+    private void ReadingOptions(Page page, string group)
     {
         var reader = _session!;
         var body = Column();
-        var remember = new CheckBox(this) { Text = UiText.Get("LiveMemory"), Checked = reader.RememberAnswers };
-        remember.CheckedChange += (_,args) => reader.Remember(args.IsChecked);
-        body.AddView(Action(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"),()=>{
-            reader.Pause(!reader.Paused);
-            if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
-            else { body.RemoveAllViews(); body.AddView(Label(UiText.Get(reader.Paused?"ReviewIdle":"LiveRead"),14)); }
-        }));
-        if(!reader.Paused) body.AddView(remember);
-        if (reader.CanProtect && !reader.Paused)
+        if (group=="ReadingPrivacy")
         {
-            var notes=new CheckBox(this) { Text=UiText.Get("LiveNotes"),Checked=reader.RememberNotes };
-            notes.CheckedChange+=(_,args)=> {
-                reader.KeepNotes(args.IsChecked);
-                if (reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
-            };
-            body.AddView(notes);
-        }
-        body.AddView(Choose(ReaderSession.ColorOptions,reader.ReadingColors,i=>{
-            if(i<0 || i==reader.ReadingColors) return;
-            reader.SetReadingColors(i);
-            ShowPage(page,_scroll.ScrollY);
-        },UiText.Get("ReaderColors")));
-        body.AddView(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
-            double value=(index+3)/4d;
-            if (value==reader.Zoom) return;
-            reader.SetZoom(value);
-            ShowPage(page,_scroll.ScrollY);
-        },UiText.Get("LiveZoom")));
-        body.AddView(Action(UiText.Get("LiveSave"),()=>_ = SaveReading("Marcador.json","application/json",Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
-        body.AddView(Action(UiText.Get("LiveOpen"),async ()=>
-        {
-            try
+            var remember = new CheckBox(this) { Text = UiText.Get("LiveMemory"), Checked = reader.RememberAnswers };
+            remember.CheckedChange += (_,args) => reader.Remember(args.IsChecked);
+            body.AddView(Action(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"),()=>{
+                reader.Pause(!reader.Paused);
+                if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+                else { body.RemoveAllViews(); body.AddView(Label(UiText.Get(reader.Paused?"ReviewIdle":"LiveRead"),14)); }
+            }));
+            if(!reader.Paused && reader.HasAnswers) body.AddView(remember);
+            if (reader.CanProtect && !reader.Paused && reader.HasNotes)
             {
-                if (await PickForEditorAsync("application/json") is not { } file) return;
-                using var stream = ContentResolver!.OpenInputStream(file) ?? throw new IOException();
-                var bytes = new byte[16385];
-                int size = await stream.ReadAtLeastAsync(bytes,bytes.Length,false);
-                if (size == bytes.Length) throw new InvalidDataException("Marcador demasiado grande.");
-                string id = reader.ReadBookmark(Encoding.UTF8.GetString(bytes,0,size));
-                if (reader == _session) Navigate(id);
+                var notes=new CheckBox(this) { Text=UiText.Get("LiveNotes"),Checked=reader.RememberNotes };
+                notes.CheckedChange+=(_,args)=> {
+                    reader.KeepNotes(args.IsChecked);
+                    if (reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+                };
+                body.AddView(notes);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or Java.Lang.SecurityException)
-            { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
-        }));
-        if (_publication!.Definition.Live?.Evidence is { } index)
-            body.AddView(Action(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
-        if (_publication.Definition.Live?.SourcePdf is { } pdf)
-            body.AddView(Action(UiText.Get("LivePdf"),()=>_ = SaveReading("Original.pdf","application/pdf",_publication.Resources[pdf])));
-        body.AddView(Action(UiText.Get("LiveSummary"),()=> {
-            try { ReviewText(reader.PageText(page)); }
-            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
-        }));
-        body.AddView(Action(UiText.Get("LiveSelected"),()=> {
-            try { ReviewText(reader.SelectionText()); }
-            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
-        }));
-        body.AddView(Action(UiText.Get("LiveReport"),()=> {
-            try { ReviewText(reader.ReportText()); }
-            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
-        }));
-        body.AddView(Action(UiText.Get("LiveFields"),()=> {
-            try { PickAnswers(reader.ExportFields(page)); }
-            catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
-        }));
-        body.AddView(Action(UiText.Get("LiveClear"),()=> { reader.Forget(); body.Enabled=false; ShowPage(page); }));
-        body.AddView(Action(UiText.Get("LiveErase"),()=> {
-            new global::Android.App.AlertDialog.Builder(this).SetTitle(UiText.Get("LiveConfirm"))!
-                .SetNegativeButton(UiText.Get("Cancel"),(_,_)=>{})!
-                .SetPositiveButton(UiText.Get("LiveErase"),(_,_)=> {
-                    reader.ForgetAll();
-                    if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
-                    else ShowPage(page);
-                })!.Show();
-        }));
-        DialogContent(UiText.Get("LiveRead"),body);
+            body.AddView(Action(UiText.Get("LiveClear"),()=> { reader.Forget(); body.Enabled=false; ShowPage(page); }));
+            body.AddView(Action(UiText.Get("LiveErase"),()=> {
+                new global::Android.App.AlertDialog.Builder(this).SetTitle(UiText.Get("LiveConfirm"))!
+                    .SetNegativeButton(UiText.Get("Cancel"),(_,_)=>{})!
+                    .SetPositiveButton(UiText.Get("LiveErase"),(_,_)=> {
+                        reader.ForgetAll();
+                        if(reader.StorageError!=null) Toast.MakeText(this,reader.StorageError,ToastLength.Long)?.Show();
+                        else ShowPage(page);
+                    })!.Show();
+            }));
+        }
+        if (group=="ReadingAppearance")
+        {
+            body.AddView(Choose(ReaderSession.ColorOptions,reader.ReadingColors,i=>{
+                if(i<0 || i==reader.ReadingColors) return;
+                reader.SetReadingColors(i);
+                ShowPage(page,_scroll.ScrollY);
+            },UiText.Get("ReaderColors")));
+            body.AddView(Choose(["75%","100%","125%","150%","175%","200%"],(int)(reader.Zoom*4)-3,index=>{
+                double value=(index+3)/4d;
+                if (value==reader.Zoom) return;
+                reader.SetZoom(value);
+                ShowPage(page,_scroll.ScrollY);
+            },UiText.Get("LiveZoom")));
+        }
+        if (group=="ReadingBookmarks")
+        {
+            body.AddView(Action(UiText.Get("LiveSave"),()=>_ = SaveReading("Marcador.json","application/json",Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
+            body.AddView(Action(UiText.Get("LiveOpen"),async ()=>
+            {
+                try
+                {
+                    if (await PickForEditorAsync("application/json") is not { } file) return;
+                    using var stream = ContentResolver!.OpenInputStream(file) ?? throw new IOException();
+                    var bytes = new byte[16385];
+                    int size = await stream.ReadAtLeastAsync(bytes,bytes.Length,false);
+                    if (size == bytes.Length) throw new InvalidDataException("Marcador demasiado grande.");
+                    string id = reader.ReadBookmark(Encoding.UTF8.GetString(bytes,0,size));
+                    if (reader == _session) Navigate(id);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or Java.Lang.SecurityException)
+                { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+            }));
+        }
+        if (group=="ReadingShare")
+        {
+            if (_publication!.Definition.Live?.Evidence is { } index)
+                body.AddView(Action(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
+            if (_publication.Definition.Live?.SourcePdf is { } pdf)
+                body.AddView(Action(UiText.Get("LivePdf"),()=>_ = SaveReading("Original.pdf","application/pdf",_publication.Resources[pdf])));
+            body.AddView(Action(UiText.Get("LiveSummary"),()=> {
+                try { ReviewText(reader.PageText(page)); }
+                catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+            }));
+            if (reader.HasSelections) body.AddView(Action(UiText.Get("LiveSelected"),()=> {
+                try { ReviewText(reader.SelectionText()); }
+                catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+            }));
+            if (_publication.Definition.Pages.Length>1) body.AddView(Action(UiText.Get("LiveReport"),()=> {
+                try { ReviewText(reader.ReportText()); }
+                catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+            }));
+            if (reader.CanShare(page)) body.AddView(Action(UiText.Get("LiveFields"),()=> {
+                try { PickAnswers(reader.ExportFields(page)); }
+                catch (InvalidDataException ex) { Toast.MakeText(this,ex.Message,ToastLength.Long)?.Show(); }
+            }));
+        }
+        DialogContent(UiText.Get(group),body);
     }
     private void ShowEvidence(SourceIndex index,Citation? cite=null)
     {

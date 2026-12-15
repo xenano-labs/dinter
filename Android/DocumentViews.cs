@@ -37,7 +37,12 @@ public sealed partial class MainActivity
                 pair.AddView(Render(blocks[index++]), new LinearLayout.LayoutParams(0, -2, 1) { BottomMargin = Dp(9) });
                 body.AddView(pair);
             }
-            else body.AddView(Render(block));
+            else
+            {
+                var rendered=Render(block);
+                if (_designerFrame==null && block.Type=="text" && block.Id!=null) _passages[block.Id]=rendered;
+                body.AddView(rendered);
+            }
         }
     }
 
@@ -154,6 +159,17 @@ public sealed partial class MainActivity
         LinearLayout content = Column();
         bool heading = RichTextEditing.IsTitleText(block);
         if (!heading && block.Title is { } title) content.AddView(Label(title, 20, true));
+        TextView Paragraph(string text)
+        {
+            var label=Label(text,heading ? 20 : _flow ? 18 : 16,heading,style:block.Style);
+            if (_flow && !heading)
+            {
+                label.SetLineSpacing(0,1.42f);
+                if (block.Style?.FontFamily==null || block.Style.FontFamily=="Georgia")
+                    label.SetTypeface(Typeface.Serif, label.Typeface?.Style ?? TypefaceStyle.Normal);
+            }
+            return label;
+        }
         if (block.Spans is { Length: > 0 } spans)
         {
             var value = new SpannableStringBuilder();
@@ -169,17 +185,21 @@ public sealed partial class MainActivity
                         start, end, SpanTypes.ExclusiveExclusive);
                 if (span.Highlight == true) value.SetSpan(new BackgroundColorSpan(Color("#F4DD93")), start, end, SpanTypes.ExclusiveExclusive);
                 if (span.Code == true) value.SetSpan(new TypefaceSpan("monospace"), start, end, SpanTypes.ExclusiveExclusive);
-                if (span.Page is not null || span.Url is not null)
+                if (span.Note is { } note)
+                    value.SetSpan(new TextLink(()=>new global::Android.App.AlertDialog.Builder(this)
+                        .SetMessage(note)!.SetPositiveButton(UiText.Get("Close"),(_,_)=>{})!.Show()),
+                        start,end,SpanTypes.ExclusiveExclusive);
+                else if (span.Page is not null || span.Url is not null)
                     value.SetSpan(new TextLink(() => Follow(new("link", Page: span.Page, Url: span.Url))),
                         start, end, SpanTypes.ExclusiveExclusive);
             }
-            TextView label = Label("", heading ? 20 : 16, heading, style: block.Style);
+            TextView label = Paragraph("");
             label.SetText(value, TextView.BufferType.Spannable);
-            if (spans.Any(span => span.Page is not null || span.Url is not null))
+            if (spans.Any(span => span.Page is not null || span.Url is not null || span.Note != null))
                 label.MovementMethod = global::Android.Text.Method.LinkMovementMethod.Instance;
             content.AddView(label);
         }
-        else if (block.Text is { } text) content.AddView(Label(text, heading ? 20 : 16, heading, style: block.Style));
+        else if (block.Text is { } text) content.AddView(Paragraph(text));
         return content;
     }
 

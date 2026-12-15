@@ -29,7 +29,12 @@ public static class LiveDesigner
             options.Add(new("LiveExport",old.Export ?? "",["","text"]));
         }
         bool pageAudio = block.Type == "audio" && doc.Pages.Single(p => p.Id == page).Blocks.Any(b => ReferenceEquals(b, block));
-        if (pageAudio) options.Add(new("LiveSound", old.Sound ?? "", ["", "once", "loop"]));
+        if (pageAudio)
+        {
+            options.Add(new("LiveSound", old.Sound ?? "", ["", "once", "loop"]));
+            options.Add(new("SoundAnchor", old.SoundAt ?? "", ["", ..doc.Pages.Single(p => p.Id == page)
+                .Blocks.Where(b => b.Type == "text" && b.Id != null).Select(b => b.Id!)]));
+        }
         int citation=options.Count;
         if(live.Evidence is { } evidence && block.Type is "text" or "chart" or "progress")
         {
@@ -49,7 +54,7 @@ public static class LiveDesigner
             }
             binding = block.Type switch
             {
-                "audio" when pageAudio => binding with { Sound=Option(2) },
+                "audio" when pageAudio => binding with { Sound=Option(2), SoundAt=Option(2)==null || values.Length<4 ? null : Option(3) },
                 "text" => binding with { Export=Option(3) },
                 "progress" => binding with { Progress=Option(2) },
                 "chart" => binding with { View=Option(2) },

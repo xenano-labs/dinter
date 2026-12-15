@@ -11,7 +11,7 @@ public sealed record Formula(JsonElement Expr, string? Unit = null, string? Sour
 public sealed record LiveDataset(string Key, Dictionary<string, Formula>? Columns = null);
 public sealed record BindingSpec(string? When = null, string? View = null, JsonElement? Where = null,
     string? Progress = null, string? Differences = null, string? Export = null, string? Variant = null,
-    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null, Citation? Cite = null, string? Sound = null);
+    string? StartField = null, VectorBand[]? Artwork = null, string? OptionsFrom = null, int? Step = null, Citation? Cite = null, string? Sound = null, string? SoundAt = null);
 public sealed record VectorBand(string Fill, double[] Points);
 public sealed record Calculation(string Status, object? Value, string Display, string? Source);
 
@@ -75,6 +75,8 @@ internal sealed class LiveEngine
                 if (block.Type == "audio" && block.Id is { } id && doc.Live!.Bindings?.GetValueOrDefault(id)?.Sound != null)
                 {
                     audioTargets.Add(id);
+                    if (doc.Live.Bindings[id].SoundAt is { } anchor)
+                        Contract.Need(page.Blocks.Any(t => t.Type == "text" && t.Id == anchor), UiText.Get("SoundAnchor"));
                     count++;
                 }
             Contract.Need(count <= 4, UiText.Get("SoundLimit"));
@@ -155,6 +157,7 @@ internal sealed class LiveEngine
             target = "block:" + name;
             dependencies[target] = [];
             Contract.Need(b != null, $"Falta el enlace de {name}.");
+            Contract.Need(b.SoundAt == null || b.Sound != null, UiText.Get("SoundAnchor"));
             if (b.Sound != null)
                 Contract.Need(b.Sound is "once" or "loop" && audioTargets.Contains(name), UiText.Get("SoundLimit"));
             if (b.Cite is { } cite)

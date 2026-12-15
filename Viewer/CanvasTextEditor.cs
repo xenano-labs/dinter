@@ -66,7 +66,7 @@ public sealed class CanvasTextEditor : RichTextBox
     private static void AppendSpan(InlineCollection target, TextSpan span)
     {
         var collection = target;
-        if (span.Page is not null || span.Url is not null)
+        if (span.Page is not null || span.Url is not null || span.Note is not null)
         {
             var link = new Hyperlink { Tag = span };
             target.Add(link);
@@ -133,7 +133,7 @@ public sealed class CanvasTextEditor : RichTextBox
                 yield return new(value, inline.FontWeight == FontWeights.Bold ? true : null,
                     inline.FontStyle == FontStyles.Italic ? true : null,
                     inline.FontFamily.Source == "Consolas" ? true : null,
-                    Equals(inline.Background, Brushes.LightGoldenrodYellow) ? true : null, link?.Page, link?.Url);
+                    Equals(inline.Background, Brushes.LightGoldenrodYellow) ? true : null, link?.Page, link?.Url, link?.Note);
         }
     }
 

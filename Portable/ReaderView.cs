@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
@@ -41,6 +42,13 @@ public sealed partial class ReaderView : UserControl, IDisposable
         Opacity = .5, CornerRadius = new CornerRadius(22), IsVisible = false
     };
     private readonly Bitmap? _brandIcon;
+    internal Action? EditAction, ChromeChanged;
+    internal bool FocusedReading => _restore.IsVisible;
+    private readonly Border _welcomeBanner;
+    private readonly Button _restore = new() { Content="↙", Opacity=.45, IsVisible=false,
+        VerticalAlignment=VerticalAlignment.Top, HorizontalAlignment=HorizontalAlignment.Right, Margin=new Thickness(10) };
+    private readonly Dictionary<string,Control> _anchors = new();
+    private bool _flow;
     private readonly Button _open;
     private readonly Button _language;
     private Action? _renderScreen;
@@ -110,11 +118,18 @@ public sealed partial class ReaderView : UserControl, IDisposable
         productName.VerticalAlignment = VerticalAlignment.Center;
         brand.Children.Add(productName);
         header.Children.Add(brand);
-        var banner = new Border { Background = Brush("#102C25"), Padding = new Thickness(18, 14), Child = header };
+        var banner = _welcomeBanner = new Border { Background = Brush("#102C25"), Padding = new Thickness(18, 14), Child = header };
         _notice.Margin = new Thickness(18, 0, 18, 9);
         _notice.IsVisible = false;
         _scroll.Content = _body;
         _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
+        _scroll.ScrollChanged += (_,_) => ObservePassages();
+        _restore.Click += (_,_) => SetFocusMode(false);
+        ToolTip.SetTip(_restore,UiText.Get("ReadingFocus"));
+        KeyDown += (_,args) => {
+            if (_readingPage != null && (args.Key == Key.F11 || (args.Key == Key.Escape && FocusedReading)))
+            { SetFocusMode(!FocusedReading); args.Handled = true; }
+        };
         _scroll.ScrollChanged+=(_,e)=> {
             if (_session?.HasMemory!=true || _readingPage==null || e.OffsetDelta.Y==0) return;
             _session.ScrollPosition(_scroll.Offset.Y);
@@ -134,7 +149,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _speaker.LostFocus += (_, _) => _speaker.Opacity = .5;
         DetachedFromVisualTree += (_, _) => SuspendPlayback();
         AttachedToVisualTree += (_, _) => { if (_readingPage != null && _page != null) AttachSounds(_page); };
-        root.Children.Add(new Grid { Children = { _scroll, _speaker, _externalPrompt } });
+        root.Children.Add(new Grid { Children = { _scroll, _speaker, _restore, _externalPrompt } });
         Content = root;
         ShowWelcome();
         ReaderLanguage.Current.PropertyChanged += LanguageChanged;
@@ -172,6 +187,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private void ShowWelcome()
     {
         ResetBody();
+        _welcomeBanner.IsVisible = true;
         _renderScreen = ShowWelcome;
         _body.Children.Add(new Border
         {
@@ -261,6 +277,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (leaving) { _sounds.Dispose(); _speaker.IsVisible = false; }
         _externalPrompt.IsVisible = false;
         _externalPrompt.Child = null;
+        _anchors.Clear();
+        _body.MaxWidth=1150;
         _readingPage=null;
         _body.Children.Clear();
         foreach (Bitmap bitmap in _bitmaps) bitmap.Dispose();
@@ -300,18 +318,28 @@ public sealed partial class ReaderView : UserControl, IDisposable
         ResetBody(leaving: false);
         _page = page;
         _renderScreen = () => ShowPage(page);
+        _welcomeBanner.IsVisible = false;
+        _flow = DocumentPresentation.ReadingColumn(page);
+        _body.MaxWidth = _flow ? page.Style?.MaxWidth ?? 720 : 1150;
         BuildPageNavigation(page);
         var blocks = new StackPanel { Spacing = 10 };
         _session!.Visit(page.Id);
         AttachSounds(page);
         if (_speaker.IsVisible) blocks.Margin = new Thickness(0,0,0,60);
-        if (_session.HasMemory) blocks.Children.Add(ReadingTools(page));
         if (!page.HideTitle) blocks.Children.Add(Text(page.Title, 29, bold: true));
-        foreach (Block block in page.Blocks) blocks.Children.Add(Render(block));
+        foreach (Block block in page.Blocks)
+        {
+            var visual = Render(block);
+            if (block.Type=="text" && block.Id!=null) _anchors[block.Id]=visual;
+            blocks.Children.Add(visual);
+        }
+        if (DocumentPresentation.NextPage(_interactive!.Definition,page) is { } next)
+            blocks.Children.Add(Button(UiText.Get("ReadingNext")+"   →",()=>Navigate(next.Id)));
         var content=Styled(blocks,_session!.ReadingPageStyle(page));
         var host=new LayoutTransformControl { Child=content,LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom) };
         _body.Children.Add(host);
         _readingPage=host;
+        Avalonia.Threading.Dispatcher.UIThread.Post(ObservePassages,Avalonia.Threading.DispatcherPriority.Loaded);
         double offset=_session.Offset;
         if (offset>0) Avalonia.Threading.Dispatcher.UIThread.Post(()=> {
             if (ReferenceEquals(_readingPage,host)) _scroll.Offset=new Vector(0,offset);
@@ -327,17 +355,59 @@ public sealed partial class ReaderView : UserControl, IDisposable
             back.Margin = new Thickness(0, 0, 10, 4);
             _navigation.Children.Add(back);
         }
+        Button Tool(string icon,string title,Action click)
+        {
+            var tool = Button(icon,click);
+            tool.Padding=new Thickness(9,4);
+            tool.MinWidth=40;
+            ToolTip.SetTip(tool,UiText.Get(title));
+            Avalonia.Automation.AutomationProperties.SetName(tool,UiText.Get(title));
+            _navigation.Children.Add(tool);
+            return tool;
+        }
         Page[] pages = _interactive!.Definition.Pages;
-        if (pages.Length > 1)
-            _navigation.Children.Add(Choose(pages.Select(item => item.Title).ToArray(), Array.IndexOf(pages, page), selected =>
+        var index = Tool("☰","ReadingContents",()=>{});
+        var menu = new MenuFlyout();
+        foreach (var target in pages)
+        {
+            var choice = new MenuItem { Header=target.Title };
+            choice.Click += (_,_)=> { _history.Clear(); ShowPage(target); };
+            menu.Items.Add(choice);
+        }
+        index.Flyout = menu;
+        Tool("Aa","ReadingAppearance",()=>{}).Flyout = new Flyout { Content=Appearance(page) };
+        Tool("↗","ReadingFocus",()=>SetFocusMode(true));
+        var more = Tool("···","ReadingMore",()=>{});
+        more.Click += (_,_) =>
+        {
+            var actions=new StackPanel { Spacing=6, MaxWidth=260 };
+            actions.Children.Add(Button(UiText.Get("Search"),()=>ShowSearch()));
+            if (OpenInWorkspace != null)
             {
-                if (!ReferenceEquals(page, pages[selected]))
-                {
-                    _history.Clear();
-                    ShowPage(pages[selected]);
-                }
-            }));
-        _navigation.Children.Add(Button(UiText.Get("Search"), () => ShowSearch()));
+                actions.Children.Add(Button(UiText.OpenDocument,async ()=>await PickAsync()));
+                if (EditAction != null) actions.Children.Add(Button(UiText.Get("AuthoringEditor"),EditAction));
+                var language=Button(UiText.Get("Language"),()=>{});
+                language.Flyout=_language.Flyout;
+                actions.Children.Add(language);
+            }
+            if (_session!.HasMemory) actions.Children.Add(ReadingTools(page));
+            var pop=new Flyout {Content=new ScrollViewer { Content=actions, MaxHeight=Math.Max(120,Bounds.Height*.7) }};
+            pop.ShowAt(more);
+        };
+    }
+
+    private void ObservePassages()
+    {
+        if (_readingPage==null) return;
+        _sounds.Observe(_scroll.Viewport.Height, id => _anchors.TryGetValue(id,out var item) &&
+            item.IsEffectivelyVisible && item.Bounds.Height>0 ? item.TranslatePoint(default,_scroll)?.Y : null);
+    }
+
+    private void SetFocusMode(bool focus)
+    {
+        _navigation.IsVisible=!focus;
+        _restore.IsVisible=focus;
+        ChromeChanged?.Invoke();
     }
 
     private void Navigate(string id)

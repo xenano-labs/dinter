@@ -599,7 +599,10 @@ internal static class AuthoringRules
         por su Text local. No copies esos pasajes por segunda vez. Usa las acotaciones como contexto de diseño.
         Para recordar páginas usa ["visited","idPagina"] en reglas v3. Para sonido de página, enlaza un audio
         WAV directo de la página en live.bindings por id, con sound "loop" o "once" y when opcional.
-        El lector activa el sonido. Sitúa los vídeos MP4 en el punto indicado para reproducción manual.
+        El lector activa el sonido. soundAt puede indicar el id de un texto directo de la misma página.
+        Un span con note ofrece contexto local opcional sin enlace. Respeta la voz y el ritmo del original.
+        Permite leer sin tomar decisiones si encaja con la obra. Evita imponer botones, ramificaciones,
+        cuestionarios o tablas por costumbre. Elige medios y controles solo si aportan algo al encargo. Sitúa los vídeos MP4 en el punto indicado para reproducción manual.
         Deduce el propósito y organiza el documento para el lector. Si conviertes HTML, conserva el
         contenido y su orden de lectura, y convierte los saltos de índice en enlaces internos nativos
         cuando proceda. Usa para recursos solo las rutas proporcionadas por el editor.

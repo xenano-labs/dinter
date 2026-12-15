@@ -6,7 +6,7 @@ using System.Windows.Controls;
 namespace Documentos.Viewer;
 
 // MediaPlayer supports independent overlapping tracks, unlike SoundPlayer.
-internal sealed class PageRecording : IDisposable
+internal sealed class PageRecording : IVolumeTrack
 {
     private readonly System.Windows.Media.MediaPlayer player = new();
     private readonly string path = Path.Combine(Path.GetTempPath(), $"Dinter-{Guid.NewGuid():N}.wav");
@@ -31,6 +31,7 @@ internal sealed class PageRecording : IDisposable
                 track.Dispose();
                 failed();
             };
+            if (loop) track.player.Volume = 0;
             track.player.Open(new Uri(track.path));
             track.player.Play();
             return track;
@@ -42,6 +43,8 @@ internal sealed class PageRecording : IDisposable
             return null;
         }
     }
+
+    public void SetLevel(double level) { if (!closed) player.Volume = .5 * level; }
 
     public void Dispose()
     {

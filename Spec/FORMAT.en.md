@@ -6,6 +6,8 @@ The reader dispatches by the structure of the package, using the manifest at its
 
 These features require the updated engine. Preview 3.0.0 and SDK 0.3.0 predate these extensions.
 
+- A text span may have a local plain text `note` (1 to 2000 UTF-16 units with non-whitespace content), exclusive with `url` and `page`. Readers open it in place. Concatenate span text to reproduce the original block text.
+- A binding with `sound` may use `soundAt` to reference a direct text block on the same page. Playback waits for the passage to reach the reading area. Anchored loops replace each other in document order. Missed one-shot cues do not queue up when sound is enabled. Timing depends on reading pace.
 - The Boolean expression `["visited","archive"]` references an existing page ID. It starts false and becomes true on entry, before resolving blocks. Repeat visits are idempotent. Visits are session-local and persist only when remembering answers. Bookmarks omit visit history.
 - In `live.bindings`, `sound` accepts `once` and `loop` on up to four direct child `audio` blocks per page. Each needs an ID, a local WAV resource and the usual transcript. Audio without `sound` retains manual playback.
 - Sounds start muted. Once enabled, a cue starts on page entry or when its `when` condition becomes true. Without a condition it starts on entry or when sound is enabled. `once` plays once per activation and `loop` repeats. Hiding the block, leaving the page or muting the document stops playback. Redrawing the same state does not restart playback. Consent is never saved in the file.

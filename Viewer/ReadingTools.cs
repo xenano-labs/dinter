@@ -9,45 +9,147 @@ namespace Documentos.Viewer;
 
 public partial class DocumentView
 {
-    private FrameworkElement ReadingTools(Page page)
+    private Page? _currentPage;
+    private bool _preview, _focused, _flow;
+    private readonly Dictionary<string, FrameworkElement> _anchors = new();
+    internal bool FocusedReading => _focused;
+    internal Action? ChromeChanged, EditDocument;
+
+    private void ObserveReading()
     {
+        if (_anchors.Count == 0 || !ReferenceEquals(ContentHost.Content, _readingPage)) return;
+        _sounds.Observe(Scroll.ViewportHeight, id => _anchors.TryGetValue(id, out var item) &&
+            item.IsVisible && item.ActualHeight > 0 && Scroll.IsAncestorOf(item)
+            ? item.TranslatePoint(new Point(), Scroll).Y : null);
+    }
+
+    private void SetReadingWidth(Page page)
+    {
+        _flow = DocumentPresentation.ReadingColumn(page);
+        ReadingArea.MaxWidth = _flow ? page.Style?.MaxWidth ?? 720 : 1460;
+        AppearanceButton.Visibility = Visibility.Visible;
+        ReadingTitle.ToolTip = page.Title;
+    }
+
+    private void AddPageTurn(StackPanel body, Page page)
+    {
+        if (DocumentPresentation.NextPage(_document!, page) is not { } next) return;
+        var turn = Action(UiText.Get("ReadingNext") + "   →", () => ShowPage(next, true));
+        turn.Style = (Style)FindResource("Nav");
+        turn.Margin = new Thickness(0,14,0,10);
+        turn.HorizontalAlignment = HorizontalAlignment.Right;
+        body.Children.Add(turn);
+    }
+
+    private void ShowNote(FrameworkElement target, string text)
+    {
+        var note = new System.Windows.Controls.Primitives.Popup
+        {
+            PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+            StaysOpen = false, AllowsTransparency = true
+        };
+        var body = new StackPanel { MaxWidth = Math.Min(380,Math.Max(160,ActualWidth-76)) };
+        var close = Action("×", () => note.IsOpen = false);
+        close.HorizontalAlignment = HorizontalAlignment.Right;
+        var copy = Text(text, 16);
+        copy.LineHeight = 24;
+        body.Children.Add(close);
+        body.Children.Add(new ScrollViewer { Content = copy, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            MaxHeight = Math.Max(90, ActualHeight*.45) });
+        note.Child = Card(body,16);
+        note.Child.PreviewKeyDown += (_,args) => { if (args.Key == System.Windows.Input.Key.Escape) note.IsOpen = false; };
+        note.IsOpen = true;
+        close.Focus();
+    }
+
+    private static MenuItem Option(string text, Action run, bool? selected = null)
+    {
+        var item = new MenuItem { Header = new TextBlock { Text=text, MaxWidth=240, TextWrapping=TextWrapping.Wrap },
+            IsChecked = selected == true, IsCheckable = selected.HasValue, Padding=new Thickness(9,7,9,7) };
+        item.Click += (_,_) => run();
+        return item;
+    }
+
+    private static void OpenMenuAt(Button button, ContextMenu menu)
+    {
+        menu.PlacementTarget = button;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    private void Contents_Click(object sender,RoutedEventArgs args)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(Option(UiText.Get("SearchDocument"), () => ShowSearch(true)));
+        menu.Items.Add(new Separator());
+        foreach (var page in _document!.Pages)
+            menu.Items.Add(Option(page.Title, () => ShowPage(page), page == _currentPage));
+        OpenMenuAt(ContentsButton, menu);
+    }
+
+    private void History_Click(object sender,RoutedEventArgs args) => Back();
+    private void Focus_Click(object sender,RoutedEventArgs args) => SetFocusMode(!_focused);
+    private void SetFocusMode(bool focus)
+    {
+        _focused = focus;
+        ReaderBar.Visibility = focus ? Visibility.Collapsed : Visibility.Visible;
+        ExitFocus.Visibility = focus ? Visibility.Visible : Visibility.Collapsed;
+        ChromeChanged?.Invoke();
+        if (focus) Scroll.Focus(); else FocusButton.Focus();
+    }
+
+    private void Appearance_Click(object sender,RoutedEventArgs args)
+    {
+        var menu = new ContextMenu();
         var reader = _session!;
-        var panel = new WrapPanel();
-        var remember = new CheckBox { Content = UiText.Get("LiveMemory"), IsChecked = reader.RememberAnswers,
-            Margin = new Thickness(0,8,14,0) };
-        remember.Click += (_,_) =>
+        foreach (double zoom in new double[]{ .75, 1, 1.25, 1.5, 1.75, 2 })
+            menu.Items.Add(Option($"{zoom*100}%", () => {
+                reader.SetZoom(zoom);
+                if (_readingPage != null) _readingPage.LayoutTransform = new ScaleTransform(zoom,zoom);
+            }, reader.Zoom == zoom));
+        menu.Items.Add(new Separator());
+        foreach (var (name,i) in ReaderSession.ColorOptions.Select((value,i)=>(value,i)))
+            menu.Items.Add(Option(name, () => { reader.SetReadingColors(i); _rebuild?.Invoke(); }, reader.ReadingColors==i));
+        OpenMenuAt(AppearanceButton,menu);
+    }
+
+    private void More_Click(object sender,RoutedEventArgs args) => OpenMenuAt(MoreButton, ReadingTools(_currentPage!));
+
+    internal ContextMenu ReadingTools(Page page)
+    {
+        var menu = new ContextMenu();
+        var reader = _session!;
+        if (!_preview)
         {
-            reader.Remember(remember.IsChecked == true);
-            if (reader.StorageError != null) ShowError(reader.StorageError);
-        };
-        panel.Children.Add(Action(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"),()=>{
-            reader.Pause(!reader.Paused);
-            if(reader.StorageError!=null) ShowError(reader.StorageError); else ShowPage(page);
-        }));
-        if(!reader.Paused) panel.Children.Add(remember);
-        if (reader.CanProtect && !reader.Paused)
-        {
-            var notes=new CheckBox { Content=UiText.Get("LiveNotes"), IsChecked=reader.RememberNotes, Margin=new Thickness(0,8,14,0) };
-            notes.Click+=(_,_)=> {
-                reader.KeepNotes(notes.IsChecked==true);
-                if (reader.StorageError!=null) ShowError(reader.StorageError);
-            };
-            panel.Children.Add(notes);
+            menu.Items.Add(Option(UiText.OpenDocument, () => Open_Click(this,new RoutedEventArgs())));
+            if (_html != null) menu.Items.Add(Option(UiText.Get("SaveAs"), () => PublishHtml_Click(this,new RoutedEventArgs())));
+            if (EditDocument != null) menu.Items.Add(Option(UiText.Get("AuthoringEditor"), EditDocument));
+            var languages = new MenuItem { Header=UiText.Get("Language") };
+            foreach (var option in ReaderLanguage.Current.Options)
+                languages.Items.Add(Option(option.Label, () => ReaderLanguage.Current.Code=option.Code, ReaderLanguage.Current.Code==option.Code));
+            menu.Items.Add(languages);
+            menu.Items.Add(Option(UiText.Get("Licences"), () => Licenses_Click(this,new RoutedEventArgs())));
+            menu.Items.Add(new Separator());
         }
-        var zoom=new ComboBox {ItemsSource=new[]{"75%","100%","125%","150%","175%","200%"},SelectedIndex=(int)(reader.Zoom*4)-3};
-        System.Windows.Automation.AutomationProperties.SetName(zoom,UiText.Get("LiveZoom"));
-        zoom.SelectionChanged+=(_,_)=> {
-            reader.SetZoom((zoom.SelectedIndex+3)/4d);
-            if (_readingPage!=null) _readingPage.LayoutTransform=new ScaleTransform(reader.Zoom,reader.Zoom);
-        };
-        panel.Children.Add(zoom);
-        var colors=new ComboBox {ItemsSource=ReaderSession.ColorOptions,SelectedIndex=reader.ReadingColors};
-        System.Windows.Automation.AutomationProperties.SetName(colors,UiText.Get("ReaderColors"));
-        colors.SelectionChanged+=(_,_)=>{ if(colors.SelectedIndex>=0 && colors.SelectedIndex!=reader.ReadingColors)
-            { reader.SetReadingColors(colors.SelectedIndex); ShowPage(page); } };
-        panel.Children.Add(colors);
-        panel.Children.Add(Action(UiText.Get("LiveSave"),()=>SaveReading("Marcador.json",System.Text.Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
-        panel.Children.Add(Action(UiText.Get("LiveOpen"),()=>
+        menu.Items.Add(Option(UiText.Get("ReadingFocus"), () => SetFocusMode(true)));
+        if (!reader.HasMemory) return menu;
+        var marks = new MenuItem { Header=UiText.Get("ReadingBookmarks") };
+        var privacy = new MenuItem { Header=UiText.Get("ReadingPrivacy") };
+        var share = new MenuItem { Header=UiText.Get("ReadingShare") };
+        void CheckStorage()
+        {
+            if (reader.StorageError != null) ShowError(reader.StorageError);
+        }
+        privacy.Items.Add(Option(UiText.Get(reader.Paused?"ReviewResume":"LiveStop"), () => {
+            reader.Pause(!reader.Paused);
+            CheckStorage();
+        }));
+        if (!reader.Paused && reader.HasAnswers)
+            privacy.Items.Add(Option(UiText.Get("LiveMemory"), () => { reader.Remember(!reader.RememberAnswers); CheckStorage(); },reader.RememberAnswers));
+        if (reader.CanProtect && !reader.Paused && reader.HasNotes)
+            privacy.Items.Add(Option(UiText.Get("LiveNotes"), () => { reader.KeepNotes(!reader.RememberNotes); CheckStorage(); },reader.RememberNotes));
+        marks.Items.Add(Option(UiText.Get("LiveSave"),()=>SaveReading("Marcador.json",System.Text.Encoding.UTF8.GetBytes(reader.BookmarkJson()))));
+        marks.Items.Add(Option(UiText.Get("LiveOpen"),()=>
         {
             var picker = new OpenFileDialog { Filter = "Marcador|*.json" };
             if (picker.ShowDialog(Window.GetWindow(this)) != true) return;
@@ -60,42 +162,43 @@ public partial class DocumentView
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             { ShowError(ex.Message); }
         }));
+        menu.Items.Add(marks);
         if (_document!.Live?.Evidence is { } index)
-            panel.Children.Add(Action(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
+            menu.Items.Add(Option(UiText.Get("SourceBrowse"),()=>ShowEvidence(index)));
         if (_document.Live?.SourcePdf is { } pdf)
-            panel.Children.Add(Action(UiText.Get("LivePdf"),()=>SaveReading("Original.pdf",_resources[pdf])));
-        panel.Children.Add(Action(UiText.Get("LiveSummary"),()=> {
+            menu.Items.Add(Option(UiText.Get("LivePdf"),()=>SaveReading("Original.pdf",_resources[pdf])));
+        share.Items.Add(Option(UiText.Get("LiveSummary"),()=> {
             try { ExportLetter(reader.PageText(page)); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
         }));
-        panel.Children.Add(Action(UiText.Get("LiveSelected"),()=> {
+        if (reader.HasSelections) share.Items.Add(Option(UiText.Get("LiveSelected"),()=> {
             try { ExportLetter(reader.SelectionText()); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
         }));
-        panel.Children.Add(Action(UiText.Get("LiveReport"),()=> {
+        if (_document.Pages.Length > 1) share.Items.Add(Option(UiText.Get("LiveReport"),()=> {
             try { ExportLetter(reader.ReportText()); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
         }));
-        panel.Children.Add(Action(UiText.Get("LiveFields"),()=> {
+        if (reader.CanShare(page)) share.Items.Add(Option(UiText.Get("LiveFields"),()=> {
             try { PickAnswers(reader.ExportFields(page)); }
             catch (InvalidDataException ex) { ShowError(ex.Message); }
         }));
-        panel.Children.Add(Action(UiText.Get("LiveClear"),()=>
+        menu.Items.Add(share);
+        privacy.Items.Add(Option(UiText.Get("LiveClear"),()=>
         {
             reader.Forget();
             if (reader.StorageError != null) ShowError(reader.StorageError);
             else ShowPage(page);
         }));
-        panel.Children.Add(Action(UiText.Get("LiveErase"),()=> {
+        privacy.Items.Add(Option(UiText.Get("LiveErase"),()=> {
             if (MessageBox.Show(Window.GetWindow(this),UiText.Get("LiveConfirm"),"Dinter",MessageBoxButton.YesNo,
                 MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
             reader.ForgetAll();
             if (reader.StorageError!=null) ShowError(reader.StorageError);
             else ShowPage(page);
         }));
-        var tools = new Expander { Header = reader.StorageError ?? UiText.Get("LiveRead"), Content = panel,
-            Margin = new Thickness(0,0,0,10) };
-        return tools;
+        menu.Items.Add(privacy);
+        return menu;
     }
 
     private void ShowEvidence(SourceIndex index,Citation? cite=null)

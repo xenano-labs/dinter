@@ -1022,7 +1022,7 @@
   <data name="LiveOperand" xml:space="preserve"><value>Número de referencia</value></data>
   <data name="LiveUnit" xml:space="preserve"><value>Unidad opcional de la cantidad</value></data>
   <data name="LiveSource" xml:space="preserve"><value>Fuente del cálculo</value></data>
-  <data name="LiveMemory" xml:space="preserve"><value>Recordar opciones, importes, fechas y filas elegidas</value></data>
+  <data name="LiveMemory" xml:space="preserve"><value>Recordar respuestas y páginas visitadas</value></data>
   <data name="LiveSave" xml:space="preserve"><value>Guardar marcador</value></data>
   <data name="LiveOpen" xml:space="preserve"><value>Abrir marcador</value></data>
   <data name="LiveRead" xml:space="preserve"><value>Lectura y exportación</value></data>
@@ -1133,4 +1133,15 @@
 <data name="ExternalWarning" xml:space="preserve"><value>Vas a salir de Dinter para abrir {0}. El sitio puede redirigirte o descargar un archivo. Continúa solo si confías en el destino.</value></data>
 <data name="ExternalBlocked" xml:space="preserve"><value>Dinter ha bloqueado una dirección no válida o un enlace directo a un programa o script.</value></data>
 <data name="ExternalOpen" xml:space="preserve"><value>Abrir enlace externo</value></data>
+<data name="SoundAnchor" xml:space="preserve"><value>Iniciar al llegar al texto</value></data>
+<data name="ReadingFocus" xml:space="preserve"><value>Modo inmersivo</value></data>
+<data name="ReadingMore" xml:space="preserve"><value>Más opciones</value></data>
+<data name="ReadingAppearance" xml:space="preserve"><value>Apariencia</value></data>
+<data name="ReadingPrivacy" xml:space="preserve"><value>Privacidad</value></data>
+<data name="ReadingShare" xml:space="preserve"><value>Exportar</value></data>
+<data name="ReadingBookmarks" xml:space="preserve"><value>Marcadores</value></data>
+<data name="ReadingContents" xml:space="preserve"><value>Índice</value></data>
+<data name="ReadingNote" xml:space="preserve"><value>Nota</value></data>
+<data name="ReadingNext" xml:space="preserve"><value>Siguiente</value></data>
+<data name="ReadingPrev" xml:space="preserve"><value>Anterior</value></data>
 </root>

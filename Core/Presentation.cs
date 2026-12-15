@@ -14,6 +14,19 @@ public sealed record ChartDisplay(double Zero, string PositiveColor, string Nega
 
 public static class DocumentPresentation
 {
+    // Keep tables, authored grids and short utility pages at their original measure.
+    public static bool ReadingColumn(Page page) =>
+        page.Blocks.All(b => b.Type is "text" or "image" or "audio" or "video" or "link") &&
+        page.Blocks.Where(b => b.Type == "text").Sum(b => (long)(b.Text?.Length ?? 0)) >= 600;
+
+    public static Page? NextPage(Document document, Page page)
+    {
+        int i = Array.IndexOf(document.Pages, page);
+        if (i < 0 || i + 1 >= document.Pages.Length || !ReadingColumn(page) ||
+            page.Blocks.Any(b => b.Page != null || b.Spans?.Any(s => s.Page != null) == true)) return null;
+        return document.Pages[i + 1];
+    }
+
     internal static string ShortCaption(string text)
     {
         var elements = new System.Globalization.StringInfo(text);
@@ -34,7 +47,7 @@ public static class DocumentPresentation
                 string path = $"{page.Id}/{block.Id ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                 if (block.Type == "chart" || block.Chart is not null) losses.Add($"{path}: chart");
                 if (block is { Type: "video", Resource: not null }) losses.Add($"{path}: vídeo incrustado");
-                if (block.Spans?.Any(span => span is not null && (span.Url is not null || span.Page is not null)) == true)
+                if (block.Spans?.Any(span => span is not null && (span.Url is not null || span.Page is not null || span.Note is not null)) == true)
                     losses.Add($"{path}: enlaces en texto");
                 if (block.Type == "text" && string.IsNullOrWhiteSpace(block.Text))
                     losses.Add($"{path}: texto vacío");
@@ -89,6 +102,9 @@ public static class DocumentPresentation
                 {
                     Contract.Need(span is not null && (span.Page is null || span.Url is null),
                         "Un enlace de texto admite un solo destino.");
+                    if (span.Note is { } note)
+                        Contract.Need(document.Version == 3 && !string.IsNullOrWhiteSpace(note) && note.Length <= 2000 &&
+                            span.Page == null && span.Url == null, "Nota de texto no válida.");
                     if (span.Page is { } page)
                         Contract.Need(pages.Contains(page), $"El fragmento enlaza a una página inexistente: {page}.");
                     if (span.Url is { } url)

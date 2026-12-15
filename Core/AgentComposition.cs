@@ -110,7 +110,7 @@ public static class AgentComposition
                 Datasets=live.Datasets?.ToDictionary(p=>prefix+p.Key,p=>p.Value with {
                     Columns=p.Value.Columns?.ToDictionary(c=>c.Key,c=>c.Value with {Expr=Rewrite(c.Value.Expr)}) }),
                 Bindings=live.Bindings?.ToDictionary(p=>prefix+p.Key,p=>p.Value with {
-                    When=Id(p.Value.When),View=Id(p.Value.View),Progress=Id(p.Value.Progress),
+                    SoundAt=Id(p.Value.SoundAt),When=Id(p.Value.When),View=Id(p.Value.View),Progress=Id(p.Value.Progress),
                     Differences=Id(p.Value.Differences),OptionsFrom=Id(p.Value.OptionsFrom),
                     Where=p.Value.Where is { } e ? Rewrite(e) : null })
             }

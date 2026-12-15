@@ -101,6 +101,34 @@ internal static class DirectionChecks
         var nested = new Page("nested","Audio",[new Block("group", Blocks:[home.Blocks.Single(b=>b.Id=="station")])]);
         Reject(() => Contract.Validate(new Document("interactive-document",3,"Sample",[nested],
             Live:new(Bindings:new(){["station"]=new(Sound:"loop")}))));
+        var cueDoc=doc with {Live=doc.Live with {Bindings=new(doc.Live.Bindings!) {
+            ["station"]=new(Sound:"once",SoundAt:"hook")
+        }}};
+        Contract.Validate(cueDoc);
+        var pageSession=new ReaderSession(cueDoc);
+        pageSession.Visit(home.Id);
+        Check(!pageSession.HasSelections && !pageSession.CanShare(home),"No unrelated exports in prose");
+        using (var cueSound=new PageSounds())
+        {
+            int fired=shots;
+            cueSound.Attach(pageSession,home,Start);
+            cueSound.Toggle();
+            cueSound.Observe(600, _ => null);
+            cueSound.Observe(600, _ => 560);
+            Check(shots==fired,"Wait for visible anchor");
+            cueSound.Observe(600, _ => 400);
+            cueSound.Observe(600, _ => 300);
+            Check(shots==fired+1,"One cue per passage");
+        }
+        Reject(()=>Contract.Validate(doc with {Live=doc.Live with {Bindings=new(doc.Live.Bindings!) {
+            ["station"]=new(Sound:"once",SoundAt:"answer")
+        }}}));
+        var annotated=new Document("interactive-document",3,"Sample",
+            [new Page("page","Page",[new("text",Text:"Sun",Spans:[new("Sun",Note:"A star")])])]);
+        Contract.Validate(annotated);
+        Reject(()=>Contract.Validate(annotated with {Version=2}));
+        Reject(()=>Contract.Validate(annotated with {Pages=[new Page("page","Page",
+            [new("text",Text:"Sun",Spans:[new("Sun",Page:"page",Note:"A star")])])]}));
         var edited = LiveDesigner.Inspect(doc, "hall", 2).Apply(["", "", "once"]);
         Check(edited.Live!.Bindings!["station"].Sound == "once", "Edit audio from the visual inspector");
 

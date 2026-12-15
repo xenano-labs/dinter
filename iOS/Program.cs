@@ -237,6 +237,12 @@ public sealed class IosReaderApp : ReaderApp
         }
     }
 
+    private sealed class VolumeTrack(AVAudioPlayer player) : Documentos.IVolumeTrack
+    {
+        public void SetLevel(double level) => player.Volume = (float)level;
+        public void Dispose() { player.Stop(); player.Dispose(); }
+    }
+
     private static IDisposable? PlayAudio(byte[] content) => PlayAudio(content, false);
     private static IDisposable? PlayAudio(byte[] content, bool loop)
     {
@@ -244,7 +250,8 @@ public sealed class IosReaderApp : ReaderApp
         var player = AVAudioPlayer.FromData(recording, out _);
         if (player is null) return null;
         player.NumberOfLoops = loop ? -1 : 0;
-        if (player.Play()) return player;
+        if (loop) player.Volume = 0;
+        if (player.Play()) return loop ? new VolumeTrack(player) : player;
         player.Dispose();
         return null;
     }

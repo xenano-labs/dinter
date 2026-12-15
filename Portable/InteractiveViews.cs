@@ -301,7 +301,12 @@ public sealed partial class ReaderView
         bool heading = RichTextEditing.IsTitleText(block);
         if (!heading && block.Title is { } title) content.Children.Add(Text(title, 19, bold: true));
         if (block.Text is null && block.Spans is null) return content;
-        var label = Text(block.Text ?? "", heading ? 19 : 16, bold: heading, styled: block.Style);
+        var label = Text(block.Text ?? "", heading ? 19 : _flow ? 19 : 16, bold: heading, styled: block.Style);
+        if (_flow && !heading)
+        {
+            label.LineHeight = label.FontSize * 1.58;
+            if (block.Style?.FontFamily == null) label.FontFamily = new FontFamily("Georgia, DejaVu Serif, serif");
+        }
         if (block.Text?.Length == 0) label.MinHeight = label.FontSize * 1.2;
         if (block.Spans is { Length: > 0 })
         {
@@ -315,7 +320,7 @@ public sealed partial class ReaderView
                     Background = span.Highlight == true ? Brush("#F6D98A") : null,
                     FontFamily = span.Code == true ? new FontFamily("monospace") : label.FontFamily
                 };
-                if (span.Page is null && span.Url is null) label.Inlines!.Add(run);
+                if (span.Page is null && span.Url is null && span.Note is null) label.Inlines!.Add(run);
                 else
                 {
                     var link = new Button
@@ -326,7 +331,15 @@ public sealed partial class ReaderView
                     };
                     link.Click += async (_, _) =>
                     {
-                        if (span.Page is { } page) Navigate(page);
+                        if (span.Note is { } note)
+                        {
+                            var popup = new Avalonia.Controls.Flyout { Content = new ScrollViewer {
+                                MaxHeight=Math.Max(100,Bounds.Height*.45),
+                                Content = new TextBlock { Text=note, TextWrapping=TextWrapping.Wrap, FontSize=16,
+                                    MaxWidth=Math.Clamp(Bounds.Width-90,150,360) } } };
+                            popup.ShowAt(link);
+                        }
+                        else if (span.Page is { } page) Navigate(page);
                         else await OpenLinkAsync(span.Url!);
                     };
                     label.Inlines!.Add(new InlineUIContainer { Child = link });

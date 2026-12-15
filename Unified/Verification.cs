@@ -302,11 +302,9 @@ internal static class Verification
         VerifyCells();
         Capture(view.Surface, folder, "tabla-alineada-estrecha", 650, 780);
         VerifyCells();
-        var brand = Nodes(view.Surface).OfType<TextBlock>().Single(label => label.Text == "Dinter");
-        var brandEnd = brand.TranslatePoint(new Point(brand.ActualWidth, 0), view.Surface);
-        Require(brand.ActualWidth > 35 && brandEnd.X < view.LanguagePicker.TranslatePoint(new Point(), view.Surface).X &&
-            view.OpenButton.TranslatePoint(new Point(view.OpenButton.ActualWidth, 0), view.Surface).X <= 650,
-            "La barra estrecha mantiene la marca y dispone las acciones sin solaparlas");
+        Require(view.ReaderBar.Visibility==Visibility.Visible && view.DocumentToolbar.Visibility==Visibility.Collapsed &&
+            view.MoreButton.TranslatePoint(new Point(view.MoreButton.ActualWidth,0),view.Surface).X <= 650,
+            "The compact reading bar fits without the welcome toolbar");
         Require(scroller.ScrollableWidth > 1, "La tabla estrecha permite desplazarse sin cortar columnas");
         scroller.ScrollToRightEnd();
         view.Surface.UpdateLayout();
@@ -678,7 +676,7 @@ internal static class Verification
             blank.CanvasSelection.Visibility == Visibility.Collapsed && settingsOpened == 1,
             "El botón Editor abre un borrador editable desde el inicio sin proveedor");
         workspace.CloseActiveTab();
-        Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.IsEnabled, "El lector conserva el acceso al proveedor");
+        Require(await workspace.OpenDocumentAsync(html) && workspace.ProviderButton.Visibility == Visibility.Collapsed, "El lector deja la configuración al editor");
         var choice = new AuthoringProviderChoice("Ollama", "http://127.0.0.1:11434", "prueba");
         var provider = new AuthoringStub();
         try { await connection.ConnectAsync(choice, new AuthoringStub(available: false), CancellationToken.None); }

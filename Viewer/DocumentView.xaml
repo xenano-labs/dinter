@@ -8,7 +8,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
-      <RowDefinition Height="32"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <Border x:Name="DocumentToolbar" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" MinHeight="64">
       <Grid Margin="20,8">
@@ -30,6 +30,23 @@
                   Margin="0,3,0,3" VerticalAlignment="Center" Click="Open_Click"/>
         </WrapPanel>
       </Grid>
+    </Border>
+    <Border x:Name="ReaderBar" Visibility="Collapsed" Background="{StaticResource Paper}"
+            BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,4">
+      <DockPanel>
+        <Button x:Name="ContentsButton" Click="Contents_Click" Content="☰" Padding="8,0" MinWidth="40" FontSize="17"
+                ToolTip="{Binding [ReadingContents], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="HistoryButton" Click="History_Click" Content="←" Padding="8,0" MinWidth="40" FontSize="17"
+                ToolTip="{Binding [Back], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="MoreButton" DockPanel.Dock="Right" Click="More_Click" Content="···" MinWidth="40" FontSize="17"
+                Padding="8,0" ToolTip="{Binding [ReadingMore], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="AppearanceButton" DockPanel.Dock="Right" Click="Appearance_Click" Content="Aa" Padding="8,0"
+                MinWidth="40" FontFamily="Georgia" FontSize="16" ToolTip="{Binding [ReadingAppearance], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <Button x:Name="FocusButton" DockPanel.Dock="Right" Click="Focus_Click" Content="⛶" Padding="8,0" MinWidth="40"
+                FontFamily="Segoe UI Symbol" FontSize="16" ToolTip="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}"/>
+        <TextBlock x:Name="ReadingTitle" VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center"/>
+      </DockPanel>
     </Border>
     <Grid Grid.Row="1">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -56,12 +73,16 @@
           <ContentControl x:Name="ContentHost" HorizontalContentAlignment="Stretch"/>
         </StackPanel>
       </ScrollViewer>
+      <Button x:Name="ExitFocus" Grid.Row="1" Grid.Column="1" Click="Focus_Click" Content="↙"
+          Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,20,0"
+          Padding="0" Width="40" Height="40" Opacity=".35" FontSize="17"
+          ToolTip="{Binding [ReadingFocus], Source={x:Static ui:ReaderLanguage.Current}}"/>
       <Button x:Name="SoundToggle" Grid.Row="1" Grid.Column="1" Click="ToggleSound"
               Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom"
               FontFamily="Segoe UI Emoji" FontSize="18" Width="44" Height="44"
               Padding="0" Margin="0,0,22,10" Opacity="0.5"/>
     </Grid>
-    <Border x:Name="DocumentFooter" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+    <Border x:Name="DocumentFooter" Height="32" Grid.Row="2" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
       <DockPanel Margin="18,0">
         <Button Content="{Binding [Licences], Source={x:Static ui:ReaderLanguage.Current}}" Click="Licenses_Click" DockPanel.Dock="Right" FontSize="11"
                 Padding="5,2" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>

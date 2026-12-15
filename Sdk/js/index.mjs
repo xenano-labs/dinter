@@ -85,6 +85,10 @@ export function readPackage(bytes) {
   return { manifest, manifestBytes, resources };
 }
 
+export function formula(expr, unit, source) {
+  return { expr, ...(unit ? { unit } : {}), ...(source ? { source } : {}) };
+}
+
 export function pack(manifest, resources = new Map()) {
   const manifestBytes = manifest instanceof Uint8Array ? Buffer.from(manifest) : Buffer.from(JSON.stringify(manifest), 'utf8');
   const { resources: expected } = parseManifest(manifestBytes);

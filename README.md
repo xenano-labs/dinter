@@ -6,6 +6,18 @@
 
 Dinter is a native editor for interactive reports, manuals and catalogues. Build on the canvas, test the interactions and share a single `.dint` file. Readers can navigate, filter tables, compare records and use embedded content offline.
 
+## Dinter 3 in development
+
+This branch adds local calculations, linked text and charts, visual styles, reading bookmarks and scoped AI edits. Build this branch to use v3 files. Public release 2.2.2 predates this model.
+
+**Start with an agent.** Connect a provider and describe your document. The editor then offers `/infographic`, `/mindmap` and `/interactive`. Review the proposal before applying it. Recipients only need the v3 reader. External agents can use the [authoring guide](.agents/skills/dinter-documents/SKILL.md).
+
+Use the formula builder to test a condition or calculation. Run the publication review to locate unused rules, missing sources and contrast warnings. The [authoring benchmark](Tests/AgentChecks/README.md) includes 30 sample requests. Reading preferences stay on your device. Saving answers and protected notes requires opting in.
+
+Open [Courtyard lights](Examples/v3/Cinema-en.dint) for an infographic, expandable topic map and live simulation. Change attendance from 120 to 100 and return to the opening page. The balance changes from €20 to −€100.
+
+Try the [delivery comparison](Examples/v3/Decision-en.dint), [equipment catalogue](Examples/v3/Catalog-en.dint) or [energy lesson](Examples/ladera/Lesson-en.dint). See the [specification](Spec/FORMAT.en.md) and [SDK](Sdk/README.md).
+
 ## Download Dinter 2.2.2 Preview
 
 | Platform | Download |

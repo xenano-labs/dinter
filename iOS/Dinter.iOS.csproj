@@ -11,6 +11,11 @@
     <TrimMode>copy</TrimMode>
   </PropertyGroup>
   <ItemGroup>
+    <!-- UIKit enters managed code through Objective-C selectors and Info.plist.
+         Keep the scene, the editor and their native callbacks in simulator and device builds. -->
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+    <TrimmerRootAssembly Include="Portable" />
+    <TrimmerRootAssembly Include="Core" />
     <PackageReference Include="Avalonia.iOS" Version="11.3.7" />
     <ProjectReference Include="../Portable/Portable.csproj" />
     <BundleResource Include="../Core/AttachmentNotices.txt" Link="AttachmentNotices.txt" />

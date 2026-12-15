@@ -10,7 +10,7 @@ public sealed record VisibleRow(int Index, IReadOnlyDictionary<string, JsonEleme
 
 public sealed record Match(string PageId, string PageTitle, string? Section, string Excerpt, int? Row = null, string? TableId = null);
 
-public sealed class ReaderSession(Document document)
+public sealed partial class ReaderSession(Document document)
 {
     private static CultureInfo Culture => UiText.Culture;
     private const CompareOptions SearchOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
@@ -22,8 +22,14 @@ public sealed class ReaderSession(Document document)
     private readonly Dictionary<string, HashSet<int>> _selection = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _tableQueries = new(StringComparer.Ordinal);
 
+    public SelectionOption[] Options(Block selector) => Engine?.Options(selector) ?? selector.Options!;
     public int Choice(Block selector) => _choices.GetValueOrDefault(selector.Id!, selector.Default);
-    public void Choose(Block selector, int index) => _choices[selector.Id!] = index;
+    public void Choose(Block selector, int index)
+    {
+        if ((uint)index >= Options(selector).Length) throw new ArgumentOutOfRangeException(nameof(index));
+        _choices[selector.Id!] = index;
+        Invalidate(selector.Id!);
+    }
     public string Input(Block block) => _inputs.GetValueOrDefault(block.Id!) ??
         (block.Initial is { Length: > 0 } initial ? initial : block.InputKind switch
         {
@@ -31,12 +37,23 @@ public sealed class ReaderSession(Document document)
             "checkbox" or "switch" => "false",
             _ => ""
         });
-    public void SetInput(Block block, string value) =>
+    public void SetInput(Block block, string value)
+    {
+        if (Binding(block)?.Step is { } step)
+        {
+            Contract.Need(decimal.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out var number) &&
+                number>=(decimal)block.Minimum!.Value && number<=(decimal)block.Maximum!.Value &&
+                (number-(decimal)block.Minimum.Value)%step==0,"Valor fuera de los pasos del control.");
+            value=number.ToString("0",CultureInfo.InvariantCulture);
+        }
+        if (IsNote(block)) _notesChanged=true;
         _inputs[block.Id!] = value.Length <= 4096 ? value : value[..4096];
+        Invalidate(block.Id!);
+    }
 
     private JsonElement FilterValue(Block block)
     {
-        if (block.Type == "selector") return block.Options![Choice(block)].Value;
+        if (block.Type == "selector") return Options(block)[Choice(block)].Value;
         string value = Input(block).Trim();
         if (value.Length == 0) return default;
         return Contract.InputFieldType(block.InputKind) switch
@@ -54,7 +71,11 @@ public sealed class ReaderSession(Document document)
     public (Field Field, bool Descending)? CurrentSort(Block table) =>
         _sort.TryGetValue(table.Id!, out var value) ? value : null;
     public string TableQuery(Block table) => _tableQueries.GetValueOrDefault(table.Id!, "");
-    public void SearchTable(Block table, string query) => _tableQueries[table.Id!] = query;
+    public void SearchTable(Block table, string query)
+    {
+        _tableQueries[table.Id!] = query;
+        Invalidate(table.Id!);
+    }
 
     public void Select(Block table, int index, bool selected)
     {
@@ -62,13 +83,15 @@ public sealed class ReaderSession(Document document)
             _selection[table.Id!] = set = [];
         if (selected) set.Add(index);
         else set.Remove(index);
+        if (_remember) SaveProgress();
     }
     public bool IsSelected(Block table, int index) =>
         _selection.TryGetValue(table.Id!, out var set) && set.Contains(index);
     public IReadOnlyList<VisibleRow> Selected(Block table) =>
         !_selection.TryGetValue(table.Id!, out var set) ? [] :
+        document.Version >= 3 ? Visible(table).Where(r=>set.Contains(r.Index)).ToArray() :
         set.Order().Select(index => new VisibleRow(index, Data(table).Rows[index])).ToArray();
-    public Dataset Data(Block table) => document.Datasets[table.Dataset!];
+    public Dataset Data(Block table) => Engine?.Data(table.Dataset!) ?? document.Datasets[table.Dataset!];
     public IReadOnlyList<Field> Columns(Block table) => Fields(table, table.Columns);
     public IReadOnlyList<Field> DetailFields(Block table) => Fields(table, table.Details);
     private Field[] Fields(Block table, string[]? ids) =>
@@ -77,6 +100,8 @@ public sealed class ReaderSession(Document document)
     public IReadOnlyList<VisibleRow> Visible(Block table)
     {
         IEnumerable<VisibleRow> rows = Data(table).Rows.Select((row, index) => new VisibleRow(index, row));
+        if (Binding(table)?.Where is { } test)
+            rows = rows.Where(row => Engine!.Test(test, row));
         foreach (Filter filter in table.Filters ?? [])
         {
             Block selector = _blocks[filter.Selector];
@@ -138,8 +163,10 @@ public sealed class ReaderSession(Document document)
 
     private void SearchBlocks(IEnumerable<Block> blocks, Page page, string? section, string? sectionId, string[] words, List<Match> hits)
     {
-        foreach (Block block in blocks)
+        foreach (Block raw in blocks)
         {
+            if (!Shown(raw)) continue;
+            var block = Resolve(raw);
             if (block.Type == "section")
                 SearchBlocks(block.Blocks!, page, block.Title, block.Id, words, hits);
             if (block.Type is "group" or "tabs")

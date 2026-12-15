@@ -1,3 +1,7 @@
+export type Expression = number | string | boolean | [string, ...Expression[]];
+export declare function formula(expr: Expression, unit?: string, source?: string): {
+  expr: Expression; unit?: string; source?: string;
+};
 export interface DinterDocument {
   manifest: Record<string, unknown>;
   manifestBytes: Uint8Array;

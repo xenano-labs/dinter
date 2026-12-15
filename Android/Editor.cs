@@ -20,6 +20,16 @@ public sealed partial class MainActivity
     private AuthoringProviderSession? _editorConnection;
     private ReaderTab? _editorReader;
     private ReaderTab? _editorPreview;
+    private int _previewSize;
+    // HorizontalScrollView measures its child with an unspecified horizontal size.
+    private sealed class PreviewColumn(global::Android.Content.Context context,int width) : LinearLayout(context)
+    {
+        protected override void OnMeasure(int widthMeasureSpec,int heightMeasureSpec) =>
+            base.OnMeasure(MeasureSpec.MakeMeasureSpec(width,MeasureSpecMode.Exactly),heightMeasureSpec);
+    }
+    private float ReaderWidth => _editorPreview!=null && _previewSize!=0
+        ? AuthoringPresentation.PreviewWidths[_previewSize]
+        : Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density;
     private TaskCompletionSource<Uri[]>? _editorPick;
     private int _editorRow;
     private CancellationTokenSource? _editorJob;
@@ -158,7 +168,7 @@ public sealed partial class MainActivity
         }
         else if (_editorJob is null && _editorMode == "content" && _editorInspect)
             _ = RunEditorAsync(() => { ShowEditorStructure(); return Task.CompletedTask; });
-        else if (_editorJob is null && _editorMode != "assistant")
+        else if (_editorJob is null && _editorMode != "assistant" && _editorConnection?.Provider!=null)
             _ = RunEditorAsync(() => SelectEditorMode("assistant"));
         else _ = RunEditorAsync(() => OpenReaderTabAsync(_editorReader!));
     }
@@ -181,6 +191,7 @@ public sealed partial class MainActivity
 
     private void RenderEditor(string mode)
     {
+        if (mode=="assistant" && _editorConnection?.Provider==null) mode="content";
         _editorMode = mode;
         _editorCommit = null;
         _editorControls.Clear();
@@ -205,7 +216,22 @@ public sealed partial class MainActivity
             case "manifest": BuildManifest(panel); break;
             case "preview":
             case "proposal":
-                BuildReaderSurface(panel);
+                panel.AddView(Choose(AuthoringPresentation.PreviewLabels,_previewSize,index=>{
+                    if(index<0 || index==_previewSize || _editorPreview==null) return;
+                    _previewSize=index;
+                    StopVideos();
+                    RenderEditor(mode);
+                },UiText.Get("PreviewSize")));
+                if(_previewSize==0) BuildReaderSurface(panel);
+                else
+                {
+                    var viewport=new HorizontalScrollView(this);
+                    int width=Dp(AuthoringPresentation.PreviewWidths[_previewSize]);
+                    var preview=new PreviewColumn(this,width) {Orientation=Orientation.Vertical};
+                    viewport.AddView(preview,width,-1);
+                    panel.AddView(viewport,new LinearLayout.LayoutParams(-1,0,1));
+                    BuildReaderSurface(preview);
+                }
                 RenderActive();
                 break;
             default:
@@ -219,7 +245,7 @@ public sealed partial class MainActivity
         }
         SetContentView(root);
         root.RequestFocus();
-        if (mode == "assistant") _ = RestoreEditorProviderAsync();
+        if (_editorConnection?.Service!=null && _editorConnection.Provider==null) _ = RestoreEditorProviderAsync();
     }
 
     private async Task RestoreEditorProviderAsync()
@@ -231,7 +257,8 @@ public sealed partial class MainActivity
         try
         {
             await connection.RestoreAsync(timeout.Token);
-            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorMode == "assistant") RenderEditor("assistant");
+            if (connection.Provider is not null && !_destroyed && _editorVisible && _editorJob==null)
+                RefreshProviderControls(openAssistant:false);
         }
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
@@ -240,6 +267,16 @@ public sealed partial class MainActivity
             if (!_destroyed && _editorVisible && _editorMode == "assistant") EditorStatus(error.Message);
         }
         finally { _restoringProvider = false; }
+    }
+
+    private void RefreshProviderControls(bool openAssistant)
+    {
+        // A provider can finish connecting after the user has started typing.
+        // Leave incomplete or invalid edits in place so the author can correct them.
+        try { _editorCommit?.Invoke(); }
+        catch (Exception error) when (IsEditorError(error)) { EditorStatus(error.Message); return; }
+        if (openAssistant) LeaveEditorPreview();
+        RenderEditor(openAssistant ? "assistant" : _editorMode);
     }
 
     private void SwitchEditor(string mode)
@@ -297,7 +334,7 @@ public sealed partial class MainActivity
             _editorJob?.Cancel();
             if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
             if (_destroyed) return;
-            if ((connected || connectionChanged) && _editorVisible && _editorMode == "assistant") RenderEditor("assistant");
+            if ((connected || connectionChanged) && _editorVisible) RefreshProviderControls(connected);
         };
         dialog.Show();
     }
@@ -630,6 +667,19 @@ public sealed partial class MainActivity
             ContentDescription = UiText.Get("AuthoringMessageName"),
             InputType = InputTypes.ClassText | InputTypes.TextFlagMultiLine | InputTypes.TextFlagCapSentences
         };
+        if (connection.Provider!=null)
+        {
+            var line=Row();
+            foreach (var command in AgentComposition.Commands)
+                line.AddView(TabAction(command,()=> {
+                    prompt.Text=AgentComposition.Prefix(command,prompt.Text ?? "");
+                    prompt.SetSelection(prompt.Text!.Length);
+                    prompt.RequestFocus();
+                }));
+            var shortcuts=new HorizontalScrollView(this);
+            shortcuts.AddView(line);
+            composer.AddView(shortcuts);
+        }
         prompt.SetMinLines(1);
         prompt.SetMaxLines(3);
         prompt.Gravity = GravityFlags.CenterVertical | GravityFlags.Start;
@@ -919,12 +969,12 @@ public sealed partial class MainActivity
         (await PickEditorFilesAsync(mime, save)).FirstOrDefault();
 
     private Task<Uri[]> PickEditorFilesAsync(string mime, bool save = false, bool multiple = false,
-        IReadOnlyList<string>? types = null)
+        IReadOnlyList<string>? types = null, string fileName = "Dinter.dint")
     {
         var picker = new Intent(save ? Intent.ActionCreateDocument : Intent.ActionOpenDocument);
         picker.AddCategory(Intent.CategoryOpenable);
         picker.SetType(mime);
-        if (save) picker.PutExtra(Intent.ExtraTitle, "Dinter.dint");
+        if (save) picker.PutExtra(Intent.ExtraTitle, fileName);
         if (multiple) picker.PutExtra(Intent.ExtraAllowMultiple, true);
         if (types is not null) picker.PutExtra(Intent.ExtraMimeTypes, types.ToArray());
         var pending = new TaskCompletionSource<Uri[]>(TaskCreationOptions.RunContinuationsAsynchronously);

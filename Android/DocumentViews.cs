@@ -25,7 +25,7 @@ public sealed partial class MainActivity
     private void AddBlocks(LinearLayout body, Block[] blocks)
     {
         int index = 0;
-        bool wide = Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density >= 350;
+        bool wide = ReaderWidth >= 350;
         while (index < blocks.Length)
         {
             Block block = blocks[index++];
@@ -43,8 +43,33 @@ public sealed partial class MainActivity
 
     private View Render(Block block)
     {
+        if (_designerFrame != null || _session!.Binding(block) is not { } link) return BuildBlock(block);
+        var holder = Column();
+        bool reactive = block.Type is "text" or "chart" or "progress";
+        if (!reactive) holder.AddView(BuildBlock(block));
+        void Update()
+        {
+            holder.Visibility = _session!.Shown(block) ? ViewStates.Visible : ViewStates.Gone;
+            if (!reactive) return;
+            holder.RemoveAllViews();
+            var resolved = _session.Resolve(block);
+            if (link.Artwork is { } bands) holder.AddView(new VectorStrip(this,bands),-1,Dp(64));
+            holder.AddView(BuildBlock(resolved));
+            if (_session.Explanation(block) is {Length:>0} trace)
+                holder.AddView(Action(UiText.Get("LiveTrace"),()=>DialogContent(UiText.Get("LiveTrace"),Label(trace,14))));
+            if(link.Cite is { } citation)
+                holder.AddView(Action(UiText.Get("SourceShow"),()=>ShowEvidence(_publication!.Definition.Live!.Evidence!,citation)));
+            if (link.Export == "text") holder.AddView(Action(UiText.Get("LiveReview"),()=>ReviewText(resolved.Text!,block.Id)));
+        }
+        Update();
+        _refresh.Add(Update);
+        return holder;
+    }
+
+    private View BuildBlock(Block block)
+    {
         Block original = block;
-        block = block with { Style = DocumentPresentation.BlockStyle(_publication!.Definition, block) };
+        block = block with { Style = _session!.ReadingStyle(block) };
         View view = block.Type switch
         {
             "text" => TextContent(block),
@@ -96,7 +121,7 @@ public sealed partial class MainActivity
         double density = Resources!.DisplayMetrics!.Density;
         int columns = 0;
         int gap = Dp(layout.Gap);
-        PlaceChildren(Resources.DisplayMetrics.WidthPixels / density - 32);
+        PlaceChildren(ReaderWidth - 32);
         group.LayoutChange += (_, args) => PlaceChildren((args.Right - args.Left) / density);
         return group;
 
@@ -164,7 +189,7 @@ public sealed partial class MainActivity
 
     private LinearLayout ChartView(Block block)
     {
-        var chart = DocumentPresentation.Chart(_publication!.Definition, block);
+        var chart = _session!.Chart(block);
         var panel = Column();
         panel.AddView(Label(block.Title!, 19, true));
         if (chart.Points.Count == 0) panel.AddView(Label(UiText.Get("PresentationEmptyChart"), 14));
@@ -177,6 +202,24 @@ public sealed partial class MainActivity
         }
         if (chart.HiddenRows > 0) panel.AddView(Label(UiText.Format("PresentationHiddenRows", chart.HiddenRows), 14));
         return panel;
+    }
+
+    private sealed class VectorStrip(Context context,VectorBand[] bands) : View(context)
+    {
+        protected override void OnDraw(global::Android.Graphics.Canvas canvas)
+        {
+            using var brush = new Paint { AntiAlias=true };
+            foreach (var band in bands)
+            {
+                using var path = new global::Android.Graphics.Path();
+                brush.Color=Color(band.Fill);
+                path.MoveTo((float)(band.Points[0]*Width),(float)(band.Points[1]*Height));
+                for (int i=2;i<band.Points.Length;i+=2)
+                    path.LineTo((float)(band.Points[i]*Width),(float)(band.Points[i+1]*Height));
+                path.Close();
+                canvas.DrawPath(path,brush);
+            }
+        }
     }
 
     private sealed class ChartTrack(Context context, double zero, ChartPoint point,
@@ -243,7 +286,7 @@ public sealed partial class MainActivity
         panel.AddView(title);
         var session = _session!;
         bool interactive = _designerFrame is null;
-        panel.AddView(Choose(block.Options!.Select(item => item.Label).ToArray(), session.Choice(block), index =>
+        panel.AddView(Choose(session.Options(block).Select(item => item.Label).ToArray(), session.Choice(block), index =>
         {
             if (!interactive || session.Choice(block) == index) return;
             session.Choose(block, index);
@@ -299,15 +342,17 @@ public sealed partial class MainActivity
         else if (block.InputKind == "range")
         {
             double min = block.Minimum!.Value, max = block.Maximum!.Value;
-            var slider = new SeekBar(this) { Max = 1000, ContentDescription = block.Title };
+            int ticks = session.Binding(block)?.Step is { } step ? (int)((max-min)/step) : 1000;
+            var slider = new SeekBar(this) { Max = ticks, ContentDescription = block.Title };
             slider.SetMinimumHeight(Dp(48));
             slider.Progress = (int)Math.Round((double.Parse(current, System.Globalization.CultureInfo.InvariantCulture) - min) / (max - min) * slider.Max);
             var readout = Label(current, 13, color: Muted);
             slider.ProgressChanged += (_, args) =>
             {
                 if (!args.FromUser) return;
-                string text = (min + (max - min) * args.Progress / slider.Max)
-                    .ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                string text = session.Binding(block)?.Step is { } increment
+                    ? (min + increment * (double)args.Progress).ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+                    : (min + (max - min) * args.Progress / slider.Max).ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
                 readout.Text = text;
                 Set(text);
             };
@@ -339,6 +384,30 @@ public sealed partial class MainActivity
                 field.Gravity = GravityFlags.Top | GravityFlags.Start;
             }
             field.Text = current;
+            if (_publication!.Definition.Version==3 && block.InputKind=="date")
+                panel.AddView(Action("▦  "+block.Title,()=>
+                {
+                    if (!DateTime.TryParseExact(field.Text,new[]{"yyyy-MM-dd","dd/MM/yyyy"},
+                        System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var date)) date=DateTime.Today;
+                    var picker=new global::Android.App.DatePickerDialog(this,(_,ev)=>
+                        field.Text=ev.Date.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture),
+                        date.Year,date.Month-1,date.Day);
+                    picker.Show();
+                }));
+            if (_publication.Definition.Version==3 && block.InputKind=="number" && block.Minimum is { } lo && block.Maximum is { } hi)
+            {
+                var slider=new SeekBar(this) { Max=10000, ContentDescription=block.Title };
+                void Sync()
+                {
+                    if (double.TryParse(field.Text?.Replace(',','.'),System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,out double v) && double.IsFinite(v))
+                        slider.Progress=(int)Math.Round((Math.Clamp(v,lo,hi)-lo)/(hi-lo)*slider.Max);
+                }
+                Sync();
+                slider.ProgressChanged += (_,e)=> { if (e.FromUser) field.Text=(lo+(hi-lo)*e.Progress/slider.Max).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture); };
+                field.TextChanged += (_,_)=>Sync();
+                panel.AddView(slider);
+            }
             field.TextChanged += (_, _) => Set(field.Text ?? "");
             if (block.Clearable)
             {
@@ -381,9 +450,12 @@ public sealed partial class MainActivity
             for (int i = 0; i < hosts.Length; i++)
                 hosts[i].Visibility = i == selected ? ViewStates.Visible : ViewStates.Gone;
         }
-        panel.AddView(Choose(block.Blocks!.Select(item => item.Title!).ToArray(), block.Default, Select, UiText.Get("Tab")));
+        var session = _session!;
+        int current = session.Tab(block);
+        panel.AddView(Choose(block.Blocks!.Select(item => item.Title!).ToArray(), current,
+            index => { session.OpenTab(block,index); Select(index); }, UiText.Get("Tab")));
         foreach (View host in hosts) panel.AddView(host);
-        Select(block.Default);
+        Select(current);
         return panel;
     }
 
@@ -547,6 +619,7 @@ public sealed partial class MainActivity
     private void Refresh()
     {
         foreach (Action update in _refresh) update();
+        if (_session is { RememberAnswers:true } or { RememberNotes:true }) _session.SaveProgress();
     }
 
     private Spinner Choose(string[] options, int index, Action<int> changed, string label)
@@ -640,7 +713,7 @@ public sealed partial class MainActivity
 
     private TextView Label(string value, float size = 16, bool bold = false, string color = Ink, BlockStyle? style = null)
     {
-        var label = new TextView(this) { Text = value, TextSize = (float)(style?.FontSize ?? size) };
+        var label = new TextView(this) { Text = value, TextSize = (float)((style?.FontSize ?? size)*(_editorVisible ? 1 : _session?.Zoom ?? 1)) };
         label.SetTextColor(Color(style?.Foreground ?? color));
         var face = (bold || style?.FontWeight >= 600 ? TypefaceStyle.Bold : TypefaceStyle.Normal) |
             (style?.Italic == true ? TypefaceStyle.Italic : TypefaceStyle.Normal);

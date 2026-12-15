@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - runtime: osx-arm64
-            runner: macos-26
+            runner: xcode-27
           - runtime: osx-x64
             runner: macos-26-intel
     runs-on: ${{ matrix.runner }}
@@ -79,6 +79,15 @@ jobs:
           version="$(python3 -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$version"
           codesign --verify --deep --strict "$app"
+          # Successful compilation alone does not guarantee that the packaged scene can run.
+          python3 - "$app" <<'PY'
+          import pathlib, sys
+          app = pathlib.Path(sys.argv[1])
+          for name, marker in [("Dinter.iOS", b"DinterSceneDelegate"), ("Portable", b"ReaderWorkspace"), ("Core", b"AuthoringEditorSession")]:
+              assembly = app / (name + ".dll")
+              if not assembly.is_file() or marker not in assembly.read_bytes():
+                  sys.exit(f"Missing managed entry point {marker!r} in {assembly.name}")
+          PY
           mkdir -p ../output/ios-verification
           ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
           printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"

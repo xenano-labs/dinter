@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Documentos;
 
 public sealed record Document(string Format, int Version, string Title, Page[] Pages,
-    Dictionary<string, Dataset>? Data = null, string? Description = null, DocumentTheme? Theme = null)
+    Dictionary<string, Dataset>? Data = null, string? Description = null, DocumentTheme? Theme = null, LiveModel? Live = null)
 {
     [JsonIgnore] public IReadOnlyDictionary<string, Dataset> Datasets => Data ?? EmptyData;
     private static readonly Dictionary<string, Dataset> EmptyData = new(StringComparer.Ordinal);
@@ -66,6 +66,7 @@ public static class Contract
         Path.GetExtension(path).ToLowerInvariant() is Extension or LegacyExtension;
     public const int Version = 1;
     public const int PresentationVersion = 2;
+    public const int LiveVersion = 3;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = false,
@@ -151,11 +152,13 @@ public static class Contract
             }
         }
         DocumentPresentation.Validate(document, pages);
+        Need(document.Version == LiveVersion || document.Live is null, "live requiere Dinter v3.");
+        if (document.Live is not null) LiveEngine.Validate(document, ids, resources);
         return resources;
     }
 
     private static void CheckVersion(int version) =>
-        Need(version is Version or PresentationVersion, $"Versión {version} incompatible. Esta aplicación admite las versiones 1 y 2.");
+        Need(version is Version or PresentationVersion or LiveVersion, $"Versión {version} incompatible. Esta aplicación admite las versiones 1, 2 y 3.");
 
     private static void ValidateData(IReadOnlyDictionary<string, Dataset> data)
     {
@@ -387,7 +390,7 @@ public static class Contract
         Uri.TryCreate(value, UriKind.Absolute, out url) &&
         url.Scheme is "http" or "https" && url.UserInfo.Length == 0;
 
-    private static bool ValidId(string? text) => !string.IsNullOrWhiteSpace(text)
+    internal static bool ValidId(string? text) => !string.IsNullOrWhiteSpace(text)
         && text.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 
     internal static bool ResourcePath(string path, bool audio = false, bool video = false)

@@ -15,6 +15,7 @@ public sealed partial class ReaderView
         var columns = TableLayout.Columns(fields, table.Compare);
         double[] widths = TableLayout.Widths(columns, 0);
         const int pageSize = 20;
+        bool narrow=false;
         int page = 0;
         var pane = new StackPanel { Spacing = 8 };
         var rows = new StackPanel { Spacing = 2 };
@@ -58,7 +59,16 @@ public sealed partial class ReaderView
         scrolling.SizeChanged += (_, args) =>
         {
             if (args.NewSize.Width == args.PreviousSize.Width) return;
+            bool compact=session.IsLive && args.NewSize.Width is >0 and <600 && columns.Length>3;
             widths = TableLayout.Widths(columns, args.NewSize.Width - 12);
+            if (compact!=narrow)
+            {
+                narrow=compact;
+                scrolling.HorizontalScrollBarVisibility=narrow ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+                Draw();
+                return;
+            }
+            if (narrow) return;
             foreach (var border in rows.Children.OfType<Border>())
             {
                 if (border.Child is not StackPanel line) continue;
@@ -75,6 +85,7 @@ public sealed partial class ReaderView
         {
             int count = session.Selected(table).Count;
             string label = count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count);
+            label+=session.HiddenSelection(table);
             compare.Content = Text(label, 14);
             Avalonia.Automation.AutomationProperties.SetName(compare, label);
             compare.IsEnabled = count >= 2;
@@ -89,11 +100,17 @@ public sealed partial class ReaderView
             if (visible.Count == 0) rows.Children.Add(Text(UiText.Get("NoRows")));
             else
             {
-                rows.Children.Add(new Border { Background = Brush(table.Style?.TableHeaderBackground ?? "#E5EFE7"),
+                if (!narrow) rows.Children.Add(new Border { Background = Brush(table.Style?.TableHeaderBackground ?? "#E5EFE7"),
                     Child = TableLine(columns.Select(column => column.Heading), widths, header: true) });
                 foreach (VisibleRow row in visible.Skip(page * pageSize).Take(pageSize))
                 {
-                    var line = TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
+                    var line = narrow ? new StackPanel {Spacing=4, Margin=new Thickness(10)} :
+                        TableLine(fields.Select(field => ReaderSession.Display(row.Value(field.Id), field)), widths);
+                    if(narrow) foreach (var field in fields)
+                    {
+                        line.Children.Add(Text(field.Label,13,bold:true));
+                        line.Children.Add(Text(ReaderSession.Display(row.Value(field.Id),field)));
+                    }
                     if (table.Compare)
                     {
                         var check = new CheckBox { IsChecked = session.IsSelected(table, row.Index), Width = widths[^2] };
@@ -144,10 +161,12 @@ public sealed partial class ReaderView
         foreach (VisibleRow row in rows)
         {
             if (rows.Count > 1) _body.Children.Add(Text(RowName(table, row), 19, bold: true));
-            foreach (Field field in _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(field => field.Id))
+            foreach (Field field in rows.Count > 1 ? _session!.ComparisonFields(table) : _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(field => field.Id))
             {
                 _body.Children.Add(Text(field.Label, 14, bold: true));
                 _body.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field)));
+                if (_session.CellTrace(table,row,field) is {Length:>0} trace)
+                    _body.Children.Add(new Expander {Header=UiText.Format("LiveTraceField",field.Label),Content=Text(trace,14)});
             }
         }
     }

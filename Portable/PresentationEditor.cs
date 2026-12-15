@@ -58,6 +58,19 @@ internal sealed partial class EditorView
     private void AddPresentationTools(Panel tools, Page page, Block block, int index, int row)
     {
         AddStyle("PresentationStyle", "local", index);
+        Add("LiveBinding", () => ShowInspector(doc => LiveDesigner.Inspect(doc, page.Id, index)));
+        Add("LiveCalculator", () => ShowInspector(LiveDesigner.Calculator));
+        Add("LiveBranch", () => ShowInspector(AdvancedDesigner.Condition));
+        Add("RulePublish", () => ShowInspector(PublicationReview.Inspect));
+        Add("RuleBuilder", () => ShowInspector(FormulaDesigner.Start));
+        Add("LiveAdvanced", () => ShowInspector(AdvancedDesigner.Formulas));
+        Add("LiveDuplicate", () => Change(doc=>AdvancedDesigner.Duplicate(doc,page.Id,index)));
+        if (block.Type=="table")
+        {
+            Add("LiveFilter", () => ShowInspector(doc=>AdvancedDesigner.Filter(doc,page.Id,index)));
+            Add("ColumnUses", () => ShowInspector(doc=>ColumnDesigner.Start(doc,block.Dataset!)));
+            Add("LiveImport", () => ShowInspector(doc=>AdvancedDesigner.Import(doc,block.Dataset!)));
+        }
         if (block.Type == "text")
             Add("PresentationParagraph", () => ShowInspector(doc => AuthoringLooks.Paragraph(doc, page.Id, index)));
         Add("PresentationCollection", () => ShowInspector(AuthoringLooks.Theme));
@@ -113,8 +126,13 @@ internal sealed partial class EditorView
     {
         Commit();
         _commit = null;
-        var inspector = create(_draft.Document);
+        ShowStep(create(_draft.Document));
+    }
+
+    private void ShowStep(PresentationInspector inspector)
+    {
         var form = Form();
+        if(inspector.Hint!=null) form.Children.Add(Label(inspector.Hint));
         var readers = inspector.Fields.Select(field =>
         {
             if (field.Choices is { } choices)
@@ -122,11 +140,13 @@ internal sealed partial class EditorView
                 var dropDown = Select(form, field.Label, field.ChoiceLabels ?? choices, Array.IndexOf(choices, field.Value));
                 return (Func<string>)(() => dropDown.SelectedIndex >= 0 ? choices[dropDown.SelectedIndex] : "");
             }
-            var text = Field(form, field.Label, field.Value);
+            var text = Field(form, field.Label, field.Value, multiline:field.Multiline);
             return () => text.Text ?? "";
         }).ToArray();
         var actions = new WrapPanel { Margin = new Thickness(0, 9, 0, 0) };
-        actions.Children.Add(Button("AuthoringApply", () =>
+        if(inspector.Next is { } next)
+            actions.Children.Add(Button("RuleNext",()=>ShowStep(next(readers.Select(read=>read()).ToArray()))));
+        if(inspector.CanApply) actions.Children.Add(Button("AuthoringApply", () =>
         {
             _draft.Edit(_ => inspector.Apply(readers.Select(read => read()).ToArray()));
             Render("content");

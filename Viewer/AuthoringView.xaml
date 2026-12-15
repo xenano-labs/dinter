@@ -143,6 +143,7 @@
                        Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" Margin="0,0,0,7"/>
             <TextBlock Text="{Binding [AuthoringPrivacy], Source={x:Static ui:ReaderLanguage.Current}}"
                        Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,7"/>
+            <WrapPanel x:Name="AgentCommands" Margin="0,0,0,4"/>
             <Label Content="{Binding [AuthoringMessageLabel], Source={x:Static ui:ReaderLanguage.Current}}" Target="{Binding ElementName=Prompt}" Padding="0,0,0,4"/>
             <TextBox x:Name="Prompt" MinHeight="62" MaxHeight="100" TextWrapping="Wrap" AcceptsReturn="True"
                      VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding [AuthoringMessageName], Source={x:Static ui:ReaderLanguage.Current}}"
@@ -320,7 +321,15 @@
           </Grid>
         </TabItem>
         <TabItem Header="{Binding [AuthoringPreview], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="PreviewMode">
-          <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,4">
+              <Label Target="{Binding ElementName=PreviewSize}" Content="{Binding [PreviewSize], Source={x:Static ui:ReaderLanguage.Current}}"/>
+              <ComboBox x:Name="PreviewSize" MinWidth="155" SelectionChanged="ResizePreview"/>
+            </StackPanel>
+            <ScrollViewer x:Name="PreviewScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+              <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </ScrollViewer>
+          </DockPanel>
         </TabItem>
         <TabItem Header="{Binding [AuthoringManifest], Source={x:Static ui:ReaderLanguage.Current}}" x:Name="ManifestMode">
           <DockPanel Margin="10">

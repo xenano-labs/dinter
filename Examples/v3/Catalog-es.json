@@ -1,0 +1,143 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Catálogo · equipos de campo",
+  "pages": [
+    {
+      "id": "home",
+      "title": "Catálogo · equipos de campo",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "hero",
+          "text": "Catálogo · equipos de campo"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "text": "Selecciona la autonomía necesaria para una jornada sin enchufes. Datos ilustrativos."
+        },
+        {
+          "type": "input",
+          "id": "hours",
+          "title": "Duración prevista",
+          "initial": "8",
+          "inputKind": "range",
+          "minimum": 1,
+          "maximum": 16
+        },
+        {
+          "type": "text",
+          "id": "head",
+          "text": "Autonomía de {{duration}} o más"
+        },
+        {
+          "type": "table",
+          "dataset": "kits",
+          "id": "kit",
+          "title": "Equipos disponibles",
+          "sort": true,
+          "compare": true
+        },
+        {
+          "type": "metric",
+          "title": "Equipos aptos",
+          "table": "kit",
+          "operation": "count"
+        },
+        {
+          "type": "text",
+          "id": "alert",
+          "text": "El equipo de mayor autonomía alcanza 14 horas. Reduce la duración o prevé una recarga."
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "hero": {
+        "variant": "hero"
+      },
+      "head": {
+        "variant": "accent"
+      },
+      "kit": {
+        "where": [
+          "ge",
+          [
+            "row",
+            "duration"
+          ],
+          [
+            "input",
+            "hours"
+          ]
+        ]
+      },
+      "alert": {
+        "variant": "warning",
+        "when": "high"
+      }
+    },
+    "rules": {
+      "duration": {
+        "expr": [
+          "input",
+          "hours"
+        ],
+        "unit": "h"
+      },
+      "high": {
+        "expr": [
+          "gt",
+          [
+            "rule",
+            "duration"
+          ],
+          14
+        ]
+      }
+    }
+  },
+  "data": {
+    "kits": {
+      "fields": [
+        {
+          "id": "model",
+          "label": "Modelo",
+          "type": "text"
+        },
+        {
+          "id": "duration",
+          "label": "Autonomía",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "id": "weight",
+          "label": "Peso",
+          "type": "number",
+          "unit": "g"
+        }
+      ],
+      "rows": [
+        {
+          "model": "T1",
+          "duration": 6,
+          "weight": 500
+        },
+        {
+          "model": "T2",
+          "duration": 9,
+          "weight": 700
+        },
+        {
+          "model": "T3",
+          "duration": 14,
+          "weight": 980
+        }
+      ]
+    }
+  }
+}

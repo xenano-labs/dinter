@@ -14,6 +14,8 @@ namespace Documentos.Viewer;
 public partial class DocumentView : UserControl, IDisposable
 {
     private const int PageSize = 24;
+    private readonly System.Windows.Threading.DispatcherTimer _settled=new() { Interval=TimeSpan.FromMilliseconds(400) };
+    private FrameworkElement? _readingPage;
     private sealed record TableView(Block Model, Grid Rows, Button Compare, TextBlock PageLabel,
         Button Previous, Button Next)
     {
@@ -21,6 +23,7 @@ public partial class DocumentView : UserControl, IDisposable
     }
     private sealed record Screen(FrameworkElement Content, double ScrollOffset, TableView[] Tables,
         (Block Model, TextBlock Value)[] Metrics, KeyValuePair<string, Expander>[] Sections, Action? Rebuild, string Language);
+    private readonly List<Action> _liveRefresh = [];
     private readonly List<TableView> _tables = [];
     private readonly List<(Block Model, TextBlock Value)> _metrics = [];
     private readonly Dictionary<string, Expander> _sections = new(StringComparer.Ordinal);
@@ -55,6 +58,33 @@ public partial class DocumentView : UserControl, IDisposable
         _chooseSource = chooseSource ?? (picker => picker.ShowDialog(Window.GetWindow(this)) == true ? picker.FileName : null);
         _choosePublishDestination = choosePublishDestination ?? ChoosePublishDestination;
         InitializeComponent();
+        SizeChanged+=(_,args)=> {
+            bool compact=args.NewSize.Width<700;
+            if(compact) PageLinks.MaxHeight=Math.Max(90,args.NewSize.Height*0.45);
+            if(compact==(CompactNavigation.Visibility==Visibility.Visible)) return;
+            if(compact)
+            {
+                Sidebar.Child=null;
+                CompactNavigation.Content=PageLinks;
+            }
+            else
+            {
+                CompactNavigation.Content=null;
+                PageLinks.MaxHeight=double.PositiveInfinity;
+                Sidebar.Child=PageLinks;
+            }
+            CompactNavigation.IsExpanded=false;
+            CompactNavigation.Visibility=compact ? Visibility.Visible : Visibility.Collapsed;
+            SidebarColumn.Width=new GridLength(compact ? 0 : 194);
+            ReadingArea.Margin=compact ? new Thickness(10,8,10,14) : new Thickness(24,22,25,20);
+        };
+        _settled.Tick+=(_,_)=> { _settled.Stop(); _session?.SaveProgress(); };
+        Scroll.ScrollChanged+=(_,e)=> {
+            if (_session?.HasMemory!=true || !ReferenceEquals(e.OriginalSource,Scroll) ||
+                _readingPage==null || !ReferenceEquals(ContentHost.Content,_readingPage) || e.VerticalChange==0) return;
+            _session.ScrollPosition(Scroll.VerticalOffset);
+            _settled.Stop(); _settled.Start();
+        };
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Open, Open_Click));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Find, (_, _) => ShowSearch(true),
             (_, args) => args.CanExecute = _document is not null));
@@ -64,6 +94,8 @@ public partial class DocumentView : UserControl, IDisposable
 
     public void Dispose()
     {
+        _settled.Stop();
+        _session?.SaveProgress();
         ReaderLanguage.Current.PropertyChanged -= LanguageChanged;
         OpenInWorkspace = null;
     }
@@ -97,7 +129,7 @@ public partial class DocumentView : UserControl, IDisposable
         try
         {
             PublishedDocument publication = Package.Open(path);
-            ShowDocument(publication.Definition, publication.Resources, path);
+            ShowDocument(publication.Definition, publication.Resources, path, remember: true);
             return true;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
@@ -154,6 +186,7 @@ public partial class DocumentView : UserControl, IDisposable
             _designActiveTab = null;
             _tables.Clear();
             _metrics.Clear();
+        _liveRefresh.Clear();
             _sections.Clear();
         }
     }
@@ -227,7 +260,7 @@ public partial class DocumentView : UserControl, IDisposable
     }
 
     private void ShowDocument(Document document, IReadOnlyDictionary<string, byte[]> resources, string path,
-        ImportedHtml? html = null, string? initialPage = null)
+        ImportedHtml? html = null, string? initialPage = null, bool remember = false)
     {
         _document = document;
         _resources = resources;
@@ -235,6 +268,10 @@ public partial class DocumentView : UserControl, IDisposable
         _htmlSource = html is null ? null : path;
         _documentPath = path;
         _session = new ReaderSession(document);
+        if (remember) _session.AttachMemory(resources,protect:(bytes,identity,encrypt)=>
+            encrypt ? System.Security.Cryptography.ProtectedData.Protect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser) :
+                System.Security.Cryptography.ProtectedData.Unprotect(bytes,identity,System.Security.Cryptography.DataProtectionScope.CurrentUser));
+        initialPage ??= _session.PageId;
         _query = "";
         Banner.Visibility = Visibility.Collapsed;
         SidebarTitle.Text = document.Title;
@@ -309,7 +346,7 @@ public partial class DocumentView : UserControl, IDisposable
         Navigation.Children.Clear();
         foreach (Page page in _document!.Pages)
         {
-            var link = Action(page.Title, () => ShowPage(page));
+            var link = Action(page.Title, () => { CompactNavigation.IsExpanded=false; ShowPage(page); });
             link.Style = (Style)FindResource("Nav");
             link.ToolTip = page.Title;
             link.Name = "nav_" + page.Id.Replace('-', '_');
@@ -317,7 +354,7 @@ public partial class DocumentView : UserControl, IDisposable
             link.HorizontalAlignment = HorizontalAlignment.Stretch;
             Navigation.Children.Add(link);
         }
-        var search = Action(UiText.Get("SearchDocument"), () => ShowSearch(true));
+        var search = Action(UiText.Get("SearchDocument"), () => { CompactNavigation.IsExpanded=false; ShowSearch(true); });
         search.Style = (Style)FindResource("Nav");
         search.Name = "nav_search";
         search.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -338,10 +375,20 @@ public partial class DocumentView : UserControl, IDisposable
         if (showBack) body.Children.Insert(0, BackButton());
         _tables.Clear();
         _metrics.Clear();
+        _liveRefresh.Clear();
         _sections.Clear();
+        _session!.Visit(page.Id);
+        if (_session.HasMemory) body.Children.Add(ReadingTools(page));
         AddBlocks(body, page.Blocks);
         RefreshData();
-        Show(ApplyStyle(body, DocumentPresentation.PageStyle(_document!, page), styleText: false), () => PresentPage(page, showBack));
+        var pageElement=ApplyStyle(body, _session!.ReadingPageStyle(page), styleText: false);
+        _readingPage=pageElement;
+        var saved=_session.Offset;
+        pageElement.LayoutTransform=new ScaleTransform(_session.Zoom,_session.Zoom);
+        Show(pageElement, () => PresentPage(page, showBack));
+        if (saved>0) Dispatcher.BeginInvoke(()=> {
+            if (ReferenceEquals(ContentHost.Content,pageElement)) Scroll.ScrollToVerticalOffset(saved);
+        },System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void AddBlocks(Panel body, Block[] blocks)
@@ -370,8 +417,49 @@ public partial class DocumentView : UserControl, IDisposable
 
     private FrameworkElement Render(Block block)
     {
+        if (_designSurface || _session!.Binding(block) is not { } link) return BuildBlock(block);
+        bool reactive = block.Type is "text" or "chart" or "progress";
+        var holder = new StackPanel();
+        if (!reactive) holder.Children.Add(BuildBlock(block));
+        void Update()
+        {
+            holder.Visibility = _session!.Shown(block) ? Visibility.Visible : Visibility.Collapsed;
+            if (!reactive) return;
+            holder.Children.Clear();
+            var resolved = _session.Resolve(block);
+            if (link.Artwork is { } bands)
+            {
+                var canvas = new System.Windows.Controls.Canvas { Height=64, ClipToBounds=true };
+                foreach (var band in bands)
+                {
+                    var polygon = new System.Windows.Shapes.Polygon { Fill=CssBrush(band.Fill) };
+                    canvas.Children.Add(polygon);
+                    canvas.SizeChanged += (_,e) =>
+                    {
+                        var points = new PointCollection();
+                        for (int i=0;i<band.Points.Length;i+=2)
+                            points.Add(new Point(band.Points[i]*e.NewSize.Width,band.Points[i+1]*e.NewSize.Height));
+                        polygon.Points=points;
+                    };
+                }
+                holder.Children.Add(canvas);
+            }
+            holder.Children.Add(BuildBlock(resolved));
+            if (_session.Explanation(block) is {Length:>0} trace)
+                holder.Children.Add(new Expander { Header=UiText.Get("LiveTrace"),Content=Text(trace,13,"Muted") });
+            if (link.Cite is { } citation)
+                holder.Children.Add(Action(UiText.Get("SourceShow"),()=>ShowEvidence(_document!.Live!.Evidence!,citation)));
+            if (link.Export == "text") holder.Children.Add(Action(UiText.Get("LiveReview"), () => ExportLetter(resolved.Text!,block.Id)));
+        }
+        Update();
+        _liveRefresh.Add(Update);
+        return holder;
+    }
+
+    private FrameworkElement BuildBlock(Block block)
+    {
         var source = block;
-        block = block with { Style = DocumentPresentation.BlockStyle(_document!, block) };
+        block = block with { Style = _session!.ReadingStyle(block) };
         FrameworkElement element = block.Type switch
         {
             "text" => RenderText(block),
@@ -424,7 +512,12 @@ public partial class DocumentView : UserControl, IDisposable
         var tabs = new TabControl();
         foreach (Block panel in block.Blocks!)
             tabs.Items.Add(new TabItem { Header = panel.Title, Content = Render(panel) });
-        tabs.SelectedIndex = block.Default;
+        var session = _session!;
+        tabs.SelectedIndex = session.Tab(block);
+        tabs.SelectionChanged += (_,e) =>
+        {
+            if (ReferenceEquals(e.OriginalSource,tabs)) session.OpenTab(block,tabs.SelectedIndex);
+        };
         return tabs;
     }
 
@@ -534,7 +627,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private StackPanel RenderChart(Block block)
     {
-        var chart = DocumentPresentation.Chart(_document!, block);
+        var chart = _session!.Chart(block);
         var panel = new StackPanel();
         panel.Children.Add(Text(block.Title!, 19, "Ink", true, 6));
         if (chart.Points.Count == 0) panel.Children.Add(Text(UiText.Get("PresentationEmptyChart"), 14));
@@ -570,7 +663,7 @@ public partial class DocumentView : UserControl, IDisposable
         row.Children.Add(title);
         var select = new ComboBox
         {
-            ItemsSource = block.Options!.Select(option => option.Label).ToArray(),
+            ItemsSource = _session!.Options(block).Select(option => option.Label).ToArray(),
             SelectedIndex = _session!.Choice(block), MaxWidth = 300,
             Tag = block.Id, HorizontalAlignment = HorizontalAlignment.Left
         };
@@ -579,6 +672,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             if (select.SelectedIndex < 0) return;
             _session.Choose(block, select.SelectedIndex);
+            if (_session.RememberAnswers) _session.SaveProgress();
             RefreshData();
         };
         row.Children.Add(select);
@@ -616,6 +710,7 @@ public partial class DocumentView : UserControl, IDisposable
         {
             session.SetInput(block, value);
             RefreshData();
+            if (session.RememberAnswers || session.RememberNotes) session.SaveProgress();
         }
         Control editor;
         if (block.InputKind is "checkbox" or "switch")
@@ -625,14 +720,32 @@ public partial class DocumentView : UserControl, IDisposable
             toggle.Unchecked += (_, _) => Set("false");
             editor = toggle;
         }
+        else if (block.InputKind == "date" && _document?.Version == 3)
+        {
+            var calendar = new DatePicker();
+            if (DateTime.TryParseExact(current, new[] { "yyyy-MM-dd", "dd/MM/yyyy" },
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+                calendar.SelectedDate = date;
+            calendar.SelectedDateChanged += (_, _) => Set(calendar.SelectedDate?.ToString("yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture) ?? "");
+            editor = calendar;
+        }
         else if (block.InputKind == "range")
         {
             var slider = new Slider { Minimum = block.Minimum!.Value, Maximum = block.Maximum!.Value,
                 Value = double.Parse(current, System.Globalization.CultureInfo.InvariantCulture), MinHeight = 35 };
+            if (session.Binding(block)?.Step is { } step)
+            {
+                slider.TickFrequency=slider.SmallChange=slider.LargeChange=step;
+                slider.IsSnapToTickEnabled=true;
+            }
             var readout = Text(current, 13, "Muted");
             slider.ValueChanged += (_, args) =>
             {
-                string text = args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
+                string text = session.Binding(block)?.Step is { } increment
+                    ? (slider.Minimum + Math.Round((args.NewValue-slider.Minimum)/increment)*increment)
+                        .ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+                    : args.NewValue.ToString("G12", System.Globalization.CultureInfo.InvariantCulture);
                 readout.Text = text;
                 Set(text);
             };
@@ -648,6 +761,26 @@ public partial class DocumentView : UserControl, IDisposable
             if (block.Style?.Background is { } fill) field.Background = CssBrush(fill);
             if (block.Style?.BorderColor is { } border) field.BorderBrush = CssBrush(border);
             if (block.Style?.BorderWidth is { } width) field.BorderThickness = new Thickness(width);
+            if (_document!.Version == 3 && block.InputKind=="number" && block.Minimum is { } lo && block.Maximum is { } hi)
+            {
+                var slider = new Slider { Minimum=lo, Maximum=hi, MinHeight=28 };
+                AutomationProperties.SetName(slider, block.Title);
+                bool syncing=false;
+                void Sync()
+                {
+                    syncing=true;
+                    if (double.TryParse(field.Text.Replace(',','.'),System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,out double v) && double.IsFinite(v)) slider.Value=Math.Clamp(v,lo,hi);
+                    syncing=false;
+                }
+                Sync();
+                slider.ValueChanged += (_,e) =>
+                {
+                    if (!syncing) field.Text=e.NewValue.ToString("0.##",UiText.Culture);
+                };
+                field.TextChanged += (_,_)=>Sync();
+                panel.Children.Add(slider);
+            }
             field.TextChanged += (_, _) => Set(field.Text);
             if (!string.IsNullOrEmpty(block.Placeholder))
                 panel.Children.Add(Text(block.Placeholder, 12, "Muted"));
@@ -818,6 +951,7 @@ public partial class DocumentView : UserControl, IDisposable
 
     private void RefreshData()
     {
+        foreach (var redraw in _liveRefresh) redraw();
         foreach (var binding in _metrics) binding.Value.Text = _session!.Measure(binding.Model);
         foreach (TableView table in _tables) RenderRows(table);
     }
@@ -872,7 +1006,7 @@ public partial class DocumentView : UserControl, IDisposable
     private void UpdateCompare(TableView table)
     {
         int count = _session!.Selected(table.Model).Count;
-        table.Compare.Content = count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count);
+        table.Compare.Content = (count == 0 ? UiText.Get("Compare") : UiText.Format("ComparisonCount", count))+_session.HiddenSelection(table.Model);
         table.Compare.IsEnabled = count >= 2;
     }
 
@@ -882,10 +1016,12 @@ public partial class DocumentView : UserControl, IDisposable
         body.Children.Insert(0, BackButton());
         body.Children.Add(Text(table.Title!, 14, "Muted", bottom: 10));
         var fields = new StackPanel();
-        foreach (Field field in _session!.DetailFields(table))
+        foreach (Field field in _session!.Columns(table).Concat(_session.DetailFields(table)).DistinctBy(f=>f.Id))
         {
             fields.Children.Add(Text(field.Label, 12, "Muted", true, 2));
             fields.Children.Add(Text(ReaderSession.Display(row.Value(field.Id), field), 15, bottom: 11));
+            if (_session.CellTrace(table,row,field) is {Length:>0} trace)
+                fields.Children.Add(new Expander {Header=UiText.Format("LiveTraceField",field.Label),Content=Text(trace,14)});
         }
         body.Children.Add(Card(fields, 14));
         if (push) Push();
@@ -916,7 +1052,7 @@ public partial class DocumentView : UserControl, IDisposable
             heading.Children.Add(Action(UiText.Get("ViewDetails"), () => ShowDetail(table, row)));
             ComparisonCell(grid, 0, index + 1, heading);
         }
-        Field[] fields = _session.Columns(table).Concat(_session.DetailFields(table)).Distinct().ToArray();
+        Field[] fields = _session.ComparisonFields(table);
         for (int i = 0; i < fields.Length; i++)
         {
             Field field = fields[i];
@@ -1056,11 +1192,12 @@ public partial class DocumentView : UserControl, IDisposable
         _tables.Clear();
         _tables.AddRange(previous.Tables);
         _metrics.Clear();
+        _liveRefresh.Clear();
         _metrics.AddRange(previous.Metrics);
         _sections.Clear();
         foreach (var section in previous.Sections) _sections.Add(section.Key, section.Value);
         _rebuild = previous.Rebuild;
-        if (previous.Language != UiText.Culture.Name && _rebuild is { } rebuild) rebuild();
+        if ((_document?.Live != null || previous.Language != UiText.Culture.Name) && _rebuild is { } rebuild) rebuild();
         else
         {
             ContentHost.Content = previous.Content;

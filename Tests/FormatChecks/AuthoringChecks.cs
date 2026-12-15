@@ -8,6 +8,18 @@ internal static class AuthoringChecks
 {
     public static async Task RunAsync(PublishedDocument sample)
     {
+        using(var model=new HttpClient(new Stub(_=>Task.FromResult(Json(new {message=new {
+            content=JsonSerializer.Serialize(new{title="Material",inputLabel="Unidades",resultLabel="Total"})}})))))
+        {
+            var local=new OllamaAuthoringProvider("http://127.0.0.1:11434","test-model",model);
+            using var editor=new AuthoringEditorSession();
+            await editor.SendAsync(local,"/interactive Calcula 8 lotes de 1,5 metros cada uno",false,CancellationToken.None);
+            var session=new ReaderSession(editor.Document);
+            Require(session.Calculate("total").Value is 12m && editor.Document.Live!.Rules!["total"].Unit=="metros",
+                "Explicit unit rate takes precedence over generated prose");
+            session.SetValue("quantity","3");
+            Require(session.Calculate("total").Value is 4.5m,"Recompute quantity in original units");
+        }
         var providers = typeof(IAuthoringProvider).Assembly.GetExportedTypes()
             .Where(type => !type.IsInterface && typeof(IAuthoringProvider).IsAssignableFrom(type));
         Require(providers.ToHashSet().SetEquals([typeof(OllamaAuthoringProvider), typeof(CloudAuthoringProvider)]),

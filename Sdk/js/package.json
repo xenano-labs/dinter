@@ -1,7 +1,7 @@
 {
   "name": "@xenano-labs/dinter-sdk",
-  "version": "0.1.0",
-  "description": "Read and write Dinter v1 and v2 packages in Node.js",
+  "version": "0.2.0",
+  "description": "Read and write Dinter v1, v2 and v3 packages in Node.js",
   "type": "module",
   "exports": {
     ".": { "types": "./index.d.ts", "import": "./index.mjs" },

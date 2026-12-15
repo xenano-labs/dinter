@@ -1,0 +1,96 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Energía solar en un minuto",
+  "pages": [
+    {
+      "id": "home",
+      "title": "Energía solar en un minuto",
+      "hideTitle": true,
+      "blocks": [
+        {
+          "type": "text",
+          "id": "hero",
+          "text": "Energía solar en un minuto"
+        },
+        {
+          "type": "image",
+          "resource": "recursos/ladera.png",
+          "text": "Ladera Solar · instalación fotovoltaica"
+        },
+        {
+          "type": "text",
+          "id": "intro",
+          "text": "Una planta entrega 12 kW constantes durante 3 horas. ¿Cuánta energía produce? Multiplica la potencia por las horas."
+        },
+        {
+          "type": "input",
+          "id": "answer",
+          "title": "Tu respuesta en kWh",
+          "initial": "0",
+          "inputKind": "number"
+        },
+        {
+          "type": "text",
+          "id": "result",
+          "text": "{{feedback}}"
+        },
+        {
+          "type": "progress",
+          "id": "score",
+          "title": "Ejercicio resuelto",
+          "minimum": 0,
+          "maximum": 1,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "live": {
+    "bindings": {
+      "hero": {
+        "variant": "hero"
+      },
+      "result": {
+        "variant": "card"
+      },
+      "score": {
+        "progress": "score"
+      }
+    },
+    "rules": {
+      "right": {
+        "expr": [
+          "eq",
+          [
+            "input",
+            "answer"
+          ],
+          36
+        ]
+      },
+      "feedback": {
+        "expr": [
+          "if",
+          [
+            "rule",
+            "right"
+          ],
+          "Correcto. 12 × 3 = 36 kWh.",
+          "Prueba con 12 × 3."
+        ]
+      },
+      "score": {
+        "expr": [
+          "if",
+          [
+            "rule",
+            "right"
+          ],
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

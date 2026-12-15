@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Read and write the native Dinter container for document models v1 and v2."""
+"""Read and write the native Dinter container for document models v1, v2 and v3."""
 
 import json
 import struct
@@ -13,7 +13,13 @@ from .contract import (
     parse_manifest, require, resource_name, validate_resource,
 )
 
-__all__ = ["DinterDocument", "DinterError", "pack", "read_package"]
+__all__ = ["DinterDocument", "DinterError", "pack", "read_package", "formula"]
+
+
+def formula(expr, unit=None, source=None):
+    """Build a declarative v3 formula without executing document code."""
+    return {"expr": expr, **({"unit": unit} if unit else {}),
+            **({"source": source} if source else {})}
 
 _MAGIC = b"DINT\r\n\x1a\n"
 _HEADER = struct.Struct("<8sBQI")

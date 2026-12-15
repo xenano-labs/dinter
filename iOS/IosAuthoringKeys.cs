@@ -45,6 +45,27 @@ internal sealed class IosAuthoringKeys : IAuthoringKeyStore
         return Task.CompletedTask;
     }
 
+    internal static Func<byte[],byte[],bool,byte[]>? Notes()
+    {
+        static SecRecord NoteQuery() => new(SecKind.GenericPassword)
+            {Service="app.dinter.reading",Account="reading-notes-v1"};
+        return ReadingProtection.Create(()=>{
+            using var query=NoteQuery();
+            using var result=SecKeyChain.QueryAsRecord(query,out var status);
+            if(status==SecStatusCode.ItemNotFound) return null;
+            Check(status);
+            using var data=result?.ValueData;
+            using var text=data?.ToString(NSStringEncoding.UTF8);
+            return text?.ToString();
+        },value=>{
+            using var record=NoteQuery();
+            using var data=NSData.FromString(value,NSStringEncoding.UTF8);
+            record.Accessible=SecAccessible.WhenUnlockedThisDeviceOnly;
+            record.ValueData=data;
+            Check(SecKeyChain.Add(record));
+        });
+    }
+
     private static SecRecord Query(CloudAuthoringService service) =>
         new(SecKind.GenericPassword) { Service = "app.dinter.authoring", Account = service.ToString() };
 

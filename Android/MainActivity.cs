@@ -51,6 +51,12 @@ public sealed partial class MainActivity : Activity
         internal Stack<(string Page, int Scroll)> History { get; } = new();
     }
 
+    protected override void OnPause()
+    {
+        foreach (var tab in _tabs) tab.Session?.SaveProgress();
+        base.OnPause();
+    }
+
     protected override void OnCreate(Bundle? state)
     {
         base.OnCreate(state);
@@ -155,7 +161,7 @@ public sealed partial class MainActivity : Activity
         if (!_editorVisible)
         {
             tabs.AddView(Action(UiText.Get("AuthoringEditor"), ShowVisualEditor, gold: true), -2, -2);
-            tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringAssistant", ShowReaderAssistant, 14), Dp(48), -2);
+            if (_editorConnection?.Provider!=null) tabs.AddView(EditorIcon(UiText.Get("AuthoringMobileAI"), "AuthoringAssistant", ShowReaderAssistant, 14), Dp(48), -2);
         }
         strip.AddView(tabs);
         var divider = new View(this);
@@ -172,6 +178,14 @@ public sealed partial class MainActivity : Activity
         _navigation.SetPadding(Dp(14), Dp(8), Dp(14), 0);
         root.AddView(_navigation);
         _scroll = new ScrollView(this) { FillViewport = true };
+        int generation=0;
+        var view=_scroll;
+        view.ScrollChange+=(_,args)=> {
+            if (_editorVisible || !ReferenceEquals(view,_scroll) || _session is not {HasMemory:true} session) return;
+            session.ScrollPosition(args.ScrollY);
+            int change=++generation;
+            view.PostDelayed(()=> { if (generation==change) session.SaveProgress(); },400);
+        };
         _content = Column();
         _content.SetPadding(Dp(14), Dp(12), Dp(14), Dp(25));
         _scroll.AddView(_content);
@@ -396,7 +410,9 @@ public sealed partial class MainActivity : Activity
             if (_destroyed || !_tabs.Contains(target)) return;
             target.Document = document;
             target.Session = new ReaderSession(document.Definition);
-            target.Page = page;
+            target.Session.AttachMemory(document.Resources,protect:AndroidAuthoringKeys.ProtectNotes);
+            if (page==null || target.Session.PageId==page) target.Scroll=(int)target.Session.Offset;
+            target.Page = page ?? target.Session.PageId;
             if (!_editorVisible && ReferenceEquals(target, _active)) RenderActive();
             ShowTabs();
         }
@@ -438,9 +454,11 @@ public sealed partial class MainActivity : Activity
             new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(6) });
         _navigation.AddView(bar);
         LinearLayout body = Column();
+        _session!.Visit(page.Id);
+        if (_session.HasMemory) body.AddView(Action(_session.StorageError ?? UiText.Get("LiveRead"), () => ReadingOptions(page)));
         if (!page.HideTitle) body.AddView(Label(page.Title, 27, true));
         AddBlocks(body, page.Blocks);
-        _content.AddView(Styled(body, DocumentPresentation.PageStyle(_publication!.Definition, page)));
+        _content.AddView(Styled(body, _session!.ReadingPageStyle(page)));
         ReaderTab displayed = _active;
         ScrollView scroll = _scroll;
         scroll.Post(() =>

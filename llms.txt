@@ -2,13 +2,19 @@
 
 > .dint, the new format for a new era. Dinter expands what a document can do. Present information clearly and efficiently in a rich, intuitive experience that helps readers find, understand and use what they need. Combine text, video, audio and data to tell a story, teach, present work or invent another way to communicate. Share it as one file with no coding, server deployment or hosting required. Readers can explore the content included in the file offline. The editor on Windows, Linux, macOS, Android, iOS and iPadOS can create documents with Ollama, OpenAI, Anthropic or Google Gemini.
 
+## Dinter 3 development
+
+- [Agent compositions](Examples/v3/Cinema-en.json) combine an infographic, expandable topic map and offline simulator with data-derived filters. Dinter shows the authoring shortcuts only with a connected provider.
+- Run `dinter review file.dint` before delivery. For a trusted embedded PDF use `dinter index-pdf source.dint indexed.dint` and verify page quotes against the original.
+- [Live model](Spec/FORMAT.en.md) and [example](Examples/v3/Decision-en.json) for declarative calculations, filtered chart views, dynamic text and local reading state. Requires a v3 reader.
+
 ## Create and read interactive documents
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
 - [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Includes the shared workflow for choosing a reading structure and checking the finished document.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
-- [Interactive v1 and v2 JSON Schema](Spec/manifest.schema.json): the authoring contract.
+- [Interactive v1, v2 and v3 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [Dinter SDK](Sdk/README.md): read and package native .dint files in Node.js and Python.
 - [Installable SDK with an example](https://github.com/xenano-labs/dinter/releases/download/sdk-v0.1.0/Dinter-SDK-0.1.0.zip)
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.

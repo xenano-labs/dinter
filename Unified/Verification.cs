@@ -860,7 +860,7 @@ internal static class Verification
                 turn.Context.GetProperty("files").GetArrayLength() == 3,
                 "La consulta usa el nuevo proveedor con el borrador y los adjuntos conservados");
             return Task.FromResult(new AuthoringReply("Respuesta del nuevo proveedor.", null));
-        });
+        }) { SupportsImageInput = true };
         configure = () => connection.ConnectAsync(new("OpenAI", "", "prueba-api", CloudAuthoringService.OpenAI),
             next, CancellationToken.None).GetAwaiter().GetResult();
         workspace.SwitchTab(-1);
@@ -927,6 +927,10 @@ internal static class Verification
             "Reabrir el borrador guardado en otra pestaña de edición");
         workspace.CloseActiveTab();
         Require(tabs.Items.Count == 3 && ReferenceEquals(workspace.ActiveView, savedReader), "Cerrar la pestaña devuelve el foco al lector");
+        editor.ShareImages.IsChecked = true;
+        Require(editor.Attachments.Items.Cast<AuthoringAttachment>().Any(item => item.IsImage) &&
+            editor.ShareImages.IsEnabled && editor.ShareImages.IsChecked == true,
+            "El borrador anterior tiene imágenes y permiso activo para compartirlas");
         editor.Prompt.Text = "Instrucciones privadas del documento anterior";
         editor.Open(output);
         Require(editor.Prompt.Text.Length == 0 && editor.ChatMessages.Children.Count == 0 &&
@@ -941,6 +945,7 @@ internal static class Verification
     private sealed class TurnStub(Func<AuthoringTurn, CancellationToken, Task<AuthoringReply>> generate) : IAuthoringProvider
     {
         public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public bool SupportsImageInput { get; init; }
         public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => generate(turn, token);
     }
 

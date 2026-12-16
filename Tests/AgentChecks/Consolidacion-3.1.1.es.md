@@ -44,8 +44,9 @@ Desde la raíz, en un entorno de desarrollo preparado según las instrucciones d
 ```powershell
 dotnet run --project Tests/FormatChecks -c Release
 python Skills/build.py --check
-python Tests/SdkConsumer/skills.py Skills
+# La generación de ejemplos también compila la CLI que valida las skills.
 python scripts/build-examples.py --output artifacts/pilot-examples
+python Tests/SdkConsumer/skills.py Skills
 dotnet run --project Tests/AgentChecks -c Release -- --collection artifacts/pilot-examples
 pwsh -File scripts/Build-Windows.ps1 -Output artifacts/pilot-win -ExampleDirectory artifacts/pilot-examples -Verify
 python scripts/release-assets.py --check-live

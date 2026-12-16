@@ -48,6 +48,28 @@ public static class RichTextEditing
         }
 
         var spans = RenderSpans(block);
+        if (prefix == oldSuffix)
+        {
+            // Repeated text can move the inferred insertion inside a link or note.
+            // Prefer the start of that run if inserting there gives the same text.
+            int position = 0;
+            foreach (var span in spans)
+            {
+                if (position + span.Text.Length > oldOffsets[prefix])
+                {
+                    int boundary = Array.BinarySearch(oldOffsets, position);
+                    int length = newSuffix - prefix;
+                    if (boundary >= 0 && boundary < prefix &&
+                        before.AsSpan(position).SequenceEqual(after.AsSpan(newOffsets[boundary + length])))
+                    {
+                        prefix = oldSuffix = boundary;
+                        newSuffix = boundary + length;
+                    }
+                    break;
+                }
+                position += span.Text.Length;
+            }
+        }
         var replacement = after[newOffsets[prefix]..newOffsets[newSuffix]];
         var revised = Slice(spans, 0, oldOffsets[prefix]).ToList();
         if (replacement.Length > 0)

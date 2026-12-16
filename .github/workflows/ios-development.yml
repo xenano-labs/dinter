@@ -20,7 +20,7 @@ jobs:
             runner: macos-26-intel
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -42,7 +42,7 @@ jobs:
           test -x "$app/Contents/MacOS/Dinter"
           "$app/Contents/MacOS/Dinter" --verify-editor "$RUNNER_TEMP/editor.dint"
           dotnet run --project Tool -c Release -- validate "$RUNNER_TEMP/editor.dint"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac-verification-${{ matrix.runtime }}
           path: output/Dinter-*.zip
@@ -59,7 +59,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -91,7 +91,7 @@ jobs:
           mkdir -p ../output/ios-verification
           ditto -c -k --sequesterRsrc --keepParent "$app" ../output/ios-verification/Dinter-iOS-simulator.zip
           printf 'app=%s/%s\n' "$PWD" "$app" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-simulator-verification-${{ matrix.family }}
           path: output/ios-verification/Dinter-iOS-simulator.zip
@@ -151,7 +151,7 @@ jobs:
             xcrun simctl io "$device" screenshot "$evidence/startup-failure.png" || true
             exit 1
           done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.ios-bundle.outcome == 'success'
         with:
           name: ios-verification-${{ matrix.family }}

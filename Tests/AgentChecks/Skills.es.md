@@ -16,7 +16,7 @@ En un ensayo anterior pedimos comparar plazos y penalizamos la ausencia de un co
 
 ## Asistente del editor
 
-Ejecutamos los casos 1, 8, 22 y 26 de `ProviderBench` con `lfm3-omni:latest` en Ollama local. Pasaron la lección y la corrección del título. El modelo no entregó una propuesta válida para la tabla y omitió la imagen en el caso 22. Estas pruebas evalúan el flujo de propuestas del editor. El modelo local no ejecutó el empaquetador de las skills.
+Ejecutamos los casos 1, 8, 22 y 26 de `ProviderBench` con `lfm3-omni:latest` en Ollama local. Pasaron la lección y la corrección del título. El modelo no entregó una propuesta válida para la tabla y omitió la imagen en el caso 22. Estas pruebas evalúan el flujo de propuestas del editor. El modelo local no ejecutó el empaquetador de las skills. Al repetir solo los dos casos fallidos con `qwen3-vl:2b`, ambos superaron el límite de 90 segundos de la prueba.
 
 Las dos rutas compatibles con OpenAI (Chat Completions y Responses) consultaron el catálogo local de Ollama y respondieron correctamente a una suma. Las pruebas de los demás servicios usan respuestas simuladas para verificar el tratamiento de propuestas, permisos de imágenes, límites de salida y truncamiento.
 

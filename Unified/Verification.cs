@@ -761,13 +761,24 @@ internal static class Verification
 
         var connection = new AuthoringConnection();
         var dialog = new AuthoringConnectionWindow(connection);
-        Require(dialog.Provider.Items.Count == 4 && dialog.Model.SelectedItem is AuthoringModel { Id.Length: 0 },
-            "El diálogo ofrece cuatro proveedores y selección automática del modelo");
+        Require(dialog.Provider.Items.Cast<AuthoringServiceOption>().SequenceEqual(AuthoringServiceOption.All) &&
+            dialog.Model.SelectedItem is AuthoringModel { Id.Length: 0 },
+            "El diálogo ofrece el catálogo compartido y selección automática del modelo");
         Capture((FrameworkElement)dialog.Content, folder, "proveedores-es", 504, 374);
-        dialog.Provider.SelectedIndex = 1;
+        dialog.Provider.SelectedItem = AuthoringServiceOption.For(CloudAuthoringService.OpenAI);
         Require(dialog.CloudSettings.Visibility == Visibility.Visible && dialog.LocalSettings.Visibility == Visibility.Collapsed &&
             dialog.ApiKey.Password.Length == 0, "El diálogo de nube mantiene la clave oculta al abrirse");
         Capture((FrameworkElement)dialog.Content, folder, "proveedores-api-es", 504, 455);
+        dialog.ApiKey.Password = "test-provider";
+        dialog.Provider.SelectedItem = AuthoringServiceOption.For(CloudAuthoringService.CompatibleChat);
+        Require(dialog.CloudSettings.Visibility == Visibility.Visible && dialog.LocalSettings.Visibility == Visibility.Visible &&
+            dialog.ForgetButton.Visibility == Visibility.Collapsed && dialog.ApiKey.Password.Length == 0,
+            "El cambio a un servidor configurable borra la clave del proveedor anterior");
+        dialog.Endpoint.Text = "https://first.example/v1";
+        dialog.ApiKey.Password = "test-endpoint";
+        dialog.Endpoint.Text = "https://second.example/v1";
+        Require(dialog.ApiKey.Password.Length == 0 && dialog.Model.SelectedItem is AuthoringModel { Id.Length: 0 },
+            "Al cambiar de servidor se restablecen la clave y la selección de modelo");
         dialog.Close();
         int settingsOpened = 0;
         Action? configure = null;

@@ -13,6 +13,9 @@ internal sealed record BriefEdit(string Action,object Schema,string Input,JsonEl
         if(!AuthoringPrompt.IsPatch(turn) || turn.Message.Length>400 ||
             !Regex.IsMatch(turn.Message,@"^\s*(cambia|edita|sustituye|modifica|aplica|change|set|replace|apply)\s+(solo|sólo|únicamente|only)\b",RegexOptions.IgnoreCase)) return null;
         var ctx=turn.Context;
+        // The compact request only carries targets. Keep the full patch context when files are attached.
+        if (ctx.TryGetProperty("files", out var files) && files.ValueKind == JsonValueKind.Array &&
+            files.GetArrayLength() > 0) return null;
         bool Has(string pattern)=>Regex.IsMatch(turn.Message,pattern,RegexOptions.IgnoreCase);
         string? kind=Has(@"título (de la |de )?página|page title") ? "pageTitle" :
             Has(@"título del documento|document title") ? "title" :

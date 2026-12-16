@@ -17,7 +17,7 @@ Use the [schema](../../../Spec/manifest.schema.json) and a working example in [E
 
 Accept anything from a one-line idea to a shot-by-shot script, a design specification or a personal skill. Explicit directions take precedence over your own layout defaults. Distinguish the manuscript from stage directions. Keep directions out of the reader's text unless the author asks otherwise. Map each cue to a supplied resource, placement and trigger. Check requested colours, column order, narrow-screen flow and silent reading against the result. If the format cannot express a request, disclose the gap before substituting an approximation.
 
-When revising an existing .dint, keep unrelated text, rules, navigation, styles and assets intact. Apply the requested change, reopen the result and compare it with the original. Leave the file editable.
+When revising an existing .dint, keep unrelated text, rules, navigation, styles and assets intact. If the author corrects a source value, check dependent totals, commentary and source labels. Credit the correction wherever citing the unchanged file alone would mislead the reader. Apply the requested change, reopen the result and compare it with the original. Leave the file editable.
 
 ## Author from a short request
 
@@ -45,7 +45,7 @@ Reopen the packaged file. Check the main reading experience and any optional pat
 
 ## Author for Dinter 3
 
-For Dinter 3, use version 3 and the live model whenever the answer depends on user input. Study [the comparison](../../../Examples/v3/Decision-en.json) and [the catalogue](../../../Examples/v3/Catalog-en.json). Use a keyed dataset for facts. Bind estimates and narrative to the same input. A text with id total and text carrying {{amount}} needs live.bindings.total and live.rules.amount. Use a rule like `{"expr":["mul",["input","quantity"],2],"unit":"€"}`. Link a chart's view to the filtered table ID. Include a source, label assumptions, use missing states and test both sides of each condition. Keep free text private. Only use export on a reviewable text block. Use the CLI evaluate command with representative inputs. Keep version 3 when editing its documents.
+For Dinter 3, use version 3 and the live model whenever the answer depends on user input. Study [the comparison](../../../Examples/v3/Decision-en.json) and [the catalogue](../../../Examples/v3/Catalog-en.json). Use a keyed dataset for facts. Bind estimates and narrative to the same input. A text with id total and text carrying {{amount}} needs live.bindings.total and live.rules.amount. Use a rule like `{"expr":["mul",["input","quantity"],2],"unit":"€"}`. Link a chart's view to the filtered table ID. Include a source, label assumptions, use missing states and test both sides of each condition. Keep free text private. Only use export on a reviewable text block. If the separate .NET CLI is available, run `dinter evaluate` with representative inputs. The bundled Python SDK checks the package. With this ZIP alone, verify expected results against the source, deliver both files and say which interactions still need testing in Dinter. Keep version 3 when editing its documents.
 
 ## Agent compositions
 

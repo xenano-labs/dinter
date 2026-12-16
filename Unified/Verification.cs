@@ -237,11 +237,39 @@ internal static class Verification
             !Nodes(view.ContentHost).OfType<DocumentAudio>().Any(), "Accessible cue without extra audio buttons");
     }
 
+    private static void VerifyEditorRoundTrip(string path, string folder)
+    {
+        var original = Package.Open(path);
+        string manifest = AuthoringDraft.Manifest(original.Definition);
+        using var session = new AuthoringEditorSession();
+        session.Open(path);
+        session.UpdateDocument("Review", original.Definition.Description ?? "");
+        Require(session.Undo() && AuthoringDraft.Manifest(session.Document) == manifest &&
+            session.Redo() && session.Document.Title == "Review" && session.Undo(),
+            $"Undo and redo for {Path.GetFileName(path)}");
+
+        string copy = Path.Combine(folder, $"roundtrip-{Guid.NewGuid():N}.dint");
+        try
+        {
+            session.Save(copy, true);
+            var saved = Package.Open(copy);
+            Require(AuthoringDraft.Manifest(saved.Definition) == manifest &&
+                saved.Resources.Count == original.Resources.Count &&
+                original.Resources.All(pair => saved.Resources.TryGetValue(pair.Key, out var bytes) &&
+                    bytes.SequenceEqual(pair.Value)), $"Save and reopen {Path.GetFileName(path)}");
+        }
+        finally { File.Delete(copy); }
+    }
+
     private static int VerifyPresentation(string examples, string folder)
     {
         string[] paths = Directory.GetFiles(examples, "*.dint", SearchOption.AllDirectories);
         using var reader = new DocumentView { ReadingDirectory = Path.Combine(folder, "reading-" + Guid.NewGuid().ToString("N")) };
-        foreach (string path in paths) Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+        foreach (string path in paths)
+        {
+            Require(reader.TryOpen(path), $"Apertura nativa de {Path.GetFileName(path)}");
+            VerifyEditorRoundTrip(path, folder);
+        }
         foreach (var path in paths.Where(p => File.Exists(p + ".zip")))
             Require(reader.TryOpen(path + ".zip"), $"Open the ZIP attachment for {Path.GetFileName(path)}");
         string delivery = Path.Combine(folder, "attachment.zip");
@@ -832,7 +860,7 @@ internal static class Verification
                 turn.Context.GetProperty("files").GetArrayLength() == 3,
                 "La consulta usa el nuevo proveedor con el borrador y los adjuntos conservados");
             return Task.FromResult(new AuthoringReply("Respuesta del nuevo proveedor.", null));
-        });
+        }) { SupportsImageInput = true };
         configure = () => connection.ConnectAsync(new("OpenAI", "", "prueba-api", CloudAuthoringService.OpenAI),
             next, CancellationToken.None).GetAwaiter().GetResult();
         workspace.SwitchTab(-1);
@@ -899,6 +927,15 @@ internal static class Verification
             "Reabrir el borrador guardado en otra pestaña de edición");
         workspace.CloseActiveTab();
         Require(tabs.Items.Count == 3 && ReferenceEquals(workspace.ActiveView, savedReader), "Cerrar la pestaña devuelve el foco al lector");
+        editor.ShareImages.IsChecked = true;
+        Require(editor.Attachments.Items.Cast<AuthoringAttachment>().Any(item => item.IsImage) &&
+            editor.ShareImages.IsEnabled && editor.ShareImages.IsChecked == true,
+            "El borrador anterior tiene imágenes y permiso activo para compartirlas");
+        editor.Prompt.Text = "Instrucciones privadas del documento anterior";
+        editor.Open(output);
+        Require(editor.Prompt.Text.Length == 0 && editor.ChatMessages.Children.Count == 0 &&
+            editor.Attachments.Items.Count == 0 && editor.ShareImages.IsChecked != true,
+            "Cambiar de documento descarta el mensaje sin enviar y los adjuntos anteriores");
         connection.Invalidate(next);
         Require(!editor.Send.IsEnabled && workspace.ProviderButton.IsEnabled && editor.SaveDraft.IsEnabled,
             "La desconexión conserva el guardado y devuelve el lector a su estado inicial");
@@ -908,6 +945,7 @@ internal static class Verification
     private sealed class TurnStub(Func<AuthoringTurn, CancellationToken, Task<AuthoringReply>> generate) : IAuthoringProvider
     {
         public Task ConnectAsync(CancellationToken token) => Task.CompletedTask;
+        public bool SupportsImageInput { get; init; }
         public Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken token) => generate(turn, token);
     }
 

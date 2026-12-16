@@ -1,5 +1,7 @@
 # Evaluación de uso de Dinter 3
 
+[Ensayo técnico de 3.1.1 con ocho agentes sin contexto](Consolidacion-3.1.1.es.md)
+
 Separar los fallos técnicos, la corrección del contenido y la utilidad para el lector. Registrar versión, plataforma, lector, modelo, estado de conexión y huella de cada muestra. Usar material ficticio, sin datos de clientes.
 
 ## Prueba de autoría

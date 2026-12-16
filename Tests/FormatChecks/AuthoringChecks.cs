@@ -6,8 +6,38 @@ using Documentos;
 
 internal static class AuthoringChecks
 {
+    private static async Task VerifyIndexedAttachmentsAsync()
+    {
+        const string request = "Change only cell plans row 0 rate using attached change.csv";
+        using var draft = AuthoringDraft.CreateBlank();
+        draft.Apply(Package.Open("Examples/v3/Decision-es.dint").Definition);
+        foreach (string csv in new[] { "rate\n750", "rate\n900" })
+        {
+            var file = new AuthoringAttachment("change.csv", csv, null, null, null);
+            draft.Attach(file);
+            var context = draft.BuildContext(false, out var images, request: request);
+            var turn = new AuthoringTurn(request, context, images, "test", []);
+            using var client = new HttpClient(new Stub(async message =>
+            {
+                using var body = JsonDocument.Parse(await message.Content!.ReadAsStringAsync());
+                var content = body.RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content");
+                using var input = JsonDocument.Parse(content.GetString()!);
+                Require(input.RootElement.TryGetProperty("sourceData", out var data) &&
+                    data.GetProperty("mode").GetString() == "patch" &&
+                    data.GetProperty("revision").GetString() == context.GetProperty("revision").GetString() &&
+                    data.GetProperty("files")[0].GetProperty("Text").GetString() == csv,
+                    "The Ollama request preserves the attached CSV and the scoped edit index");
+                return Json(new { message = new { content = "{\"message\":\"OK\"}" } });
+            }));
+            var provider = new OllamaAuthoringProvider("http://127.0.0.1:11434", "test-model", client);
+            await provider.GenerateAsync(turn, CancellationToken.None);
+            draft.Detach(file);
+        }
+    }
+
     public static async Task RunAsync(PublishedDocument sample)
     {
+        await VerifyIndexedAttachmentsAsync();
         using(var model=new HttpClient(new Stub(_=>Task.FromResult(Json(new {message=new {
             content=JsonSerializer.Serialize(new{title="Material",inputLabel="Unidades",resultLabel="Total"})}})))))
         {

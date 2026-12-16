@@ -462,6 +462,14 @@ public sealed class AuthoringDraft : IDisposable
         using var buffer = new MemoryStream();
         var originals = AuthoringOriginals.Read(request, _attachments);
         string? composition = AgentComposition.Command(request);
+        var files = _attachments.Select(a => new
+        {
+            a.Name,
+            // Avoid sending a second copy of full protected manuscripts. Keep annotated scripts for context.
+            Text = originals.Length == 0 || a.Text?.Contains("[[literal]]", StringComparison.Ordinal) == true
+                ? a.Text : null,
+            a.Resource, a.MimeType
+        });
         bool indexed=false;
         if (includeDraft && Definition is not null)
         {
@@ -471,8 +479,12 @@ public sealed class AuthoringDraft : IDisposable
                 if (composition==null)
                 {
                     Contract.Need(originals.Length == 0, UiText.Get("LiteralNew"));
-                    images = [];
-                    return AuthoringPatch.Context(Definition,request,_attachments.Select(a=>a.Resource).OfType<string>());
+                    var index = AuthoringPatch.Context(Definition, request, _attachments.Select(a => a.Resource).OfType<string>());
+                    if (_attachments.Count == 0) return index;
+                    // Keep the draft scoped to the index. Explicit attachments follow the same rules as on creation.
+                    var fields = index.EnumerateObject().ToDictionary(item => item.Name, item => item.Value);
+                    fields.Add("files", JsonSerializer.SerializeToElement(files));
+                    return CheckedContext(JsonSerializer.SerializeToElement(fields));
                 }
                 indexed=true;
             }
@@ -484,16 +496,14 @@ public sealed class AuthoringDraft : IDisposable
             originals = originals.Length > 0 ? originals : null,
             source = Source is null ? null : new { Source.Name, Source.Text },
             draft = indexed ? AuthoringPatch.Context(Definition!,request) : buffer.Length == 0 ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(buffer.ToArray()),
-            files = _attachments.Select(a => new
-            {
-                a.Name,
-                // Avoid sending a second copy of full protected manuscripts. Keep annotated scripts for context.
-                Text = originals.Length == 0 || a.Text?.Contains("[[literal]]", StringComparison.Ordinal) == true
-                    ? a.Text : null,
-                a.Resource, a.MimeType
-            }),
+            files,
             resources = _assets.Keys.ToArray()
         });
+        return CheckedContext(context);
+    }
+
+    private static JsonElement CheckedContext(JsonElement context)
+    {
         Contract.Need(Encoding.UTF8.GetByteCount(context.GetRawText()) <= ContextLimit, UiText.Get("AuthoringAttachmentContext"));
         return context;
     }

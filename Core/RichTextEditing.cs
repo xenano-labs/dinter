@@ -48,9 +48,50 @@ public static class RichTextEditing
         }
 
         var spans = RenderSpans(block);
+        if (prefix == oldSuffix)
+        {
+            // Repeated text can move the inferred insertion inside a link or note.
+            // Prefer the start of that run if inserting there gives the same text.
+            int position = 0;
+            foreach (var span in spans)
+            {
+                if (position + span.Text.Length > oldOffsets[prefix])
+                {
+                    int boundary = Array.BinarySearch(oldOffsets, position);
+                    int length = newSuffix - prefix;
+                    if (boundary >= 0 && boundary < prefix &&
+                        before.AsSpan(position).SequenceEqual(after.AsSpan(newOffsets[boundary + length])))
+                    {
+                        prefix = oldSuffix = boundary;
+                        newSuffix = boundary + length;
+                    }
+                    break;
+                }
+                position += span.Text.Length;
+            }
+        }
         var replacement = after[newOffsets[prefix]..newOffsets[newSuffix]];
         var revised = Slice(spans, 0, oldOffsets[prefix]).ToList();
-        if (replacement.Length > 0) revised.Add(new(replacement));
+        if (replacement.Length > 0)
+        {
+            // Inherit only within one run. Typing at a boundary must not extend a link or note.
+            int start = oldOffsets[prefix], end = oldOffsets[oldSuffix], position = 0;
+            TextSpan insert = new(replacement);
+            foreach (var span in spans)
+            {
+                int next = position + span.Text.Length;
+                if (start >= position && end <= next &&
+                    (start < end || (start > position && start < next)))
+                {
+                    insert = start == position && end == next
+                        ? span with { Text = replacement, Page = null, Url = null, Note = null }
+                        : span with { Text = replacement };
+                    break;
+                }
+                position = next;
+            }
+            revised.Add(insert);
+        }
         revised.AddRange(Slice(spans, oldOffsets[oldSuffix], before.Length));
         return WithSpans(block, after, revised);
 

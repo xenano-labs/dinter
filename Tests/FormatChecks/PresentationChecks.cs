@@ -35,6 +35,7 @@ internal static class PresentationChecks
             VerifyEditing(directory);
             VerifyAssetHistory(old);
             VerifyLargeTextEdit();
+            VerifyInlineCorrection();
         }
         finally
         {
@@ -161,6 +162,37 @@ internal static class PresentationChecks
         Require(editor.AssetsFor(illustrated).ContainsKey(image.Key), "Redo retains image bytes");
         editor.Apply(plain with { Title = "New branch" });
         Reject(() => editor.AssetsFor(illustrated), image.Key);
+    }
+
+    private static void VerifyInlineCorrection()
+    {
+        var block = new Block("text", Text: "La estacón cierra", Spans:
+            [new("La "), new("estacón", Bold: true, Note: "Andén 3"), new(" cierra")]);
+        var corrected = RichTextEditing.Replace(block, "La estación cierra");
+        Require(corrected.Spans is [_, { Text: "estación", Bold: true, Note: "Andén 3" }, _],
+            "Correcting a typo within a note keeps its text and formatting together");
+        var revised = RichTextEditing.Replace(corrected, "La estaci👩‍🔬n cierra");
+        Require(revised.Spans is [_, { Text: "estaci👩‍🔬n", Bold: true, Note: "Andén 3" }, _],
+            "Replacement inside a formatted run preserves graphemes and the note");
+        var edge = RichTextEditing.Replace(corrected, "La estación! cierra");
+        Require(edge.Spans is [_, { Text: "estación", Note: "Andén 3" }, { Text: "! cierra", Note: null }],
+            "Typing after a note does not extend its interactive target");
+        const string url = "https://example.org";
+        foreach (var repeated in new[] { "a", "ab", "👩‍🔬" })
+        {
+            var linked = new TextSpan(repeated + "b", Url: url);
+            var pair = new Block("text", Spans: [new(repeated), linked]);
+            var inserted = RichTextEditing.Replace(pair, repeated + repeated + linked.Text);
+            Require(inserted.Spans is [var plain, var target] &&
+                plain == new TextSpan(repeated + repeated) && target == linked,
+                "Ambiguous repeated text at the beginning of a link stays outside it");
+        }
+        var internalRepeat = RichTextEditing.Replace(new Block("text", Spans: [new("baa!", Url: url)]), "baaa!");
+        Require(internalRepeat.Spans is [{ Text: "baaa!", Url: url }],
+            "Equivalent positions strictly inside one link retain the link");
+        var replaced = RichTextEditing.Replace(corrected, "La sala cierra");
+        Require(replaced.Spans is [_, { Text: "sala", Bold: true, Note: null }, _],
+            "Replacing the entire label keeps formatting without inheriting an unrelated note");
     }
 
     private static void VerifyLargeTextEdit()

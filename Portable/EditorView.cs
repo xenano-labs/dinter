@@ -42,6 +42,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
     private int _rowIndex;
     private string _prompt = "";
     private bool _shareImages;
+    private IAuthoringProvider? _imageProvider;
     private bool _restoringProvider;
     private bool _sending;
     private readonly Button _agentToggle;
@@ -105,7 +106,9 @@ internal sealed partial class EditorView : UserControl, IDisposable
     {
         _agentToggle.IsVisible=_connection.Provider!=null;
         if (!_agentToggle.IsVisible) { _assistantOpen=false; _assistant.Content=null; LayoutAssistant(); }
-        if (_connection.Provider?.SupportsImageInput != true) _shareImages = false;
+        if (!ReferenceEquals(_imageProvider, _connection.Provider) || _connection.Provider?.SupportsImageInput != true)
+            _shareImages = false;
+        _imageProvider = _connection.Provider;
         if (_assistantOpen) _assistant.Content = Assistant();
     }
 
@@ -412,6 +415,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
         }
         _pageId = null;
         _blockIndex = 0;
+        _shareImages = false;
         _prompt = _draft.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
         Render("content");
         RefreshProvider();

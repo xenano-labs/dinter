@@ -28,10 +28,10 @@ Usa v3. Para condicionar una opción a haber recorrido otra página, define una 
 
 Para una atmósfera usa `sound: "loop"` y para un efecto `sound: "once"` en el enlace de un audio directo de página. Añade `when` si depende de una condición. Máximo cuatro por página. El lector activa los sonidos con el altavoz. Una grabación a demanda conserva sus controles si omites `sound`. Los vídeos se reproducen por decisión del lector. Avisa de efectos intensos. No prometas sincronización por fotograma.
 
-Para usar estas extensiones, comprueba el documento con Dinter 3.1 o posterior y su CLI. El SDK 0.4.0 permite empaquetarlas. Mantén las herramientas de compilación actualizadas desde el [repositorio](https://github.com/xenano-labs/dinter).
+Estas extensiones requieren Dinter 3.1 o posterior. El ZIP incluye el SDK de Python para empaquetar y validar con `scripts/deliver.py`. Los comandos `dinter` de abajo pertenecen a la CLI de .NET, disponible por separado en el [repositorio](https://github.com/xenano-labs/dinter). Si solo tienes el ZIP, contrasta los resultados esperados con el guion y entrega los archivos indicando qué falta probar en el lector.
 
 ## Entrega
 
-1. Ejecuta `dinter pack manifest.json obra.dint` y `dinter validate obra.dint` en la carpeta de trabajo. Usa un destino nuevo. Si el agente carece de CLI, usa un SDK compatible y explica los límites de la comprobación.
+1. Si usas la CLI de .NET, ejecuta `dinter pack manifest.json obra.dint` y `dinter validate obra.dint` en la carpeta de trabajo. Usa un destino nuevo. Si el agente carece de CLI, usa un SDK compatible y explica los límites de la comprobación.
 2. Vuelve a abrir el paquete. Compara los pasajes protegidos en orden, carácter a carácter, con el texto extraído. Revisa también los bytes y referencias de los medios. Corrige omisiones o duplicados antes de afirmar fidelidad.
 3. Comprueba la lectura completa sin abrir contenido opcional. Si hay efectos del recorrido, prueba también el regreso. En el ejemplo, contrasta `dinter evaluate obra.dint --visit=hall` con `dinter evaluate obra.dint --visit=hall --visit=archive --visit=hall`. La segunda salida incluye `key` en la lista de bloques directos visibles. Revisa qué ocurre en silencio. Entrega el archivo y distingue las pruebas ejecutadas de las que requieren un dispositivo. No incluyas borradores ni rutas locales privadas.

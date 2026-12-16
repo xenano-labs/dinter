@@ -26,6 +26,8 @@ public sealed partial class MainActivity
         if (!await CanDiscardEditorAsync("PresentationRecover")) return;
         if (!_editor!.RecoverLatest()) { EditorStatus(UiText.Get("PresentationNoRecovery")); return; }
         _editorSource = "";
+        _editorPrompt = "";
+        _editorImages = false;
         LeaveEditorPreview();
         _editorPage = _expandedEditorPage = null;
         _editorBlock = -1;

@@ -31,7 +31,7 @@ Consulta el [esquema oficial](../../Spec/manifest.schema.json) y la [especificac
 
 ## Entrega
 
-Trabaja en una carpeta nueva con el manifiesto y sus recursos relativos. La muestra busca su imagen y su sonido en la carpeta `recursos` junto al manifiesto. Para empaquetar usa la CLI de Dinter 3 o su equivalente desde el [repositorio](https://github.com/xenano-labs/dinter). Por ejemplo, desde el directorio del manifiesto con la CLI disponible, ejecuta
+Trabaja en una carpeta nueva con el manifiesto y sus recursos relativos. La muestra busca su imagen y su sonido en la carpeta `recursos` junto al manifiesto. Con el ZIP basta ejecutar `scripts/deliver.py` como se indica arriba. Para comprobar también la interacción, abre el resultado en Dinter si está disponible. Si tienes la CLI de .NET del [repositorio](https://github.com/xenano-labs/dinter), puedes usar este procedimiento alternativo desde el directorio del manifiesto.
 
 ```sh
 dinter pack historia.json historia.dint

@@ -21,7 +21,10 @@ internal sealed partial class EditorView
         if (!_draft.RecoverLatest()) { _status.Text = UiText.Get("PresentationNoRecovery"); return; }
         _pageId = null;
         _blockIndex = _rowIndex = 0;
+        _prompt = "";
+        _shareImages = false;
         Render("content");
+        RefreshProvider();
         _status.Text = UiText.Get("PresentationRecovered");
     }
 

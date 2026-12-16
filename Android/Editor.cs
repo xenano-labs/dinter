@@ -332,7 +332,7 @@ public sealed partial class MainActivity
             _providerPanel = null;
             _providerNotice = null;
             _editorJob?.Cancel();
-            if (_editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
+            if (connected || connectionChanged || _editorConnection?.Provider?.SupportsImageInput != true) _editorImages = false;
             if (_destroyed) return;
             if ((connected || connectionChanged) && _editorVisible) RefreshProviderControls(connected);
         };
@@ -936,6 +936,7 @@ public sealed partial class MainActivity
         _expandedEditorPage = null;
         _editorBlock = -1;
         _editorInspect = false;
+        _editorImages = false;
         _editorPrompt = _editor!.HasHtmlSource ? UiText.Get("AuthoringInitialPrompt") : "";
         RenderEditor("assistant");
         EditorStatus(_editor.HasHtmlSource ? UiText.Format("AuthoringImported", EditorFileName(uri)) : UiText.Get("AuthoringOpened"));

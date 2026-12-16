@@ -50,7 +50,26 @@ public static class RichTextEditing
         var spans = RenderSpans(block);
         var replacement = after[newOffsets[prefix]..newOffsets[newSuffix]];
         var revised = Slice(spans, 0, oldOffsets[prefix]).ToList();
-        if (replacement.Length > 0) revised.Add(new(replacement));
+        if (replacement.Length > 0)
+        {
+            // Inherit only within one run. Typing at a boundary must not extend a link or note.
+            int start = oldOffsets[prefix], end = oldOffsets[oldSuffix], position = 0;
+            TextSpan insert = new(replacement);
+            foreach (var span in spans)
+            {
+                int next = position + span.Text.Length;
+                if (start >= position && end <= next &&
+                    (start < end || (start > position && start < next)))
+                {
+                    insert = start == position && end == next
+                        ? span with { Text = replacement, Page = null, Url = null, Note = null }
+                        : span with { Text = replacement };
+                    break;
+                }
+                position = next;
+            }
+            revised.Add(insert);
+        }
         revised.AddRange(Slice(spans, oldOffsets[oldSuffix], before.Length));
         return WithSpans(block, after, revised);
 

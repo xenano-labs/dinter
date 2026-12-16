@@ -35,6 +35,7 @@ internal static class PresentationChecks
             VerifyEditing(directory);
             VerifyAssetHistory(old);
             VerifyLargeTextEdit();
+            VerifyInlineCorrection();
         }
         finally
         {
@@ -161,6 +162,24 @@ internal static class PresentationChecks
         Require(editor.AssetsFor(illustrated).ContainsKey(image.Key), "Redo retains image bytes");
         editor.Apply(plain with { Title = "New branch" });
         Reject(() => editor.AssetsFor(illustrated), image.Key);
+    }
+
+    private static void VerifyInlineCorrection()
+    {
+        var block = new Block("text", Text: "La estacón cierra", Spans:
+            [new("La "), new("estacón", Bold: true, Note: "Andén 3"), new(" cierra")]);
+        var corrected = RichTextEditing.Replace(block, "La estación cierra");
+        Require(corrected.Spans is [_, { Text: "estación", Bold: true, Note: "Andén 3" }, _],
+            "Correcting a typo within a note keeps its text and formatting together");
+        var revised = RichTextEditing.Replace(corrected, "La estaci👩‍🔬n cierra");
+        Require(revised.Spans is [_, { Text: "estaci👩‍🔬n", Bold: true, Note: "Andén 3" }, _],
+            "Replacement inside a formatted run preserves graphemes and the note");
+        var edge = RichTextEditing.Replace(corrected, "La estación! cierra");
+        Require(edge.Spans is [_, { Text: "estación", Note: "Andén 3" }, { Text: "! cierra", Note: null }],
+            "Typing after a note does not extend its interactive target");
+        var replaced = RichTextEditing.Replace(corrected, "La sala cierra");
+        Require(replaced.Spans is [_, { Text: "sala", Bold: true, Note: null }, _],
+            "Replacing the entire label keeps formatting without inheriting an unrelated note");
     }
 
     private static void VerifyLargeTextEdit()

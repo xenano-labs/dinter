@@ -142,8 +142,7 @@ public partial class AuthoringView : UserControl, IDisposable
         _updating = false;
         Refresh(null);
         SetStatus(_draft.Source is null ? UiText.Get("AuthoringOpened") : UiText.Format("AuthoringImported", _draft.Source.Name));
-        if (_draft.Source is not null) Prompt.Text =
-            UiText.Get("AuthoringInitialPrompt");
+        Prompt.Text = _draft.Source is null ? "" : UiText.Get("AuthoringInitialPrompt");
     }
 
     private void Save_Click(object sender, RoutedEventArgs e) => Run(() =>
@@ -182,6 +181,7 @@ public partial class AuthoringView : UserControl, IDisposable
 
     private void ConnectionChanged(object? sender, EventArgs e)
     {
+        ShareImages.IsChecked = false;
         AssistantButton.Visibility=AgentCommands.Visibility=_authoring.Provider==null ? Visibility.Collapsed : Visibility.Visible;
         if (_authoring.Provider==null) AssistantButton.IsChecked=false;
         LayoutAssistant();

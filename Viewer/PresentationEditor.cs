@@ -31,6 +31,8 @@ public partial class AuthoringView
         _conversation = Guid.NewGuid().ToString("N");
         _history.Clear();
         ChatMessages.Children.Clear();
+        Prompt.Clear();
+        ShareImages.IsChecked = false;
         Refresh(null);
         SetStatus(UiText.Get("PresentationRecovered"));
     });

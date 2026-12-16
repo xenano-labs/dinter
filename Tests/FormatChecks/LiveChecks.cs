@@ -135,6 +135,24 @@ internal static class LiveChecks
             Reject(()=>draft.ApplyProviderReply(new("stale",null,patch),turn,false));
             Check(draft.Undo() && ReferenceEquals(draft.Definition,doc),"Undo patch");
             Reject(()=>draft.ApplyProviderReply(new("replacement",doc),turn,false));
+            var source = new AuthoringAttachment("change.csv", "cost,750", null, null, null);
+            var picture = AuthoringAttachment.Read("Examples/ladera/recursos/ladera.png");
+            draft.Attach(source);
+            draft.Attach(picture);
+            var indexed = draft.BuildContext(false, out var withheld);
+            Check(indexed.TryGetProperty("files", out var files) && files.GetArrayLength() == 2 &&
+                files[0].GetProperty("Text").GetString() == source.Text &&
+                files[1].GetProperty("Resource").GetString() == picture.Resource &&
+                withheld.Length == 0 && !indexed.GetRawText().Contains(Convert.ToBase64String(picture.Image!)),
+                "Indexed edits keep the attachment text and resource names without sending image bytes");
+            draft.BuildContext(true, out var shared);
+            Check(shared is [var image] && image == picture, "Indexed edits respect explicit image sharing");
+            draft.Detach(picture);
+            draft.Detach(source);
+            var oversized = source with { Text = new string('x', AuthoringDraft.ContextLimit) };
+            draft.Attach(oversized);
+            Reject(() => draft.BuildContext(false, out _));
+            draft.Detach(oversized);
             var big = doc with { Description=new string('x',230000) };
             draft.Apply(big);
             Check(Encoding.UTF8.GetByteCount(draft.BuildContext(false,out _).GetRawText())<64001,"Indexed request");

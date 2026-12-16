@@ -1,14 +1,14 @@
 # Create with Dinter skills
 
-[Español](README.es.md) · [Back to Dinter](../README.md) · [SHA-256 checksums](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/SHA256SUMS.txt)
+[Español](README.es.md) · [Back to Dinter](../README.md) · [SHA-256 checksums](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/SHA256SUMS.txt)
 
 A skill gives an authoring agent instructions and examples. Readers only need Dinter and the finished `.dint` file.
 
 | Download | When to use it | Try asking |
 |---|---|---|
-| [dinter-documents.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-documents.zip) · [Instructions](../.agents/skills/dinter-documents/SKILL.md) | Create, review and read any kind of document. Includes the schema and reference manifests. | “Create a .dint from these two recipes. Adjust the shopping list to the number of guests.” |
-| [dinter-relatos.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-relatos.zip) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Create prose for continuous reading or a story with choices. Includes a Spanish railway mystery with its illustration and sound. | “Keep the story intact and let the reader discover the letters at their own pace.” |
-| [dinter-direccion-creativa.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-direccion-creativa.zip) · [Instructions](dinter-direccion-creativa/SKILL.md) | Stage your own material with precise media placement and verbatim passages. Use an updated build for sounds and visited pages. | “Keep my labels intact. Reveal a recording in the first gallery after a visit to the second.” |
+| [dinter-documents.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-documents.zip) · [Instructions](../.agents/skills/dinter-documents/SKILL.md) | Create, review and read any kind of document. Includes the schema and reference manifests. | “Create a .dint from these two recipes. Adjust the shopping list to the number of guests.” |
+| [dinter-relatos.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-relatos.zip) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Create prose for continuous reading or a story with choices. Includes a Spanish railway mystery with its illustration and sound. | “Keep the story intact and let the reader discover the letters at their own pace.” |
+| [dinter-direccion-creativa.zip](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-direccion-creativa.zip) · [Instructions](dinter-direccion-creativa/SKILL.md) | Stage your own material with precise media placement and verbatim passages. Use an updated build for sounds and visited pages. | “Keep my labels intact. Reveal a recording in the first gallery after a visit to the second.” |
 
 ## Use a skill
 

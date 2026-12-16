@@ -2,10 +2,10 @@
 
 > Create a single native .dint from a brief, a detailed script, layout directions, data and optional media. Authors can use an agent or edit manually. Readers open the file in Dinter 3 to follow stories, practise lessons, explore diagrams, compare options and play embedded media offline without an AI provider.
 
-## Dinter 3.1.1 Preview
+## Dinter 3.1.2 Preview
 
 - [Six short prompts and reader tests](Examples/collection/README.md) · [Peticiones y pruebas en español](Examples/collection/README.es.md). Adapt the interaction to the reader's purpose. See [branching fiction](Examples/collection/Passenger-en.json), [classroom experiments](Examples/collection/Solar-en.json), [recipes](Examples/collection/Kitchen-en.json), [illustrated troubleshooting](Examples/collection/Machine-en.json) and [configurable products](Examples/collection/Habitat-en.json).
-- [Construction insurance](Examples/insurance/Insurance-en.json) and [comparativa de seguros](Examples/insurance/Insurance-es.json) demonstrate fictional quotes, coverage filters, claim simulation, deadlines and a draft enquiry. [Download the English example](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/Insurance-en.dint) · [Descargar en español](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/Insurance-es.dint)
+- [Construction insurance](Examples/insurance/Insurance-en.json) and [comparativa de seguros](Examples/insurance/Insurance-es.json) demonstrate fictional quotes, coverage filters, claim simulation, deadlines and a draft enquiry. [Download the English example](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Insurance-en.dint) · [Descargar en español](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Insurance-es.dint)
 - [Agent compositions](Examples/v3/Cinema-en.json) combine an infographic, expandable topic map and offline simulator with data-derived filters. Dinter shows the authoring shortcuts only with a connected provider.
 - Run `dinter review file.dint` before delivery. For a trusted embedded PDF use `dinter index-pdf source.dint indexed.dint` and verify page quotes against the original.
 - [Live model](Spec/FORMAT.en.md) and [example](Examples/v3/Decision-en.json) for declarative calculations, filtered chart views, dynamic text and local reading state. Requires a v3 reader.
@@ -14,13 +14,13 @@
 
 - [LLM integration in English](docs/llm.en.md): create, validate and inspect a .dint.
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
-- [Portable skills](Skills/README.md) include [general authoring](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-documents.zip), [interactive fiction](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-relatos.zip) and [creative direction](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-direccion-creativa.zip). They guide external agents during creation. Readers need only Dinter.
+- [Portable skills](Skills/README.md) include [general authoring](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-documents.zip), [interactive fiction](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-relatos.zip) and [creative direction](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-direccion-creativa.zip). They guide external agents during creation. Readers need only Dinter.
 - In external chats, use the bundled Python packer (scripts/deliver.py). Return a downloadable .dint or immediately attach the verified single-document ZIP if the file extension is blocked. Report any inability to attach files.
 - [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Includes the shared workflow for choosing a reading structure and checking the finished document.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1, v2 and v3 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [Dinter SDK](Sdk/README.md): read and package native .dint files in .NET 10, Node.js and Python.
-- [SDK 0.4.1 for .NET, Node.js and Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/Dinter-SDK-0.4.1.zip). Dinter 3.1 supports visited pages, inline notes and sound at a text passage.
+- [SDK 0.4.2 for .NET, Node.js and Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-SDK-0.4.2.zip). Dinter 3.1 supports visited pages, inline notes and sound at a text passage.
 - [English example manifest](Examples/ladera-en/manifest.json): three views with a filter, recalculation, a packaged PNG and a native video block pointing to an HTTPS MP4.
 - [Manifiesto de ejemplo en español](Examples/ladera/manifest.json): tres vistas con filtro, recálculo, un PNG empaquetado y un bloque de vídeo que apunta a un MP4 por HTTPS.
 - [Tool implementation](Tool/Program.cs): pack, validate and inspect commands.

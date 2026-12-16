@@ -24,8 +24,6 @@ External links and hosted video may contact third parties. Dinter shows the dest
 
 ## Download Dinter 3.1.1 Preview
 
-**New in 3.1.1.** Use **+** to open another tab even when only one document is open. If the assistant needs a missing file, attach it and continue your request. The designer and reader share text colors and support lists of local fonts.
-
 | Platform | Download |
 |---|---|
 | Windows x64 | [EXE installer][windows] · [Portable ZIP][portable] |
@@ -35,6 +33,8 @@ External links and hosted video may contact third parties. Dinter shows the dest
 The APK updates Dinter Preview from version 2.1.7 onwards and installs separately from the beta. The macOS, iOS and iPadOS apps are in development.
 
 [Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md)
+
+**[New in 3.1.2](CHANGELOG.md)** · The assistant uses attachments when revising interactive or long documents. The editor preserves notes and links when you correct typos. When you switch documents or providers, you choose again whether to share images.
 
 ## What would you like to make?
 
@@ -101,7 +101,7 @@ Choose a skill, supply your materials and request the document. Each downloadabl
 
 > Create and check the document using these materials. Attach the `.dint`. If the chat blocks that extension, send a ZIP containing the `.dint` right away.
 
-If the agent sends a ZIP with a single `.dint` at its root, select the ZIP in **Open document**. Dinter 3.1.1 opens it without extracting files to disk.
+If the agent sends a ZIP with a single `.dint` at its root, select the ZIP in **Open document**. Dinter opens it without extracting files to disk.
 
 - [Creative direction](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-direccion-creativa.zip) for your originals, stage directions and media.
 - [General authoring](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-documents.zip) to create and review any document.

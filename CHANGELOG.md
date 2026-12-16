@@ -1,3 +1,10 @@
+# Dinter 3.1.2 · Preview
+
+- **Español.** Al pedir una corrección sobre un documento interactivo o extenso, el asistente recibe los textos adjuntos y puede identificar los recursos por su nombre, también con Ollama. Abrir o recuperar otro documento descarta el mensaje pendiente. Compartir imágenes requiere volver a dar permiso al cambiar de documento o proveedor.
+- **English.** When you request a change to an interactive or long document, the assistant receives attached text and can identify resources by name, including with Ollama. Opening or recovering another document clears the unsent message. Switching documents or providers resets permission to share images.
+- **Español.** Corregir una errata dentro de una nota o un enlace conserva el formato. Escribir letras repetidas junto a un enlace ya no lo alarga. Se incluyen el SDK 0.4.2 para .NET, Node.js y Python y las tres skills revisadas. El formato de archivo se mantiene.
+- **English.** Correcting a typo within a note or link preserves its formatting. Typing repeated letters next to a link no longer extends it. This release includes SDK 0.4.2 for .NET, Node.js and Python and three revised skills. The file format is unchanged.
+
 # Dinter 3.1.1 · Preview
 
 - **Español.** El lector y el editor abren directamente el ZIP de un agente con un único `.dint` en la raíz. La barra de pestañas sigue visible con un solo documento salvo en modo inmersivo. El asistente puede retomar una petición cuando llega el archivo que faltaba. Se corrigen la herencia de colores y las listas de fuentes locales. El SDK 0.4.1 y las tres skills incluyen las correcciones de validación.

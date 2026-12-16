@@ -12,15 +12,15 @@ Save the downloaded ZIP as `artifacts/dinter-sdk.zip`. Start at the repository r
 python -m zipfile -e artifacts/dinter-sdk.zip artifacts/dinter-sdk
 cd artifacts/dinter-sdk
 sha256sum --check SHA256SUMS.txt
-python -m twine check --strict dinter_sdk-0.4.1-py3-none-any.whl dinter_sdk-0.4.1.tar.gz
-npm publish --dry-run --ignore-scripts --access public ./xenano-labs-dinter-sdk-0.4.1.tgz
+python -m twine check --strict dinter_sdk-0.4.2-py3-none-any.whl dinter_sdk-0.4.2.tar.gz
+npm publish --dry-run --ignore-scripts --access public ./xenano-labs-dinter-sdk-0.4.2.tgz
 ```
 
 The CI job installs the NuGet package from an isolated local feed and exercises the three SDKs. Return to the repository root, extract the inner SDK bundle and build the CLI. Run the consumer against the bundled examples and both galleries, then verify all three skills.
 
 ```sh
 cd ../..
-python -m zipfile -e artifacts/dinter-sdk/Dinter-SDK-0.4.1.zip artifacts/unpacked
+python -m zipfile -e artifacts/dinter-sdk/Dinter-SDK-0.4.2.zip artifacts/unpacked
 dotnet build Tool -c Release
 python Tests/SdkConsumer/check.py artifacts/unpacked artifacts/unpacked/ejemplos Examples/collection/*.dint Examples/insurance/*.dint
 python Tests/SdkConsumer/skills.py artifacts/unpacked/Skills
@@ -38,9 +38,9 @@ sha256sum --check SHA256SUMS.txt
 ```
 
 ```sh
-dotnet nuget push Dinter.Sdk.0.4.1.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
-npm publish --ignore-scripts --access public ./xenano-labs-dinter-sdk-0.4.1.tgz
-python -m twine upload dinter_sdk-0.4.1-py3-none-any.whl dinter_sdk-0.4.1.tar.gz
+dotnet nuget push Dinter.Sdk.0.4.2.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+npm publish --ignore-scripts --access public ./xenano-labs-dinter-sdk-0.4.2.tgz
+python -m twine upload dinter_sdk-0.4.2-py3-none-any.whl dinter_sdk-0.4.2.tar.gz
 ```
 
 Record the successful uploads separately. If one fails, verify what is already public before resuming. Install each published version in a fresh consumer and repeat the examples in the SDK guide. Only then link the public registry pages from both languages.

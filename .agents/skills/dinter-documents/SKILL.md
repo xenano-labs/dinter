@@ -17,7 +17,7 @@ Use the [schema](../../../Spec/manifest.schema.json) and a working example in [E
 
 Accept anything from a one-line idea to a shot-by-shot script, a design specification or a personal skill. Explicit directions take precedence over your own layout defaults. Distinguish the manuscript from stage directions. Keep directions out of the reader's text unless the author asks otherwise. Map each cue to a supplied resource, placement and trigger. Check requested colours, column order, narrow-screen flow and silent reading against the result. If the format cannot express a request, disclose the gap before substituting an approximation.
 
-When revising an existing .dint, keep unrelated text, rules, navigation, styles and assets intact. Apply the requested change, reopen the result and compare it with the original. Leave the file editable.
+When revising an existing .dint, keep unrelated text, rules, navigation, styles and assets intact. If the author corrects a source value, check dependent totals, commentary and source labels. Credit the correction wherever citing the unchanged file alone would mislead the reader. Apply the requested change, reopen the result and compare it with the original. Leave the file editable.
 
 ## Author from a short request
 

@@ -1,4 +1,9 @@
-# Dinter 3.1.2 · Preview
+# Dinter 3.1.3
+
+- **Español.** La aplicación Android se llama Dinter y conserva la firma de las instalaciones existentes. Los enlaces de descarga del repositorio siguen la última versión verificada.
+- **English.** The Android app is named Dinter and keeps its existing signing certificate. Repository downloads follow the latest verified release.
+
+# Dinter 3.1.2
 
 - **Español.** Al pedir una corrección sobre un documento interactivo o extenso, el asistente recibe los textos adjuntos y puede identificar los recursos por su nombre, también con Ollama. Abrir o recuperar otro documento descarta el mensaje pendiente. Compartir imágenes requiere volver a dar permiso al cambiar de documento o proveedor.
 - **English.** When you request a change to an interactive or long document, the assistant receives attached text and can identify resources by name, including with Ollama. Opening or recovering another document clears the unsent message. Switching documents or providers resets permission to share images.

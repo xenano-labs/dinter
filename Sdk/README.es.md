@@ -1,4 +1,4 @@
-# SDK de Dinter 0.4.2
+# SDK de Dinter
 
 [Read in English](https://github.com/xenano-labs/dinter/blob/main/Sdk/README.md)
 
@@ -12,18 +12,18 @@ Crea y lee archivos `.dint` desde tu aplicación. Elige un solo lenguaje. Los tr
 
 ## Obtener el SDK
 
-[Descarga el SDK 0.4.2 para los tres lenguajes](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-SDK-0.4.2.zip) · [SHA-256](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/SHA256SUMS.txt)
+[Descarga el SDK para los tres lenguajes](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-SDK.zip) · [SHA-256](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-SHA256.txt)
 
-[.NET](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter.Sdk.0.4.2.nupkg) · [Node.js](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/xenano-labs-dinter-sdk-0.4.2.tgz) · [Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter_sdk-0.4.2-py3-none-any.whl) · [Fuentes de Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter_sdk-0.4.2.tar.gz)
+[.NET (ZIP)](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-NuGet.zip) · [Node.js](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Node.tgz) · [Python (ZIP)](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Python.zip) · [Fuentes de Python](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Python-source.tar.gz)
 
 Dinter 3.1 admite `visited`, `sound`, `soundAt` y notas en el texto mediante `note` en documentos v3.
 
-En los ejemplos, extrae el ZIP en una carpeta `sdk` junto a tu proyecto. Ejecuta los comandos desde el directorio del proyecto. El lector final solo necesita Dinter.
+En los ejemplos, extrae el ZIP en una carpeta `sdk` junto a tu proyecto. Ejecuta los comandos desde el directorio del proyecto. Si tu terminal no expande `*`, sustituye el patrón por el nombre del archivo extraído. El lector final solo necesita Dinter.
 
 ## .NET 10 · C#
 
 ```sh
-dotnet add package Dinter.Sdk --version 0.4.2 --source ../sdk
+dotnet add package Dinter.Sdk --source ../sdk
 ```
 
 ```csharp
@@ -61,7 +61,7 @@ Al editar un documento v1, el SDK conserva su versión al añadir texto ordinari
 ## Node.js · TypeScript
 
 ```sh
-npm install ../sdk/xenano-labs-dinter-sdk-0.4.2.tgz
+npm install ../sdk/xenano-labs-dinter-sdk-*.tgz
 npx --no-install dinter-js pack ../sdk/ejemplos/ladera/manifest.json solar.dint
 npx --no-install dinter-js inspect solar.dint
 npx --no-install dinter-js pack ../sdk/ejemplos/v3/Decision-es.json delivery.dint
@@ -84,7 +84,7 @@ console.log(readPackage(bytes).manifest.title);
 ## Python
 
 ```sh
-python -m pip install ../sdk/dinter_sdk-0.4.2-py3-none-any.whl
+python -m pip install ../sdk/dinter_sdk-*.whl
 dinter-py pack ../sdk/ejemplos/v3/Decision-es.json delivery-python.dint
 dinter-py validate delivery-python.dint
 ```

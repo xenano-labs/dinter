@@ -7,6 +7,7 @@ import json
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -44,6 +45,12 @@ class ReleaseTests(unittest.TestCase):
         response.geturl = lambda: url
         return response
 
+    def test_upgrade_requires_both_counters_to_advance(self):
+        links.check_upgrade("3.9.9", "3.10.0", 21, 22)
+        for version, build in (("3.9.9", 22), ("3.9.8", 23), ("4.0.0", 21), ("3.10.0", 20)):
+            with self.subTest(version=version, build=build), self.assertRaises(ValueError):
+                links.check_upgrade("3.9.9", version, 21, build)
+
     def test_only_exact_public_bytes_pass(self):
         links.verify_public("3.1.1", {self.name}, self.pin)
         self.files[self.name] = b"changed"
@@ -61,6 +68,20 @@ class ReleaseTests(unittest.TestCase):
         self.files["SHA256SUMS.txt"] = b""
         with self.assertRaises(ValueError):
             links.verify_public("3.1.1", {self.name}, self.pin)
+
+    def test_wrong_permanent_checksums_stop_promotion_even_with_valid_draft_hashes(self):
+        listing = json.loads(self.inventory)
+        sums = ("0" * 64 + "  " + self.name + "\n").encode()
+        digest = hashlib.sha256(sums).hexdigest()
+        listing["assets"].append({"name": links.SUMS, "bytes": len(sums), "sha256": digest,
+                                  "downloadUrl": self.base + links.SUMS})
+        self.files[links.SUMS] = sums
+        self.files["assets.json"] = json.dumps(listing).encode()
+        pin = hashlib.sha256(self.files["assets.json"]).hexdigest()
+        self.files["SHA256SUMS.txt"] = (
+            f"{self.digest}  {self.name}\n{digest}  {links.SUMS}\n{pin}  assets.json\n").encode()
+        with self.assertRaisesRegex(ValueError, "Permanent checksums"):
+            links.verify_public("3.1.1", {self.name, links.SUMS}, pin)
 
     def test_draft_must_match_local_assets_and_tag(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -83,21 +104,51 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             assets.verify_upload(folder, result)
 
-    def test_reject_mixed_versions_and_broken_markdown(self):
-        guide = self.base + "Dinter-SDK-0.4.1.zip"
-        for extra in ("[Download][missing]", self.base.replace("3.1.1", "3.1.2") + self.name,
-                      self.base + "../file", "Dinter 3.1.2 Preview"):
+    def test_reject_pinned_versions_and_broken_markdown(self):
+        guide = links.DIRECT + "Dinter-SDK.zip"
+        for extra in ("[Download][missing]", self.base + self.name, links.DIRECT + "../file",
+                      links.RELEASES + "tag/v3.1.1", "SDK 0.4.2"):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 links.advertised({"README.md": guide + "\n" + extra})
 
-    def test_future_build_keeps_live_guides_until_public_verification(self):
+    def test_permanent_urls_require_consistent_files_and_inventory(self):
+        self.base = links.DIRECT
+        self.files[links.SUMS] = f"{self.digest}  {self.name}\n".encode()
+        record = json.loads(self.inventory)
+        sums = self.files[links.SUMS]
+        record["assets"].append({"name": links.SUMS, "bytes": len(sums),
+                                 "downloadUrl": links.RELEASES + "download/v3.1.1/" + links.SUMS,
+                                 "sha256": hashlib.sha256(sums).hexdigest()})
+        self.files["assets.json"] = json.dumps(record).encode()
+        pin = hashlib.sha256(self.files["assets.json"]).hexdigest()
+        names = {self.name, links.SUMS}
+        links.verify_latest(names, "3.1.1", pin)
+        for version, digest in (("3.1.0", pin), ("3.1.1", "0" * 64)):
+            with self.assertRaises(ValueError):
+                links.verify_latest(names, version, digest)
+        with self.assertRaises(ValueError):
+            links.verify_latest(names | {"missing.zip"})
+        self.files[self.name] = b"wrong bytes"
+        with self.assertRaises(RuntimeError):
+            links.verify_latest(names)
+        del self.files[self.name]
+        with self.assertRaises(RuntimeError):
+            links.verify_latest(names)
+        self.files[links.SUMS] = b""
+        with self.assertRaises(ValueError):
+            links.verify_latest(names)
+
+    def test_future_build_requires_no_guide_edits(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for path in assets.download_guides():
+        original = {p: p.read_bytes() for p in assets.download_guides()}
+        sdk = "88.0.0"
+        version = "99.0.0"
+        for path, data in original.items():
             target = root / path.relative_to(assets.ROOT)
             target.parent.mkdir(exist_ok=True)
-            target.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+            target.write_bytes(data)
         (root / "Sdk/js").mkdir()
-        (root / "Sdk/js/package.json").write_text('{"version":"88.0.0"}')
+        (root / "Sdk/js/package.json").write_text(json.dumps({"version": sdk}))
         (root / "Examples/catalog.json").write_bytes((assets.ROOT / "Examples/catalog.json").read_bytes())
         (root / "Examples/SHA256SUMS.txt").write_bytes(b"")
         (root / "Directory.Build.props").write_text(
@@ -105,25 +156,42 @@ class ReleaseTests(unittest.TestCase):
             "<DinterBuildNumber>55</DinterBuildNumber></PropertyGroup></Project>")
         self.enterContext(patch.object(assets, "ROOT", root))
 
-        def run(mode):
-            with patch.object(sys, "argv", ["release-assets.py", mode]):
+        def run(*args):
+            with patch.object(sys, "argv", ["release-assets.py", *args]):
                 assets.main()
 
-        def guides():
-            return {p: p.read_text(encoding="utf-8") for p in assets.download_guides()}
-
-        original = guides()
         run("--check-links")
-        with self.assertRaises(RuntimeError):
-            run("--sync-links")
-        self.assertEqual(original, guides())
-        with patch.object(assets.subprocess, "check_output", return_value=(root / "Directory.Build.props").read_bytes()):
-            with self.assertRaisesRegex(ValueError, "versionCode"):
-                run("--check-upgrade")
         with patch.object(assets, "verify_public") as verify:
-            run("--sync-links")
-            verify.assert_called_once()
-        self.assertEqual(links.advertised(guides())[0], "99.0.0")
-        for text in guides().values():
-            self.assertIn("/download/v99.0.0/", text)
-        self.assertIn("Dinter-SDK-88.0.0.zip", guides()[root / "README.md"])
+            run("--verify-public", "--inventory-sha256", self.pin)
+            self.assertEqual(verify.call_args.args[0], version)
+            self.assertIn("Dinter-Windows-x64-Setup.exe", verify.call_args.args[1])
+            self.assertIn("Dinter-Windows-x64-Setup-99.0.0.exe", verify.call_args.args[1])
+        self.assertEqual([p.read_bytes() for p in assets.download_guides()], list(original.values()))
+        for lang in ("README.md", "README.es.md"):
+            path = root / lang
+            guide = path.read_text(encoding="utf-8")
+            path.write_text(guide.replace("Dinter-Android.apk", "Dinter-missing.apk"), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                run("--check-links")
+            path.write_text(guide, encoding="utf-8")
+            packaged = links.render((root / "Sdk" / lang).read_text(encoding="utf-8"), version, sdk)
+            self.assertNotIn(links.DIRECT, packaged)
+            self.assertIn("/download/v99.0.0/Dinter-SDK-88.0.0.zip", packaged)
+            self.assertIn("dinter_sdk-88.0.0-py3-none-any.whl", packaged)
+
+    def test_stable_names_keep_the_original_bytes_and_installable_package_names(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        names = links.aliases("3.10.0", "0.5.0")
+        for original in names.values():
+            (folder / original).write_bytes(original.encode())
+        assets.add_downloads(folder, "3.10.0", "0.5.0")
+        checks = (folder / links.SUMS).read_text().splitlines()
+        for alias, original in names.items():
+            file = folder / alias
+            self.assertIn(f"{assets.checksum(file)}  {alias}", checks)
+            if original.endswith((".whl", ".nupkg")):
+                with zipfile.ZipFile(file) as package:
+                    self.assertEqual(package.namelist(), [original])
+                    self.assertEqual(package.read(original), original.encode())
+            else:
+                self.assertEqual(file.read_bytes(), original.encode())

@@ -32,16 +32,16 @@ try {
     )
     if ($PSBoundParameters.ContainsKey('BuildNumber')) { $arguments += "-p:DinterBuildNumber=$BuildNumber" }
     & dotnet @arguments
-    if ($LASTEXITCODE -ne 0) { throw 'Android Preview build failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }
 
     $apk = Join-Path $output 'app.dinter.preview-Signed.apk'
     $verification = & (Join-Path $jdk 'bin/java.exe') -jar $signer.FullName verify --print-certs $apk
-    if ($LASTEXITCODE -ne 0) { throw 'Android Preview APK signature verification failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Android APK signature verification failed.' }
     $certificates = @( $verification | Select-String 'certificate SHA-256 digest: ([0-9a-f]{64})' |
         ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique )
     $expected = (Get-Content -LiteralPath 'preview-cert.sha256' -Raw).Trim()
     if ($certificates.Count -ne 1 -or $certificates[0] -ne $expected) {
-        throw 'The APK certificate does not match the Dinter Preview release certificate.'
+        throw 'The APK certificate does not match the Dinter release certificate.'
     }
     [xml]$settings = Get-Content -Raw -LiteralPath (Join-Path $repo 'Directory.Build.props')
     $version = $settings.Project.PropertyGroup.DinterVersion
@@ -50,9 +50,9 @@ try {
     $aapt = Join-Path $signer.Directory.Parent.FullName 'aapt.exe'
     $badging = & $aapt dump badging $apk
     if ($LASTEXITCODE -ne 0 -or !($badging -like "package: name='app.dinter.preview' versionCode='$expectedBuild' versionName='$version'*")) {
-        throw 'The APK identity or version differs from the Dinter Preview configuration.'
+        throw 'The APK identity or version differs from the Dinter configuration.'
     }
-    $installer = Join-Path $output 'Dinter-Android-preview.apk'
+    $installer = Join-Path $output 'Dinter-Android.apk'
     Copy-Item -LiteralPath $apk -Destination $installer -Force
     Write-Output $installer
 } finally {

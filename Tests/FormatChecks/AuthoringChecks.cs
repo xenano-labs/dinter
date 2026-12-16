@@ -35,9 +35,46 @@ internal static class AuthoringChecks
         }
     }
 
+    private static async Task VerifyOpenBriefsAsync()
+    {
+        using var client = new HttpClient(new Stub(async request =>
+        {
+            using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var messages = body.RootElement.GetProperty("messages");
+            string system = messages[0].GetProperty("content").GetString()!;
+            Require(!system.Contains("deliver.py") && !system.Contains("authoring.md") && !system.Contains("<!-- external"),
+                "The editor never asks the model to operate an external delivery channel");
+            var schema = body.RootElement.GetProperty("format");
+            var manifest = schema.GetProperty("properties").GetProperty("manifest").GetProperty("anyOf")[0];
+            Require(manifest.GetProperty("properties").TryGetProperty("pages", out _) &&
+                manifest.GetProperty("properties").GetProperty("version").GetProperty("const").GetInt32() == Contract.LiveVersion,
+                "An ordinary brief keeps the full document grammar, even with a single attachment");
+            const string response = """
+                {"message":"OK","manifest":{"format":"interactive-document","version":3,"title":"Una carta",
+                "pages":[{"id":"a","title":"A","blocks":[{"type":"text","text":"Una frase."}]},
+                         {"id":"b","title":"B","blocks":[{"type":"text","text":"Otra frase."}]}]}}
+                """;
+            return Json(new { message = new { content = response } });
+        }));
+        var provider = new OllamaAuthoringProvider("http://127.0.0.1:11434", "test-model", client);
+        using var draft = AuthoringDraft.CreateBlank();
+        foreach (var request in new[] {
+            "Crea dos cartas sobre decidir entre 2 o 3 caminos sin gráficos.",
+            "Crea dos cartas sobre un tablero de casillas.",
+            "Titula las dos cartas Preguntas y respuestas.",
+            "Crea dos cartas que acompañen a esta imagen." })
+        {
+            if (request.Contains("imagen")) draft.Attach(AuthoringAttachment.Read("Examples/ladera/recursos/ladera.png"));
+            var context = draft.BuildContext(false, out var images, includeDraft: false, request: request);
+            var result = await provider.GenerateAsync(new AuthoringTurn(request, context, images, "test", [], true), default);
+            Require(result.Document?.Pages.Length == 2, "A word or attachment cannot silently force a one-page preset");
+        }
+    }
+
     public static async Task RunAsync(PublishedDocument sample)
     {
         await VerifyIndexedAttachmentsAsync();
+        await VerifyOpenBriefsAsync();
         using(var model=new HttpClient(new Stub(_=>Task.FromResult(Json(new {message=new {
             content=JsonSerializer.Serialize(new{title="Material",inputLabel="Unidades",resultLabel="Total"})}})))))
         {
@@ -650,10 +687,109 @@ internal static class AuthoringChecks
         Contract.Validate(draft.Definition);
     }
 
+    private static async Task VerifyCompatibleAsync(AuthoringTurn turn, string reply)
+    {
+        const string custom = "https://api.example.org/team/v1";
+        const string qwen = "https://workspace.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1";
+        var endpoints = new Dictionary<CloudAuthoringService, string>
+        {
+            [CloudAuthoringService.OpenRouter] = "https://openrouter.ai/api/v1",
+            [CloudAuthoringService.DeepSeek] = "https://api.deepseek.com",
+            [CloudAuthoringService.Mistral] = "https://api.mistral.ai/v1",
+            [CloudAuthoringService.Qwen] = qwen,
+            [CloudAuthoringService.Kimi] = "https://api.moonshot.ai/v1",
+            [CloudAuthoringService.Groq] = "https://api.groq.com/openai/v1",
+            [CloudAuthoringService.Xai] = "https://api.x.ai/v1",
+            [CloudAuthoringService.OpenCode] = "https://opencode.ai/inference/openai/v1",
+            [CloudAuthoringService.LMStudio] = "http://127.0.0.1:1234/v1",
+            [CloudAuthoringService.CompatibleChat] = custom,
+            [CloudAuthoringService.CompatibleResponses] = custom
+        };
+        var options = AuthoringProviderSession.Services;
+        Require(options.Count == endpoints.Count + 4 && options.Select(o => o.Cloud).Distinct().Count() == options.Count &&
+            options.Count == Enum.GetValues<CloudAuthoringService>().Length + 1, "Every service has one selectable profile");
+        foreach (var (service, url) in endpoints)
+        {
+            var option = AuthoringServiceOption.For(service);
+            bool responses = service is CloudAuthoringService.Xai or CloudAuthoringService.CompatibleResponses;
+            string key = service == CloudAuthoringService.LMStudio ? "" : "test-token";
+            int generations = 0;
+            using var client = new HttpClient(new Stub(async request =>
+            {
+                Require(request.Headers.Authorization?.Parameter == (key.Length == 0 ? null : key), "Expected bearer or no authentication");
+                if (request.Method == HttpMethod.Get)
+                {
+                    Require(request.RequestUri!.AbsoluteUri == (service == CloudAuthoringService.OpenCode
+                        ? "https://opencode.ai/inference/v1/models" : url + "/models"), "Model listing route");
+                    return Json(new { data = new object[] {
+                        new { id = "embedding-v1" }, new { id = "inactive", active = false },
+                        new { id = "paint", architecture = new { output_modalities = new[] { "image" } } },
+                        new { id = "classifier", capabilities = new { completion_chat = false } },
+                        new { id = "vendor/vision", architecture = new { input_modalities = new[] { "text", "image" } },
+                            supported_parameters = new[] { "response_format" }, context_length = 8192,
+                            top_provider = new { max_completion_tokens = 2048 } },
+                        new { id = "local:7b" }, new { id = "local:7b" }
+                    } });
+                }
+                generations++;
+                Require(request.RequestUri!.AbsoluteUri == url + (responses ? "/responses" : "/chat/completions"), "Generation route");
+                using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+                var root = body.RootElement;
+                bool vision = root.GetProperty("model").ValueEquals("vendor/vision");
+                var messages = root.GetProperty(responses ? "input" : "messages");
+                Require(messages.GetRawText().Contains("Bienvenido") &&
+                    messages.GetRawText().Contains("data:image/") == vision, "Only approved media accompanies the history");
+                Require(root.TryGetProperty(responses ? "text" : "response_format", out _) == vision, "Respect advertised JSON support");
+                if (vision)
+                    Require(root.GetProperty(responses ? "max_output_tokens" : service == CloudAuthoringService.Groq ?
+                        "max_completion_tokens" : "max_tokens").GetInt32() == 2048, "Respect output limit");
+                if (responses) return Json(new { status = generations == 3 ? "incomplete" : "completed",
+                    output = new[] { new { type = "message", content = new[] { new { type = "output_text", text = reply } } } } });
+                return Json(new { choices = new[] { new { finish_reason = generations == 3 ? "length" : "stop",
+                    message = new { content = reply } } } });
+            }));
+            var provider = new CloudAuthoringProvider(service, key, client: client, endpoint: option.EditableEndpoint ? url : custom);
+            var models = await provider.ListModelsAsync(default);
+            Require(models.Count == 2 && models[0] is { SupportsImageInput: true, ContextLimit: 8192, OutputTokenLimit: 2048 } &&
+                !models[1].SupportsImageInput, "Filter non-authoring models and read metadata");
+            var vision = provider.WithModel(models[0].Id);
+            await vision.ConnectAsync(default);
+            Require((await vision.GenerateAsync(turn, default)).Document?.Title == "Manual convertido", "Valid compatible draft");
+            var plain = provider.WithModel(models[1].Id);
+            try { await plain.GenerateAsync(turn, default); throw new Exception("Unapproved image upload"); }
+            catch (InvalidDataException e) when (e.Message == UiText.Get("AuthoringImagesLocalOnly")) { }
+            await plain.GenerateAsync(turn with { Images = [] }, default);
+            try { await vision.GenerateAsync(turn, default); throw new Exception("Accepted truncated response"); }
+            catch (InvalidDataException e) when (e.Message == UiText.Get("AuthoringIncompleteResponse")) { }
+            Require(generations == 3, "No hidden generation or automatic retry");
+        }
+        foreach (string value in new[] { "", "http://public.example/v1", "https://user:pass@example.org",
+                     "https://example.org/v1?token=key", "https://example.org/#path", "file:///test" })
+        {
+            try { _ = new CloudAuthoringProvider(CloudAuthoringService.CompatibleChat, "", endpoint: value);
+                throw new Exception("Accepted invalid base URL"); }
+            catch (InvalidDataException) { }
+        }
+        var keys = new EditorKeys();
+        await keys.SaveAsync(CloudAuthoringService.OpenAI, "original", default);
+        using var loopback = new HttpClient(new Stub(request =>
+        {
+            Require(request.Headers.Authorization?.Parameter == (request.RequestUri!.Port == 1235 ? "temporary" : null),
+                "A custom URL never receives a previously stored key");
+            return Task.FromResult(Json(new { data = new[] { new { id = "local" } } }));
+        }));
+        var session = new AuthoringProviderSession(keys, loopback);
+        var compatible = AuthoringServiceOption.For(CloudAuthoringService.CompatibleChat);
+        await session.ConfigureAsync(compatible, "http://127.0.0.1:1235/v1", "temporary", "local", true, default);
+        await session.ConfigureAsync(compatible, "http://localhost:1236/v1/", "", "local", true, default);
+        Require(keys.Value == "original", "Custom connections never overwrite account keys");
+    }
+
     private static async Task VerifyCloudAsync(AuthoringTurn turn, string reply)
     {
         const string key = "fixture-not-a-real-key";
-        foreach (var service in Enum.GetValues<CloudAuthoringService>())
+        await VerifyCompatibleAsync(turn, reply);
+        foreach (var service in new[] { CloudAuthoringService.OpenAI, CloudAuthoringService.Anthropic, CloudAuthoringService.Gemini })
         {
             var (host, generationPath, expected) = service switch
             {

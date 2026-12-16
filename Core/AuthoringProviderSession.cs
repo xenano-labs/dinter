@@ -7,22 +7,15 @@ public interface IAuthoringKeyStore
     Task DeleteAsync(CloudAuthoringService service, CancellationToken token);
 }
 
-public sealed record AuthoringServiceOption(string Name, CloudAuthoringService? Cloud = null)
-{
-    public override string ToString() => Name;
-}
-
 public sealed class AuthoringProviderSession(IAuthoringKeyStore keys, HttpClient? client = null,
     AuthoringProviderProfileStore? profiles = null)
 {
-    public static IReadOnlyList<AuthoringServiceOption> Services { get; } =
-        [new("Ollama"), new("OpenAI", CloudAuthoringService.OpenAI),
-            new("Anthropic (Claude)", CloudAuthoringService.Anthropic), new("Google Gemini", CloudAuthoringService.Gemini)];
+    public static IReadOnlyList<AuthoringServiceOption> Services => AuthoringServiceOption.All;
 
     private AuthoringProviderProfile? _profile = profiles?.Load();
     public IAuthoringProvider? Provider { get; private set; }
     public AuthoringServiceOption? Service => _profile is { } profile ? Services.Single(option => option.Cloud == profile.Cloud) : null;
-    public string Endpoint => _profile is { Cloud: null } profile ? profile.Endpoint : "http://127.0.0.1:11434";
+    public string Endpoint => _profile?.Endpoint ?? AuthoringServiceOption.OllamaEndpoint;
     public string? Model => _profile?.Model.Id;
     public AuthoringModel? SelectedModel => _profile?.Model;
 
@@ -40,8 +33,8 @@ public sealed class AuthoringProviderSession(IAuthoringKeyStore keys, HttpClient
         CloudAuthoringProvider? cloud = null;
         if (service.Cloud is { } hosted)
         {
-            string key = enteredKey.Length > 0 ? enteredKey : await keys.ReadAsync(hosted, token) ?? "";
-            cloud = new(hosted, key, client: client);
+            string key = !service.RememberKey || enteredKey.Length > 0 ? enteredKey : await keys.ReadAsync(hosted, token) ?? "";
+            cloud = new(hosted, key, client: client, endpoint: endpoint);
         }
 
         var models = cloud is null
@@ -60,9 +53,9 @@ public sealed class AuthoringProviderSession(IAuthoringKeyStore keys, HttpClient
             try { await provider.ConnectAsync(token); }
             catch (AuthoringModelUnsupportedException) when (requestedModel.Length == 0 && cloud is null) { continue; }
             token.ThrowIfCancellationRequested();
-            if (service.Cloud is { } selected && enteredKey.Length > 0)
+            if (service.RememberKey && service.Cloud is { } selected && enteredKey.Length > 0)
                 await keys.SaveAsync(selected, enteredKey, token);
-            var profile = new AuthoringProviderProfile(service.Cloud, cloud is null ? endpoint : "", model);
+            var profile = new AuthoringProviderProfile(service.Cloud, service.EditableEndpoint ? endpoint : "", model);
             profiles?.Save(profile);
             _profile = profile;
             Provider = provider;

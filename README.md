@@ -95,7 +95,15 @@ If you often work this way, [create your own skill](Skills/README.md) with your 
 
 Dinter’s assistant can extract text from searchable PDFs, Word (.docx), PowerPoint (.pptx), Excel, HTML, Markdown, TXT and CSV files, among other formats. You can embed PNG and JPEG images, PCM WAV audio and MP4 video. [Supported formats, limits and what your provider receives](docs/llm.en.md)
 
+### In the editor
+
+Choose **AI provider** to connect Ollama, OpenAI, Anthropic or Google Gemini. Review the assistant’s proposal, edit it and save the `.dint` in Dinter.
+
+**In the development build** · The [connection guide](docs/llm.en.md#providers) covers LM Studio, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI, OpenCode Console and OpenAI-compatible servers using Chat Completions or Responses.
+
 ### With your favourite agent
+
+Already using **Codex, OpenCode, Claude Code, OpenClaw or Hermes Agent**? [Install a skill in your agent](Skills/README.md#installation) and work in the folder containing your materials. Open and edit the result in Dinter without configuring another provider.
 
 Choose a skill, supply your materials and request the document. Each downloadable skill includes the Python packer and schema. The agent needs to be able to run a packer and return files.
 

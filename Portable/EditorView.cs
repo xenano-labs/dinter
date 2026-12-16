@@ -298,7 +298,7 @@ internal sealed partial class EditorView : UserControl, IDisposable
             await RunAsync(() => AttachAsync(items));
         });
         panel.Children.Add(Label(_connection.Provider is not null
-            ? UiText.Format("AuthoringConnected", _connection.Service!.Name, _connection.Model!)
+            ? UiText.Format("AuthoringConnected", _connection.Service!.DisplayName(_connection.Endpoint), _connection.Model!)
             : UiText.Get("AuthoringConnectBeforeSending")));
         panel.Children.Add(Label(UiText.Get("AuthoringPrivacy")));
         foreach (var message in _draft.History)

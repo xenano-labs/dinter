@@ -10,11 +10,26 @@ Una skill reúne instrucciones y ejemplos que un agente puede consultar al prepa
 | [dinter-relatos.zip](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-relatos.zip) · [Ver instrucciones](dinter-relatos/SKILL.md) | Dar forma a una novela de lectura continua o a una historia con decisiones. Incluye el relato del tren con su ilustración y su audio. | «Conserva el relato y deja que el lector descubra las cartas del protagonista a su ritmo». |
 | [dinter-direccion-creativa.zip](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-direccion-creativa.zip) · [Ver instrucciones](dinter-direccion-creativa/SKILL.md) | Dar forma a un guion y coordinar tus propios medios respetando el original. Para los efectos y la memoria de visitas usa una compilación actualizada. | «Conserva mis cartelas. Al volver de la segunda sala, permite descubrir una grabación en la primera». |
 
-## Usar una skill
+<a id="instalacion"></a>
+## Instala una skill en tu agente
 
-1. Revisa las instrucciones. Si tu agente admite importar skills en ZIP, usa el archivo descargado. Si trabaja con carpetas, extrae el ZIP y conserva la carpeta que contiene `SKILL.md` junto a sus referencias. En un proyecto de Codex puedes colocarla en `.agents/skills/` si aún no existe. En este repositorio la general ya está ahí.
-2. En un agente compatible, invoca `$dinter-direccion-creativa`, `$dinter-documents` o `$dinter-relatos` y escribe tu petición. También puedes facilitar los archivos como instrucciones de autoría si el agente acepta adjuntos. Elige qué material puede utilizar y compartir.
-3. Cada descarga incluye el SDK de Python y `scripts/deliver.py`. El agente necesita Python 3.10 o posterior con Brotli y jsonschema, o bien otro [SDK](../Sdk/README.es.md) o la [CLI](../Tool/Program.cs). Pide el `.dint` como adjunto y, si el chat restringe la extensión, un ZIP que contenga solo el documento. En Dinter, selecciona ese ZIP en **Abrir documento**. Si el chat solo devuelve texto, usa el asistente de Dinter para crear y guardar el archivo con un proveedor conectado.
+Descarga uno de los ZIP de arriba y extrae la carpeta completa en la ubicación de tu agente. Si trabajas con el código de esta rama, usa los ZIP de esta carpeta. No sobrescribas una skill que hayas personalizado. `~` representa tu carpeta de usuario.
+
+| Agente | Dónde colocar la carpeta | Cómo empezar |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` del proyecto | Escribe `$dinter-documents` y tu petición |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` del proyecto | Pide que use la skill por su nombre |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` del proyecto | Escribe `/dinter-documents` y tu petición |
+| [OpenClaw](https://docs.openclaw.ai/tools/skills) | `skills/` del espacio de trabajo | Pide que use la skill por su nombre |
+| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `~/.hermes/skills/` | Pide que use la skill por su nombre |
+
+Por ejemplo, en OpenCode debe quedar `.opencode/skills/dinter-documents/SKILL.md`, con `scripts/` y `references/` al lado del archivo. Para cambiar de especialidad, sustituye `dinter-documents` por `dinter-relatos` o `dinter-direccion-creativa`. Abre una conversación nueva y comprueba que el agente reconoce el nombre.
+
+> Usa dinter-documents. Crea una lección de dos páginas sobre el ciclo del agua con estos apuntes. Verifica el archivo y entrégame el .dint. Si el chat bloquea la extensión, adjunta el ZIP que contiene solo ese documento.
+
+El agente necesita permiso para leer tus materiales, ejecutar el empaquetador y escribir la entrega. Cada ZIP incluye el SDK de Python y `scripts/deliver.py`. El entorno del agente necesita Python 3.10 o posterior con Brotli y jsonschema. También puede usar otro [SDK](../Sdk/README.es.md) o la [CLI](../Tool/Program.cs). Decide qué archivos puede compartir con el modelo. Si solo devuelve texto, usa el asistente de Dinter con un proveedor conectado.
+
+Abre el archivo o el ZIP en **Abrir documento**. Revisa contenido, controles y medios antes de compartir. [Pruebas realizadas y límites](../Tests/AgentChecks/Skills.es.md).
 
 El asistente de Dinter ya incluye las instrucciones generales. Los ZIP son para agentes externos. Dinter no importa skills adicionales desde el editor.
 

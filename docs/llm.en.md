@@ -24,11 +24,26 @@ With a connected provider, use `/infographic` for a visual summary, `/mindmap` f
 
 [Download skills for external agents](../Skills/README.md)
 
-### Connection and attachments
+### Providers
 
-Use **AI provider** to connect or switch between Ollama, OpenAI, Anthropic and Google Gemini while keeping your draft and attachments. **Automatic** picks a model from the provider's catalogue. **Refresh models** shows the available authoring models for your account or the models installed locally in Ollama.
+In **AI provider**, choose a service and select **Refresh models**. Choose a model or leave **Automatic** to select the first compatible catalogue entry. **Connect** checks the catalogue without generating content. Some catalogues are public. Only the first authoring request confirms access to a model.
 
-For OpenAI, Anthropic and Google Gemini, enter an API key in the connection dialog. After connecting, Dinter keeps it locally in Windows Credential Manager, the Apple Keychain, Android Keystore-protected storage or Linux Secret Service. On Linux, the desktop keyring must be available. Leave the field empty to reuse the key or select **Forget key** to remove it. Connecting only reads the catalogue and model information.
+| Connection | What to provide |
+|---|---|
+| Ollama | Local server address, usually `http://127.0.0.1:11434` |
+| OpenAI, Anthropic, Google Gemini | Your provider’s API key |
+| OpenRouter, DeepSeek, Mistral AI, Kimi, Groq, xAI, OpenCode Console | The selected service’s API key. OpenCode Console uses the OpenCode inference catalogue |
+| [Qwen](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) | Model Studio key and HTTPS base URL for your workspace and region ending in `/compatible-mode/v1` |
+| [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | Start the server at `http://127.0.0.1:1234/v1`. Supply a key if required |
+| Compatible · Chat Completions or Responses | A trusted base URL such as `https://server.example/v1` and a key if required. To test Ollama on this device use `http://127.0.0.1:11434/v1` |
+
+Dinter 3.1.3 includes Ollama, OpenAI, Anthropic and Google Gemini. The other options require a build with the new profiles.
+
+Compatible APIs must provide `GET models` and either `POST chat/completions` or `POST responses` under the base path. Omit those operations, credentials and query parameters from the URL. Use HTTPS except on the same device. On a phone, `127.0.0.1` means the phone itself. Use trusted servers and check the destination before sharing material.
+
+Dinter remembers fixed service keys in Windows Credential Manager, Apple Keychain, Android Keystore-protected storage or Linux Secret Service. Leave the key blank to reuse it or choose **Forget key** to remove it. LM Studio, Qwen and custom connections last for this session only. Entering a custom address never reuses stored keys.
+
+Compatible profiles display context and output limits when advertised. Dinter offers image sharing only when it detects support. It requests JSON mode when advertised and validates proposals before applying them. Try another model if the response is truncated or incomplete.
 
 On Linux, macOS, Android, iOS and iPadOS, you can also point Dinter at a trusted HTTPS Ollama server on another machine. The catalogue shows models installed on that server.
 

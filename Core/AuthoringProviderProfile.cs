@@ -9,6 +9,7 @@ public sealed record AuthoringProviderProfile(CloudAuthoringService? Cloud, stri
     {
         if (Cloud is { } cloud)
         {
+            if (AuthoringServiceOption.For(cloud).SessionOnly) return null;
             var key = await readKey(cloud, token);
             return string.IsNullOrWhiteSpace(key) ? null : new CloudAuthoringProvider(cloud, key, client: client).WithSavedModel(Model);
         }
@@ -32,7 +33,7 @@ public sealed class AuthoringProviderProfileStore(string path)
             if (stream.Length > 16 * 1024) return null;
             var profile = JsonSerializer.Deserialize<AuthoringProviderProfile>(stream);
             return profile is { Model.Id.Length: > 0, Endpoint: not null } &&
-                (profile.Cloud is null || Enum.IsDefined(profile.Cloud.Value)) ? profile : null;
+                (profile.Cloud is null || (Enum.IsDefined(profile.Cloud.Value) && !AuthoringServiceOption.For(profile.Cloud.Value).SessionOnly)) ? profile : null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }

@@ -10,11 +10,27 @@ A skill gives an authoring agent instructions and examples. Readers only need Di
 | [dinter-relatos.zip](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-relatos.zip) · [Instructions in Spanish](dinter-relatos/SKILL.md) | Create prose for continuous reading or a story with choices. Includes a Spanish railway mystery with its illustration and sound. | “Keep the story intact and let the reader discover the letters at their own pace.” |
 | [dinter-direccion-creativa.zip](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-direccion-creativa.zip) · [Instructions](dinter-direccion-creativa/SKILL.md) | Stage your own material with precise media placement and verbatim passages. Use an updated build for sounds and visited pages. | “Keep my labels intact. Reveal a recording in the first gallery after a visit to the second.” |
 
-## Use a skill
+## Installation
 
-1. Review the instructions. If your agent supports importing a skill ZIP, use the downloaded file. For folder-based agents, extract it and keep the folder containing `SKILL.md` and its references together. In a Codex project you can place it under `.agents/skills/` if it is not already present. This repository already includes the general skill there.
-2. In a compatible agent, invoke `$dinter-direccion-creativa`, `$dinter-documents` or `$dinter-relatos` with your request. You can also supply the files as authoring instructions if your agent accepts attachments. Decide what material the agent can use and share.
-3. Each download includes the Python SDK and `scripts/deliver.py`. Your agent needs Python 3.10 or later with Brotli and jsonschema, or another [SDK](../Sdk/README.md) or the [CLI](../Tool/Program.cs). Ask for a `.dint` attachment or, if the chat restricts extensions, a ZIP containing only the document. In Dinter, select that ZIP in **Open document**. For text-only chats, use Dinter’s assistant with a connected provider to create and save the file.
+Download one ZIP above and extract its entire skill folder into the location for your agent. For the source version on this branch, use the ZIPs in this folder. Keep any customisations before replacing an existing skill. `~` means your home folder.
+
+| Agent | Where to put the folder | Start a request |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/) | Project `.agents/skills/` | Type `$dinter-documents` and your request |
+| [OpenCode](https://opencode.ai/docs/skills/) | Project `.opencode/skills/` | Ask it to use the skill by name |
+| [Claude Code](https://code.claude.com/docs/en/skills) | Project `.claude/skills/` | Type `/dinter-documents` and your request |
+| [OpenClaw](https://docs.openclaw.ai/tools/skills) | Workspace `skills/` | Ask it to use the skill by name |
+| [Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills) | `~/.hermes/skills/` | Ask it to use the skill by name |
+
+For example, OpenCode should see `.opencode/skills/dinter-documents/SKILL.md` alongside `scripts/` and `references/`. Substitute `dinter-relatos` or `dinter-direccion-creativa` for `dinter-documents` as needed. Start a new conversation and check that the agent recognises the skill.
+
+> Use dinter-documents. Turn my notes into a two-page lesson about the water cycle. Verify and attach the .dint. If the chat blocks the extension, attach a ZIP containing just that document.
+
+The agent needs permission to read the materials, run a packer and write the result. Each ZIP includes the Python SDK and `scripts/deliver.py`. The agent environment needs Python 3.10 or later with Brotli and jsonschema. Another [SDK](../Sdk/README.md) or the [CLI](../Tool/Program.cs) also works. Decide which files the agent may share with the model. For text-only chats, use the assistant in Dinter with a connected provider.
+
+Select the document or ZIP in **Open document**. Check the content, controls and media before sharing. [Test coverage and limitations](../Tests/AgentChecks/README.md#skill-compatibility).
+
+Dinter’s assistant with a connected provider to create and save the file.
 
 Dinter’s assistant already includes the general instructions. The downloads are for external agents. Dinter cannot import additional skills through the editor.
 

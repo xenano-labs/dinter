@@ -5,7 +5,7 @@ using Documentos;
 internal static class ProviderBench
 {
     internal static readonly string[] Tasks = [
-        "Crea un .dint para comparar plazos en días: Norte 3, Sur 7, Este 5.",
+        "Crea un .dint para comparar plazos en días: Norte 3, Sur 7, Este 5. Quiero una tabla ordenable con comparación de filas.",
         "Crea un .dint para decidir entre tren (32 €, 80 minutos) y autobús (16 €, 130 minutos).",
         "Haz un .dint para elegir una sala: Ámbar 40 plazas y Sol 90 plazas. Falta confirmar accesibilidad en ambas.",
         "Crea un .dint con el calendario de un taller: apertura 09:00, práctica 10:15 y cierre 13:30.",

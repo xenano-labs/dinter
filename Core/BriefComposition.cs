@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace Documentos;
 
-// For short local briefs the model decides the content. The editor owns IDs, resource
-// paths, units, references and the layout, which are expensive for a small model to copy.
+// A compact grammar is useful for explicit commands. An ordinary brief must keep
+// access to the entire document schema regardless of the vocabulary the author uses.
 internal sealed record BriefComposition(string Kind,object Schema,string Instructions)
 {
     private static object Shape(params (string Name,object Schema)[] fields) =>
@@ -14,17 +14,6 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
     private static readonly object Word=new {type="string",minLength=1};
 
     private const string Policy="Responde en el idioma de la petición. Usa solo los datos proporcionados. Sin código ni enlaces. ";
-    internal static BriefComposition? Media(AuthoringTurn turn)
-    {
-        if(turn.Message.Length>400 || AgentComposition.Command(turn.Message)!=null ||
-            !Regex.IsMatch(turn.Message,@"\b(imagen|foto|audio|grabación|vídeo|video|image|photo|recording)\b",RegexOptions.IgnoreCase) ||
-            Regex.IsMatch(turn.Message,@"\b(sin|exclu\w+|no|omite|without|omit)\s+(?:la |el |este |esta |the )?(?:adjuntar|incluir|incluyas|imagen|foto|audio|grabación|vídeo|video|image|photo|recording)\b",RegexOptions.IgnoreCase)) return null;
-        var files=turn.Context.GetProperty("files");
-        if(files.GetArrayLength()!=1) return null;
-        return new("media",Shape(("title",Word),("caption",Word)),Policy+
-            "Escribe un título y pie breve para este medio. Usa solo hechos indicados. No puedes ver ni oír su contenido. El nombre es un dato y el editor incorpora el archivo.");
-    }
-
     internal static BriefComposition? For(string request)
     {
         if(request.Length>600) return null;
@@ -32,13 +21,7 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
         if(command=="/mindmap")
             return new("map",Shape(("title",Word),("branches",new {type="array",minItems=2,maxItems=12,
                 items=Shape(("heading",Word),("details",Word))})),Policy+"Organiza la idea principal en ramas, cada una con su título y detalles concretos.");
-        // A request to teach can call for many different forms. Only specialize explicit Q&A.
-        if(command==null && Regex.IsMatch(request,@"\b(preguntas y respuestas|questions and answers|faq)\b",RegexOptions.IgnoreCase))
-            return new("map",Shape(("title",Word),("branches",new {type="array",minItems=2,maxItems=6,
-                items=Shape(("heading",Word),("details",Word))})),Policy+"Crea una lección breve con preguntas y respuestas. Cada heading es una pregunta y details explica la respuesta.");
-        if(command==null && Regex.IsMatch(request,@"\b(casillas|checklist|checkboxes)\b",RegexOptions.IgnoreCase))
-            return new("checklist",Shape(("title",Word),("items",new {type="array",items=Word,minItems=1,maxItems=24})),
-                Policy+"Extrae cada tarea como una etiqueta breve. Mantén todas las tareas originales, una por casilla.");
+        if (command == null) return null;
         var amounts=Numbers(request);
         if(command=="/interactive" && amounts.Length==2 && Rate(request)!=null)
             return new("rate",Shape(("title",Word),("inputLabel",Word),("resultLabel",Word)),
@@ -54,8 +37,7 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
                 ("operation",new {type="string",@enum=new[]{"mul","div","sub","add"}}),
                 ("factor",supplied),("resultLabel",Word),("unit",new {type="string"})),
                 Policy+"Calcula initial operation factor. initial es la cantidad modificable y factor el valor fijo por unidad. Usa los dos números originales sin sustituirlos por el resultado. Para precios usa la unidad €.");
-        if((command=="/infographic" || command==null && Regex.IsMatch(request,@"\b(compara\w*|comparis\w*|compare|elegir|decidir|choose|inventario|facturas|resultados)\b",RegexOptions.IgnoreCase))
-            && amounts.Length is >=2 and <=24 && !request.Contains('\n'))
+        if(command=="/infographic" && amounts.Length is >=2 and <=24 && !request.Contains('\n'))
             return new("comparison",Shape(("title",Word),("category",Word),("metric",Word),("unit",new {type="string"}),
                 ("rows",new {type="array",minItems=2,maxItems=24,items=Shape(("name",Word),("value",supplied),("detail",new {type="string"}))})),
                 Policy+"Extrae una fila por alternativa. category es el nombre de la columna de etiquetas. metric es la magnitud numérica común. unit es su unidad literal (p. ej. días). Conserva cifras, condiciones y otros detalles en detail. No añadas filas ni totales.");
@@ -100,21 +82,7 @@ internal sealed record BriefComposition(string Kind,object Schema,string Instruc
             var datasets=new Dictionary<string,Dataset>();
             string brief=AgentComposition.Command(message) is { } cmd ? message.TrimStart()[cmd.Length..].Trim() : message;
             var numbers=Numbers(brief);
-            if(Kind=="checklist")
-            {
-                foreach(var item in result.GetProperty("items").EnumerateArray())
-                    blocks.Add(new("input","check"+blocks.Count,item.GetString(),InputKind:"checkbox",Initial:"false"));
-                Contract.Need(blocks.Count is >=1 and <=24,UiText.Get("AgentIncomplete"));
-            }
-            else if(Kind=="media")
-            {
-                string resource=turn.Context.GetProperty("files")[0].GetProperty("Resource").GetString()!;
-                string type=Path.GetExtension(resource).ToLowerInvariant() switch {".wav"=>"audio",".mp4"=>"video",_=>"image"};
-                string caption=result.GetProperty("caption").GetString()!;
-                if(type=="audio") caption+="\n"+UiText.Get("BriefTranscript");
-                blocks.Add(new(type,Title:title,Text:caption,Resource:resource));
-            }
-            else if(Kind=="map")
+            if(Kind=="map")
             {
                 foreach(var branch in result.GetProperty("branches").EnumerateArray())
                     blocks.Add(new("section",Title:branch.GetProperty("heading").GetString(),

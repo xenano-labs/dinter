@@ -27,15 +27,24 @@ def portable(name, source):
     def link(match):
         path = (source / match[1]).resolve(strict=True)
         relative = path.relative_to(ROOT).as_posix()
+        if relative == "Skills/authoring.md":
+            return "](references/authoring.md)"
         if not relative.startswith(("Spec/", "Examples/")):
             raise ValueError(f"Unexpected reference {relative}")
-        if relative.endswith("README.md"):
-            return f"](https://github.com/xenano-labs/dinter/blob/main/{relative})"
         files["references/" + relative] = path
         return f"](references/{relative})"
 
     guide = (source / "SKILL.md").read_text(encoding="utf-8")
     guide = re.sub(r"\]\((\.\./[^)]+)\)", link, guide)
+    technical = (HERE / "authoring.md").read_text(encoding="utf-8")
+    technical = technical.replace("python deliver.py", "python ../scripts/deliver.py")
+    technical = technical.replace("`../Sdk/python/`", "`../scripts/`")
+    for match in re.finditer(r"\]\(([^)]+)\)", technical):
+        path = (HERE / match[1]).resolve(strict=True)
+        relative = path.relative_to(ROOT).as_posix()
+        target = "start.json" if relative == "Skills/start.json" else relative
+        files["references/" + target] = path
+        technical = technical.replace(match[0], f"]({target})")
     if name == "dinter-direccion-creativa":
         files["references/direction.json"] = source / "references/direction.json"
         for asset in ("night.jpg", "platform.wav", "melody.wav"):
@@ -44,9 +53,6 @@ def portable(name, source):
         for asset in ("night.jpg", "platform.wav"):
             relative = "Examples/collection/recursos/" + asset
             files["references/" + relative] = ROOT / relative
-    else:
-        guide += ("\nThe bundled manifests illustrate structure. For examples with media, fetch their matching "
-                  "recursos folders from the repository before repacking. Decision-en.json needs no media.\n")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
         def add(key, data):
@@ -56,6 +62,7 @@ def portable(name, source):
             archive.writestr(entry, data)
 
         add("SKILL.md", guide.encode("utf-8"))
+        add("references/authoring.md", technical.encode("utf-8"))
         for key, path in sorted(files.items()):
             data = path.read_bytes() if path.suffix in {".jpg", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
             add(key, data)

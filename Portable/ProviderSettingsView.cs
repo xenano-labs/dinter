@@ -45,12 +45,14 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
         var provider = Select(panel, "AuthoringProviderLabel", options.Select(item => item.Name).ToArray(), selected);
         var endpointGroup = Form();
         var endpoint = Field(endpointGroup, "AuthoringEndpointLabel", _connection.Endpoint);
-        endpointGroup.Children.Add(Label(UiText.Get("AuthoringSecureEndpoint")));
+        var localHint = Label(UiText.Get("AuthoringSecureEndpoint"));
+        endpointGroup.Children.Add(localHint);
         panel.Children.Add(endpointGroup);
         var keyGroup = Form();
         var key = Field(keyGroup, "AuthoringApiKeyLabel", "");
         key.PasswordChar = '●';
-        keyGroup.Children.Add(Label(UiText.Get("AuthoringKeyStoreHint")));
+        var keyHint = Label("");
+        keyGroup.Children.Add(keyHint);
         panel.Children.Add(keyGroup);
         var model = Select(panel, "AuthoringModelLabel", [UiText.Get("AuthoringAutomatic")], 0);
         IReadOnlyList<AuthoringModel> models = [];
@@ -60,19 +62,40 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
             model.ItemsSource = new[] { UiText.Get("AuthoringAutomatic") }.Concat(models.Select(item => item.Label)).ToArray();
             model.SelectedIndex = Array.FindIndex(models.ToArray(), item => item.Id == selected) + 1;
         }
+        var forget = Button("AuthoringForgetKey", async () =>
+        {
+            await _connection.ForgetAsync(options[provider.SelectedIndex].Cloud!.Value, _pending!.Token);
+            key.Text = "";
+            SetModels([], null);
+            _status.Text = UiText.Get("AuthoringDisconnected");
+        });
+        keyGroup.Children.Add(forget);
         void Update()
         {
             var service = options[provider.SelectedIndex];
             bool cloud = service.Cloud is not null;
-            endpointGroup.IsVisible = !cloud;
+            endpointGroup.IsVisible = service.EditableEndpoint;
+            endpoint.Text = service == _connection.Service ? _connection.Endpoint : service.DefaultEndpoint;
+            keyHint.Text = service.SessionOnly ? service.Hint : UiText.Get("AuthoringKeyStoreHint");
+            forget.IsVisible = service.RememberKey;
+            _status.Text = "";
+            localHint.IsVisible = !cloud;
             keyGroup.IsVisible = cloud;
             key.Text = "";
             if (service == _connection.Service && _connection.SelectedModel is { } saved) SetModels([saved], saved.Id);
             else SetModels([], null);
         }
         provider.SelectionChanged += (_, _) => Update();
-        endpoint.TextChanged += (_, _) => SetModels([], null);
-        key.TextChanged += (_, _) => SetModels([], null);
+        endpoint.PropertyChanged += (_, args) =>
+        {
+            if (args.Property != TextBox.TextProperty) return;
+            key.Text = "";
+            SetModels([], null);
+        };
+        key.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == TextBox.TextProperty) SetModels([], null);
+        };
         Update();
 
         async Task Configure(bool connect)
@@ -94,12 +117,6 @@ internal sealed class ProviderSettingsView : UserControl, IDisposable
         var tools = new WrapPanel();
         tools.Children.Add(Button("AuthoringLoadModels", () => Configure(false)));
         tools.Children.Add(Button("AuthoringConnectButton", () => Configure(true), primary: true));
-        keyGroup.Children.Add(Button("AuthoringForgetKey", async () =>
-        {
-            await _connection.ForgetAsync(options[provider.SelectedIndex].Cloud!.Value, _pending!.Token);
-            key.Text = "";
-            _status.Text = UiText.Get("AuthoringDisconnected");
-        }));
         panel.Children.Add(tools);
         return panel;
     }

@@ -15,22 +15,36 @@ with tempfile.TemporaryDirectory() as work:
                           ("dinter-direccion-creativa", "direction.json")):
         with zipfile.ZipFile(folder / (name + ".zip")) as archive:
             assert all(p.startswith(name + "/") and ".." not in p.split("/") for p in archive.namelist())
-            archive.extractall(work)
-        skill = Path(work) / name
+            # Exercise each documented install layout. These are filesystem checks, not agent runs.
+            for parent in (".agents/skills", ".opencode/skills", ".claude/skills", ".hermes/skills", "skills"):
+                root = Path(work) / parent
+                archive.extractall(root)
+                skill = root / name
+                assert (skill / "SKILL.md").is_file()
+                assert (skill / "scripts/deliver.py").is_file()
+                assert (skill / "scripts/dinter_sdk/manifest.schema.json").is_file()
+        skill = Path(work) / ".agents/skills" / name
         guide = (skill / "SKILL.md").read_text(encoding="utf-8")
         assert guide.startswith("---\nname: " + name + "\ndescription: ")
-        for link in re.findall(r"\]\(([^)]+)\)", guide):
-            if not link.startswith("https://"):
-                target = (skill / link).resolve(strict=True)
-                assert target.is_relative_to(skill.resolve())
+        for source in (skill / "SKILL.md", skill / "references/authoring.md"):
+            for link in re.findall(r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")):
+                if not link.startswith("https://"):
+                    target = (source.parent / link).resolve(strict=True)
+                    assert target.is_relative_to(skill.resolve())
         manifest = skill / ("references" if name == "dinter-direccion-creativa" else "references/Examples") / example
         output = skill / "sample.dint"
         subprocess.run(["dotnet", cli, "pack", manifest, output], cwd=skill, check=True)
         subprocess.run(["dotnet", cli, "validate", output], cwd=skill, check=True)
         # Act as an external agent with only the downloaded skill, dependencies and source files.
-        attachment = skill / "delivery.dint"
+        workspace = Path(work) / "output folder" / name
+        workspace.mkdir(parents=True)
+        starter = workspace / "start.dint"
+        subprocess.run([sys.executable, "-E", skill / "scripts/deliver.py",
+                        skill / "references/start.json", starter], cwd=workspace, check=True)
+        subprocess.run(["dotnet", cli, "validate", starter], cwd=workspace, check=True)
+        attachment = workspace / "delivery.dint"
         command = [sys.executable, "-E", skill / "scripts/deliver.py", manifest, attachment]
-        subprocess.run(command, cwd=skill, check=True)
+        subprocess.run(command, cwd=workspace, check=True)
         subprocess.run(["dotnet", cli, "validate", attachment], cwd=skill, check=True)
         with zipfile.ZipFile(attachment.with_suffix(".zip")) as delivery:
             assert delivery.namelist() == [attachment.name]

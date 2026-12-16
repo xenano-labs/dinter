@@ -1,4 +1,4 @@
-name: Publish Dinter Preview
+name: Publish Dinter
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           path: artifacts
       - name: Assemble required assets and record their hashes
         run: python scripts/release-assets.py artifacts release
-      - name: Verify the draft before publishing a Preview
+      - name: Check the draft and stage the candidate outside Latest
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -66,7 +66,7 @@ jobs:
           tag="$GITHUB_REF_NAME"
           [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]]
           if ! gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json; then
-            gh release create "$tag" --draft --prerelease --verify-tag --title "Dinter ${tag#v} · Preview" --generate-notes release/*
+            gh release create "$tag" --draft --prerelease --verify-tag --title "Dinter ${tag#v}" --generate-notes release/*
             gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json
           fi
           python scripts/release-assets.py artifacts release --verify-upload release-result.json
@@ -83,39 +83,40 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: main
           persist-credentials: false
-      - name: Verify anonymous downloads against the signed build and update all guides
+          fetch-depth: 0
+      - name: Download the tagged candidate anonymously before switching Latest
         env:
           EXPECTED_INVENTORY: ${{ needs.release.outputs.inventory }}
         run: |
+          set -euo pipefail
           [[ "$EXPECTED_INVENTORY" =~ ^[0-9a-f]{64}$ ]]
-          python scripts/release-assets.py --sync-links --inventory-sha256 "$EXPECTED_INVENTORY"
-      - name: Propose verified links on the protected branch
+          python scripts/release-assets.py --verify-public --inventory-sha256 "$EXPECTED_INVENTORY"
+      - name: Promote only a verified upgrade, without modifying main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if git diff --quiet; then exit 0; fi
-          branch="codex/downloads-$GITHUB_REF_NAME"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt
-          git commit -m "Update verified downloads for Dinter $GITHUB_REF_NAME"
-          gh auth setup-git
-          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
-            git fetch origin "refs/heads/$branch"
-            git diff --exit-code FETCH_HEAD HEAD
-          else
-            git push origin "HEAD:refs/heads/$branch"
+          current="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          if [[ "$current" != "$GITHUB_REF_NAME" ]]; then
+            EXPECTED_LATEST_TAG="$current" python scripts/release-assets.py --check-upgrade
+            [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" == "$current" ]]
+            gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest
           fi
-          if gh pr view "$branch" --json state --jq .state | grep -qx OPEN; then exit 0; fi
-          if ! gh pr create --base main --head "$branch" --title "Dinter $GITHUB_REF_NAME · Verified downloads" --body-file .github/downloads-pr.md; then
-            echo "Open the verified PR at $GITHUB_SERVER_URL/$GH_REPO/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+      - name: Verify the permanent README URLs after promotion
+        env:
+          EXPECTED_INVENTORY: ${{ needs.release.outputs.inventory }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_INVENTORY" =~ ^[0-9a-f]{64}$ ]]
+          for delay in 0 10 30 60; do
+            sleep "$delay"
+            if python scripts/release-assets.py --check-live --inventory-sha256 "$EXPECTED_INVENTORY"; then
+              exit 0
+            fi
+          done
+          exit 1

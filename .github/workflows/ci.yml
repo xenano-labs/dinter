@@ -85,10 +85,10 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p 'test_release*.py'
           python3 scripts/release-assets.py --check-links
-      - name: Verify the actual downloads when guides change
+      - name: Verify permanent downloads when guides or release checks change
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         run: |
-          if ! git diff --quiet HEAD^1 HEAD -- README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt; then
+          if ! git diff --quiet HEAD^1 HEAD -- README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt scripts/release-assets.py scripts/release_links.py .github/workflows/release.yml; then
             python3 scripts/release-assets.py --check-live
           fi
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -252,7 +252,7 @@ jobs:
           name: android-verification
           path: output/android-verification/Dinter-Android-verification.apk
           if-no-files-found: error
-      - name: Sign the tagged preview APK with its permanent key
+      - name: Sign the tagged APK with its permanent key
         if: github.event_name == 'push' && github.ref_type == 'tag'
         id: android-preview-signing
         working-directory: Android
@@ -261,8 +261,8 @@ jobs:
           DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
         shell: bash
         run: |
-          : "${DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:?Missing Android Preview signing keystore}"
-          : "${DINTER_ANDROID_PREVIEW_STORE_PASSWORD:?Missing Android Preview keystore password}"
+          : "${DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64:?Missing Android signing keystore}"
+          : "${DINTER_ANDROID_PREVIEW_STORE_PASSWORD:?Missing Android keystore password}"
           key="$(mktemp --suffix=.p12 "$RUNNER_TEMP/dinter-preview.XXXXXX")"
           trap 'rm -f -- "$key"' EXIT
           printf '%s' "$DINTER_ANDROID_PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$key"
@@ -280,14 +280,15 @@ jobs:
           build="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("../Directory.Build.props").findtext("./PropertyGroup/DinterBuildNumber"))')"
           badging="$("$(dirname "$signer")/aapt" dump badging "$apk")"
           grep -F "package: name='app.dinter.preview' versionCode='$build' versionName='$version'" <<< "$badging"
+          grep -Fx "application-label:'Dinter'" <<< "$badging"
           mkdir -p ../output/android-preview-signed
-          cp -- "$apk" ../output/android-preview-signed/Dinter-Android-preview.apk
+          cp -- "$apk" ../output/android-preview-signed/Dinter-Android.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"
       - if: steps.android-preview-signing.outputs.signed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-preview-signed
-          path: output/android-preview-signed/Dinter-Android-preview.apk
+          path: output/android-preview-signed/Dinter-Android.apk
           if-no-files-found: error
       - name: Sign the tagged beta APK with its existing key
         if: github.event_name == 'push' && github.ref_type == 'tag'

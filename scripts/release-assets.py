@@ -1,4 +1,4 @@
-"""Assemble the draft release from explicitly named build artifacts."""
+"""Assemble release files and verify both tagged and permanent download URLs."""
 
 import argparse
 import hashlib
@@ -7,11 +7,13 @@ import os
 import re
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
-from release_links import NAME, RELEASES, ROOT, advertised, render, verify_public
+from release_links import (LATEST, ROOT, SUMS, advertised, aliases, check_upgrade,
+                           latest_version, verify_latest, verify_public)
 
 
 def checksum(path):
@@ -26,11 +28,28 @@ def download_guides():
     yield ROOT / "llms.txt"
 
 
+def add_downloads(folder, version, sdk_version):
+    """Keep the original packages for tooling and offer stable names to readers."""
+    for name, original in aliases(version, sdk_version).items():
+        if original.endswith((".whl", ".nupkg")):
+            with zipfile.ZipFile(folder / name, "x") as archive:
+                item = zipfile.ZipInfo(original)
+                item.create_system = 3
+                archive.writestr(item, (folder / original).read_bytes())
+        else:
+            shutil.copyfile(folder / original, folder / name)
+    files = sorted(folder.iterdir(), key=lambda p: p.name)
+    (folder / SUMS).write_text("".join(f"{checksum(f)}  {f.name}\n" for f in files),
+                               encoding="utf-8", newline="\n")
+
+
 def check_downloads(version, catalog, sources, sdk_version, guides):
-    base = f"https://github.com/xenano-labs/dinter/releases/download/v{version}/"
     examples = {entry["asset"] for entry in catalog}
+    stable = aliases(version, sdk_version)
+    sources = {**{k: v for k, v in sources.items() if k not in stable.values()},
+               **{k: sources[v] for k, v in stable.items()}}
     packages = {name for name, artifact in sources.items() if artifact == "dinter-sdk"}
-    bundle = f"Dinter-SDK-{sdk_version}.zip"
+    bundle = "Dinter-SDK.zip"
     skills = {name for name, artifact in sources.items() if artifact == ROOT / "Skills"}
     installers = set(sources) - examples - packages - skills - {"Dinter-Android-beta.apk",
                                                         "Marea-Norte.es.pdf", "Marea-Norte.en.pdf"}
@@ -42,30 +61,28 @@ def check_downloads(version, catalog, sources, sdk_version, guides):
 
     linked = set()
     for path, text in guides.items():
-        urls = set(re.findall(r"https://github\.com/xenano-labs/dinter/releases/download/[^\s)<>]+", text))
-        stale = {url for url in urls if not url.startswith(base)}
-        if stale or re.search(r"raw\.githubusercontent\.com/xenano-labs/dinter/\S+\.dint", text):
-            raise ValueError(f"{path}: stale or unversioned download {sorted(stale)}")
-        links = {url.removeprefix(base) for url in urls}
+        if re.search(r"raw\.githubusercontent\.com/xenano-labs/dinter/\S+\.dint", text):
+            raise ValueError(f"{path}: raw document URL")
+        links = advertised({path: text})
         required = skills.copy() if path.parent.name == "Skills" else {bundle}
         if path.name == "llms.txt":
             required.update(skills)
         if path.name != "llms.txt":
-            required.add("SHA256SUMS.txt")
+            required.add(SUMS)
             if path.parent == ROOT:
                 lang = "es" if path.name == "README.es.md" else "en"
                 required.update(installers | packages | skills)
                 required.add(f"Marea-Norte.{lang}.pdf")
                 required.update(name for name in examples if name.endswith((f"-{lang}.dint", f".{lang}.dint")))
                 linked.update(links & examples)
-                if f"/releases/tag/v{version}" not in text or f"Dinter {version} Preview" not in text:
+                if f"[release]: {LATEST}" not in text or not re.search(r"^## (?:Download|Descargar) Dinter$", text, re.M):
                     raise ValueError(f"{path}: missing release or version heading")
             elif path.parent.name == "Examples":
                 required.update(examples)
             elif path.parent.name == "Sdk":
                 required.update(packages)
         missing = required - links
-        unknown = links - set(sources) - {"SHA256SUMS.txt", "assets.json"}
+        unknown = links - set(sources) - {SUMS}
         if missing or unknown:
             raise ValueError(f"{path}: missing {sorted(missing)}, unknown {sorted(unknown)}")
     if linked != examples:
@@ -77,19 +94,18 @@ def main():
     parser.add_argument("artifacts", type=Path, nargs="?")
     parser.add_argument("release", type=Path, nargs="?")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--sync-links", action="store_true", help="Update and validate both languages")
-    parser.add_argument("--inventory-sha256", help="Pin the verified draft inventory during sync")
+    mode.add_argument("--verify-public", action="store_true", help="Verify tagged files before promotion")
+    parser.add_argument("--inventory-sha256", help="Pin the verified draft inventory before promotion")
     mode.add_argument("--check-upgrade", action="store_true", help="Require a new version and Android versionCode")
-    mode.add_argument("--check-live", action="store_true", help="Download and verify the advertised Preview")
+    mode.add_argument("--check-live", action="store_true", help="Download and verify all advertised downloads")
     mode.add_argument("--verify-upload", type=Path)
     mode.add_argument("--check-links", action="store_true", help="Only verify documentation against expected assets")
     args = parser.parse_args()
-    if args.inventory_sha256 and not args.sync_links:
-        parser.error("--inventory-sha256 requires --sync-links")
-    if args.check_live:
-        verify_public(*advertised({p: p.read_text(encoding="utf-8") for p in download_guides()}))
-        return
-    if not (args.check_links or args.sync_links or args.check_upgrade) and (args.artifacts is None or args.release is None):
+    if ((args.verify_public and not args.inventory_sha256) or
+            (args.inventory_sha256 and not (args.check_live or args.verify_public))):
+        parser.error("Supply --inventory-sha256 with --verify-public or optionally --check-live")
+    if (not (args.check_links or args.check_live or args.verify_public or args.check_upgrade)
+            and (args.artifacts is None or args.release is None)):
         parser.error("artifacts and release paths are required to assemble or verify a release")
     if args.verify_upload:
         verify_upload(args.release, args.verify_upload)
@@ -112,37 +128,30 @@ def main():
         "Dinter-Windows-x64-portable.zip": "windows-x64",
         "Dinter-Linux-amd64.deb": "desktop-linux-x64",
         "Dinter-Linux-arm64.deb": "desktop-linux-arm64",
-        "Dinter-Android-preview.apk": "android-preview-signed",
+        "Dinter-Android.apk": "android-preview-signed",
     }
     for skill in ("dinter-documents.zip", "dinter-relatos.zip", "dinter-direccion-creativa.zip"):
         sources[skill] = ROOT / "Skills"
     sources.update({entry["asset"]: "release-examples" for entry in catalog})
     live = {p: p.read_text(encoding="utf-8") for p in download_guides()}
-    previous, _ = advertised(live)
-    if tuple(map(int, previous.split("."))) > tuple(map(int, version.split("."))):
-        raise ValueError("Refusing to roll back public downloads")
-    candidate = {}
-    for path, text in live.items():
-        # A new example can be staged before its first download exists.
-        candidate[path] = re.sub(rf"<!-- download:({NAME}) -->",
-                                 rf"[\1]({RELEASES}download/v{version}/\1)",
-                                 render(text, version, sdk_version))
-    advertised(candidate)
-    check_downloads(version, catalog, sources, sdk_version, candidate)
+    names = advertised(live)
+    check_downloads(version, catalog, sources, sdk_version, live)
+    if args.check_live:
+        verify_latest(names, version if args.inventory_sha256 else None, args.inventory_sha256)
+        return
     if args.check_upgrade:
+        previous = latest_version()
+        if os.environ.get("EXPECTED_LATEST_TAG", "v" + previous) != "v" + previous:
+            raise ValueError("Latest tag and anonymous download disagree")
         old = subprocess.check_output(["git", "show", f"v{previous}:Directory.Build.props"])
         field = "./PropertyGroup/DinterBuildNumber"
-        before = int(ElementTree.fromstring(old).findtext(field))
-        after = int(ElementTree.parse(ROOT / "Directory.Build.props").findtext(field))
-        if version == previous or after <= before:
-            raise ValueError(f"Increment both DinterVersion and Android versionCode (previously {previous}, {before})")
+        check_upgrade(previous, version, int(ElementTree.fromstring(old).findtext(field)),
+                      int(ElementTree.parse(ROOT / "Directory.Build.props").findtext(field)))
         return
-    if args.sync_links:
-        verify_public(version, set(sources), args.inventory_sha256)
-        for path, text in candidate.items():
-            if live[path] != text:
-                path.write_text(text, encoding="utf-8", newline="\n")
-    if args.check_links or args.sync_links:
+    if args.verify_public:
+        verify_public(version, set(sources) | names, args.inventory_sha256)
+        return
+    if args.check_links:
         return
     beta = args.artifacts / "android-beta-signed"
     if beta.exists():
@@ -155,10 +164,12 @@ def main():
     tag = os.environ["GITHUB_REF_NAME"]
     repo = os.environ["GITHUB_REPOSITORY"]
     args.release.mkdir()
+    for name, artifact in sources.items():
+        shutil.copyfile(args.artifacts / artifact / name, args.release / name)
+    add_downloads(args.release, version, sdk_version)
     records = []
-    for name, artifact in sorted(sources.items()):
-        file = args.release / name
-        shutil.copyfile(args.artifacts / artifact / name, file)
+    for file in sorted(args.release.iterdir(), key=lambda path: path.name):
+        name = file.name
         records.append({
             "name": name, "bytes": file.stat().st_size, "sha256": checksum(file),
             "downloadUrl": f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}/{quote(name, safe='')}",

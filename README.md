@@ -22,19 +22,19 @@ A `.dint` describes content and interactions. Dinter interprets bounded rules an
 
 External links and hosted video may contact third parties. Dinter shows the destination before opening a web link and blocks direct links to common program and script extensions. A site may redirect you or serve a different download. Only open destinations you trust. [More about security](SECURITY.md)
 
-## Download Dinter 3.1.2 Preview
+## Download Dinter
 
 | Platform | Download |
 |---|---|
 | Windows x64 | [EXE installer][windows] · [Portable ZIP][portable] |
 | Debian-based Linux | [amd64 DEB][amd64] · [arm64 DEB][arm64] |
-| 64-bit Android 8 or later | [Dinter Preview APK][android] |
+| 64-bit Android 8 or later | [Dinter APK][android] |
 
-The APK updates Dinter Preview from version 2.1.7 onwards and installs separately from the beta. The macOS, iOS and iPadOS apps are in development.
+The APK updates Dinter from version 2.1.7 onwards and installs separately from the beta. The macOS, iOS and iPadOS apps are in development.
 
 [Release notes][release] · [SHA-256 checksums][checksums] · [Build guide](docs/release.md)
 
-**[New in 3.1.2](CHANGELOG.md)** · The assistant uses attachments when revising interactive or long documents. The editor preserves notes and links when you correct typos. When you switch documents or providers, you choose again whether to share images.
+**[Changelog](CHANGELOG.md)** · The assistant uses attachments when revising interactive or long documents. The editor preserves notes and links when you correct typos. When you switch documents or providers, you choose again whether to share images.
 
 ## What would you like to make?
 
@@ -103,9 +103,9 @@ Choose a skill, supply your materials and request the document. Each downloadabl
 
 If the agent sends a ZIP with a single `.dint` at its root, select the ZIP in **Open document**. Dinter opens it without extracting files to disk.
 
-- [Creative direction](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-direccion-creativa.zip) for your originals, stage directions and media.
-- [General authoring](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-documents.zip) to create and review any document.
-- [Interactive fiction](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter-relatos.zip) for continuous reading, enriched fiction or branching stories.
+- [Creative direction](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-direccion-creativa.zip) for your originals, stage directions and media.
+- [General authoring](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-documents.zip) to create and review any document.
+- [Interactive fiction](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-relatos.zip) for continuous reading, enriched fiction or branching stories.
 
 [Use, adapt and share skills](Skills/README.md) · [Authoring guide for agents](.agents/skills/dinter-documents/SKILL.md)
 
@@ -147,48 +147,48 @@ Start from scratch, open an example or continue a draft without configuring AI. 
 
 ## SDK and developer tools
 
-Generate documents in your application with **.NET 10 and C#**, **Node.js and TypeScript** or **Python**. [SDK 0.4.2](Sdk/README.md) includes all three packages, the schema and examples. In .NET you can build pages, attach media and evaluate rules with Dinter’s own engine.
+Generate documents in your application with **.NET 10 and C#**, **Node.js and TypeScript** or **Python**. [SDK](Sdk/README.md) includes all three packages, the schema and examples. In .NET you can build pages, attach media and evaluate rules with Dinter’s own engine.
 
 [Install and try all three languages](Sdk/README.md) · [.NET CLI](Tool/Program.cs) · [Agent authoring benchmark](Tests/AgentChecks/README.md)
 
-**[Download SDK 0.4.2 for all three languages][sdk]** · [SHA-256][checksums]
+**[Download SDK for all three languages][sdk]** · [SHA-256][checksums]
 
-[.NET](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter.Sdk.0.4.2.nupkg) · [Node.js](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/xenano-labs-dinter-sdk-0.4.2.tgz) · [Python](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter_sdk-0.4.2-py3-none-any.whl) · [Python source](https://github.com/xenano-labs/dinter/releases/download/v3.1.2/dinter_sdk-0.4.2.tar.gz)
+[.NET (ZIP)](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-NuGet.zip) · [Node.js](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Node.tgz) · [Python (ZIP)](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Python.zip) · [Python source](https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Python-source.tar.gz)
 
 ## Project and licences
 
 - [Build and contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md#report-a-security-issue) · [Format specification](Spec/FORMAT.en.md)
 - [MPL 2.0](LICENSE) for the code and schema. [CC BY 4.0](Spec/LICENSE.md) for the format documentation. [Brand policy](TRADEMARKS.md).
 
-[release]: https://github.com/xenano-labs/dinter/releases/tag/v3.1.2
-[windows]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-Windows-x64-Setup-3.1.2.exe
-[portable]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-Windows-x64-portable.zip
-[amd64]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-Linux-amd64.deb
-[arm64]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-Linux-arm64.deb
-[android]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-Android-preview.apk
-[checksums]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/SHA256SUMS.txt
-[lotes]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Seguimiento-Lotes.dint
-[procesos]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Rendimiento-Procesos.dint
-[manual]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Manual-Puesta-en-Marcha.dint
-[ribera]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dossier-Ribera.dint
-[energia]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Informe-Energia.dint
-[ladera]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Ladera-Solar.en.dint
-[marea]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Marea-Norte.en.dint
-[marea-pdf]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Marea-Norte.en.pdf
-[inputs]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Inputs.en.dint
-[cinema]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Cinema-en.dint
-[decision]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Decision-en.dint
-[catalog]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Catalog-en.dint
-[lesson]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Lesson-en.dint
-[plazos]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Plazos-de-entrega.dint
-[sdk]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Dinter-SDK-0.4.2.zip
+[release]: https://github.com/xenano-labs/dinter/releases/latest
+[windows]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Windows-x64-Setup.exe
+[portable]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Windows-x64-portable.zip
+[amd64]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Linux-amd64.deb
+[arm64]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Linux-arm64.deb
+[android]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-Android.apk
+[checksums]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-SHA256.txt
+[lotes]: https://github.com/xenano-labs/dinter/releases/latest/download/Seguimiento-Lotes.dint
+[procesos]: https://github.com/xenano-labs/dinter/releases/latest/download/Rendimiento-Procesos.dint
+[manual]: https://github.com/xenano-labs/dinter/releases/latest/download/Manual-Puesta-en-Marcha.dint
+[ribera]: https://github.com/xenano-labs/dinter/releases/latest/download/Dossier-Ribera.dint
+[energia]: https://github.com/xenano-labs/dinter/releases/latest/download/Informe-Energia.dint
+[ladera]: https://github.com/xenano-labs/dinter/releases/latest/download/Ladera-Solar.en.dint
+[marea]: https://github.com/xenano-labs/dinter/releases/latest/download/Marea-Norte.en.dint
+[marea-pdf]: https://github.com/xenano-labs/dinter/releases/latest/download/Marea-Norte.en.pdf
+[inputs]: https://github.com/xenano-labs/dinter/releases/latest/download/Inputs.en.dint
+[cinema]: https://github.com/xenano-labs/dinter/releases/latest/download/Cinema-en.dint
+[decision]: https://github.com/xenano-labs/dinter/releases/latest/download/Decision-en.dint
+[catalog]: https://github.com/xenano-labs/dinter/releases/latest/download/Catalog-en.dint
+[lesson]: https://github.com/xenano-labs/dinter/releases/latest/download/Lesson-en.dint
+[plazos]: https://github.com/xenano-labs/dinter/releases/latest/download/Plazos-de-entrega.dint
+[sdk]: https://github.com/xenano-labs/dinter/releases/latest/download/Dinter-SDK.zip
 
-[passenger]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Passenger-en.dint
-[solar]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Solar-en.dint
-[kitchen]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Kitchen-en.dint
-[machine]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Machine-en.dint
-[habitat]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Habitat-en.dint
-[insurance]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Insurance-en.dint
+[passenger]: https://github.com/xenano-labs/dinter/releases/latest/download/Passenger-en.dint
+[solar]: https://github.com/xenano-labs/dinter/releases/latest/download/Solar-en.dint
+[kitchen]: https://github.com/xenano-labs/dinter/releases/latest/download/Kitchen-en.dint
+[machine]: https://github.com/xenano-labs/dinter/releases/latest/download/Machine-en.dint
+[habitat]: https://github.com/xenano-labs/dinter/releases/latest/download/Habitat-en.dint
+[insurance]: https://github.com/xenano-labs/dinter/releases/latest/download/Insurance-en.dint
 
-[encendidas]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Encendidas-es.dint
-[plaza]: https://github.com/xenano-labs/dinter/releases/download/v3.1.2/Plaza-en.dint
+[encendidas]: https://github.com/xenano-labs/dinter/releases/latest/download/Encendidas-es.dint
+[plaza]: https://github.com/xenano-labs/dinter/releases/latest/download/Plaza-en.dint

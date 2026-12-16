@@ -24,8 +24,6 @@ Los enlaces externos y el vídeo alojado en internet pueden contactar con tercer
 
 ## Descargar Dinter 3.1.1 Preview
 
-**Novedades de 3.1.1.** Abre otra pestaña con **+** aunque solo tengas un documento abierto. Si al asistente le falta un archivo, adjúntalo y continúa la petición. El diseñador y el lector comparten los colores del texto y admiten listas de fuentes locales.
-
 | Plataforma | Descarga |
 |---|---|
 | Windows x64 | [Instalador EXE][windows] · [ZIP portátil][portable] |
@@ -35,6 +33,8 @@ Los enlaces externos y el vídeo alojado en internet pueden contactar con tercer
 El APK actualiza Dinter Preview desde la versión 2.1.7 y se instala por separado de la beta. Las versiones para macOS, iOS y iPadOS siguen en desarrollo.
 
 [Notas de la versión][release] · [Sumas SHA-256][checksums] · [Guía de compilación](docs/release.md)
+
+**[Novedades de 3.1.2](CHANGELOG.md)** · El asistente tiene en cuenta los adjuntos al corregir documentos interactivos o extensos. El editor conserva las notas y los enlaces al corregir erratas. Si cambias de documento o proveedor, vuelves a decidir si compartes imágenes.
 
 ## ¿Qué te gustaría crear?
 
@@ -101,7 +101,7 @@ Elige una skill, comparte tus materiales y pide el documento. El ZIP de cada ski
 
 > Con estos materiales, crea y comprueba el documento. Adjunta el `.dint`. Si el chat bloquea esa extensión, entrégame directamente un ZIP con el `.dint` dentro.
 
-Si el agente te entrega un ZIP con un único `.dint` en la raíz, selecciónalo en **Abrir documento**. Dinter 3.1.1 lo abre sin descomprimirlo en el disco.
+Si el agente te entrega un ZIP con un único `.dint` en la raíz, selecciónalo en **Abrir documento**. Dinter lo abre sin descomprimirlo en el disco.
 
 - [Dirección creativa](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-direccion-creativa.zip) para dar forma a tus originales, acotaciones y medios.
 - [Autoría general](https://github.com/xenano-labs/dinter/releases/download/v3.1.1/dinter-documents.zip) para crear o revisar cualquier documento.

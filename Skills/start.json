@@ -1,0 +1,23 @@
+{
+  "format": "interactive-document",
+  "version": 3,
+  "title": "Una pregunta",
+  "pages": [
+    {
+      "id": "inicio",
+      "title": "El tiempo",
+      "blocks": [
+        { "type": "text", "text": "¿Cuántos minutos hay en un cuarto de hora?" },
+        { "type": "link", "page": "resultado", "title": "Ver la respuesta" }
+      ]
+    },
+    {
+      "id": "resultado",
+      "title": "Quince minutos",
+      "blocks": [
+        { "type": "text", "text": "Una hora tiene 60 minutos. Si la divides en cuatro partes iguales, cada una dura 15 minutos." },
+        { "type": "link", "page": "inicio", "title": "Volver a la pregunta" }
+      ]
+    }
+  ]
+}

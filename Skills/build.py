@@ -17,6 +17,11 @@ SOURCES = {
 
 def portable(name, source):
     files = {"LICENSE": ROOT / "LICENSE", "references/Spec/LICENSE.md": ROOT / "Spec/LICENSE.md"}
+    # Preserve the relative links in the format and licence documents.
+    for relative in ("Spec/ESPECIFICACION.md", "LICENSE", "TRADEMARKS.md",
+                     "Examples/inputs/manifest.en.json", "Examples/inputs/manifest.es.json",
+                     "Examples/inputs/recursos/dinter.png"):
+        files["references/" + relative] = ROOT / relative
     files["scripts/deliver.py"] = HERE / "deliver.py"
     for module in ("__init__.py", "cli.py", "contract.py", "live.py"):
         files["scripts/dinter_sdk/" + module] = ROOT / "Sdk/python/dinter_sdk" / module
@@ -27,15 +32,24 @@ def portable(name, source):
     def link(match):
         path = (source / match[1]).resolve(strict=True)
         relative = path.relative_to(ROOT).as_posix()
+        if relative == "Skills/authoring.md":
+            return "](references/authoring.md)"
         if not relative.startswith(("Spec/", "Examples/")):
             raise ValueError(f"Unexpected reference {relative}")
-        if relative.endswith("README.md"):
-            return f"](https://github.com/xenano-labs/dinter/blob/main/{relative})"
         files["references/" + relative] = path
         return f"](references/{relative})"
 
     guide = (source / "SKILL.md").read_text(encoding="utf-8")
     guide = re.sub(r"\]\((\.\./[^)]+)\)", link, guide)
+    technical = (HERE / "authoring.md").read_text(encoding="utf-8")
+    technical = technical.replace("python deliver.py", "python ../scripts/deliver.py")
+    technical = technical.replace("`../Sdk/python/`", "`../scripts/`")
+    for match in re.finditer(r"\]\(([^)]+)\)", technical):
+        path = (HERE / match[1]).resolve(strict=True)
+        relative = path.relative_to(ROOT).as_posix()
+        target = "start.json" if relative == "Skills/start.json" else relative
+        files["references/" + target] = path
+        technical = technical.replace(match[0], f"]({target})")
     if name == "dinter-direccion-creativa":
         files["references/direction.json"] = source / "references/direction.json"
         for asset in ("night.jpg", "platform.wav", "melody.wav"):
@@ -44,9 +58,6 @@ def portable(name, source):
         for asset in ("night.jpg", "platform.wav"):
             relative = "Examples/collection/recursos/" + asset
             files["references/" + relative] = ROOT / relative
-    else:
-        guide += ("\nThe bundled manifests illustrate structure. For examples with media, fetch their matching "
-                  "recursos folders from the repository before repacking. Decision-en.json needs no media.\n")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
         def add(key, data):
@@ -56,8 +67,14 @@ def portable(name, source):
             archive.writestr(entry, data)
 
         add("SKILL.md", guide.encode("utf-8"))
+        add("references/authoring.md", technical.encode("utf-8"))
+        # The repository catalogue links to online downloads. Index only the bundled examples.
+        examples = [key.removeprefix("references/Examples/") for key in sorted(files)
+                    if key.startswith("references/Examples/") and key.endswith(".json")]
+        catalogue = "# Included examples\n\n" + "".join(f"- [{path}]({path})\n" for path in examples)
+        add("references/Examples/README.md", catalogue.encode("utf-8"))
         for key, path in sorted(files.items()):
-            data = path.read_bytes() if path.suffix in {".jpg", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
+            data = path.read_bytes() if path.suffix in {".jpg", ".png", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
             add(key, data)
     return output.getvalue()
 

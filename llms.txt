@@ -16,7 +16,7 @@
 - [Integración con LLMs en español](docs/llm.es.md): crear, validar e inspeccionar un .dint.
 - [Portable skills](Skills/README.md) include [general authoring](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-documents.zip), [interactive fiction](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-relatos.zip) and [creative direction](https://github.com/xenano-labs/dinter/releases/latest/download/dinter-direccion-creativa.zip). They guide external agents during creation. Readers need only Dinter.
 - In external chats, use the bundled Python packer (scripts/deliver.py). Return a downloadable .dint or immediately attach the verified single-document ZIP if the file extension is blocked. Report any inability to attach files.
-- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Includes the shared workflow for choosing a reading structure and checking the finished document.
+- [Built-in authoring skill](.agents/skills/dinter-documents/SKILL.md): start here for .dint requests from a message, data, media or existing documents. Follow the author’s intent. See [file operations](Skills/authoring.md) for packing and delivery.
 - [Format overview](Spec/FORMAT.en.md): interactive document format.
 - [Interactive v1, v2 and v3 JSON Schema](Spec/manifest.schema.json): the authoring contract.
 - [Dinter SDK](Sdk/README.md): read and package native .dint files in .NET 10, Node.js and Python.

@@ -10,10 +10,7 @@ namespace Documentos.Viewer;
 
 public partial class AuthoringConnectionWindow : Window
 {
-    private sealed record ProviderOption(string Name, CloudAuthoringService? Cloud = null);
-    private static readonly ProviderOption[] Providers =
-        [new("Ollama"), new("OpenAI", CloudAuthoringService.OpenAI), new("Anthropic (Claude)", CloudAuthoringService.Anthropic),
-            new("Google Gemini", CloudAuthoringService.Gemini)];
+    private static IReadOnlyList<AuthoringServiceOption> Providers => AuthoringProviderSession.Services;
 
     private readonly AuthoringConnection _connection;
     private CancellationTokenSource? _pending;
@@ -27,7 +24,6 @@ public partial class AuthoringConnectionWindow : Window
     {
         _connection = connection;
         InitializeComponent();
-        Endpoint.Text = connection.Choice is { Service: null } local ? local.Endpoint : "http://127.0.0.1:11434";
         Provider.ItemsSource = Providers;
         Provider.SelectedItem = Providers.First(option => option.Cloud == connection.Choice?.Service);
         _ready = true;
@@ -36,7 +32,7 @@ public partial class AuthoringConnectionWindow : Window
             ShowModels(connection.Models, choice.Model);
     }
 
-    private ProviderOption SelectedProvider => (ProviderOption)Provider.SelectedItem;
+    private AuthoringServiceOption SelectedProvider => (AuthoringServiceOption)Provider.SelectedItem;
 
     protected override void OnClosed(EventArgs e)
     {
@@ -59,11 +55,14 @@ public partial class AuthoringConnectionWindow : Window
     {
         ClearModels();
         bool cloud = SelectedProvider.Cloud is not null;
-        LocalSettings.Visibility = cloud ? Visibility.Collapsed : Visibility.Visible;
+        Endpoint.Text = _connection.Choice is { } choice && choice.Service == SelectedProvider.Cloud
+            ? choice.Endpoint : SelectedProvider.DefaultEndpoint;
+        LocalSettings.Visibility = SelectedProvider.EditableEndpoint ? Visibility.Visible : Visibility.Collapsed;
+        ForgetButton.Visibility = SelectedProvider.RememberKey ? Visibility.Visible : Visibility.Collapsed;
         CloudSettings.Visibility = cloud ? Visibility.Visible : Visibility.Collapsed;
         _hasStoredKey = false;
-        SetStatus(UiText.Get(cloud ? "AuthoringCloudHint" : "AuthoringLocalModelHint"));
-        if (SelectedProvider.Cloud is { } service)
+        SetStatus(SelectedProvider.SessionOnly ? "" : SelectedProvider.Hint);
+        if (SelectedProvider.RememberKey && SelectedProvider.Cloud is { } service)
         {
             try { _hasStoredKey = AuthoringCredentials.HasSavedKey(service); }
             catch (IOException error) { SetStatus(error.Message, error: true); }
@@ -73,13 +72,15 @@ public partial class AuthoringConnectionWindow : Window
 
     private void UpdateCredentialHint()
     {
-        CredentialHint.Text = UiText.Get(_hasStoredKey ? "AuthoringStoredKey" : "AuthoringStoreKeyHint");
+        CredentialHint.Text = SelectedProvider.SessionOnly ? SelectedProvider.Hint : UiText.Get(_hasStoredKey ? "AuthoringStoredKey" : "AuthoringStoreKeyHint");
         ForgetButton.IsEnabled = _hasStoredKey && _pending is null;
     }
 
     private void ConnectionInput_Changed(object sender, RoutedEventArgs e)
     {
-        if (_ready && !_closed) ClearModels();
+        if (!_ready || _closed) return;
+        if (sender == Endpoint && SelectedProvider.SessionOnly) ApiKey.Clear();
+        ClearModels();
     }
 
     private void ClearModels()
@@ -111,12 +112,12 @@ public partial class AuthoringConnectionWindow : Window
         {
             var option = SelectedProvider;
             string requested = (Model.SelectedItem as AuthoringModel)?.Id ?? "";
-            string endpoint = option.Cloud is null ? Endpoint.Text.Trim() : "";
+            string endpoint = option.EditableEndpoint ? Endpoint.Text.Trim() : "";
             string newKey = option.Cloud is null ? "" : ApiKey.Password.Trim();
             if (option.Cloud is { } service && (_cloudCatalog is null || !connect))
             {
-                string key = newKey.Length == 0 ? AuthoringCredentials.Read(service) ?? "" : newKey;
-                _cloudCatalog = new(service, key);
+                string key = option.RememberKey && newKey.Length == 0 ? AuthoringCredentials.Read(service) ?? "" : newKey;
+                _cloudCatalog = new(service, key, endpoint: endpoint);
                 try { ShowModels(await _cloudCatalog.ListModelsAsync(pending.Token), requested); }
                 catch { _cloudCatalog = null; throw; }
             }
@@ -131,12 +132,14 @@ public partial class AuthoringConnectionWindow : Window
                 return;
             }
 
+            if (requested.Length > 0 && !_models.Any(item => item.Id == requested))
+                throw new AuthoringModelUnsupportedException();
             string? selected = (Model.SelectedItem as AuthoringModel)?.Id;
             if (option.Cloud is { } hosted)
             {
                 string id = string.IsNullOrEmpty(selected) ? _models[0].Id : selected;
-                await _connection.ConnectAsync(new(option.Name, endpoint, id, hosted), _cloudCatalog!.WithModel(id), pending.Token,
-                    _models, newKey.Length == 0 ? null : () => AuthoringCredentials.Save(hosted, newKey));
+                await _connection.ConnectAsync(new(option.DisplayName(endpoint), endpoint, id, hosted), _cloudCatalog!.WithModel(id), pending.Token,
+                    _models, !option.RememberKey || newKey.Length == 0 ? null : () => AuthoringCredentials.Save(hosted, newKey));
             }
             else
             {

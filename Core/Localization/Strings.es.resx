@@ -558,7 +558,7 @@
     <value>Conectar al asistente</value>
   </data>
   <data name="AuthoringEndpointLabel" xml:space="preserve">
-    <value>_Dirección local</value>
+    <value>_Dirección del servidor</value>
   </data>
   <data name="AuthoringModelLabel" xml:space="preserve">
     <value>_Modelo</value>
@@ -1145,4 +1145,9 @@
 <data name="ReadingNext" xml:space="preserve"><value>Siguiente</value></data>
 <data name="ReadingPrev" xml:space="preserve"><value>Anterior</value></data>
 <data name="InvalidDelivery" xml:space="preserve"><value>El ZIP debe contener un solo .dint en la raíz. También puede incluir manifest.json.</value></data>
+  <data name="AuthoringCompatibleHint" xml:space="preserve"><value>URL base de confianza con su ruta, por ejemplo https://servidor.example/v1. HTTP solo en este dispositivo. Sin credenciales ni parámetros en la URL. La clave es opcional y la conexión dura esta sesión.</value></data>
+  <data name="AuthoringQwenHint" xml:space="preserve"><value>Pega la URL base HTTPS de Model Studio para tu región y espacio de trabajo, terminada en /compatible-mode/v1. La clave y la conexión solo se usan en esta sesión.</value></data>
+  <data name="AuthoringStudioHint" xml:space="preserve"><value>Inicia el servidor de LM Studio en http://127.0.0.1:1234/v1. Si requiere clave, introdúcela para esta sesión.</value></data>
+  <data name="AuthoringTokenContext" xml:space="preserve"><value>Contexto {0}</value></data>
+  <data name="AuthoringTokenOutput" xml:space="preserve"><value>Salida {0}</value></data>
 </root>

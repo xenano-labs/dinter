@@ -95,7 +95,15 @@ Si trabajas así a menudo, [crea tu propia skill](Skills/README.es.md) con tus c
 
 El asistente de Dinter puede extraer texto de PDF con texto seleccionable, Word (.docx), PowerPoint (.pptx), Excel, HTML, Markdown, TXT y CSV, entre otros formatos. Puedes incorporar imágenes PNG y JPEG, audio WAV PCM y vídeo MP4. [Formatos admitidos, límites y qué recibe el proveedor](docs/llm.es.md)
 
+### Desde el editor
+
+En **Proveedor de IA** puedes conectar Ollama, OpenAI, Anthropic o Google Gemini. Revisa la propuesta del asistente, edítala y guarda el `.dint` desde Dinter.
+
+**En la compilación de desarrollo** · La [guía de conexión](docs/llm.es.md#proveedores) incluye LM Studio, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI, OpenCode Console y servidores compatibles con OpenAI mediante Chat Completions o Responses.
+
 ### Con tu agente favorito
+
+¿Ya usas **Codex, OpenCode, Claude Code, OpenClaw o Hermes Agent**? [Instala una skill en tu agente](Skills/README.es.md#instalacion) y trabaja en la carpeta de tus materiales. Puedes abrir y retocar el resultado en el editor sin configurar otro proveedor.
 
 Elige una skill, comparte tus materiales y pide el documento. El ZIP de cada skill incluye el empaquetador de Python y el esquema. El agente necesita poder ejecutar el empaquetador y entregar archivos.
 

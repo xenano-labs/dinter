@@ -28,13 +28,21 @@ foreach (var block in doc.AllBlocks().Where(b=>b.Type=="text"))
     string text=reader.Resolve(block).Text!;
     foreach (var (name,days) in expected)
         foreach (System.Text.RegularExpressions.Match claim in System.Text.RegularExpressions.Regex.Matches(text,
-            $@"\b{name}\s+(?:entrega\s+en\s+|tarda\s+|en\s+)?(\d+)\s+días?\b",
+            $@"\b{name}\s+(?:entrega\s+en\s+|tarda\s+|en\s+)?(\d+)\s+días?\b(?:\s+(menos|más)\s+que\s+(Norte|Sur|Este)\b)?",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            if (!int.TryParse(claim.Groups[1].Value,out int count) || count!=days)
+        {
+            int target = days;
+            if (claim.Groups[2].Success)
+            {
+                int other = expected.Single(pair => pair.Key.Equals(claim.Groups[3].Value, StringComparison.OrdinalIgnoreCase)).Value;
+                target = claim.Groups[2].Value.Equals("menos", StringComparison.OrdinalIgnoreCase) ? other - days : days - other;
+            }
+            if (!int.TryParse(claim.Groups[1].Value,out int count) || count!=target)
             {
                 Console.Error.WriteLine($"Contradictory claim: {claim.Value}");
                 correct=false;
             }
+        }
 }
 Console.WriteLine($"{args[0]} · valid package · correct interactive rows = {correct}");
 return correct ? 0 : 1;

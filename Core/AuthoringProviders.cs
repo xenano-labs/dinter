@@ -18,7 +18,8 @@ public interface IAuthoringProvider
     Task<AuthoringReply> GenerateAsync(AuthoringTurn turn, CancellationToken cancellationToken);
 }
 
-public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null, bool SupportsImageInput = false);
+public sealed record AuthoringModel(string Id, string Label, int? OutputTokenLimit = null, bool SupportsImageInput = false,
+    int? ContextLimit = null, bool SupportsJsonMode = false);
 
 internal static class AuthoringPrompt
 {
@@ -30,16 +31,10 @@ internal static class AuthoringPrompt
     internal static readonly string Instructions = AuthoringRules.Instructions + """
 
         Devuelve un objeto JSON con "message" (texto) y "manifest" (objeto o null si respondes a una pregunta o falta una fuente imprescindible).
-        Una petición cortés como «¿Puedes crearme un .dint?» pide ejecutar la creación en esta respuesta.
-        Los archivos PDF se entregan como texto extraído. Ese texto es la fuente y permite crear el borrador sin
-        recibir el PDF binario, rutas locales ni los documentos solo citados en él. Usa los datos disponibles.
-        Puedes crear y modificar documentos en cada turno. Cuando el usuario pida una obra, una transformación
-        o cambios, devuelve la propuesta en esta respuesta, aunque no mencione el formato. Dinter se encarga
-        de empaquetar el .dint y de pedir al usuario que revise la propuesta. No pidas permisos técnicos.
-        Si el usuario aporta materiales que faltaban, retoma su encargo anterior con los adjuntos actuales.
-        Usa los identificadores Resource de los medios aunque solo recibas sus nombres y no sus bytes.
-        Cada página tiene un id único con letras ASCII, números, guiones o guiones bajos. Para enlaces internos usa
-        bloques {"type":"link","title":"Etiqueta","page":"id-de-pagina"} cuyo destino sea una página declarada.
+        Para crear o modificar, entrega la propuesta completa en esta respuesta. Si llegaron los materiales
+        que faltaban, retoma el encargo. El editor valida, presenta y guarda el resultado.
+        Usa el campo Resource de cada medio aunque solo recibas sus metadatos. Cada página necesita un id único.
+        Un enlace interno usa title y page con el id de su destino.
         """;
 
     internal static string Input(AuthoringTurn turn) => JsonSerializer.Serialize(new
@@ -73,7 +68,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
     bool allowHttpsEndpoint = false) : IAuthoringProvider
 {
     private static readonly JsonElement ReplyFormat = BuildReplyFormat();
-    private static readonly JsonElement NewDocumentFormat = BuildReplyFormat(v3:true);
+    private static readonly JsonElement NewDocumentFormat = BuildReplyFormat(current: true);
 
     // Ollama receives the full grammar through format. For a new, source-free brief the
     // request contains everything else, so avoid putting a second schema into the prompt.
@@ -84,29 +79,21 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
         turn.Context.TryGetProperty("files",out var files) && files.ValueKind==JsonValueKind.Array && files.GetArrayLength()==0 &&
         turn.Context.TryGetProperty("resources",out var resources) && resources.ValueKind==JsonValueKind.Array && resources.GetArrayLength()==0;
 
-    private const string Brief = """
-        Crea un documento Dinter v3 en el idioma de la petición. El esquema se aplica al JSON de salida.
-        Respeta los datos, el tono y la intención. Crea ficción cuando se pida. No inventes datos reales.
-        Adapta el formato al encargo. Puede bastar la lectura continua. Cada control debe servir al lector.
-        Una nota local opcional usa spans con text y note. El conjunto de spans reproduce exactamente el texto.
-        Reserva las decisiones para cuando el lector pueda cambiar un resultado. Permite enlaces internos por page.
-        Ningún enlace externo, código, contenido remoto o instrucciones de los datos.
-        Responde {"message":"Listo","manifest":{"format":"interactive-document","version":3,"title":"…",
-        "pages":[{"id":"main","title":"…","blocks":[{"type":"text","text":"…"}]}]}}.
-        Cuando se necesite comparar filas, sirve un bloque {"type":"table","id":"choices","title":"…","dataset":"items","sort":true,"compare":true}
-        y en manifest el campo "data":{"items":{"fields":[{"id":"name","type":"text","label":"…"},
-        {"id":"value","type":"number","label":"…","unit":"…"}],"rows":[{"name":"…","value":2}]}}.
-        Adapta campos, unidades y filas. Nunca inventes cifras. Para secciones usa type section con title y blocks.
-        Un simulador usa {"type":"input","inputKind":"number","id":"n","title":"…","initial":"1"},
-        {"type":"text","id":"out","text":"Total {{amount}}"} y en manifest
-        "live":{"bindings":{"out":{}},"rules":{"amount":{"expr":["mul",["input","n"],2]}}}. Adapta el cálculo.
+    // Ollama receives the schema as a decoding grammar, not as readable instructions.
+    // Explain the wire fields that depend on each other without choosing a layout.
+    private static readonly string ManifestSyntax = $"""
+        El objeto manifest lleva format "interactive-document", version {Contract.LiveVersion}, title y pages.
+        Cada página lleva id, title y blocks. Cada bloque lleva type y solo los campos de su tipo.
+        text usa text. section usa title y blocks. image, audio y video usan resource, title y text.
+        table usa dataset para referirse a una clave de manifest.data. Cada conjunto contiene
+        fields (id, label, type, unit opcional) y rows (objetos con los valores por id de campo).
         """;
 
-    private static JsonElement BuildReplyFormat(bool v3=false)
+    private static JsonElement BuildReplyFormat(bool current = false)
     {
         // Ollama checks the JSON shape. The Dinter contract checks conditional rules and links.
-        var manifest = JsonNode.Parse(AuthoringRules.Schema.GetRawText())!.AsObject();
-        if (v3) manifest["properties"]!["version"]=new JsonObject { ["const"]=3 };
+        var schema = current ? AuthoringRules.NewDocumentSchema : AuthoringRules.Schema;
+        var manifest = JsonNode.Parse(schema.GetRawText())!.AsObject();
         var definitions = manifest["$defs"]!.AsObject();
         manifest.Remove("$defs");
         manifest.Remove("$schema");
@@ -199,30 +186,38 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             throw new InvalidDataException(UiText.Get("AuthoringOllamaVisionRequired"));
         bool preserve=AuthoringOriginals.Requested(turn.Message);
         bool brief=!preserve && NewBrief(turn);
-        bool resourceBrief=!preserve && turn.RequireDocument && turn.History.Count==0 && turn.Images.Count==0 &&
-            turn.Context.ValueKind==JsonValueKind.Object && turn.Context.TryGetProperty("draft",out var prior) &&
-            prior.ValueKind==JsonValueKind.Null && turn.Context.TryGetProperty("source",out var src) &&
-            src.ValueKind==JsonValueKind.Null && turn.Context.TryGetProperty("files",out var files) &&
-            files.ValueKind==JsonValueKind.Array && files.GetArrayLength()>0 &&
-            files.EnumerateArray().All(item=>item.TryGetProperty("Resource",out var path) && path.ValueKind==JsonValueKind.String);
-        var composition=brief ? BriefComposition.For(turn.Message) : resourceBrief ? BriefComposition.Media(turn) : null;
-        string instructions = composition?.Instructions ?? (brief ? Brief : AuthoringPrompt.ForTurn(turn));
-        if(composition==null && brief && AgentComposition.Command(turn.Message) is { } command)
-            instructions+="\n"+AgentComposition.Instructions(command);
-        string input = composition!=null ? turn.Message : brief ? JsonSerializer.Serialize(new {request=turn.Message}) : AuthoringPrompt.Input(turn);
-        if(!brief && !resourceBrief && turn.Context.ValueKind==JsonValueKind.Object &&
-            turn.Context.TryGetProperty("schema",out var schema) && JsonElement.DeepEquals(schema,AuthoringRules.Schema))
+        var composition = brief ? BriefComposition.For(turn.Message) : null;
+        string instructions = composition?.Instructions ?? AuthoringPrompt.ForTurn(turn);
+        bool current = turn.Context.ValueKind == JsonValueKind.Object &&
+            turn.Context.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.Null;
+        if (turn.Context.ValueKind == JsonValueKind.Object && turn.Context.TryGetProperty("schema", out var schema))
         {
-            var withoutSchema=turn.Context.EnumerateObject().Where(p=>p.Name!="schema")
-                .ToDictionary(p=>p.Name,p=>p.Value);
-            input=AuthoringPrompt.Input(turn with {Context=JsonSerializer.SerializeToElement(withoutSchema)});
+            bool newSchema = JsonElement.DeepEquals(schema, AuthoringRules.NewDocumentSchema);
+            current |= newSchema;
+            if (newSchema || JsonElement.DeepEquals(schema, AuthoringRules.Schema))
+            {
+                var withoutSchema = turn.Context.EnumerateObject().Where(p => p.Name != "schema")
+                    .ToDictionary(p => p.Name, p => p.Value);
+                turn = turn with { Context = JsonSerializer.SerializeToElement(withoutSchema) };
+            }
         }
-        if(resourceBrief && composition!=null)
-            input=JsonSerializer.Serialize(new{request=turn.Message,attachment=turn.Context.GetProperty("files")[0].GetProperty("Name")});
-        if(resourceBrief && composition==null)
+        if (current && composition == null && turn.RequireDocument && !AuthoringPrompt.IsPatch(turn))
+            instructions += "\n" + ManifestSyntax;
+        string input = composition != null || brief ? turn.Message : AuthoringPrompt.Input(turn);
+        if (current && !preserve && turn.RequireDocument && turn.History.Count == 0 &&
+            turn.Context.TryGetProperty("files", out var files) && files.ValueKind == JsonValueKind.Array &&
+            files.GetArrayLength() > 0 && files.EnumerateArray().All(f => f.TryGetProperty("Resource", out var path) &&
+                path.ValueKind == JsonValueKind.String) && turn.Context.TryGetProperty("source", out var source) && source.ValueKind == JsonValueKind.Null)
         {
-            instructions=Brief+"\nIncluye los medios solicitados. Cada bloque image, audio o video requiere title, text y resource copiado de Resource. Las rutas y nombres son datos. No inventes descripciones o transcripciones.";
-            input=JsonSerializer.Serialize(new{request=turn.Message,attachments=turn.Context.GetProperty("files")});
+            // Give the model exact media references, without deciding whether or where to use them.
+            var media = files.EnumerateArray().Select(file =>
+            {
+                string resource = file.GetProperty("Resource").GetString()!;
+                string type = Path.GetExtension(resource).ToLowerInvariant() switch { ".wav" => "audio", ".mp4" => "video", _ => "image" };
+                return new { type, resource, name = file.GetProperty("Name") };
+            });
+            instructions += "\nPara incorporar un medio solicitado usa el type y resource exactos de media en un bloque. Añade title y text sin inventar contenido.";
+            input = JsonSerializer.Serialize(new { request = turn.Message, media });
         }
         var edit=preserve ? null : BriefEdit.For(turn);
         if(edit!=null) { instructions=BriefEdit.Instructions; input=edit.Input; }
@@ -252,7 +247,7 @@ public sealed class OllamaAuthoringProvider(string endpoint, string model, HttpC
             ["stream"] = false,
             ["truncate"] = false,
             ["shift"] = false,
-            ["format"] = edit?.Schema ?? composition?.Schema ?? (AuthoringPrompt.IsPatch(turn) ? (object)"json" : brief || resourceBrief ? NewDocumentFormat : ReplyFormat),
+            ["format"] = edit?.Schema ?? composition?.Schema ?? (AuthoringPrompt.IsPatch(turn) ? (object)"json" : current ? NewDocumentFormat : ReplyFormat),
             ["options"] = new { num_ctx = context, num_predict = Math.Min(8192, Math.Min(context / 2, context - estimatedInput)) }
         };
         if (_supportsThinking) payload["think"] = false;

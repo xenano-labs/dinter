@@ -47,7 +47,8 @@ internal sealed class AuthoringConnection
         saveCredentials?.Invoke();
         var profile = new AuthoringProviderProfile(choice.Service, choice.Endpoint,
             models?.FirstOrDefault(model => model.Id == choice.Model) ?? new AuthoringModel(choice.Model, choice.Model));
-        _profiles?.Save(profile);
+        if (choice.Service is { } service && AuthoringServiceOption.For(service).SessionOnly) _profiles?.Clear();
+        else _profiles?.Save(profile);
         _profile = profile;
         Choice = choice;
         Provider = provider;

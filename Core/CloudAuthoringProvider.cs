@@ -5,22 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace Documentos;
 
-public enum CloudAuthoringService { OpenAI, Anthropic, Gemini }
-
 public sealed partial class CloudAuthoringProvider(CloudAuthoringService service, string apiKey, string? model = null,
-    HttpClient? client = null) : IAuthoringProvider
+    HttpClient? client = null, string endpoint = "") : IAuthoringProvider
 {
     private readonly HttpClient _client = client ?? AuthoringHttp.Client;
     private readonly string _key = apiKey.Trim();
     private IReadOnlyList<AuthoringModel>? _available;
-    public bool SupportsImageInput => _available?.FirstOrDefault(candidate => candidate.Id == model)?.SupportsImageInput == true;
-    private readonly Uri _endpoint = service switch
-    {
-        CloudAuthoringService.OpenAI => new("https://api.openai.com/v1/"),
-        CloudAuthoringService.Anthropic => new("https://api.anthropic.com/v1/"),
-        CloudAuthoringService.Gemini => new("https://generativelanguage.googleapis.com/v1beta/"),
-        _ => throw new ArgumentOutOfRangeException(nameof(service))
-    };
+    public bool SupportsImageInput => Selected?.SupportsImageInput == true;
+    private readonly Uri _endpoint = AuthoringServiceOption.BaseUri(service, endpoint);
+    private bool Responses => service is CloudAuthoringService.OpenAI or CloudAuthoringService.CompatibleResponses or CloudAuthoringService.Xai;
+    private AuthoringModel? Selected => _available?.FirstOrDefault(candidate => candidate.Id == model);
 
     public async Task<IReadOnlyList<AuthoringModel>> ListModelsAsync(CancellationToken token)
     {
@@ -33,12 +27,14 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
             {
                 CloudAuthoringService.Anthropic => "models?limit=100" + Cursor("&after_id=", cursor),
                 CloudAuthoringService.Gemini => "models?pageSize=100" + Cursor("&pageToken=", cursor),
+                CloudAuthoringService.OpenCode => "/inference/v1/models",
                 _ => "models"
             };
             using var reply = await SendAsync(HttpMethod.Get, path, null, token);
             var root = reply.RootElement;
             string items = service == CloudAuthoringService.Gemini ? "models" : "data";
-            if (root.TryGetProperty(items, out var entries))
+            if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException(UiText.Get("AuthoringCatalogInvalid"));
+            if (root.TryGetProperty(items, out var entries) && entries.ValueKind == JsonValueKind.Array)
             {
                 foreach (var entry in entries.EnumerateArray())
                     if (ReadModel(entry) is { } available) models.Add(available);
@@ -59,9 +55,9 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         return _available = models.DistinctBy(item => item.Id, StringComparer.Ordinal).OrderBy(item => Rank(item.Id, item.Label)).ToArray();
     }
 
-    public CloudAuthoringProvider WithModel(string id) => new(service, _key, id, _client) { _available = this._available };
+    public CloudAuthoringProvider WithModel(string id) => new(service, _key, id, _client, _endpoint.AbsoluteUri) { _available = this._available };
 
-    internal CloudAuthoringProvider WithSavedModel(AuthoringModel saved) => new(service, _key, saved.Id, _client)
+    internal CloudAuthoringProvider WithSavedModel(AuthoringModel saved) => new(service, _key, saved.Id, _client, _endpoint.AbsoluteUri)
     {
         _available = [saved]
     };
@@ -80,11 +76,11 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         string input = AuthoringPrompt.Input(turn);
         using var response = service switch
         {
-            CloudAuthoringService.OpenAI => await SendAsync(HttpMethod.Post, "responses", OpenAiBody(turn, input), token),
+            _ when Responses => await SendAsync(HttpMethod.Post, "responses", OpenAiBody(turn, input), token),
             CloudAuthoringService.Anthropic => await SendAsync(HttpMethod.Post, "messages", AnthropicBody(turn, input), token),
             CloudAuthoringService.Gemini => await SendAsync(HttpMethod.Post,
                 $"models/{Uri.EscapeDataString(model)}:generateContent", GeminiBody(turn, input), token),
-            _ => throw new InvalidOperationException()
+            _ => await SendAsync(HttpMethod.Post, "chat/completions", ChatBody(turn, input), token)
         };
         string text;
         try { text = ResponseText(response.RootElement); }
@@ -113,10 +109,12 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
                 if (entry.TryGetProperty("display_name", out var claudeLabel)) label = claudeLabel.GetString();
                 if (entry.TryGetProperty("lifecycle", out var lifecycle) && lifecycle.ValueEquals("retired")) return null;
                 break;
-            default:
+            case CloudAuthoringService.OpenAI:
                 id = AuthoringHttp.GetString(entry, "id");
                 if (!OpenAiAuthoringModel().IsMatch(id)) return null;
                 break;
+            default:
+                return CompatibleModel(entry);
         }
         if (SpecializedModel().IsMatch(id)) return null;
         string? limitName = service switch
@@ -166,8 +164,14 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         var parts = new List<object> { new { type = "input_text", text = input } };
         parts.AddRange(turn.Images.Select(image => new { type = "input_image", image_url = $"data:{image.MimeType};base64,{Base64(image)}" }));
         messages.Add(new { role = "user", content = parts });
-        return new { model, instructions = AuthoringPrompt.ForTurn(turn), input = messages, store = false,
-            max_output_tokens = 16_384, text = new { format = new { type = "json_object" } } };
+        var body = new Dictionary<string, object>
+        {
+            ["model"] = model!, ["instructions"] = AuthoringPrompt.ForTurn(turn), ["input"] = messages,
+            ["store"] = false, ["max_output_tokens"] = OutputLimit(16_384)
+        };
+        if (service == CloudAuthoringService.OpenAI || Selected?.SupportsJsonMode == true)
+            body["text"] = new { format = new { type = "json_object" } };
+        return body;
     }
 
     private object AnthropicBody(AuthoringTurn turn, string input)
@@ -197,7 +201,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
         IEnumerable<JsonElement> parts;
         switch (service)
         {
-            case CloudAuthoringService.OpenAI:
+            case CloudAuthoringService.OpenAI or CloudAuthoringService.CompatibleResponses or CloudAuthoringService.Xai:
                 RequireComplete(root, "status", "completed");
                 parts = root.GetProperty("output").EnumerateArray()
                     .Where(item => item.GetProperty("type").ValueEquals("message"))
@@ -209,6 +213,17 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
                 parts = root.GetProperty("content").EnumerateArray().Where(part => part.GetProperty("type").ValueEquals("text"));
                 break;
             default:
+                var choices = root.GetProperty("choices");
+                if (choices.GetArrayLength() == 0) throw new InvalidDataException(UiText.Get("AuthoringNoResponse"));
+                var choice = choices[0];
+                RequireComplete(choice, "finish_reason", "stop");
+                var content = choice.GetProperty("message").GetProperty("content");
+                if (content.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(content.GetString()))
+                    return content.GetString()!;
+                if (content.ValueKind != JsonValueKind.Array) throw new InvalidDataException(UiText.Get("AuthoringNoResponse"));
+                parts = content.EnumerateArray().Where(part => part.GetProperty("type").ValueEquals("text"));
+                break;
+            case CloudAuthoringService.Gemini:
                 if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
                     throw new InvalidDataException(UiText.Get("AuthoringNoResponse"));
                 var candidate = candidates[0];
@@ -229,11 +244,12 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
 
     private async Task<JsonDocument> SendAsync(HttpMethod method, string path, object? body, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(_key)) throw new InvalidDataException(UiText.Get("AuthoringApiKeyRequired"));
+        if (_key.Length == 0 && service is not (CloudAuthoringService.CompatibleChat or CloudAuthoringService.CompatibleResponses or CloudAuthoringService.LMStudio))
+            throw new InvalidDataException(UiText.Get("AuthoringApiKeyRequired"));
         if (_key.Any(ch => ch <= ' ' || ch >= 127)) throw new InvalidDataException(UiText.Get("AuthoringApiKeyInvalid"));
         using var request = new HttpRequestMessage(method, new Uri(_endpoint, path));
         if (service == CloudAuthoringService.Gemini) request.Headers.Add("x-goog-api-key", _key);
-        else request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _key);
+        else if (_key.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _key);
         if (service == CloudAuthoringService.Anthropic) request.Headers.Add("anthropic-version", "2026-10-21");
         if (body is not null) request.Content = JsonContent.Create(body);
         return await AuthoringHttp.SendAsync(_client, request, token, showRemoteError: false);
@@ -242,7 +258,7 @@ public sealed partial class CloudAuthoringProvider(CloudAuthoringService service
     private static string Cursor(string name, string? value) => value is null ? "" : name + Uri.EscapeDataString(value);
     private static string Base64(AuthoringAttachment attachment) => Convert.ToBase64String(attachment.Image!);
 
-    private int OutputLimit(int maximum) => Math.Min(maximum, _available?.FirstOrDefault(candidate => candidate.Id == model)?.OutputTokenLimit ?? maximum);
+    private int OutputLimit(int maximum) => Math.Min(maximum, Selected?.OutputTokenLimit ?? maximum);
 
     [GeneratedRegex("^(?:gpt-(?:4o|4\\.[15]|[5-9])|o[134](?:-|$))", RegexOptions.CultureInvariant)]
     private static partial Regex OpenAiAuthoringModel();

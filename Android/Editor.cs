@@ -594,7 +594,7 @@ public sealed partial class MainActivity
         history.AddView(thread);
         panel.AddView(history, new LinearLayout.LayoutParams(-1, 0, 1));
         if (connection.Provider is not null)
-            thread.AddView(Label(UiText.Format("AuthoringConnected", connection.Service!.Name, connection.Model!), 13, true, Muted));
+            thread.AddView(Label(UiText.Format("AuthoringConnected", connection.Service!.DisplayName(connection.Endpoint), connection.Model!), 13, true, Muted));
         var welcome = Column();
         if (draft.History.Count == 0 && !draft.HasDocument)
         {
@@ -866,11 +866,13 @@ public sealed partial class MainActivity
         provider.SetSelection(Math.Max(0, Array.IndexOf(options.ToArray(), connection.Service)));
         var local = Column();
         var endpoint = EditField(local, "AuthoringEndpointLabel", connection.Endpoint);
-        local.AddView(Label(UiText.Get("AuthoringSecureEndpoint"), 13));
+        var localHint = Label(UiText.Get("AuthoringSecureEndpoint"), 13);
+        local.AddView(localHint);
         panel.AddView(local);
         var hosted = Column();
         var key = EditField(hosted, "AuthoringApiKeyLabel", "", secret: true);
-        hosted.AddView(Label(UiText.Get("AuthoringKeyStoreHint"), 13));
+        var keyHint = Label("", 13);
+        hosted.AddView(keyHint);
         panel.AddView(hosted);
         var model = EditorSelect(panel, "AuthoringModelLabel", [UiText.Get("AuthoringAutomatic")]);
         IReadOnlyList<AuthoringModel> models = [];
@@ -884,27 +886,37 @@ public sealed partial class MainActivity
         {
             SetModels([], null);
         }
+        var forget = EditorButton("AuthoringForgetKey", async () =>
+        {
+            await connection.ForgetAsync(options[provider.SelectedItemPosition].Cloud!.Value, _editorJob!.Token);
+            ResetModels();
+            connectionChanged();
+            key.Text = "";
+            EditorStatus(UiText.Get("AuthoringDisconnected"));
+        });
+        hosted.AddView(forget);
         void ConfigureFields()
         {
             var service = options[provider.SelectedItemPosition];
             bool usesKey = service.Cloud is not null;
-            local.Visibility = usesKey ? ViewStates.Gone : ViewStates.Visible;
+            local.Visibility = service.EditableEndpoint ? ViewStates.Visible : ViewStates.Gone;
+            localHint.Visibility = usesKey ? ViewStates.Gone : ViewStates.Visible;
+            endpoint.Text = service == connection.Service ? connection.Endpoint : service.DefaultEndpoint;
+            keyHint.Text = service.SessionOnly ? service.Hint : UiText.Get("AuthoringKeyStoreHint");
+            forget.Visibility = service.RememberKey ? ViewStates.Visible : ViewStates.Gone;
             hosted.Visibility = usesKey ? ViewStates.Visible : ViewStates.Gone;
             key.Text = "";
             if (service == connection.Service && connection.SelectedModel is { } saved) SetModels([saved], saved.Id);
             else ResetModels();
         }
         provider.ItemSelected += (_, _) => ConfigureFields();
-        endpoint.TextChanged += (_, _) => ResetModels();
+        endpoint.TextChanged += (_, _) =>
+        {
+            key.Text = "";
+            ResetModels();
+        };
         key.TextChanged += (_, _) => ResetModels();
         ConfigureFields();
-        hosted.AddView(EditorButton("AuthoringForgetKey", async () =>
-        {
-            await connection.ForgetAsync(options[provider.SelectedItemPosition].Cloud!.Value, _editorJob!.Token);
-            connectionChanged();
-            key.Text = "";
-            EditorStatus(UiText.Get("AuthoringDisconnected"));
-        }));
         panel.AddView(EditorButton("AuthoringLoadModels", () => Connect(false)));
         panel.AddView(EditorButton("AuthoringConnectButton", () => Connect(true)));
         async Task Connect(bool connect)

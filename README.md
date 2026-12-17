@@ -97,9 +97,9 @@ Dinter’s assistant can extract text from searchable PDFs, Word (.docx), PowerP
 
 ### In the editor
 
-Choose **AI provider** to connect Ollama, OpenAI, Anthropic or Google Gemini. Review the assistant’s proposal, edit it and save the `.dint` in Dinter.
+Choose **AI provider** to connect a local model through Ollama or LM Studio, use OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI or OpenCode Console, or connect an OpenAI-compatible server using Chat Completions or Responses.
 
-**In the development build** · The [connection guide](docs/llm.en.md#providers) covers LM Studio, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI, OpenCode Console and OpenAI-compatible servers using Chat Completions or Responses.
+See the [connection guide](docs/llm.en.md#providers). Review the assistant’s proposal, edit it and save the `.dint` in Dinter.
 
 ### With your favourite agent
 

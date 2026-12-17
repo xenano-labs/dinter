@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dinter-sdk"
-version = "0.4.2"
+version = "0.4.3"
 description = "Read and write Dinter v1, v2 and v3 packages"
 readme = "README.md"
 requires-python = ">=3.10"

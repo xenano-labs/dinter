@@ -97,9 +97,9 @@ El asistente de Dinter puede extraer texto de PDF con texto seleccionable, Word 
 
 ### Desde el editor
 
-En **Proveedor de IA** puedes conectar Ollama, OpenAI, Anthropic o Google Gemini. Revisa la propuesta del asistente, edítala y guarda el `.dint` desde Dinter.
+En **Proveedor de IA** puedes conectar un modelo local con Ollama o LM Studio, usar OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI u OpenCode Console, o indicar un servidor compatible con OpenAI mediante Chat Completions o Responses.
 
-**En la compilación de desarrollo** · La [guía de conexión](docs/llm.es.md#proveedores) incluye LM Studio, OpenRouter, DeepSeek, Mistral AI, Qwen, Kimi, Groq, xAI, OpenCode Console y servidores compatibles con OpenAI mediante Chat Completions o Responses.
+Consulta la [guía de conexión](docs/llm.es.md#proveedores). Revisa la propuesta del asistente, edítala y guarda el `.dint` desde Dinter.
 
 ### Con tu agente favorito
 

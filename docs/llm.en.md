@@ -37,8 +37,6 @@ In **AI provider**, choose a service and select **Refresh models**. Choose a mod
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | Start the server at `http://127.0.0.1:1234/v1`. Supply a key if required |
 | Compatible · Chat Completions or Responses | A trusted base URL such as `https://server.example/v1` and a key if required. To test Ollama on this device use `http://127.0.0.1:11434/v1` |
 
-Dinter 3.1.3 includes Ollama, OpenAI, Anthropic and Google Gemini. The other options require a build with the new profiles.
-
 Compatible APIs must provide `GET models` and either `POST chat/completions` or `POST responses` under the base path. Omit those operations, credentials and query parameters from the URL. Use HTTPS except on the same device. On a phone, `127.0.0.1` means the phone itself. Use trusted servers and check the destination before sharing material.
 
 Dinter remembers fixed service keys in Windows Credential Manager, Apple Keychain, Android Keystore-protected storage or Linux Secret Service. Leave the key blank to reuse it or choose **Forget key** to remove it. LM Studio, Qwen and custom connections last for this session only. Entering a custom address never reuses stored keys.

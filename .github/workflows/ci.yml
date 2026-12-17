@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      release_plan:
+        type: string
+        required: false
     secrets:
       DINTER_ANDROID_KEYSTORE_BASE64:
         required: false
@@ -23,6 +27,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DINTER_RELEASE_PLAN: ${{ inputs.release_plan }}
+
 jobs:
   sdk:
     name: SDK packages and interoperability
@@ -32,6 +39,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -81,6 +91,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - name: Test release safeguards and check prospective downloads
         run: |
           python3 -m unittest discover -s scripts -p 'test_release*.py'
@@ -88,7 +101,7 @@ jobs:
       - name: Verify permanent downloads when guides or release checks change
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         run: |
-          if ! git diff --quiet HEAD^1 HEAD -- README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt scripts/release-assets.py scripts/release_links.py .github/workflows/release.yml; then
+          if ! git diff --quiet HEAD^1 HEAD -- README{,.es}.md {Examples,Sdk,Skills}/README{,.es}.md llms.txt scripts/release-assets.py scripts/release_links.py scripts/release_version.py .github/workflows/release.yml; then
             python3 scripts/release-assets.py --check-live
           fi
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -104,6 +117,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -126,6 +142,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -171,6 +190,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -201,6 +223,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - name: Apply the verified release numbers
+        if: inputs.release_plan
+        run: python scripts/release_version.py apply
       - name: Check whether this pull request affects Android
         if: github.event_name == 'pull_request'
         id: android-scope
@@ -253,8 +278,8 @@ jobs:
           name: android-verification
           path: output/android-verification/Dinter-Android-verification.apk
           if-no-files-found: error
-      - name: Sign the tagged APK with its permanent key
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+      - name: Sign the release APK with its permanent key
+        if: inputs.release_plan && (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
         id: android-preview-signing
         working-directory: Android
         env:
@@ -291,8 +316,8 @@ jobs:
           name: android-preview-signed
           path: output/android-preview-signed/Dinter-Android.apk
           if-no-files-found: error
-      - name: Sign the tagged beta APK with its existing key
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+      - name: Sign the beta APK with its existing key
+        if: inputs.release_plan && (github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
         id: android-signing
         working-directory: Android
         env:

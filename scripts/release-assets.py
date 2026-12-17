@@ -6,14 +6,14 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import zipfile
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from release_version import inventory_versions
 from release_links import (LATEST, ROOT, SUMS, advertised, aliases, check_upgrade,
-                           latest_version, verify_latest, verify_public)
+                           latest_inventory, verify_latest, verify_public)
 
 
 def checksum(path):
@@ -140,12 +140,13 @@ def main():
         verify_latest(names, version if args.inventory_sha256 else None, args.inventory_sha256)
         return
     if args.check_upgrade:
-        previous = latest_version()
+        listing = latest_inventory()
+        previous = listing["version"]
         if os.environ.get("EXPECTED_LATEST_TAG", "v" + previous) != "v" + previous:
             raise ValueError("Latest tag and anonymous download disagree")
-        old = subprocess.check_output(["git", "show", f"v{previous}:Directory.Build.props"])
+        _, old_build, _ = inventory_versions(listing, previous)
         field = "./PropertyGroup/DinterBuildNumber"
-        check_upgrade(previous, version, int(ElementTree.fromstring(old).findtext(field)),
+        check_upgrade(previous, version, old_build,
                       int(ElementTree.parse(ROOT / "Directory.Build.props").findtext(field)))
         return
     if args.verify_public:
@@ -161,7 +162,7 @@ def main():
         if not file.is_file() or file.stat().st_size == 0:
             raise SystemExit(f"Missing required release asset: {file}")
 
-    tag = os.environ["GITHUB_REF_NAME"]
+    tag = os.environ.get("DINTER_RELEASE_TAG") or os.environ["GITHUB_REF_NAME"]
     repo = os.environ["GITHUB_REPOSITORY"]
     args.release.mkdir()
     for name, artifact in sources.items():
@@ -175,7 +176,9 @@ def main():
             "downloadUrl": f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}/{quote(name, safe='')}",
         })
     inventory = args.release / "assets.json"
-    inventory.write_text(json.dumps({"tag": tag, "version": version, "assets": records}, indent=2) + "\n",
+    build = int(ElementTree.parse(ROOT / "Directory.Build.props").findtext("./PropertyGroup/DinterBuildNumber"))
+    inventory.write_text(json.dumps({"tag": tag, "version": version, "build": build,
+                                     "sdkVersion": sdk_version, "assets": records}, indent=2) + "\n",
                          encoding="utf-8")
     sums = "".join(f"{entry['sha256']}  {entry['name']}\n" for entry in records)
     (args.release / "SHA256SUMS.txt").write_text(sums + f"{checksum(inventory)}  {inventory.name}\n", encoding="utf-8")

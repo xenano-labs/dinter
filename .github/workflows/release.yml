@@ -1,6 +1,7 @@
 name: Publish Dinter
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -11,7 +12,14 @@ concurrency: dinter-release
 
 jobs:
   reviewed-source:
-    if: github.event.created && github.repository == 'xenano-labs/dinter'
+    if: >-
+      github.repository == 'xenano-labs/dinter' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'push' && github.event.created && github.ref_type == 'tag'))
+    outputs:
+      plan: ${{ steps.version.outputs.plan }}
+      tag: ${{ steps.version.outputs.tag }}
+      previous: ${{ steps.version.outputs.previous }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -20,18 +28,17 @@ jobs:
           persist-credentials: false
       - name: Require a release commit from main
         run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
-      - name: Match the product version
-        run: |
-          version="$(python -c 'from xml.etree import ElementTree as E; print(E.parse("Directory.Build.props").findtext("./PropertyGroup/DinterVersion"))')"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$GITHUB_REF_NAME" == "v$version" || ( "$GITHUB_REF_NAME" == "v$version-beta."* && "$GITHUB_REF_NAME" =~ -beta\.[0-9]+$ ) ]]
-          if [[ "$GITHUB_REF_NAME" == "v$version" ]]; then
-            python scripts/release-assets.py --check-upgrade
-          fi
+      - name: Calculate the next product, Android and SDK versions
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/release_version.py plan
 
   build:
     needs: reviewed-source
     uses: ./.github/workflows/ci.yml
+    with:
+      release_plan: ${{ needs.reviewed-source.outputs.plan }}
     secrets:
       DINTER_ANDROID_KEYSTORE_BASE64: ${{ secrets.DINTER_ANDROID_KEYSTORE_BASE64 }}
       DINTER_ANDROID_KEY_ALIAS: ${{ secrets.DINTER_ANDROID_KEY_ALIAS }}
@@ -41,7 +48,11 @@ jobs:
       DINTER_ANDROID_PREVIEW_STORE_PASSWORD: ${{ secrets.DINTER_ANDROID_PREVIEW_STORE_PASSWORD }}
 
   release:
-    needs: build
+    needs: [reviewed-source, build]
+    env:
+      DINTER_RELEASE_PLAN: ${{ needs.reviewed-source.outputs.plan }}
+      DINTER_RELEASE_TAG: ${{ needs.reviewed-source.outputs.tag }}
+      PREVIOUS_TAG: ${{ needs.reviewed-source.outputs.previous }}
     outputs:
       inventory: ${{ steps.verified.outputs.digest }}
     runs-on: ubuntu-latest
@@ -52,6 +63,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - run: python scripts/release_version.py apply
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
@@ -63,8 +75,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]]
+          tag="$DINTER_RELEASE_TAG"
+          [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" == "$PREVIOUS_TAG" ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+            if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+              gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+            fi
+            [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          else
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]]
+          fi
           if ! gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json; then
             gh release create "$tag" --draft --prerelease --verify-tag --title "Dinter ${tag#v}" --generate-notes release/*
             gh release view "$tag" --json isDraft,assets,tagName,isPrerelease > release-result.json
@@ -79,7 +100,12 @@ jobs:
 
   downloads:
     if: ${{ !contains(github.ref_name, '-beta.') }}
-    needs: release
+    needs: [reviewed-source, release]
+    timeout-minutes: 45
+    env:
+      DINTER_RELEASE_PLAN: ${{ needs.reviewed-source.outputs.plan }}
+      DINTER_RELEASE_TAG: ${{ needs.reviewed-source.outputs.tag }}
+      PREVIOUS_TAG: ${{ needs.reviewed-source.outputs.previous }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -88,6 +114,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - run: python scripts/release_version.py apply
       - name: Download the tagged candidate anonymously before switching Latest
         env:
           EXPECTED_INVENTORY: ${{ needs.release.outputs.inventory }}
@@ -102,10 +129,9 @@ jobs:
         run: |
           set -euo pipefail
           current="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
-          if [[ "$current" != "$GITHUB_REF_NAME" ]]; then
-            EXPECTED_LATEST_TAG="$current" python scripts/release-assets.py --check-upgrade
-            [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" == "$current" ]]
-            gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest
+          if [[ "$current" != "$DINTER_RELEASE_TAG" ]]; then
+            [[ "$current" == "$PREVIOUS_TAG" ]]
+            gh release edit "$DINTER_RELEASE_TAG" --prerelease=false --latest
           fi
       - name: Verify the permanent README URLs after promotion
         env:
@@ -113,10 +139,4 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$EXPECTED_INVENTORY" =~ ^[0-9a-f]{64}$ ]]
-          for delay in 0 10 30 60; do
-            sleep "$delay"
-            if python scripts/release-assets.py --check-live --inventory-sha256 "$EXPECTED_INVENTORY"; then
-              exit 0
-            fi
-          done
-          exit 1
+          python scripts/release-assets.py --check-live --inventory-sha256 "$EXPECTED_INVENTORY"

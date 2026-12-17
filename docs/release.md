@@ -1,8 +1,8 @@
 # Build and verify Dinter · Compilar y verificar Dinter
 
-The product and mobile build numbers come from [Directory.Build.props](../Directory.Build.props). Dinter 3 opens v1, v2 and v3 documents. The format version is independent of the product version.
+The local build defaults come from [Directory.Build.props](../Directory.Build.props). Dinter 3 opens v1, v2 and v3 documents. The format version is independent of the product version.
 
-La versión del producto y el número de compilación móvil están en [Directory.Build.props](../Directory.Build.props). Dinter 3 abre formatos v1, v2 y v3. La versión del formato es independiente de la del producto.
+Los valores predeterminados para compilar en local están en [Directory.Build.props](../Directory.Build.props). Dinter 3 abre formatos v1, v2 y v3. La versión del formato es independiente de la del producto.
 
 ## Windows x64
 
@@ -64,9 +64,9 @@ Conserva el identificador de Android `app.dinter.preview` y la firma que se usan
 
 ## Release assets · Archivos de publicación
 
-CI installs each Linux DEB, verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity and an Android verification APK (`app.dinter.reader.verification`). The public Android APK comes from the signing step for tagged releases or from the local signing script.
+CI installs each Linux DEB, verifies the provider selector and creates, edits, saves and reopens a sample document. CI also builds a Windows MSIX with a preview identity and an Android verification APK (`app.dinter.reader.verification`). The public Android APK comes from the release signing step or from the local signing script.
 
-CI instala cada DEB de Linux, comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba y un APK de verificación de Android (`app.dinter.reader.verification`). El APK público de Android se genera en el paso de firma de las publicaciones etiquetadas o mediante el script de firma local.
+CI instala cada DEB de Linux, comprueba el selector de proveedores y crea, edita, guarda y vuelve a abrir un documento de prueba. CI también construye un MSIX de Windows con identidad de prueba y un APK de verificación de Android (`app.dinter.reader.verification`). El APK público de Android se genera al firmar la publicación o mediante el script de firma local.
 
 The iOS simulator runs only through the [manual development workflow](../.github/workflows/ios-development.yml), independently of pull requests and releases.
 
@@ -74,17 +74,17 @@ El simulador de iOS se ejecuta mediante el [workflow manual de desarrollo](../.g
 
 ## Publish Dinter · Publicar Dinter
 
-1. Use one product PR. Update `DinterVersion`, increment `DinterBuildNumber` and include the release notes in both languages. Keep all SDK versions aligned. Leave permanent download names unchanged.
-2. Run `python scripts/release-assets.py --check-links` for the next inventory and `python scripts/release-assets.py --check-live` for the current downloads. Only link new assets directly once they exist in the verified version.
-3. When ready to publish, push a new `vX.Y.Z` tag on the reviewed commit from `main`. The [workflow](../.github/workflows/release.yml) checks both version numbers, builds and signs the packages, then verifies all draft sizes and SHA-256 digests. Beta tags stay in draft.
-4. The candidate is publicly accessible by tag while the previous version remains Latest. The workflow downloads every file anonymously and compares it with the verified inventory before promoting the release. It then tests the permanent URLs again. It never writes to `main` or opens a documentation PR.
-5. For a transient network failure, retry the failed `downloads` job. If it failed after promotion, the retry verifies the same version again. Keep the original tag and files intact. Publish corrections under a higher version and build number.
+1. Merge the reviewed product PR into `main`. Keep the permanent download names. There is no separate version or documentation PR.
+2. When ready, choose **Actions → Publish Dinter → Run workflow → main** or run `gh workflow run release.yml --ref main`. A merge alone runs CI.
+3. The [workflow](../.github/workflows/release.yml) checks the Latest inventory against GitHub's SHA-256 digest. It advances the product and SDK patch versions and the Android build number. Higher source versions set a minimum for intentional minor or major upgrades. Every build uses the same values in a temporary checkout. The published `assets.json` records `version`, `sdkVersion` and `build`.
+4. After the build and signing checks, the workflow tags the reviewed commit, verifies the draft and downloads every candidate file anonymously before switching Latest. Manual release tags remain supported. Beta tags stay in draft.
+5. The workflow retries delayed redirects and temporary download errors individually for up to 585 seconds of waiting per URL. Tagged file corruption or an incorrect inventory digest stops verification. If the delay persists, rerun only the failed `downloads` job. It checks the same inventory and skips promotion if already Latest.
 
-1. Prepara una sola PR con los cambios, las novedades en ambos idiomas y los dos números de `Directory.Build.props`. Sube tanto `DinterVersion` como `DinterBuildNumber`. Mantén alineados los tres SDK y conserva los nombres permanentes de las descargas.
-2. Comprueba el próximo inventario con `python scripts/release-assets.py --check-links` y las descargas actuales con `python scripts/release-assets.py --check-live`. Enlaza directamente un archivo nuevo cuando ya exista en la versión verificada.
-3. Cuando quieras publicar, sube una etiqueta nueva `vX.Y.Z` del commit revisado de `main`. El [flujo](../.github/workflows/release.yml) comprueba las versiones, compila, firma y verifica los tamaños y las huellas SHA-256 del borrador. Las etiquetas beta quedan en borrador.
-4. La candidata queda accesible por su etiqueta mientras la versión anterior sigue en Latest. El flujo descarga cada archivo sin credenciales y coteja sus datos con el inventario verificado. Solo entonces cambia Latest y vuelve a comprobar los enlaces permanentes. Las guías permanecen en la PR del producto.
-5. Ante un fallo de red, reintenta la tarea `downloads`. Si ya cambió Latest, el reintento verifica de nuevo esa versión. Conserva la etiqueta y los archivos originales. Publica cualquier corrección con una versión y un número de compilación superiores.
+1. Fusiona la PR de producto revisada en `main`. Conserva los nombres permanentes de las descargas. No hace falta otra PR para cambiar versiones o enlaces.
+2. Cuando quieras publicar, selecciona **Actions → Publish Dinter → Run workflow → main** o ejecuta `gh workflow run release.yml --ref main`. La fusión por sí sola ejecuta las pruebas.
+3. El [flujo](../.github/workflows/release.yml) coteja el inventario de Latest con la huella SHA-256 de GitHub. Incrementa el tercer número de Dinter y del SDK y el número de compilación de Android. Para un cambio de versión mayor o menor se puede fijar un mínimo superior en el código. Cada entorno de compilación aplica los mismos valores en una copia temporal. El archivo publicado `assets.json` registra `version`, `sdkVersion` y `build`.
+4. Tras compilar y verificar la firma, el flujo etiqueta el commit revisado, verifica el borrador y descarga todos los archivos de la candidata sin credenciales antes de cambiar Latest. También se admiten etiquetas manuales. Las beta quedan en borrador.
+5. Si una redirección tarda en actualizarse o falla la red, el flujo reintenta cada descarga afectada con un máximo de 585 segundos de espera por URL. Un archivo corrupto en la etiqueta o una huella de inventario incorrecta detienen la verificación. Si persiste el retraso, vuelve a ejecutar solo la tarea fallida `downloads`. Comprueba el mismo inventario y omite la promoción si esa versión ya es Latest.
 
 ## Candidatas y tiendas
 

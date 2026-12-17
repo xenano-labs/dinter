@@ -17,6 +17,11 @@ SOURCES = {
 
 def portable(name, source):
     files = {"LICENSE": ROOT / "LICENSE", "references/Spec/LICENSE.md": ROOT / "Spec/LICENSE.md"}
+    # Preserve the relative links in the format and licence documents.
+    for relative in ("Spec/ESPECIFICACION.md", "LICENSE", "TRADEMARKS.md",
+                     "Examples/inputs/manifest.en.json", "Examples/inputs/manifest.es.json",
+                     "Examples/inputs/recursos/dinter.png"):
+        files["references/" + relative] = ROOT / relative
     files["scripts/deliver.py"] = HERE / "deliver.py"
     for module in ("__init__.py", "cli.py", "contract.py", "live.py"):
         files["scripts/dinter_sdk/" + module] = ROOT / "Sdk/python/dinter_sdk" / module
@@ -63,8 +68,13 @@ def portable(name, source):
 
         add("SKILL.md", guide.encode("utf-8"))
         add("references/authoring.md", technical.encode("utf-8"))
+        # The repository catalogue links to online downloads. Index only the bundled examples.
+        examples = [key.removeprefix("references/Examples/") for key in sorted(files)
+                    if key.startswith("references/Examples/") and key.endswith(".json")]
+        catalogue = "# Included examples\n\n" + "".join(f"- [{path}]({path})\n" for path in examples)
+        add("references/Examples/README.md", catalogue.encode("utf-8"))
         for key, path in sorted(files.items()):
-            data = path.read_bytes() if path.suffix in {".jpg", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
+            data = path.read_bytes() if path.suffix in {".jpg", ".png", ".wav"} else path.read_text(encoding="utf-8").encode("utf-8")
             add(key, data)
     return output.getvalue()
 

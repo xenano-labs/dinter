@@ -22,4 +22,4 @@ Las dos rutas compatibles con OpenAI (Chat Completions y Responses) consultaron 
 
 ## Alcance
 
-`Tests/SdkConsumer/skills.py` comprueba la estructura y el empaquetado en las cinco rutas de instalación documentadas. Quedan pendientes las sesiones reales en OpenCode, Claude Code, OpenClaw y Hermes Agent y el acceso a los nuevos proveedores de pago.
+`Tests/SdkConsumer/skills.py` extrae cada skill en las cinco rutas documentadas. En cada ruta ejecuta el empaquetador incluido, valida el documento con la CLI y compara sus bytes con los del ZIP de entrega. Una vez por skill, desde la copia de Codex (`.agents/skills`), comprueba los enlaces locales de todos los archivos Markdown y empaqueta los ejemplos de campos en español e inglés. Quedan pendientes las sesiones reales en OpenCode, Claude Code, OpenClaw y Hermes Agent y el acceso a los nuevos proveedores de pago.

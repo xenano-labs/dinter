@@ -37,8 +37,6 @@ En **Proveedor de IA**, selecciona el servicio y pulsa **Actualizar modelos**. E
 | [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | Inicia el servidor en `http://127.0.0.1:1234/v1`. Añade la clave si la exige |
 | Compatible · Chat Completions o Responses | URL base de confianza, por ejemplo `https://servidor.example/v1`, y clave si la exige. Para probar Ollama en este equipo usa `http://127.0.0.1:11434/v1` |
 
-Las cuatro primeras opciones de Dinter 3.1.3 son Ollama, OpenAI, Anthropic y Google Gemini. Las demás requieren una compilación con los nuevos perfiles.
-
 Las API compatibles deben ofrecer `GET models` y `POST chat/completions` o `POST responses` bajo la ruta base. No incluyas esas operaciones, credenciales ni parámetros en la URL. Usa HTTPS excepto en el propio dispositivo. En el móvil, `127.0.0.1` designa el teléfono. Utiliza solo servidores de confianza y comprueba el destino antes de compartir material.
 
 Dinter recuerda las claves de los servicios con dirección fija en el Administrador de credenciales de Windows, el llavero de Apple, Android Keystore o Secret Service en Linux. Deja el campo en blanco para reutilizar la clave o pulsa **Olvidar clave** para borrarla. LM Studio, Qwen y las conexiones personalizadas duran solo esta sesión. El editor no reutiliza una clave guardada al introducir otra dirección.

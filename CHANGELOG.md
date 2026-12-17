@@ -1,3 +1,8 @@
+# Dinter 3.1.4
+
+- **Español.** El editor admite más proveedores y servidores compatibles con OpenAI. En Ollama, el tema del encargo o una imagen adjunta ya no imponen una plantilla. Las tres skills incluyen referencias y ejemplos para trabajar sin conexión. Se distribuye el SDK 0.4.3 para .NET, Node.js y Python. El formato de archivo se mantiene.
+- **English.** The editor supports more providers and OpenAI-compatible servers. With Ollama, the subject of a request or an attached image no longer dictates a layout. All three skills include offline references and examples. This release includes SDK 0.4.3 for .NET, Node.js and Python. The file format is unchanged.
+
 # Dinter 3.1.3
 
 - **Español.** La aplicación Android se llama Dinter y conserva la firma de las instalaciones existentes. Los enlaces de descarga del repositorio siguen la última versión verificada.

@@ -7,6 +7,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,9 +60,18 @@ def advertised(guides):
     return names
 
 
-def download(url, expected=None):
+# A GitHub Latest redirect can still serve the preceding release several minutes later.
+PROPAGATION_DELAYS = (5, 10, 20, 40, 60, 90, 120, 120, 120)
+
+
+class StaleRedirect(Exception):
+    pass
+
+
+def download(url, expected=None, *, accept=None, promoting=False):
     """Never use a GitHub token. Only small metadata files are kept in memory."""
-    for attempt in range(5):
+    delays = PROPAGATION_DELAYS if promoting else (1, 2, 4, 8)
+    for attempt in range(len(delays) + 1):
         try:
             with urlopen(url, timeout=90) as response:
                 if response.status != 200 or not response.geturl().startswith("https://"):
@@ -70,6 +80,8 @@ def download(url, expected=None):
                     body = response.read(2_000_001)
                     if len(body) > 2_000_000:
                         raise ValueError("Oversized metadata")
+                    if accept and not accept(body):
+                        raise StaleRedirect("Previous version still cached")
                     return body
                 size, digest = expected
                 total = 0
@@ -77,15 +89,23 @@ def download(url, expected=None):
                 while chunk := response.read(1024 * 1024):
                     total += len(chunk)
                     if total > (size if size is not None else 150_000_000):
-                        raise ValueError("Oversized asset")
+                        if promoting and url.startswith(DIRECT):
+                            raise StaleRedirect("Permanent URL returned a larger file")
+                        raise RuntimeError(f"Oversized asset: {url}")
                     sha.update(chunk)
                 if (size is not None and total != size) or sha.hexdigest() != digest:
-                    raise ValueError("Unexpected size or SHA-256")
+                    if promoting and url.startswith(DIRECT):
+                        raise StaleRedirect("Permanent URL returned different bytes")
+                    raise RuntimeError(f"Unexpected size or SHA-256: {url}")
                 return
-        except (OSError, HTTPException, ValueError) as error:
-            if attempt == 4:
+        except (OSError, HTTPException, StaleRedirect) as error:
+            if isinstance(error, HTTPError) and error.code < 500 and error.code not in (404, 408, 429):
+                raise
+            if attempt == len(delays):
                 raise RuntimeError(f"Anonymous download failed: {url}") from error
-            time.sleep(2 ** attempt)
+            delay = delays[attempt]
+            print(f"{url}: {error}. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
 
 
 def validate_inventory(listing, version):
@@ -115,13 +135,13 @@ def verify_public(version, names, inventory_sha256=None):
     if not re.fullmatch(VERSION, version):
         raise ValueError("Expected a release version")
     base = f"{RELEASES}download/v{version}/"
-    inventory = download(base + "assets.json")
-    sums = download(base + "SHA256SUMS.txt")
+    inventory = download(base + "assets.json", promoting=True)
+    sums = download(base + "SHA256SUMS.txt", promoting=True)
     if inventory_sha256 is not None and hashlib.sha256(inventory).hexdigest() != inventory_sha256:
         raise ValueError("Public inventory differs from the verified draft")
     assets = validate_inventory(json.loads(inventory), version)
     if SUMS in names:
-        validate_sums(download(base + SUMS), assets)
+        validate_sums(download(base + SUMS, promoting=True), assets)
     missing = names - assets.keys() - METADATA
     if missing:
         raise ValueError(f"Missing public downloads: {sorted(missing)}")
@@ -130,30 +150,38 @@ def verify_public(version, names, inventory_sha256=None):
     if sums.decode().splitlines() != expected:
         raise ValueError("SHA256SUMS.txt differs from assets.json")
     with ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(lambda name: download(base + name, assets[name]), assets))
+        list(pool.map(lambda name: download(base + name, assets[name], promoting=True), assets))
     print(f"Verified {len(assets) + 2} public files for v{version} without credentials.")
 
 
-def latest_version():
-    listing = json.loads(download(DIRECT + "assets.json"))
+def latest_inventory(data=None):
+    listing = json.loads(download(DIRECT + "assets.json") if data is None else data)
     version = listing["version"]
     if not re.fullmatch(VERSION, version) or listing["tag"] != "v" + version:
         raise ValueError("Invalid Latest inventory")
-    return version
+    return listing
 
 
 def verify_latest(names, version=None, pin=None):
     """Follow the actual permanent URLs. Reject a stale redirect or a mixed release."""
-    inventory = download(DIRECT + "assets.json")
-    listing = json.loads(inventory)
-    if not re.fullmatch(VERSION, listing["version"]) or listing["tag"] != "v" + listing["version"]:
-        raise ValueError("Invalid Latest inventory")
+    def current(data):
+        actual = latest_inventory(data)["version"]
+        return tuple(map(int, actual.split("."))) >= tuple(map(int, version.split(".")))
+
+    promoting = bool(pin and version)
+    inventory = download(DIRECT + "assets.json", accept=current if promoting else None, promoting=promoting)
+    listing = latest_inventory(inventory)
     if version and listing["version"] != version:
         raise ValueError("Latest does not point at the verified release")
     if pin and hashlib.sha256(inventory).hexdigest() != pin:
         raise ValueError("Latest inventory differs from the verified draft")
-    sums = download(DIRECT + SUMS)
     assets = validate_inventory(listing, listing["version"])
+
+    def matching_sums(data):
+        return (len(data), hashlib.sha256(data).hexdigest()) == assets[SUMS]
+
+    sums = download(DIRECT + SUMS, promoting=promoting,
+                    accept=matching_sums if promoting and SUMS in assets else None)
     if SUMS in assets:
         validate_sums(sums, assets)
         if (len(sums), hashlib.sha256(sums).hexdigest()) != assets[SUMS]:
@@ -174,7 +202,7 @@ def verify_latest(names, version=None, pin=None):
 
     def verify(name):
         size = assets.get(name, (None,))[0]
-        download(DIRECT + name, (size, checks[name]))
+        download(DIRECT + name, (size, checks[name]), promoting=promoting)
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(verify, names - {SUMS}))

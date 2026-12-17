@@ -138,6 +138,45 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             links.verify_latest(names)
 
+    def test_late_latest_redirects_retry_only_the_stale_file(self):
+        self.base = links.DIRECT
+        sums = f"{self.digest}  {self.name}\n".encode()
+        record = json.loads(self.inventory)
+        record["assets"].append({"name": links.SUMS, "bytes": len(sums),
+                                 "downloadUrl": links.RELEASES + "download/v3.1.1/" + links.SUMS,
+                                 "sha256": hashlib.sha256(sums).hexdigest()})
+        data = json.dumps(record).encode()
+        pin = hashlib.sha256(data).hexdigest()
+        stale = data.replace(b"3.1.1", b"3.1.0")
+        replies = {"assets.json": [stale] * 5 + [data], links.SUMS: [b"old", sums],
+                   self.name: [b"old", self.data]}
+
+        def delayed(url, *, timeout):
+            name = url.removeprefix(self.base)
+            self.files[name] = replies[name].pop(0)
+            return self.open(url, timeout=timeout)
+
+        with patch.object(links, "urlopen", delayed):
+            links.verify_latest({self.name, links.SUMS}, "3.1.1", pin)
+        self.assertFalse(any(replies.values()))
+        self.assertGreater(sum(c.args[0] for c in links.time.sleep.call_args_list[:5]), 100)
+        links.time.sleep.reset_mock()
+        with self.assertRaises(ValueError):
+            links.verify_latest({self.name}, "3.1.1", "0" * 64)
+        links.time.sleep.assert_not_called()
+        self.files["assets.json"] = stale
+        with self.assertRaises(RuntimeError):
+            links.verify_latest({self.name}, "3.1.1", pin)
+        self.assertEqual(links.time.sleep.call_count, len(links.PROPAGATION_DELAYS))
+
+    def test_tagged_network_error_can_recover_but_bad_bytes_stop_immediately(self):
+        with patch.object(links, "urlopen", side_effect=[TimeoutError(), self.open(self.base + self.name, timeout=1)]):
+            links.download(self.base + self.name, (len(self.data), self.digest), promoting=True)
+        self.assertEqual(links.time.sleep.call_count, 1)
+        with self.assertRaises(RuntimeError):
+            links.download(self.base + self.name, (len(self.data), "0" * 64), promoting=True)
+        self.assertEqual(links.time.sleep.call_count, 1)
+
     def test_future_build_requires_no_guide_edits(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         original = {p: p.read_bytes() for p in assets.download_guides()}
